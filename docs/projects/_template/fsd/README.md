@@ -109,8 +109,11 @@ widgets → app → shared-ui → shared-api → shared-lib.
 
 - **page → маршрут и доступ экрана**: `pages.path` — маршрут (`route`)
   экрана `pages.screen` с его параметрами (`params`), `pages.guard` — его
-  доступ (`access`); состояние в адресе (`url-state`) код читает из экрана,
-  в карте его нет (`../screens/_template/screen.md`).
+  доступ (`access`): `public`, `authenticated` или массив ролей `who`
+  экрана; состояние в адресе (`url-state`) код читает из экрана, в карте
+  его нет (`../screens/_template/screen.md`). Экран входа `type: auth` —
+  такая же страница, когда проект его завёл; без него вход несёт код
+  кабинета (`../screens/README.md`, «Экран: тип, карта и маршрут»).
 - **shared-ui → тип словаря**: `shared-ui.ui-type` — тип закрытого словаря
   `kb/common/components.yaml` или расширения проекта. Слайс поднимается при
   реальном переиспользовании, поэтому не каждый тип экранов получает слайс:
