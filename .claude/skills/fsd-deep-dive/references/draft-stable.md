@@ -15,6 +15,8 @@
    - `pages.screen` → экран `screens/<surface>/screens/<slug>/`;
    - `widgets.block` (если не `—`) → блок
      `screens/<surface>/blocks/<slug>/`;
+   - строка «Каркасов» `app.md`: `shell` → каркас
+     `screens/<surface>/shells/<slug>/`;
    - `entities.source` → файл агрегата или сущности
      `services/<svc>/domains/<ctx>/<Name>.md` или датум
      `interface/<surface>/data-items.md`, который называет объект
@@ -34,10 +36,11 @@
 
 3. **Внутрислойная согласованность**:
    - `features.entities`, `pages.{widgets,features,entities}`,
-     `widgets.{entities,features}` ссылаются на существующие записи;
+     `widgets.{entities,features}` и `widgets` строки каркаса ссылаются на
+     существующие записи;
    - зеркало `widgets.pages` соответствует `pages.widgets`;
-   - у widget ≥2 page-референсов (или явная пометка зоны каркаса в
-     `description`);
+   - у widget ≥2 page-референсов или его называет каркас (колонка
+     `widgets` раздела «Каркасы» `app.md`);
    - cross-feature отсутствует;
    - `shared-api` покрывает все entities поверхности (сущность без
      покрытия — blocker для stable самого `shared-api`).

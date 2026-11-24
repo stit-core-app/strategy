@@ -49,7 +49,8 @@ description: "Аудит FSD-карты кабинета в `docs/projects/<slug
   `web` рода `landing` или `site` — error (код сайта читает слой
   страницы).
 - Все 8 файлов на месте, H1 = имя файла, таблицы соответствуют канону
-  колонок формы (у `shared-ui` — колонка `ui-type`).
+  колонок формы (у `shared-ui` — колонка `ui-type`, у `app` — разделы
+  «Init-последовательность», «Providers» и «Каркасы»).
 
 **Ссылки на источники (`source-refs`)**
 - `features.situation` существует в `interface/<surface>/situation.md`.
@@ -79,14 +80,21 @@ description: "Аудит FSD-карты кабинета в `docs/projects/<slug
   называет объект глоссария (`object` — объект, а не его атрибут и не
   `—`): иначе типов полям взять неоткуда — warning, у `stable` — error.
   Норма — `entities.md`, критерий 4 и раздел «Поля и форма на проводе».
+- `app`, «Каркасы»: `shell` — существующий каркас
+  `screens/<surface>/shells/<slug>/`; не нашёлся — error. Каркас экрана,
+  у которого есть страница, без строки «Каркасов» — warning. Норма —
+  `app.md`, критерий 4.
 - Ссылка в сущность **другой поверхности** — error (изоляция).
 
 **Внутрислойные ссылки (`layer-refs`)**
 - `features.entities`, `pages.{widgets,features,entities}`,
   `widgets.{entities,features}` указывают на существующие записи.
+- `app`, «Каркасы»: `widgets` каркаса указывают на существующие записи
+  `widgets.md`.
 - Зеркало: `widgets.pages` == фильтр `pages.widgets ∋ <widget>`.
-- Widget с <2 page-референсами без пометки зоны каркаса — warning
-  (pages-first).
+- Widget с <2 page-референсами, которого не называет ни один каркас
+  (`app.md`, «Каркасы»), — warning (pages-first). Зона каркаса, записанная
+  ещё и в `pages.widgets`, — warning: зону называет каркас.
 - Feature, ссылающаяся на feature (через любые колонки), — error
   (cross-feature).
 

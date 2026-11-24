@@ -60,7 +60,7 @@ screens?»
 - `screen` — экран-источник · реф → `screens/<surface>/screens/<slug>/` · обяз.
 - `path` — маршрут = `route` экрана `screen` с его параметрами (`/orders/:id`); у служебного экрана маршрута вне реестра — `*` · строка · обяз.
 - `guard` — доступ = `access` экрана `screen` · `public` \| `authenticated` \| массив ролей — рефы → `interface/<surface>/who.md` (`who` экрана при `access: roles`) · обяз.
-- `widgets` — используемые widgets · массив ссылок → `widgets` (или `—`) · опц.
+- `widgets` — используемые widgets; зоны каркаса называет каркас (`app.md`), сюда они не пишутся · массив ссылок → `widgets` (или `—`) · опц.
 - `features` — используемые сценарии · массив ссылок → `features` (или `—`) · опц.
 - `entities` — используемые сущности · массив ссылок → `entities` (или `—`) · опц.
 - `status` — зрелость записи · `draft | stable` · обяз.
