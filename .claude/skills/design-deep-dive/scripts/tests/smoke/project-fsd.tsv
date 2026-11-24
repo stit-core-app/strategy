@@ -1,0 +1,2 @@
+path	kind	smoke	xfail
+scripts/project/fsd.py	utility	help; run: --selftest	

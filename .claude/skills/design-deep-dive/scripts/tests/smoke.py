@@ -2,10 +2,10 @@
 """Смоук утилит скилла: каждая взятая утилита импортируется и отвечает на --help (или самопроверку). Без сети и браузера.
 
 Списки — все `*.tsv` папки `smoke/` рядом, по имени: у каждой папки `scripts/<папка>/` свой список `<папка>.tsv`, у
-утилит `scripts/project/` — по зоне (`project-screens`, `project-ds`, `project-demo`, `project-canvas`,
-`project-package`), у файлов корня `scripts/` — `scripts.tsv`, у эталонного кода `kb/` — `kb.tsv`. Колонки: path (от
-корня скилла), kind, smoke, xfail. Пара «путь + вид проверки» встречается во всех списках один раз: дубль — ошибка
-списков (код выхода 2). Виды проверки в колонке smoke (через «;»):
+утилит `scripts/project/` — по зоне (`project-screens`, `project-fsd`, `project-ds`, `project-demo`,
+`project-canvas`, `project-package`), у файлов корня `scripts/` — `scripts.tsv`, у эталонного кода `kb/` — `kb.tsv`.
+Колонки: path (от корня скилла), kind, smoke, xfail. Пара «путь + вид проверки» встречается во всех списках один раз:
+дубль — ошибка списков (код выхода 2). Виды проверки в колонке smoke (через «;»):
   help [rc=N]        python FILE --help → код N (по умолчанию 0)
   run: ARGS [rc=N]   python FILE ARGS → код N — самопроверка утилиты ({skill} в ARGS — корень скилла)
   import-only        импорт модуля без запуска main (для утилит без --help)

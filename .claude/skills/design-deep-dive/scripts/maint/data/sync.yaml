@@ -55,6 +55,10 @@ generators:
     what: генерируемые разделы map.md на фикстуре cabinet
     fixture: cabinet
     run: scripts/project/screen_map.py check {slug} office --repo {root}
+  - id: fsd-map
+    what: FSD-карта кабинета на фикстуре cabinet-fsd — правила реестра /fsd-audit, 0 error
+    fixture: cabinet-fsd
+    run: scripts/project/fsd.py check {slug} office --repo {root}
   - id: ready-landing
     what: манифест готовности лендинга — сборка и проверка на фикстуре package-landing
     fixture: package-landing
