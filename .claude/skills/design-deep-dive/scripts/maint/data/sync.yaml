@@ -1,8 +1,9 @@
 # Проверка синхронности скилла — scripts/maint/sync_check.py: производные файлы против генераторов, сборки на
 # фикстурах, управляемые копии текстов против канона, описания скиллов шаблона. Новый генератор с --check или новая
 # управляемая копия — строка здесь, код утилиты не меняется.
-# Опорная дата фикстур — одна на сборки этой сверки (ready build, canvas_input build) и на рецепты
-# scripts/maint/fixture_gen.py: от неё зависят сроки фактов, записи проверок copy deck и одобрение.
+# Опорная дата фикстур — одна на сборки и сверки манифеста этой проверки (ready build и ready check, canvas_input
+# build) и на рецепты scripts/maint/fixture_gen.py: от неё зависят сроки фактов, записи проверок copy deck и
+# одобрение. Сверка без этой даты судила бы фикстуру по дню прогона: срок её факта когда-нибудь истекает.
 today: "2026-09-29"
 
 # Генераторы и сборки. run — вызов утилиты от корня скилла (Python окружения, рабочая папка — временная); steps —
@@ -59,13 +60,13 @@ generators:
     fixture: package-landing
     steps:
       - scripts/project/ready.py build {slug} promo --repo {root} --today {today}
-      - scripts/project/ready.py check {slug} promo --repo {root}
+      - scripts/project/ready.py check {slug} promo --repo {root} --today {today}
   - id: ready-cabinet
     what: манифест готовности кабинета — сборка и проверка на фикстуре package-cabinet
     fixture: package-cabinet
     steps:
       - scripts/project/ready.py build {slug} office --repo {root} --today {today}
-      - scripts/project/ready.py check {slug} office --repo {root}
+      - scripts/project/ready.py check {slug} office --repo {root} --today {today}
   - id: canvas-input-landing
     what: вход холста лендинга всех этапов — поле карты без обработчика останавливает сборку кодом 2
     fixture: input-landing
