@@ -44,6 +44,7 @@ neighbor	androidApp	код Android `<org>/mobile`
 neighbor	iosApp	код iOS `<org>/mobile`
 neighbor	deep-links.md	stack `<org>/mobile`
 neighbor	push.md	stack `<org>/mobile`
+neighbor	openapi.json	контракт API бэкенда — файл в корне `<org>/backend`
 neighbor	stit-core	организация шаблонов: `stit-core/<шаблон>` — адрес репозитория
 sibling	strategy	`<org>/strategy`
 sibling	infra	`<org>/infra`

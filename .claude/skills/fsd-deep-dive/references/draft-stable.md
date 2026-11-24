@@ -15,15 +15,20 @@
    - `pages.screen` → экран `screens/<surface>/screens/<slug>/`;
    - `widgets.block` (если не `—`) → блок
      `screens/<surface>/blocks/<slug>/`;
-   - `entities.source` → агрегат/сущность в `services/<svc>/domains/<ctx>/`
-     или запись в `interface/<surface>/data-items.md`;
+   - `entities.source` → файл агрегата или сущности
+     `services/<svc>/domains/<ctx>/<Name>.md` или датум
+     `interface/<surface>/data-items.md`, который называет объект
+     глоссария (`object` — объект, а не атрибут и не `—`): поля сущности
+     задаёт источник;
    - `pages.path` совпадает с маршрутом (`route`) экрана `pages.screen` и
      его параметрами, `pages.guard` — с его доступом (`access`; роли —
      `who` экрана при `access: roles`);
    - `shared-ui.ui-type` — ключ раздела `types` словаря компонентов или
      id расширения проекта (имя из `aka` не принимается);
-   - сценарии `shared-api` покрывают обязательные наборы состояний
-     экранов поверхности (канон экранов, «Обязательный набор»);
+   - имена сценариев `shared-api` — из закрытого списка (`empty`,
+     `populated`, ключи словаря состояний экрана); сценарии покрывают
+     состояния, которые экраны поверхности описывают дельтой (канон
+     экранов, «Обязательный набор»);
    - локали `shared-lib` — колонки языков реестра текстов
      `screens/<surface>/texts.md` (`text` и `text-<locale>`).
 
