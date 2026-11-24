@@ -1,12 +1,14 @@
 # Фикстура cabinet-fsd-defects — иллюстрация для самопроверки scripts/project/fsd.py и сухого прохода /fsd-audit:
 # чистая FSD-карта фикстуры cabinet-fsd и посев на каждое правило реестра .claude/skills/fsd-audit/references/rules.md
-# — правило и тяжесть в комментарии правки. Среди посевов — десять нарушений E2 среза strategy аудита шаблона SPA
-# (M1–M10) в форме канона. Посев даёт одну находку своего правила; следствия названы рядом: подсказка R-COV-001 у экрана
-# без страницы (M3) и предупреждение R-COV-002 у состояния error-load без сценария (M6). Правила чтением — R-SEM-003
-# (имя rqn) и R-COV-004 (сценарии не называют план) — утилита не считает, их находит чтение; R-MAT-003 читает заметку
-# state скилла вне папки проекта — его посева здесь нет. Формат манифеста — докстринг fixture_project.py.
+# — правило и тяжесть в комментарии правки. Среди посевов — десять нарушений, которые код фронта развернул бы неверно
+# (M1–M10): путь и охрана страницы, экран, тип общего UI, ситуация и cross-feature, имя сценария, источник сущности,
+# зеркало виджета, путь src/, локаль без колонки текста. Посев даёт одну находку своего правила; следствия названы
+# рядом: подсказка R-COV-001 у экрана без страницы (M3) и предупреждение R-COV-002 у состояния error-load без сценария
+# (M6). Правила чтением — R-SEM-003 (имя rqn) и R-COV-004 (сценарии не называют план) — утилита не считает, их находит
+# чтение; R-MAT-003 читает заметку state скилла вне папки проекта — его посева здесь нет. Формат манифеста — докстринг
+# fixture_project.py.
 example: true
-description: FSD-карта кабинета с посевом на каждое правило реестра /fsd-audit, среди них десять нарушений E2
+description: FSD-карта кабинета с посевом на каждое правило реестра /fsd-audit, среди них десять нарушений M1–M10
 project: otves-office
 extends: [cabinet-fsd]
 layers:
@@ -41,9 +43,9 @@ layers:
         - {find: "пришедшей звонком | `request-new` |", to: "пришедшей звонком | `ghost-screen` |"}
         # R-SEM-003 hint (чтение): slug rqn — аббревиатура, не имя экрана
         - {find: "| `request-new` | Новая заявка |", to: "| `rqn` | Новая заявка |"}
-        # R-REF-003 warning: виджет request-summary живёт на одной странице и не зона каркаса
+        # R-REF-003 warning: виджет request-details живёт на одной странице и не зона каркаса
         - {find: "| [`manager`, `surveyor`] | — | [`schedule-visit`, `mark-measured`] |",
-           to: "| [`manager`, `surveyor`] | [`request-summary`] | [`schedule-visit`, `mark-measured`] |"}
+           to: "| [`manager`, `surveyor`] | [`request-details`] | [`schedule-visit`, `mark-measured`] |"}
         # M9, R-SEM-001 warning: src/-путь и имя файла в ячейке; R-SRC-002 error: путь не маршрут экрана
         - {find: "| /requests/:id |", to: "| src/pages/requests/$id.tsx |"}
         # R-STRUCT-006 error (страница stable): роль голым словом, а не массивом
@@ -58,7 +60,7 @@ layers:
         # зеркало app-navigation сходится с посевом R-REF-004 в pages.md
         - {find: "виден только менеджеру | — | — | — | — | `stable` |\n",
            to: "виден только менеджеру | — | — | — | [`plan-dashboard`] | `stable` |\n\
-             | `request-summary` | Сводка заявки | Данные заявки с назначением и отметкой замера | `request-details` | [`request`] | — | [`request-card`] | `stable` |\n"}
+             | `request-details` | Карточка заявки | Данные заявки с назначением и отметкой замера | `request-details` | [`request`] | — | [`request-card`] | `stable` |\n"}
       fsd/office/features.md:
         # M5, R-SRC-001 error: ситуации no-such-situation нет; R-REF-002 error: фича create-request в entities
         - {find: "| `schedule-visit` | [`request`] |", to: "| `no-such-situation` | [`create-request`] |"}

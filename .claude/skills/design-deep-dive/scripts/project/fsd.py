@@ -983,7 +983,7 @@ EXPECT_DEFECTS = [
     ("R-SRC-006", "error", "create-request#exposes"), ("R-SRC-007", "error", "request#exposes"),
     ("R-SRC-008", "warning", "service-shell"), ("R-SRC-009", "error", "error"), ("R-SRC-010", "error", "en"),
     ("R-REF-001", "error", "plan#связи"), ("R-REF-002", "error", "schedule-visit#entities"),
-    ("R-REF-003", "warning", "request-summary"), ("R-REF-004", "warning", "app-navigation"),
+    ("R-REF-003", "warning", "request-details"), ("R-REF-004", "warning", "app-navigation"),
     ("R-MIRROR-001", "error", "app-header#pages"),
     ("R-SEM-001", "warning", "request-card#path"), ("R-SEM-002", "warning", "empty-state#description"),
     ("R-SEM-004", "warning", "shared-lib#Строки"), ("R-SEM-005", "warning", "observability#при падении"),
