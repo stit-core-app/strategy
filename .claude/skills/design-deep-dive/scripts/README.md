@@ -363,10 +363,11 @@ README домена — `3d/README.md`: назначение утилит и в�
 (`project`, `extends` — цепочка до двух звеньев, `unmarked`, слои `files`, `replace`, `drop`) и свои файлы с пометкой
 иллюстрации; из `kb/` сборщик ничего не берёт — правка примера базы фикстуру не меняет; список —
 `fixture_project.py list`. Основы: `minimal` (лендинг и кабинет), `cabinet` (чистый слой экранов кабинета
-`otves-office`), `cabinet-ds`, `cabinet-demo`, `cabinet-texts`, `asset-plan`, `canvas`, `input-landing`, `input-site`,
-`input-cabinet`, `package-landing`, `package-cabinet`; с посеянными дефектами — `cabinet-defects`, `cabinet-freeform`
-(вольная запись для нормализатора), `cabinet-texts-defects`, `package-landing-defects`, `package-cabinet-defects`,
-`package-defects`. Фикстуры с файлами, собранными утилитами, пересобирает `maint/fixture_gen.py`;
+`otves-office`), `cabinet-fsd` (сервис заявок и чистая FSD-карта кабинета), `cabinet-ds`, `cabinet-demo`,
+`cabinet-texts`, `asset-plan`, `canvas`, `input-landing`, `input-site`, `input-cabinet`, `package-landing`,
+`package-cabinet`; с посеянными дефектами — `cabinet-defects`, `cabinet-freeform` (вольная запись для нормализатора),
+`cabinet-fsd-defects` (посев на каждое правило `/fsd-audit`), `cabinet-texts-defects`, `package-landing-defects`,
+`package-cabinet-defects`, `package-defects`. Фикстуры с файлами, собранными утилитами, пересобирает `maint/fixture_gen.py`;
 `package-landing-defects` и `package-cabinet-defects` лежат целиком своими файлами и руками не правятся. Опорная дата
 фикстур — `fixture_project.today()`.
 

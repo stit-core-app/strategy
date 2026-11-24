@@ -1,0 +1,119 @@
+# Фикстура cabinet-fsd-defects — иллюстрация для самопроверки scripts/project/fsd.py и сухого прохода /fsd-audit:
+# чистая FSD-карта фикстуры cabinet-fsd и посев на каждое правило реестра .claude/skills/fsd-audit/references/rules.md
+# — правило и тяжесть в комментарии правки. Среди посевов — десять нарушений E2 среза strategy аудита шаблона SPA
+# (M1–M10) в форме канона. Посев даёт одну находку своего правила; следствия названы рядом: подсказка R-COV-001 у экрана
+# без страницы (M3) и предупреждение R-COV-002 у состояния error-load без сценария (M6). Правила чтением — R-SEM-003
+# (имя rqn) и R-COV-004 (сценарии не называют план) — утилита не считает, их находит чтение; R-MAT-003 читает заметку
+# state скилла вне папки проекта — его посева здесь нет. Формат манифеста — докстринг fixture_project.py.
+example: true
+description: FSD-карта кабинета с посевом на каждое правило реестра /fsd-audit, среди них десять нарушений E2
+project: otves-office
+extends: [cabinet-fsd]
+layers:
+  # R-SURF-001 error — папка карты archive вне реестра; R-SURF-002 error — папка карты у лендинга promo;
+  # R-XSURF-001 error — ситуация approve-request живёт только у поверхности admin; R-SRC-008 warning — каркас
+  # service-shell экрана not-found без строки «Каркасов»
+  - files: files
+  - replace:
+      # R-SURF-002 — лендинг promo с папкой fsd/promo/; R-SURF-003 hint — админка admin без папки карты
+      surface.md:
+        - find: "| `app` | `draft` |\n"
+          to: "| `app` | `draft` |\n\
+            | `promo` | Лендинг замера | Страница записи на бесплатный замер | `web` | `otves-nn.example` | — | `landing` | `draft` |\n\
+            | `admin` | Админка студии | Согласование заявок и настройки студии | `admin` | `admin.otves-nn.example` | `` [`manager`] `` | — | `draft` |\n"
+      # R-SRC-005 error (сущность plan — stable): датум называет атрибут объекта, а не объект
+      interface/office/data-items.md:
+        - {find: "| План замеров текущего месяца и ход его выполнения | `plan` |",
+           to: "| План замеров текущего месяца и ход его выполнения | `plan.month` |"}
+      # R-SRC-008 — экран not-found живёт в каркасе service-shell
+      screens/office/screens/not-found/index.md:
+        - {find: "shell: app-shell\n", to: "shell: service-shell\n"}
+      # R-SRC-007 error (сущность request — stable): функция list-requests не для поверхности office
+      services/requests/README.md:
+        - {find: "фильтром по статусу | `` [`surface:office`] `` |", to: "фильтром по статусу | `` [`surface:admin`] `` |"}
+  - replace:
+      fsd/office/pages.md:
+        # M1, R-SRC-002 error: путь /orders, маршрут экрана — /requests
+        - {find: "| `requests-list` | /requests |", to: "| `requests-list` | /orders |"}
+        # M2, R-SRC-003 error: охрана public, доступ экрана — роли manager и surveyor
+        - {find: "| /orders | [`manager`, `surveyor`] |", to: "| /orders | `public` |"}
+        # M3, R-SRC-001 error: экрана ghost-screen нет; следствие — R-COV-001 hint у экрана request-new
+        - {find: "пришедшей звонком | `request-new` |", to: "пришедшей звонком | `ghost-screen` |"}
+        # R-SEM-003 hint (чтение): slug rqn — аббревиатура, не имя экрана
+        - {find: "| `request-new` | Новая заявка |", to: "| `rqn` | Новая заявка |"}
+        # R-REF-003 warning: виджет request-summary живёт на одной странице и не зона каркаса
+        - {find: "| [`manager`, `surveyor`] | — | [`schedule-visit`, `mark-measured`] |",
+           to: "| [`manager`, `surveyor`] | [`request-summary`] | [`schedule-visit`, `mark-measured`] |"}
+        # M9, R-SEM-001 warning: src/-путь и имя файла в ячейке; R-SRC-002 error: путь не маршрут экрана
+        - {find: "| /requests/:id |", to: "| src/pages/requests/$id.tsx |"}
+        # R-STRUCT-006 error (страница stable): роль голым словом, а не массивом
+        - {find: "| / | [`manager`] |", to: "| / | `manager` |"}
+        # R-REF-004 warning: зона каркаса app-navigation записана ещё и в pages.widgets
+        - {find: "| / | `manager` | — |", to: "| / | `manager` | [`app-navigation`] |"}
+      fsd/office/widgets.md:
+        # R-STRUCT-001 error: заголовок файла — не имя kind
+        - {find: "# widgets\n", to: "# widget\n"}
+        # M8, R-MIRROR-001 error: зеркало называет plan-dashboard, а её pages.widgets шапки не называет
+        - {find: "| [`request`] | — | — | `stable` |", to: "| [`request`] | — | [`plan-dashboard`] | `stable` |"}
+        # зеркало app-navigation сходится с посевом R-REF-004 в pages.md
+        - {find: "виден только менеджеру | — | — | — | — | `stable` |\n",
+           to: "виден только менеджеру | — | — | — | [`plan-dashboard`] | `stable` |\n\
+             | `request-summary` | Сводка заявки | Данные заявки с назначением и отметкой замера | `request-details` | [`request`] | — | [`request-card`] | `stable` |\n"}
+      fsd/office/features.md:
+        # M5, R-SRC-001 error: ситуации no-such-situation нет; R-REF-002 error: фича create-request в entities
+        - {find: "| `schedule-visit` | [`request`] |", to: "| `no-such-situation` | [`create-request`] |"}
+        # R-XSURF-001 — ситуация approve-request поверхности admin
+        - {find: "| `mark-measured` | [`request`] |", to: "| `approve-request` | [`request`] |"}
+        # R-SRC-006 error: функции add-request в паспорте сервиса requests нет
+        - {find: "[`requests.create-request`]", to: "[`requests.add-request`]"}
+        # R-MAT-002 hint: stable-страница request-new (rqn) ссылается на фичу-черновик
+        - {find: "открыта её карточка | `stable` |", to: "открыта её карточка | `draft` |"}
+      fsd/office/entities.md:
+        # M7, R-SRC-001 error: датума no-such-data-item нет
+        - {find: "| `requests/intake/Request` |", to: "| `no-such-data-item` |"}
+        # R-REF-001 error: сущности client нет в entities
+        - {find: "| — | [`request`] | `stable` |", to: "| — | [`request`, `client`] | `stable` |"}
+        # R-STRUCT-002 warning: колонка поля вне формы — перечень полей в карте
+        - {find: "| slug | name | description | source | exposes | связи | status |\n|---|---|---|---|---|---|---|",
+           to: "| slug | name | description | source | exposes | связи | поля | status |\n|---|---|---|---|---|---|---|---|"}
+        - {find: "`requests.get-request`] | — | `stable` |",
+           to: "`requests.get-request`] | — | номер, клиент, адрес, телефон, дата замера, статус, замерщик | `stable` |"}
+        - {find: "| [`request`, `client`] | `stable` |", to: "| [`request`, `client`] | месяц, план, проведено | `stable` |"}
+      fsd/office/shared-ui.md:
+        # M4, R-SRC-004 error: типа FormRow нет в словаре компонентов
+        - {find: "| `Field` |", to: "| `FormRow` |"}
+        # R-STRUCT-004 error: второй slug button
+        - {find: "поверх нативной кнопки | `stable` |\n",
+           to: "поверх нативной кнопки | `stable` |\n\
+             | `button` | Кнопка-ссылка | Переход на другой экран кнопкой | `Button` | ведёт по ссылке, а выглядит действием | `stable` |\n"}
+        # R-SEM-002 warning: отступ в пикселях в ячейке
+        - {find: "| Пустой список и пустая плитка |", to: "| Пустой список и пустая плитка; отступ сверху 24px |"}
+        # R-MAT-001 error: пустая обязательная колонка семантика у stable
+        - {find: "| состояния ошибки и «только чтение» поверх нативного поля |", to: "| — |"}
+      fsd/office/shared-api.md:
+        # M6, R-SRC-009 error: сценарий error вне закрытого списка; следствие — R-COV-002 warning: у error-load нет
+        # сценария
+        - {find: "| `error-load` | Ошибка загрузки |", to: "| `error` | Ошибка загрузки |"}
+        # R-STRUCT-003 hint: раздел канон-прозы формы в файле проекта
+        - {find: "## Сценарии данных\n",
+           to: "## Контракт данных\n\nФорму сущности задаёт её источник: своих схем этот файл не держит.\n\n## Сценарии данных\n"}
+        # R-COV-004 warning (чтение): ни один сценарий не называет данные плана
+        - {find: "| заявок нет; плана на месяц нет |", to: "| заявок нет |"}
+        - {find: "| 60 заявок во всех статусах; план месяца — 40 замеров, проведено 26 |", to: "| 60 заявок во всех статусах |"}
+        - {find: "| ответы по заявкам и плану задержаны |", to: "| ответы по заявкам задержаны |"}
+        - {find: "| заявки и план отвечают ошибкой |", to: "| заявки отвечают ошибкой |"}
+        - {find: "| сессия замерщика: план и создание заявки закрыты | `stable` |\n",
+           to: "| сессия замерщика: создание заявки закрыто | `stable` |\n\
+             | `partial-few` | Мало | Как кабинет выглядит с одной-тремя заявками | в списке три заявки | `stable` |\n"}
+        # строка partial-few выше — R-COV-003 hint: у всех экранов partial-few «не применимо»
+      fsd/office/shared-lib.md:
+        # M10, R-SRC-010 error (локаль stable): у локали en нет колонки text-en в реестре текстов
+        - {find: "| `ru` | `default` | `stable` |\n", to: "| `ru` | `default` | `stable` |\n| `en` | `supported` | `stable` |\n"}
+        # R-SEM-004 warning: строки интерфейса по ключу в карте
+        - {find: "задаёт среда | `stable` |\n",
+           to: "задаёт среда | `stable` |\n\n## Строки\n\n| key | text |\n|---|---|\n| `requests.list.create.action` | Создать заявку |\n"}
+      fsd/office/app.md:
+        # R-STRUCT-005 error: статус вне перечня
+        - {find: "состояние в адресе | `stable` |", to: "состояние в адресе | `ready` |"}
+        # R-SEM-005 warning: init-шаг черновика без поведения при падении
+        - {find: "| деградация: кабинет работает без сбора | `stable` |", to: "| — | `draft` |"}
