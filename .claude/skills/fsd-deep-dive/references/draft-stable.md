@@ -22,6 +22,9 @@
      `interface/<surface>/data-items.md`, который называет объект
      глоссария (`object` — объект, а не атрибут и не `—`): поля сущности
      задаёт источник;
+   - `features.exposes` и `entities.exposes` (если не `—`) → функции
+     раздела `## Exposes` паспорта `services/<svc>/README.md`, поверхность
+     — в их `audience`;
    - `pages.path` совпадает с маршрутом (`route`) экрана `pages.screen` и
      его параметрами, `pages.guard` — с его доступом (`access`; при
      `access: roles` — массив ролей `who` экрана, и для одной роли);

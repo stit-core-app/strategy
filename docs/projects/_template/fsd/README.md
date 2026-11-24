@@ -54,8 +54,8 @@ docs/projects/_template/fsd/
 
 | файл | kind | описывает |
 |---|---|---|
-| [`entities.md`](_template/entities.md) | сущность (data-oriented) | карта entities: источник (домен / data-item) — он же задаёт поля, связи |
-| [`features.md`](_template/features.md) | сценарий действия (action-oriented) | карта features: ситуация-источник, задействованные entities, результат |
+| [`entities.md`](_template/entities.md) | сущность (data-oriented) | карта entities: источник (домен / data-item) — он же задаёт поля, функции чтения, связи |
+| [`features.md`](_template/features.md) | сценарий действия (action-oriented) | карта features: ситуация-источник, задействованные entities, функции сервиса, результат |
 | [`pages.md`](_template/pages.md) | маршрут (1 page = 1 route) | карта pages: экран-источник, путь и guard — маршрут и доступ экрана, композиция |
 | [`widgets.md`](_template/widgets.md) | переиспользуемый блок | карта widgets: блок-источник, композиция, page-референсы (≥2) или зона каркаса |
 | [`app.md`](_template/app.md) | bootstrap поверхности | init-последовательность, providers и каркасы с их зонами |
@@ -107,6 +107,12 @@ widgets → app → shared-ui → shared-api → shared-lib.
   Поля сущности — у источника: `Properties` агрегата или атрибуты объекта
   глоссария, на который ссылается датум; форму на проводе задаёт контракт
   API бэкенда (`_template/entities.md`, раздел «Поля и форма на проводе»).
+- **feature, entity → функция сервиса** (M:N, опц.): `features.exposes` и
+  `entities.exposes` — функции раздела `## Exposes` паспорта сервиса
+  `services/<svc>/README.md` записями `<svc>.<fn>`: фича называет функции,
+  которые исполняют действие, сущность — функции чтения; поверхность стоит
+  в `audience` функции (`surface:<surface>`). Протоколов и адресов в карте
+  нет: операция API за функцией — дело бэкенда.
 - **cross-feature запрещён**: фича не ссылается на фичу; общее поднимается
   в entities/shared или композируется в page/widget.
 
@@ -160,6 +166,8 @@ widget-с-одним-референсом, cross-feature).
 
 - ❌ `src/`-пути, имена файлов, импорты, названия библиотек — исполнительная
   сторона (фронт-форк, его `docs/stack/` и `/scaffold`).
+- ❌ Метод, адрес или имя операции API: на бэкенд ведёт функция `Exposes`
+  паспорта сервиса.
 - ❌ Слайс без источника в аналитике (page без screen, feature без situation,
   entity без домена/data-item) — сначала аналитика, потом карта.
 - ❌ Перечень полей сущности в карте: поля задаёт источник, форму на проводе
