@@ -206,10 +206,11 @@
         "name": { "$ref": "#/$defs/text", "description": "Точка — отглагольное существительное или короткая мысль потребителя; триггер — вопрос; событие — прошедшее время." },
         "note": { "type": "string", "description": "Строка-уточнение под именем." },
         "at": { "type": "integer", "minimum": 0, "description": "Самый левый допустимый столбец: ручная поправка раскладки." },
-        "edge": { "enum": ["start", "end"], "description": "Граница процесса: стрелка входа в точку или выхода за неё." },
+        "edge": { "enum": ["start", "end"], "description": "Граница: start — процесс входит в карту в этой точке (стрелка слева); end — карта здесь обрезана, процесс идёт дальше (стрелка справа). Точка без исходящих линий — обычный конец ветки, edge ей не нужен." },
         "control": { "enum": ["in", "out"], "default": "in", "description": "Вне контроля ○ — не можем или не намерены влиять на ближайшем шаге." },
         "control_reason": { "type": "string" },
         "optional": { "type": "boolean", "description": "Опциональная точка — то есть, то нет: линия огибает её дугой." },
+        "condition": { "type": "string", "description": "Когда бывает опциональная точка: при каком условии она есть. Имеет смысл при optional: true." },
         "joint": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Совместная точка: дорожки других участников этой ситуации." },
         "wip": { "type": "boolean", "description": "Точка в разработке — кольцо вокруг знака." },
         "basis": { "enum": ["decision", "change", "contact"], "description": "Основание ключевой точки." },
@@ -232,7 +233,7 @@
         "refs": { "$ref": "#/$defs/nodeRefs" },
         "table": {
           "type": "object",
-          "description": "Таблица решений триггера: от каждой строки — своя ветка; строки и есть ветки, в links их не дублируют.",
+          "description": "Таблица решений. У триггера от каждой строки — своя ветка в узел to: строки и есть ветки, в links их не дублируют. У точки — решение внутри неё: строка даёт вердикт (verdict) и никуда не ведёт.",
           "required": ["columns", "rows"],
           "additionalProperties": false,
           "properties": {
@@ -241,11 +242,13 @@
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["cells", "to"],
+                "description": "Строка таблицы: значения условий по колонкам; у триггера — узел ветки (to), у точки — вердикт (verdict).",
+                "required": ["cells"],
                 "additionalProperties": false,
                 "properties": {
                   "cells": { "$ref": "#/$defs/texts" },
-                  "to": { "$ref": "#/$defs/id" }
+                  "to": { "$ref": "#/$defs/id", "description": "Узел, в который ведёт ветка строки, — у триггера." },
+                  "verdict": { "$ref": "#/$defs/text", "description": "Вердикт строки — у точки: что решено при этих условиях." }
                 }
               }
             }
@@ -259,15 +262,21 @@
       "allOf": [
         {
           "if": { "properties": { "type": { "const": "point" } } },
-          "then": { "not": { "anyOf": [ { "required": ["table"] }, { "required": ["role"] }, { "required": ["source"] }, { "required": ["code"] }, { "required": ["attach"] } ] } }
+          "then": {
+            "not": { "anyOf": [ { "required": ["role"] }, { "required": ["source"] }, { "required": ["code"] }, { "required": ["attach"] } ] },
+            "properties": { "table": { "properties": { "rows": { "items": { "not": { "required": ["to"] } } } } } }
+          }
         },
         {
           "if": { "properties": { "type": { "const": "trigger" } } },
-          "then": { "not": { "anyOf": [ { "required": ["role"] }, { "required": ["attach"] }, { "required": ["optional"] }, { "required": ["control"] } ] } }
+          "then": {
+            "not": { "anyOf": [ { "required": ["role"] }, { "required": ["attach"] }, { "required": ["optional"] }, { "required": ["condition"] }, { "required": ["control"] } ] },
+            "properties": { "table": { "properties": { "rows": { "items": { "not": { "required": ["verdict"] } } } } } }
+          }
         },
         {
           "if": { "properties": { "type": { "const": "event" } } },
-          "then": { "not": { "anyOf": [ { "required": ["table"] }, { "required": ["optional"] }, { "required": ["control"] }, { "required": ["joint"] } ] } }
+          "then": { "not": { "anyOf": [ { "required": ["table"] }, { "required": ["optional"] }, { "required": ["condition"] }, { "required": ["control"] }, { "required": ["joint"] } ] } }
         }
       ]
     },

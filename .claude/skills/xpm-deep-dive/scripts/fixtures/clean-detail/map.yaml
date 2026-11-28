@@ -15,6 +15,6 @@ lanes:
   - {id: buyer, name: Покупатель, kind: actor}
 nodes:
   - {id: "1", type: point, lane: buyer, name: Выбор заказа, edge: start, out: [заказ для возврата]}
-  - {id: "2", type: point, lane: buyer, name: Причина возврата, edge: end, out: [заявка]}
+  - {id: "2", type: point, lane: buyer, name: Причина возврата, out: [заявка]}
 links:
   - {from: "1", to: "2", type: flow}

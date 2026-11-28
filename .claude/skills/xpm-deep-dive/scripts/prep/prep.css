@@ -496,13 +496,25 @@ ul.list li::before { content: "–"; position: absolute; left: 0; color: var(--x
 .sv-wip { fill: none; stroke: var(--xp-ink-3); stroke-width: 0.22; }
 .sv-diamond { fill: var(--xp-paper); stroke: var(--xp-ink); stroke-width: 0.43; }
 .sv-id { fill: var(--xp-ink-3); font-family: var(--xp-font); }
-/* подпись узла с подложкой цвета бумаги: линии под текстом не мешают читать */
+/* имя узла — точки, вопрос триггера, имя события — одним кеглем и жирностью; подложка цвета бумаги: линии под
+   текстом не мешают читать */
 .sv-name {
   fill: var(--xp-ink);
   font-family: var(--xp-font);
+  font-weight: 600;
   paint-order: stroke;
   stroke: var(--xp-paper);
   stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+/* подпись ветки развилки — курсивом у начала ветки */
+.sv-branch {
+  fill: var(--xp-ink-2);
+  font-family: var(--xp-font);
+  font-style: italic;
+  paint-order: stroke;
+  stroke: var(--xp-paper);
+  stroke-width: 0.6;
   stroke-linejoin: round;
 }
 .sv-mname { fill: var(--xp-ink-2); font-family: var(--xp-font); font-style: italic; }

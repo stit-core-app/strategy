@@ -14,6 +14,10 @@ nodes:
     lane: a
     name: Точка
     role: start                 # у точки не бывает role
+    table:                      # строка таблицы точки не ведёт в узел — и вердикта нет (XPM-F01)
+      columns: [Условие]
+      rows:
+        - {cells: [да], to: "6"}
   - {id: "6", type: box, lane: a, name: Узел}   # тип не из списка
 links:
   - {from: "5", to: "6"}        # нет type

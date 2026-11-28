@@ -111,7 +111,6 @@ nodes:
     type: point
     lane: patient
     name: Хочу к врачу!
-    edge: start
     basis: decision
     in:
       - симптомы, которые не проходят
@@ -198,6 +197,11 @@ nodes:
       - номер колл-центра с сайта или из прошлой СМС
     out:
       - разговор с администратором
+    artifacts:
+      - text: очередь звонков с обратным звонком
+        nature: info
+        design: true
+        channel: phone
     barriers:
       - text: «Жду на линии по десять минут»
         remedies:
@@ -227,6 +231,9 @@ nodes:
       - text: расписание в МИС
         dir: in
         nature: info
+      - text: гарнитура и телефония колл-центра
+        nature: physical
+        channel: phone
     barriers:
       - text: «Пока ищу окно, на линии копятся звонки»
         remedies:
@@ -296,8 +303,9 @@ nodes:
     type: point
     lane: admin
     name: Напоминание о визите
-    note: Звонят накануне, если хватает времени
+    note: Звонят накануне визита
     optional: true
+    condition: если администратор успевает обзвонить список до конца смены
     channels: [phone, sms]
     in:
       - список записей на завтра
@@ -318,6 +326,7 @@ nodes:
     type: point
     lane: admin
     name: Освобождение слота
+    note: Дальше окно забирают другие пациенты — за рамкой карты
     edge: end
     in:
       - отмена от пациента
@@ -362,6 +371,9 @@ nodes:
         nature: physical
       - text: договор на платные услуги
         dir: out
+        nature: physical
+        channel: office
+      - text: терминал оплаты на стойке
         nature: physical
         channel: office
     barriers:
@@ -454,6 +466,15 @@ nodes:
       - text: пробирки с маркировкой
         dir: out
         nature: physical
+    table:
+      columns: [Пациент натощак, Направление на руках]
+      rows:
+        - cells: [да, да]
+          verdict: забор сейчас
+        - cells: [нет, да]
+          verdict: перенос на утро другого дня
+        - cells: [да, нет]
+          verdict: сначала к врачу за направлением
     barriers:
       - text: «Пришёл не натощак — забор переносим»
         remedies:
@@ -515,7 +536,6 @@ nodes:
     type: point
     lane: patient
     name: Рекомендации на руках
-    edge: end
     in:
       - заключение врача
     out:

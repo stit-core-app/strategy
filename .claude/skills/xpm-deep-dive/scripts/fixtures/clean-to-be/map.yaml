@@ -18,7 +18,7 @@ lanes:
 nodes:
   - {id: "1", type: point, lane: buyer, name: Хочу вернуть, edge: start, out: [заявка в один клик]}
   - {id: "2", type: point, lane: support, name: Одобрение возврата, out: [одобренная заявка]}
-  - {id: "3", type: point, lane: buyer, name: Получение денег, edge: end, out: [деньги на карте]}
+  - {id: "3", type: point, lane: buyer, name: Получение денег, out: [деньги на карте]}
 links:
   - {from: "1", to: "2", type: flow}
   - {from: "2", to: "3", type: flow}

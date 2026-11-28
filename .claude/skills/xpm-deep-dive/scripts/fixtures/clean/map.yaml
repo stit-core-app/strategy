@@ -111,17 +111,21 @@ nodes:
     lane: stock
     name: Приёмка товара
     optional: true
+    condition: если товар возвращают на склад, а не списывают у покупателя
     out: [товар на складе]
   - id: "6"
     type: point
     lane: pay
     name: Возврат денег
-    out: [перевод на карту]
+    table:
+      columns: [Как платил покупатель]
+      rows:
+        - {cells: [картой], verdict: возврат на ту же карту}
+        - {cells: [наличными курьеру], verdict: перевод по реквизитам покупателя}
   - id: "8"
     type: point
     lane: buyer
     name: Получение денег
-    edge: end
     out: [деньги на карте]
 
 links:

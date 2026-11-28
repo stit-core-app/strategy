@@ -44,12 +44,12 @@ channels:
   - {id: phone, name: Телефон}
 
 nodes:
+  - {id: С6, type: event, role: start, lane: client, name: Клиент обратился}   # XPM-F08: границ edge на карте нет
   - id: "1"
     type: point
     lane: client
     row: web
     name: Заявка на сайте                   # XPM-C02: канал «Сайт» в имени
-    edge: start
     channels: [web, ghost]                  # XPM-S03: канала ghost нет
     out: [заявка]
   - id: "2"
@@ -77,6 +77,7 @@ nodes:
     lane: bureau
     name: Проверка истории
     control: out                            # XPM-C07: нет причины
+    optional: true                          # XPM-F11: нет условия
     out: [кредитная история]
   - id: Т2
     type: trigger
@@ -86,7 +87,9 @@ nodes:
       columns: [Решение]
       rows:
         - {cells: [да], to: "9"}
-        - {cells: [нет], to: ghost}         # XPM-S03: узла нет
+        - {cells: [нет], to: С5}
+        - {cells: [не знаю], to: ghost}     # XPM-S03: узла нет
+        - {cells: [повтор]}                 # XPM-F01: строка триггера без to
   - {id: Т3, type: trigger, lane: crm, name: "Нужен залог?"}          # XPM-F01: одна исходящая линия
   - id: "7"
     type: point
@@ -99,6 +102,11 @@ nodes:
     row: web
     name: Подписание договора
     out: [договор]
+    table:
+      columns: [Клиент]
+      rows:
+        - {cells: [подписал], verdict: кредит выдают}
+        - {cells: [отказался]}              # XPM-F01: строка точки без вердикта
   - id: "10"
     type: point
     lane: client
@@ -114,17 +122,33 @@ nodes:
   - id: "12"
     type: point
     lane: manager
-    name: Путь клиента                      # не находка C01: «путь»; XPM-S07: нет выхода
+    name: Путь клиента                      # не находка C01: «путь»
     map: no-such-map                        # XPM-S03: вложенной карты нет
     out: [маршрут]
+  - id: "13"
+    type: point
+    lane: manager
+    name: Сверка паспорта                   # XPM-S07: висячая точка
+    out: [паспорт сверен]
+  - id: "14"
+    type: point
+    lane: manager
+    name: Повторный звонок                  # XPM-S07: нет входа
+    out: [новая договорённость]
+  - id: "15"
+    type: point
+    lane: manager
+    name: Конец                             # XPM-F12: лишний узел завершения; XPM-C05: нет выхода
+  - {id: С5, type: event, role: notch, lane: crm, name: Процесс завершён}   # XPM-F12
   - {id: С1, type: event, role: start, lane: manager, name: "Пришла заявка?"}   # XPM-F02: вопрос; старт без линии
   - {id: С2, type: event, role: milestone, lane: client, name: Договор подписан}  # XPM-F02: веха без attach
   - {id: С3, type: event, role: milestone, lane: client, name: Кредит выдан, attach: ghost}  # XPM-S03
   - {id: С4, type: event, role: notch, lane: client, row: nope, name: Отзыв оставлен}  # XPM-S03: ряда нет
   - {id: С4, type: event, role: notch, lane: client, name: Отзыв повторён}  # XPM-S03: повтор id
-  # не находка F08: границы входа хватает одной — edge: start у точки 1; XPM-F08: нет edge: end
+  # не находка S07: у точки 15 нет исходящих линий — конец ветки, выход не нужен
 
 links:
+  - {from: С6, to: "1", type: flow}
   - {from: "1", to: "2", type: flow}
   - {from: "2", to: Т1, type: flow}
   - {from: Т1, to: "4", type: flow, label: Да}
@@ -138,8 +162,10 @@ links:
   - {from: "9", to: "10", type: flow, arrow: true}           # XPM-F05: стрелка вперёд в своём ряду
   - {from: "10", to: "5", type: flow}
   - {from: "5", to: "12", type: flow}
+  - {from: "12", to: "15", type: flow}
+  - {from: "14", to: "15", type: flow}
   - {from: "2", to: "5", type: interaction, channel: ghost}  # XPM-S06: один ряд; XPM-S03: канала нет
-  - {from: "7", to: "9", type: interaction, direction: both} # не находка S07: синхронное — и вход, и выход
+  - {from: "7", to: "9", type: interaction, direction: both} # не находка S07: синхронное — это вход
   - {from: ghost, to: "12", type: flow}                      # XPM-S03: узла нет
 
 zones:
