@@ -1,0 +1,593 @@
+# Пример карты процесса-опыта: вымышленная сеть клиник, процесс «Запись к врачу» как есть.
+# Форма — ../../schemas/map.schema.json; читаемый вид — map.md рядом, его собирает xpm.py build.
+xpm: 1
+map:
+  name: Запись к врачу
+  system: >-
+    Запись и приём пациентов сети из 12 клиник вместе с анализами у лаборатории-партнёра: сайт, колл-центр,
+    регистратура, кабинеты врачей и процедурные
+  purpose: >-
+    Увидеть, где сеть теряет пациентов между желанием попасть к врачу и заключением на руках, и выбрать
+    участки для переделки записи
+  position: Руководитель сети, который отвечает за доступность врачей
+  modality: as-is
+  perspective: hero-path
+  boundary:
+    start: У пациента появились симптомы, и он решил обратиться в клинику
+    end: У пациента на руках заключение врача и рекомендации
+  status: draft
+  authors:
+    - Аналитик проекта
+    - Старший администратор сети
+  context: >-
+    Сеть ведёт приёмы по полису ОМС и платно. Записывают через сайт и колл-центр, в клинике пациента встречает
+    регистратура, анализы берёт и делает лаборатория-партнёр. Ключевые проблемы со слов клиента: долгий дозвон,
+    неявки на записанный приём и результаты анализов, которые доходят до врача с задержкой.
+  refs:
+    business-problem: [neyavki-na-priyom]
+    offering: [priyom-vracha]
+    goal: [dostupnost-zapisi]
+    hypothesis: [obratnyy-zvonok]
+    segment: [pacient-oms]
+    project: [clinic]
+
+lanes:
+  - id: patient
+    name: Пациент
+    kind: actor
+    segment: pacient-oms
+    note: Взрослый пациент сети, записывается сам
+    rows:
+      - id: main
+      - id: site
+        name: САЙТ
+        channel: site
+      - id: phone
+        name: ТЕЛЕФОН
+        channel: phone
+  - id: lab
+    name: Лаборатория
+    kind: agent
+    form: human
+    external: true
+    stakeholder: laboratoriya-partner
+    note: Партнёр сети — процедурные в клиниках и своя лаборатория
+  - id: admin
+    name: Администратор
+    kind: agent
+    stakeholder: starshiy-administrator
+    note: Колл-центр и стойка регистратуры
+  - id: doctor
+    name: Врач
+    kind: agent
+    stakeholder: glavnyy-vrach
+
+stages:
+  - id: appeal
+    name: Обращение
+    from: С1
+  - id: booking
+    name: Запись
+    from: Т1
+  - id: waiting
+    name: До визита
+    from: "7"
+  - id: visit
+    name: Приём
+    from: С4
+  - id: tests
+    name: Анализы и итог
+    from: "11"
+
+channels:
+  - id: site
+    name: Сайт
+    note: Форма записи на сайте сети, расписание — из МИС
+  - id: phone
+    name: Телефон
+    ref: kol-tsentr
+    note: Единый номер колл-центра, с 8 до 20
+  - id: office
+    name: Регистратура
+    note: Стойка администратора в клинике
+  - id: sms
+    name: СМС
+  - id: courier
+    name: Курьер
+    note: Курьер лаборатории забирает пробы раз в день
+  - id: email
+    name: Почта
+    note: Письмо лаборатории с результатом
+
+nodes:
+  # --- Обращение
+  - id: С1
+    type: event
+    role: start
+    lane: patient
+    name: Появились симптомы
+
+  - id: "1"
+    type: point
+    lane: patient
+    name: Хочу к врачу!
+    edge: start
+    basis: decision
+    in:
+      - симптомы, которые не проходят
+    out:
+      - решение записаться
+    thoughts:
+      - «Само не пройдёт — надо показаться»
+    feelings:
+      - "тревога: вдруг что-то серьёзное"
+
+  # --- Запись
+  - id: Т1
+    type: trigger
+    lane: patient
+    name: Запишусь на сайте?
+    note: Решают привычка и время суток — колл-центр работает с 8 до 20
+
+  - id: "2"
+    type: point
+    lane: patient
+    row: site
+    name: Выбор врача и времени
+    note: Расписание открыто на две недели вперёд
+    basis: decision
+    channels: [site]
+    in:
+      - жалоба своими словами
+      - полис ОМС или готовность платить
+    out:
+      - выбранные врач и время
+    actions:
+      - поиск врача по специальности
+      - просмотр свободных окон
+      - ввод имени и телефона
+    artifacts:
+      - text: расписание врачей
+        dir: in
+        nature: info
+        channel: site
+      - text: карточка врача с опытом и отзывами
+        dir: in
+        nature: info
+        channel: site
+      - text: подсказка «к какому врачу с моей жалобой»
+        dir: in
+        nature: info
+        design: true
+        channel: site
+    barriers:
+      - text: «Не понимаю, к какому врачу идти с моей жалобой»
+        remedies:
+          - подсказка врача по жалобе
+          - запись к терапевту по умолчанию
+        basis: research
+      - text: «Удобного времени до работы и после неё нет»
+        remedies:
+          - лист ожидания с уведомлением
+          - запись в соседнюю клинику сети
+        basis: hypothesis
+    ideas:
+      - подбор врача по жалобе прямо в форме записи
+    insights:
+      - пациент ищет не врача, а время до работы или после неё
+    thoughts:
+      - «Лишь бы не отпрашиваться с работы»
+    feelings:
+      - раздражение, когда удобных окон нет
+    sections:
+      Цифры к проверке:
+        - доля записей с сайта — около трети, по оценке старшего администратора
+    refs:
+      job: [popast-k-vrachu-v-udobnoe-vremya]
+      segment-problem: [net-udobnogo-vremeni]
+      capability: [podbor-vracha-po-zhalobe]
+      situation: [vybor-vremeni-priyoma]
+
+  - id: "3"
+    type: point
+    lane: patient
+    row: phone
+    name: Дозвон в клинику
+    channels: [phone]
+    in:
+      - номер колл-центра с сайта или из прошлой СМС
+    out:
+      - разговор с администратором
+    barriers:
+      - text: «Жду на линии по десять минут»
+        remedies:
+          - обратный звонок
+          - очередь с оценкой ожидания
+        basis: research
+    ideas:
+      - обратный звонок вместо ожидания на линии
+    refs:
+      hypothesis: [obratnyy-zvonok]
+
+  - id: "4"
+    type: point
+    lane: admin
+    name: Подбор врача и слота
+    basis: contact
+    channels: [phone]
+    in:
+      - жалоба пациента с его слов
+    out:
+      - предложенные врач и время
+    actions:
+      - расспрос о жалобе
+      - поиск окна в МИС
+      - согласование времени с пациентом
+    artifacts:
+      - text: расписание в МИС
+        dir: in
+        nature: info
+    barriers:
+      - text: «Пока ищу окно, на линии копятся звонки»
+        remedies:
+          - второй администратор в часы пик
+        basis: assumption
+
+  - id: Т2
+    type: trigger
+    lane: admin
+    name: Слот ещё свободен?
+    note: Пока шёл разговор, окно могли занять с сайта
+
+  - id: "5"
+    type: point
+    lane: admin
+    name: Внесение записи в расписание
+    channels: [phone]
+    in:
+      - согласованные врач и время
+    out:
+      - запись в расписании врача
+    actions:
+      - заведение пациента в МИС
+      - отправка подтверждения
+    artifacts:
+      - text: СМС с подтверждением
+        dir: out
+        nature: info
+        channel: sms
+
+  - id: "6"
+    type: point
+    lane: patient
+    name: Подтверждение записи
+    channels: [site, sms]
+    in:
+      - запись в расписании
+    out:
+      - "дата, время и адрес приёма"
+    artifacts:
+      - text: СМС с датой, временем и адресом
+        dir: in
+        nature: info
+        channel: sms
+      - text: памятка, как подготовиться к приёму
+        dir: in
+        nature: info
+        design: true
+        channel: sms
+    barriers:
+      - text: «В СМС нет кнопки отмены — проще не прийти»
+        remedies:
+          - ссылка на отмену и перенос в СМС
+        basis: hypothesis
+
+  - id: С2
+    type: event
+    role: milestone
+    lane: patient
+    name: Запись создана
+    attach: "6"
+    refs:
+      event: [booking.AppointmentBooked]
+
+  # --- До визита
+  - id: "7"
+    type: point
+    lane: admin
+    name: Напоминание о визите
+    note: Звонят накануне, если хватает времени
+    optional: true
+    channels: [phone, sms]
+    in:
+      - список записей на завтра
+    out:
+      - пациент подтвердил визит или отменил его
+    actions:
+      - обзвон списка
+      - отметка ответа в МИС
+
+  - id: С3
+    type: event
+    role: control
+    lane: admin
+    name: Запись отменена
+    note: Пациент отменяет звонком в колл-центр
+
+  - id: "8"
+    type: point
+    lane: admin
+    name: Освобождение слота
+    edge: end
+    in:
+      - отмена от пациента
+    out:
+      - свободное окно в расписании
+    actions:
+      - отмена записи в МИС
+    barriers:
+      - text: «Об отмене узнаём в последний момент — окно пропадает»
+        basis: research
+
+  # --- Приём
+  - id: С4
+    type: event
+    role: milestone
+    lane: patient
+    name: Пациент пришёл
+    attach: "9"
+
+  - id: "9"
+    type: point
+    lane: patient
+    name: Регистрация на месте
+    joint: [admin]
+    basis: contact
+    channels: [office]
+    in:
+      - паспорт
+      - полис ОМС
+    out:
+      - карта пациента у врача
+    actions:
+      - проверка документов
+      - подписание согласий
+      - оплата приёма, если он платный
+    artifacts:
+      - text: паспорт
+        dir: in
+        nature: physical
+      - text: полис ОМС
+        dir: in
+        nature: physical
+      - text: договор на платные услуги
+        dir: out
+        nature: physical
+        channel: office
+    barriers:
+      - text: «У стойки очередь, опаздываю к своему времени»
+        remedies:
+          - предрегистрация на сайте накануне
+          - отдельное окно для записанных
+        basis: research
+
+  - id: "10"
+    type: point
+    lane: doctor
+    name: Осмотр и назначения
+    joint: [patient]
+    basis: decision
+    in:
+      - карта пациента
+      - жалоба
+    out:
+      - диагноз или гипотеза врача
+      - назначения
+    actions:
+      - расспрос и осмотр
+      - заполнение протокола в МИС
+      - выписка направлений
+    artifacts:
+      - text: медицинская карта
+        dir: in
+        nature: info
+      - text: протокол приёма
+        dir: out
+        nature: info
+      - text: направление на анализы
+        dir: out
+        nature: info
+    barriers:
+      - text: «Половину приёма заполняю протокол, а не смотрю пациента»
+        remedies:
+          - шаблоны протоколов по частым жалобам
+          - голосовой ввод протокола
+        basis: research
+    ideas:
+      - шаблоны протоколов по частым жалобам
+    refs:
+      situation: [priyom-u-vracha]
+
+  - id: Т3
+    type: trigger
+    lane: doctor
+    name: Нужны анализы?
+    table:
+      columns: [Анализы, Оплата]
+      rows:
+        - cells: [не нужны, —]
+          to: "17"
+        - cells: [нужны, по полису ОМС]
+          to: "12"
+        - cells: [нужны, платно]
+          to: "11"
+
+  # --- Анализы и итог
+  - id: "11"
+    type: point
+    lane: patient
+    name: Оплата анализов
+    note: ₽ — только анализы вне полиса
+    channels: [office]
+    in:
+      - направление с перечнем анализов
+    out:
+      - чек и договор
+    artifacts:
+      - text: чек
+        dir: out
+        nature: physical
+        channel: office
+
+  - id: "12"
+    type: point
+    lane: lab
+    name: Забор биоматериала
+    joint: [patient]
+    basis: contact
+    in:
+      - направление
+      - пациент натощак
+    out:
+      - пробирки с пробами
+    artifacts:
+      - text: пробирки с маркировкой
+        dir: out
+        nature: physical
+    barriers:
+      - text: «Пришёл не натощак — забор переносим»
+        remedies:
+          - памятка о подготовке в СМС накануне
+        basis: research
+
+  - id: "13"
+    type: point
+    lane: lab
+    name: Анализ проб
+    control: out
+    control_reason: Лаборатория — внешний партнёр, её процесс сеть не меняет
+    basis: change
+    in:
+      - пробирки с направлением
+    out:
+      - результат в системе лаборатории
+
+  - id: С5
+    type: event
+    role: signal
+    lane: lab
+    name: Результат загружен
+    source: ЛИС лаборатории
+    code: READY
+
+  - id: "14"
+    type: point
+    lane: admin
+    name: Сверка результатов
+    note: Кто и как сверяет — неясно
+    wip: true
+    in:
+      - уведомление лаборатории
+
+  - id: "15"
+    type: point
+    lane: doctor
+    name: Разбор результатов
+    basis: decision
+    in:
+      - результат анализов в карте пациента
+    out:
+      - заключение и рекомендации
+
+  - id: "16"
+    type: point
+    lane: patient
+    name: Получение результата
+    channels: [email]
+    in:
+      - письмо лаборатории
+    out:
+      - результат на руках
+    thoughts:
+      - «Цифры есть, а что они значат — непонятно»
+
+  - id: "17"
+    type: point
+    lane: patient
+    name: Рекомендации на руках
+    edge: end
+    in:
+      - заключение врача
+    out:
+      - "план лечения и следующий визит, если нужен"
+    feelings:
+      - облегчение, когда понятно, что делать
+
+  - id: С6
+    type: event
+    role: notch
+    lane: patient
+    name: Отзыв оставлен
+    note: Отзывы пока не проектируем
+    at: 18
+
+links:
+  - {from: С1, to: "1", type: flow}
+  - {from: "1", to: Т1, type: flow}
+  - {from: Т1, to: "2", type: flow, label: Да}
+  - {from: Т1, to: "3", type: flow, label: Нет}
+  - {from: "2", to: "6", type: flow}
+  - {from: "3", to: "6", type: flow, style: dashed, label: не всегда дозванивается}
+  - {from: "3", to: "4", type: interaction, direction: both, channel: phone}
+  - {from: "4", to: Т2, type: flow}
+  - {from: Т2, to: "5", type: flow, label: Да}
+  - {from: Т2, to: "4", type: flow, back: true, label: Нет}
+  - {from: "5", to: "6", type: interaction, channel: sms, label: подтверждение}
+  - {from: "5", to: "7", type: flow, style: dashed, label: до дня визита}
+  - {from: "6", to: "9", type: flow, style: dashed, label: от дня до двух недель}
+  - {from: "7", to: "9", type: flow}
+  - {from: С3, to: "8", type: flow}
+  - {from: "9", to: "10", type: flow}
+  - {from: "10", to: Т3, type: flow}
+  - {from: "11", to: "12", type: flow}
+  - {from: "12", to: "13", type: flow, style: dashed, channel: courier, label: курьер раз в день}
+  - {from: "12", to: "16", type: flow, style: dashed, label: ожидание результата}
+  - {from: "13", to: С5, type: flow}
+  - {from: С5, to: "14", type: flow}
+  - from: С5
+    to: "16"
+    type: interaction
+    channel: email
+    delay:
+      time: до суток
+      reason: лаборатория рассылает письма с результатами раз в сутки, вечером
+  - {from: "14", to: "15", type: flow, style: dashed, label: когда результат внесут в карту}
+  - {from: "15", to: "17", type: flow, arrow: true, label: заключение пациенту}
+  - {from: "16", to: "17", type: flow}
+
+zones:
+  - id: z1
+    kind: grey
+    from: "14"
+    to: "15"
+    lanes: [admin, doctor]
+    note: Как результат попадает в карту пациента — вносит ли его администратор или врач сам смотрит систему лаборатории
+  - id: z2
+    kind: white
+    from: "15"
+    to: "17"
+    lanes: [doctor, patient]
+    note: Что происходит, если результат тревожный, — кто и как быстро связывается с пациентом
+
+corridors:
+  - id: k1
+    from: С2
+    to: С4
+    event: С3
+    note: Отменить запись пациент может в любой момент до визита
+
+legend:
+  - sign: ₽
+    meaning: платная услуга вне полиса ОМС
+  - sign: ОМС
+    meaning: полис обязательного медицинского страхования

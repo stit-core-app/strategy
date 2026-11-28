@@ -1,0 +1,147 @@
+# Фикстура самопроверки xpm.py: чистая карта — после build ни одной находки. Имена, трудные для эвристики глагола:
+# «Печать накладной» — существительное, «Хочу вернуть» — мысль покупателя на дорожке актора.
+xpm: 1
+map:
+  name: Возврат товара
+  system: Возврат товаров интернет-магазина — сайт, поддержка, склад, служба доставки и платёжный шлюз
+  purpose: Найти, где покупатель бросает возврат
+  position: Руководитель клиентского сервиса
+  modality: as-is
+  pair: clean-to-be
+  perspective: hero-path
+  boundary:
+    start: Покупатель решил вернуть товар
+    end: Деньги вернулись покупателю
+  status: draft
+  authors: [Аналитик]
+  context: Магазин одежды; возвращают каждый пятый заказ, возврат идёт неделю.
+  refs:
+    business-problem: [dolgiy-vozvrat]
+    offering: [dostavka-odezhdy]
+
+lanes:
+  - id: buyer
+    name: Покупатель
+    kind: actor
+    rows:
+      - id: main
+      - id: web
+        name: САЙТ
+        channel: web
+  - id: courier
+    name: Служба доставки
+    kind: agent
+    external: true
+  - id: pay
+    name: Платёжный шлюз
+    kind: agent
+    form: machine
+    external: true
+  - id: support
+    name: Оператор поддержки
+    kind: agent
+  - id: stock
+    name: Кладовщик
+    kind: agent
+
+stages:
+  - {id: s1, name: Заявка, from: С1}
+  - {id: s2, name: Возврат денег, from: "5"}
+
+channels:
+  - {id: web, name: Сайт, ref: sayt-magazina}
+  - {id: chat, name: Чат}
+
+nodes:
+  - {id: С1, type: event, role: start, lane: buyer, name: Товар не подошёл}
+  - id: "1"
+    type: point
+    lane: buyer
+    name: Хочу вернуть
+    edge: start
+    out: [решение вернуть]
+  - {id: Т1, type: trigger, lane: buyer, name: "Через сайт?"}
+  - id: "2"
+    type: point
+    lane: buyer
+    row: web
+    name: Оформление заявки
+    channels: [web]
+    map: clean-detail
+    in: [номер заказа]
+    out: [заявка на возврат]
+    barriers:
+      - text: «Не нахожу, где оформить возврат»
+        remedies: [ссылка на возврат в письме о доставке]
+        basis: research
+  - id: "7"
+    type: point
+    lane: buyer
+    name: Обращение в поддержку
+    channels: [chat]
+    out: [вопрос в чате]
+  - id: "3"
+    type: point
+    lane: support
+    name: Проверка заявки
+    channels: [chat]
+    in: [заявка или вопрос]
+    out: [одобренная заявка]
+    artifacts:
+      - {text: акт возврата, dir: out, nature: info}
+  - id: Т2
+    type: trigger
+    lane: support
+    name: Заявка верна?
+    table:
+      columns: [Документы, Товар]
+      rows:
+        - {cells: [в порядке, цел], to: "4"}
+        - {cells: [нет чека, —], to: "3"}
+  - {id: С2, type: event, role: milestone, lane: buyer, name: Заявка одобрена, attach: "3"}
+  - id: "4"
+    type: point
+    lane: courier
+    name: Печать накладной
+    control: out
+    control_reason: Служба доставки внешняя — её процесс не меняем
+    out: [накладная]
+  - id: "5"
+    type: point
+    lane: stock
+    name: Приёмка товара
+    optional: true
+    out: [товар на складе]
+  - id: "6"
+    type: point
+    lane: pay
+    name: Возврат денег
+    out: [перевод на карту]
+  - id: "8"
+    type: point
+    lane: buyer
+    name: Получение денег
+    edge: end
+    out: [деньги на карте]
+
+links:
+  - {from: С1, to: "1", type: flow}
+  - {from: "1", to: Т1, type: flow}
+  - {from: Т1, to: "2", type: flow, label: Да}
+  - {from: Т1, to: "7", type: flow, label: Нет, style: dashed}
+  - {from: "2", to: "3", type: flow}
+  - {from: "7", to: "3", type: flow}
+  - {from: "7", to: "3", type: interaction, direction: both, channel: chat}
+  - {from: "3", to: Т2, type: flow}
+  - {from: Т2, to: "4", type: flow, label: Да}
+  - {from: Т2, to: "3", type: flow, back: true, label: Нет}
+  - {from: "4", to: "5", type: flow, style: dashed, label: курьер везёт до трёх дней}
+  - from: "5"
+    to: "3"
+    type: interaction
+    delay: {time: до суток, reason: склад отмечает приёмку вечером}
+  - {from: "5", to: "6", type: flow}
+  - {from: "6", to: "8", type: flow, arrow: true}
+
+legend:
+  - {sign: ↩, meaning: возврат товара на склад}

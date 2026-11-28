@@ -1,0 +1,19 @@
+# Фикстура самопроверки xpm.py: файл не проходит схему — находки схемы словами и устойчивость правил к битым данным.
+xpm: 2                          # должно быть 1
+map:
+  name: ""                      # пустая строка
+  modality: as-was              # не из списка
+  status: draft
+  pair: no-such-pair            # XPM-S09: парной карты нет
+  colour: red                   # лишнее поле
+lanes:
+  - {id: a, name: Агент, kind: agent}   # XPM-S02: актора нет
+nodes:
+  - id: 5                       # число без кавычек
+    type: point
+    lane: a
+    name: Точка
+    role: start                 # у точки не бывает role
+  - {id: "6", type: box, lane: a, name: Узел}   # тип не из списка
+links:
+  - {from: "5", to: "6"}        # нет type

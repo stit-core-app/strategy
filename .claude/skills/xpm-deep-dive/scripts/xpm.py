@@ -1,0 +1,2505 @@
+#!/usr/bin/env python3
+"""xpm.py — утилита скилла xpm-deep-dive: машинная проверка карты процесса-опыта (XPM), сборка её читаемого вида
+map.md, заведение новой карты, PDF подготовки к сессии картирования и самопроверка.
+
+Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build.
+Подготовка к сессии — .claude/skills/entrypoint/state/xpm/<map>/prep.yaml по схеме schemas/prep.schema.json.
+
+Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
+  ~/.cache/xpm-deep-dive/venv/bin/python -I .claude/skills/xpm-deep-dive/scripts/xpm.py <команда> …
+
+  check [MAP…] [--json] [--repo PATH]     схема и машинные правила; без MAP — все docs/xpm/*/map.yaml
+  build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
+  new NAME [--modality as-is|to-be|hybrid] [--actor ИМЯ] [--repo PATH]
+                                          завести docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
+  prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
+                                          PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
+                                          участникам — рассылка заранее: когда, зачем, кто, план, что принести
+  selftest                                check и build на фикстурах scripts/fixtures/ и на примере examples/clinic/
+
+MAP — slug папки docs/xpm/<slug>/, путь к папке карты или к map.yaml; у prep-pdf — slug папки
+state/xpm/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень репозитория — --repo, иначе репозиторий,
+в котором лежит скилл. Соседние карты (pair, map узла) — папки рядом с папкой карты: у карт проекта это
+docs/xpm/<slug>/.
+
+Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, map.yaml или prep.yaml не
+проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
+нет Chromium).
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SKILL = HERE.parent
+REPO = SKILL.parents[2]
+SCHEMAS = SKILL / "schemas"
+PREP_ASSETS = HERE / "prep"
+FIXTURES = HERE / "fixtures"
+EXAMPLES = SKILL / "examples"
+DOCS_XPM = Path("docs") / "xpm"
+STATE_XPM = Path(".claude") / "skills" / "entrypoint" / "state" / "xpm"
+SKILL_OUT = Path(".claude") / "skills" / "xpm-deep-dive" / "out"
+XPM_HOME = Path(os.environ.get("XPM_HOME") or (Path.home() / ".cache" / "xpm-deep-dive"))
+VENV_PY = XPM_HOME / "venv" / "bin" / "python"
+EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
+
+
+def _reexec():
+    """Без PyYAML и jsonschema — перезапуск Python окружения скилла (с -I), если оно есть."""
+    try:
+        import jsonschema  # noqa: F401
+        import yaml  # noqa: F401
+        return
+    except ImportError:
+        pass
+    if os.environ.get("XPM_NOVENV") != "1" and VENV_PY.exists():
+        os.environ["XPM_NOVENV"] = "1"
+        os.execv(str(VENV_PY), [str(VENV_PY), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
+    sys.stderr.write("xpm.py: нет PyYAML и jsonschema — поставьте окружение: "
+                     ".claude/skills/xpm-deep-dive/scripts/install.sh\n")
+    sys.exit(EXIT_USAGE)
+
+
+_reexec()
+import yaml  # noqa: E402
+from jsonschema import Draft202012Validator  # noqa: E402
+
+
+class UsageError(Exception):
+    """Ошибка вызова или окружения — код выхода 2."""
+
+
+# ------------------------------------------------------------------ правила и слова
+
+RULES = {   # код: (тяжесть, что проверяет)
+    "XPM-SCHEMA": ("error", "файл читается как YAML и проходит схему"),
+    "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors"),
+    "XPM-S02": ("warning", "есть актор; дорожка-агент не выше актора и внешней дорожки"),
+    "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id не повторяются"),
+    "XPM-S04": ("warning", "дорожка-машина помечена внешней"),
+    "XPM-S06": ("error", "взаимодействие не связывает узлы одного ряда одной дорожки"),
+    "XPM-S07": ("warning", "у точки есть вход и выход — по любой линии, старт-событию или границе edge"),
+    "XPM-S08": ("warning", "у точки есть линии тока, а не только взаимодействия"),
+    "XPM-S09": ("warning", "парная карта есть и она другой модальности"),
+    "XPM-C01": ("warning", "имя точки не начинается с глагола"),
+    "XPM-C02": ("warning", "в имени точки нет канала карты"),
+    "XPM-C05": ("warning", "у точки есть выход: out или артефакт dir: out"),
+    "XPM-C06": ("warning", "у барьера есть средства"),
+    "XPM-C07": ("info", "у точки вне контроля есть причина"),
+    "XPM-C08": ("warning", "мыслительная позиция не совпадает с актором"),
+    "XPM-F01": ("warning", "триггер: вопрос в имени, от двух веток, ветки подписаны или есть таблица решений"),
+    "XPM-F02": ("warning", "событие без вопроса; у старта есть исходящая линия, у вехи — attach"),
+    "XPM-F03": ("info", "развилка у точки без триггера"),
+    "XPM-F04": ("warning", "у задержки есть время и причина"),
+    "XPM-F05": ("info", "стрелка на линии тока вперёд в своём ряду"),
+    "XPM-F06": ("info", "открытые серые зоны и белые пятна; у карты stable — warning"),
+    "XPM-F08": ("info", "есть границы процесса: edge: start и edge: end"),
+    "XPM-F09": ("warning", "map.md собран из текущего map.yaml"),
+}
+SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
+SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
+
+MODALITY = {"as-is": "как есть", "to-be": "как будет", "hybrid": "гибрид"}
+PERSPECTIVE = {"hero-path": "путь героя", "value-conveyor": "конвейер ценности", "time-cycle": "временной цикл"}
+STATUS = {"draft": "в работе", "stable": "закрыта"}
+KIND = {"actor": "актор", "agent": "агент"}
+FORM = {"human": "человек", "machine": "машина"}
+TYPE_WORD = {"point": "точка", "trigger": "триггер", "event": "событие"}
+TYPE_CASES = {"point": ("точка", "точки", "точке"), "trigger": ("триггер", "триггера", "триггеру"),
+              "event": ("событие", "события", "событию"), None: ("узел", "узла", "узлу")}
+EMPTY_CELLS = {"—", "–", "-"}
+ROLE = {"start": "старт цепочки", "milestone": "веха", "control": "управляющее", "notch": "зарубка",
+        "signal": "внешний сигнал"}
+NODE_BASIS = {"decision": "решение", "change": "изменение", "contact": "контакт"}
+BARRIER_BASIS = {"research": "исследование", "hypothesis": "гипотеза", "assumption": "допущение"}
+NATURE = {"info": "информационный", "physical": "физический"}
+ZONE_KIND = {"grey": "серая зона", "white": "белое пятно"}
+MAP_REFS = {"business-problem": "проблемы бизнеса", "offering": "оферы", "goal": "цели", "hypothesis": "гипотезы",
+            "segment": "сегменты", "project": "проекты"}
+NODE_REFS = {"job": "работы", "segment-problem": "проблемы сегмента", "hypothesis": "гипотезы",
+             "capability": "возможности", "situation": "ситуации", "event": "доменные события"}
+FORMAT = {"online": "онлайн", "offline": "очно"}
+SESSION_ROLE = {"beneficiary": "выгодополучатель", "expert": "знающий", "decider": "решающий",
+                "designer": "проектировщик"}
+FILLS = {"lanes": "дорожки", "points": "точки", "links": "линии", "in": "входы", "out": "выходы",
+         "channels": "каналы", "actions": "действия", "artifacts": "артефакты", "barriers": "барьеры",
+         "events": "события", "triggers": "триггеры", "stages": "этапы", "zones": "зоны"}
+HYP_KIND = {"point": "точка", "barrier": "барьер", "lane": "дорожка", "channel": "канал", "link": "линия",
+            "event": "событие"}
+FORBIDDEN = {"point": ("table", "role", "source", "code", "attach"),
+             "trigger": ("role", "attach", "optional", "control"),
+             "event": ("table", "optional", "control", "joint")}
+
+# C01: осторожная эвристика глагола в имени точки — лучше пропустить, чем шуметь
+VERB_TAIL = re.compile(r"(?:[аяеиуы]ть|ться|тись|чь|чься)$")
+NOT_VERB = {"мать", "печать", "кровать", "благодать", "знать", "стать", "рать", "гать", "тать", "зять", "память",
+            "нить", "сеть", "плеть", "треть", "клеть", "прыть", "путь", "суть", "ртуть", "жуть", "муть", "чуть",
+            "опять", "вспять", "пять", "девять", "десять", "ночь", "полночь", "дочь", "речь", "печь", "течь",
+            "мелочь", "сволочь", "желчь", "горечь"}
+FINITE_VERBS = {
+    "звонит", "звонят", "перезванивает", "перезванивают", "записывает", "записывают", "записывается",
+    "записываются", "приходит", "приходят", "оплачивает", "оплачивают", "получает", "получают", "проверяет",
+    "проверяют", "отправляет", "отправляют", "заполняет", "заполняют", "выбирает", "выбирают", "ждет", "ждут",
+    "подтверждает", "подтверждают", "оформляет", "оформляют", "принимает", "принимают", "сдает", "сдают",
+    "создает", "создают", "передает", "передают", "выдает", "выдают", "согласует", "согласуют", "вносит", "вносят",
+    "пишет", "пишут", "отвечает", "отвечают", "уточняет", "уточняют", "назначает", "назначают", "отменяет",
+    "отменяют", "переносит", "переносят", "ищет", "ищут", "сообщает", "сообщают", "уведомляет", "уведомляют",
+    "смотрит", "смотрят", "открывает", "открывают", "нажимает", "нажимают", "загружает", "загружают", "готовит",
+    "готовят"}
+THOUGHT_START = {"хочу", "я", "мне", "где", "когда"}
+# C02: окончания слова после основы имени канала — имя канала в падежах и прилагательных
+CASE_ENDINGS = ("", "а", "я", "ы", "и", "е", "у", "ю", "ь", "ой", "ою", "ей", "ею", "ам", "ям", "ами", "ями", "ах",
+                "ях", "ом", "ем", "ов", "ев", "ия", "ии", "ию", "ией", "ий", "ью", "ого", "его", "ому", "ему", "ым",
+                "им", "ых", "их", "ая", "яя", "ую", "юю", "ое", "ее", "ые", "ие", "ный", "ная", "ное", "ные", "ного",
+                "ному", "ным", "ных", "ной")
+LETTER = "0-9a-zа-я"
+
+TRANSLIT = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z", "и": "i",
+            "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t",
+            "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ъ": "", "ы": "y", "ь": "",
+            "э": "e", "ю": "yu", "я": "ya"}
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MD_HASH = re.compile(r"sha256:([0-9a-f]{64})")
+
+
+# ------------------------------------------------------------------ данные
+
+def as_list(x):
+    return x if isinstance(x, list) else []
+
+
+def as_dict(x):
+    return x if isinstance(x, dict) else {}
+
+
+def txt(x) -> str:
+    return " ".join(x.split()) if isinstance(x, str) else ""
+
+
+def sid(x):
+    """id как строка: число из YAML без кавычек приводится к строке (схема его всё равно отметит)."""
+    if x is None or isinstance(x, bool):
+        return None
+    if isinstance(x, (str, int, float)):
+        return str(x)
+    return None
+
+
+def texts(x) -> list[str]:
+    return [txt(t) for t in as_list(x) if txt(t)]
+
+
+def empty(x) -> bool:
+    if isinstance(x, list):
+        return not texts(x)
+    return not txt(x)
+
+
+def plural(n, one, few, many):
+    k = abs(n) % 100
+    if 10 < k < 20:
+        return many
+    k %= 10
+    return one if k == 1 else few if 2 <= k <= 4 else many
+
+
+def short(s, n=70):
+    s = txt(s).strip("«»\"' ")
+    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+def norm(s) -> str:
+    return re.sub(r"\s+", " ", txt(s).lower().replace("ё", "е")).strip(" .,;:!?«»\"'")
+
+
+def load_yaml(path: Path):
+    """→ (данные, None) или (None, что не так словами)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None, "не в UTF-8 — пересохраните файл в UTF-8"
+    except OSError as e:
+        return None, f"не читается: {e.strerror or e}"
+    try:
+        return yaml.safe_load(text), None
+    except yaml.YAMLError as e:
+        mark = getattr(e, "problem_mark", None)
+        where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
+        problem = getattr(e, "problem", None) or str(e).splitlines()[0]
+        return None, f"не читается как YAML{where}: {problem}"
+
+
+def _canon(x):
+    if isinstance(x, dict):
+        return {str(k): _canon(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_canon(v) for v in x]
+    return x
+
+
+def source_hash(data) -> str:
+    """Хэш содержимого map.yaml: разобранный YAML без комментариев и форматирования."""
+    blob = json.dumps(_canon(data), ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def show(p: Path, repo: Path | None = None) -> str:
+    """Путь для сообщений: от корня репозитория, иначе от текущей папки, иначе как есть."""
+    p = Path(p).resolve()
+    for base in ([repo] if repo else []) + [Path.cwd()]:
+        try:
+            return str(p.relative_to(Path(base).resolve()))
+        except ValueError:
+            continue
+    return str(p)
+
+
+# ------------------------------------------------------------------ схемы
+
+_VALIDATORS = {}
+
+
+def validator(kind: str):
+    if kind not in _VALIDATORS:
+        path = SCHEMAS / f"{kind}.schema.json"
+        try:
+            schema = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise UsageError(f"схема {show(path)} не читается: {e}") from e
+        Draft202012Validator.check_schema(schema)
+        _VALIDATORS[kind] = Draft202012Validator(schema)
+    return _VALIDATORS[kind]
+
+
+def fmt_path(path) -> str:
+    out = ""
+    for p in path:
+        out += f"[{p}]" if isinstance(p, int) else (f".{p}" if out else str(p))
+    return out or "(корень)"
+
+
+def _type_word(x) -> str:
+    if isinstance(x, bool):
+        return "да/нет"
+    if isinstance(x, (int, float)):
+        return "число"
+    if isinstance(x, str):
+        return "строка"
+    if isinstance(x, list):
+        return "список"
+    if isinstance(x, dict):
+        return "словарь"
+    return "пусто" if x is None else type(x).__name__
+
+
+TYPE_WANT = {"string": "строка", "integer": "целое число", "number": "число", "boolean": "да/нет (true/false)",
+             "array": "список", "object": "словарь"}
+
+
+def schema_message(e) -> str:
+    v, inst = e.validator, e.instance
+    if v == "required":
+        m = re.search(r"'(.+?)' is a required property", e.message)
+        return f"нет обязательного поля «{m.group(1) if m else '?'}» — допишите его"
+    if v == "additionalProperties":
+        tail = e.message.split("(", 1)[1] if "(" in e.message else ""
+        extra = ", ".join(f"«{x}»" for x in re.findall(r"'([^']+)'", tail))
+        return f"лишнее поле {extra} — в схеме такого нет: уберите его или назовите по схеме"
+    if v == "enum":
+        allowed = ", ".join(str(x) for x in e.validator_value)
+        return f"значение {json.dumps(inst, ensure_ascii=False)} не из списка — возьмите одно из: {allowed}"
+    if v == "const":
+        return f"здесь должно быть {json.dumps(e.validator_value, ensure_ascii=False)}, а стоит " \
+               f"{json.dumps(inst, ensure_ascii=False, default=str)}"
+    if v == "type":
+        want = e.validator_value
+        if want == "string" and isinstance(inst, (int, float)) and not isinstance(inst, bool):
+            return f"значение {inst} — число, а нужна строка: возьмите в кавычки — \"{inst}\""
+        return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{_type_word(inst)}»"
+    if v == "minLength":
+        return "пустая строка — напишите текст или уберите поле"
+    if v == "minItems":
+        return f"список пуст — нужен хотя бы {e.validator_value} элемент"
+    if v == "pattern":
+        if "a-z0-9" in str(e.validator_value) and "А-Я" not in str(e.validator_value):
+            return f"«{inst}» — не slug: латиница, цифры и дефисы (kebab-case)"
+        return f"«{inst}» — не id: буквы, цифры, точка, дефис и подчёркивание, начало — буква или цифра"
+    if v == "uniqueItems":
+        return "в списке повторы — оставьте по одному"
+    if v == "minimum":
+        return f"значение {inst} меньше {e.validator_value}"
+    if v == "not" and isinstance(inst, dict) and inst.get("type") in FORBIDDEN:
+        bad = [k for k in FORBIDDEN[inst["type"]] if k in inst]
+        return (f"у узла типа «{TYPE_WORD[inst['type']]}» ({inst['type']}) не бывает полей "
+                f"{', '.join(bad)} — уберите их или смените type")
+    return e.message
+
+
+def schema_errors(kind: str, data):
+    """→ [(путь, сообщение)] по схеме kind (map · prep)."""
+    errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
+    return [(list(e.absolute_path), schema_message(e)) for e in errs]
+
+
+# ------------------------------------------------------------------ модель карты
+
+@dataclass
+class Link:
+    src: str | None
+    dst: str | None
+    type: str
+    style: str = "solid"
+    back: bool = False
+    direction: str = "forward"
+    label: str = ""
+    channel: str | None = None
+    delay: dict | None = None
+    arrow: bool = False
+    idx: int | None = None        # место в links; у ветки таблицы решений — None
+    implicit: bool = False        # ветка строки таблицы решений триггера
+
+    @property
+    def flow(self) -> bool:
+        return self.type == "flow"
+
+    @property
+    def ref(self) -> str:
+        return f"{self.src}→{self.dst}"
+
+
+class Model:
+    """Карта, приведённая к безопасной форме: правила и сборка не падают на битых данных."""
+
+    def __init__(self, data):
+        d = as_dict(data)
+        self.data = d
+        self.passport = as_dict(d.get("map"))
+
+        def coll(key):
+            return [x for x in as_list(d.get(key)) if isinstance(x, dict)]
+
+        self.lanes, self.stages, self.channels = coll("lanes"), coll("stages"), coll("channels")
+        self.nodes, self.zones, self.corridors, self.legend = coll("nodes"), coll("zones"), coll("corridors"), \
+            coll("legend")
+        self.lane, self.channel, self.node, self.pos = {}, {}, {}, {}
+        for x in self.lanes:
+            self.lane.setdefault(sid(x.get("id")), x)
+        for x in self.channels:
+            self.channel.setdefault(sid(x.get("id")), x)
+        for k, x in enumerate(self.nodes):
+            i = sid(x.get("id"))
+            if i is not None and i not in self.node:
+                self.node[i], self.pos[i] = x, k
+        self.links: list[Link] = []
+        for k, x in enumerate(as_list(d.get("links"))):
+            if not isinstance(x, dict):
+                continue
+            self.links.append(Link(
+                src=sid(x.get("from")), dst=sid(x.get("to")), type=x.get("type") if isinstance(x.get("type"), str)
+                else "", style="dashed" if x.get("style") == "dashed" else "solid", back=x.get("back") is True,
+                direction="both" if x.get("direction") == "both" else "forward", label=txt(x.get("label")),
+                channel=sid(x.get("channel")), delay=x.get("delay") if isinstance(x.get("delay"), dict) else None,
+                arrow=x.get("arrow") is True, idx=k))
+        have = {(x.src, x.dst) for x in self.links if x.flow}
+        for n in self.nodes:            # строки таблицы решений — ветки триггера, если линии к цели ещё нет
+            if n.get("type") != "trigger":
+                continue
+            nid = sid(n.get("id"))
+            for r in as_list(as_dict(n.get("table")).get("rows")):
+                to = sid(as_dict(r).get("to"))
+                if nid is None or to is None or (nid, to) in have:
+                    continue
+                have.add((nid, to))
+                cells = [c for c in texts(as_dict(r).get("cells")) if c not in EMPTY_CELLS]
+                self.links.append(Link(src=nid, dst=to, type="flow", label=" · ".join(cells), implicit=True))
+        self.out, self.inc = {}, {}
+        for x in self.links:
+            self.out.setdefault(x.src, []).append(x)
+            self.inc.setdefault(x.dst, []).append(x)
+
+    def rows_of(self, lane_id) -> list[str]:
+        return [sid(r.get("id")) for r in as_list(as_dict(self.lane.get(lane_id)).get("rows"))
+                if isinstance(r, dict) and sid(r.get("id")) is not None]
+
+    def row(self, lane_id, row_id) -> dict:
+        for r in as_list(as_dict(self.lane.get(lane_id)).get("rows")):
+            if isinstance(r, dict) and sid(r.get("id")) == row_id:
+                return r
+        return {}
+
+    def row_key(self, n: dict):
+        """Ряд узла: (дорожка, ряд); узел без row в дорожке с рядами — в первом ряду."""
+        lane = sid(n.get("lane"))
+        rows = self.rows_of(lane)
+        return lane, sid(n.get("row")) or (rows[0] if rows else None)
+
+    def who(self, n, case: str = "nom") -> str:
+        """Узел словами: «точка 8 «Освобождение слота»»; case — nom, gen (от точки…), dat (к точке…)."""
+        if not isinstance(n, dict):
+            n = self.node.get(n, {"id": n})
+        nid, name = sid(n.get("id")) or "?", txt(n.get("name"))
+        word = TYPE_CASES.get(n.get("type"), TYPE_CASES[None])[("nom", "gen", "dat").index(case)]
+        return f"{word} {nid} «{name}»" if name else f"{word} {nid}"
+
+    def name(self, nid) -> str:
+        return txt(as_dict(self.node.get(nid)).get("name"))
+
+    def lane_name(self, lane) -> str:
+        if not isinstance(lane, dict):
+            lane = self.lane.get(lane, {"id": lane})
+        return txt(lane.get("name")) or sid(lane.get("id")) or "?"
+
+    def channel_name(self, cid) -> str:
+        return txt(as_dict(self.channel.get(cid)).get("name")) or str(cid)
+
+    def is_start_event(self, nid) -> bool:
+        n = as_dict(self.node.get(nid))
+        return n.get("type") == "event" and n.get("role") == "start"
+
+    def points(self):
+        return [n for n in self.nodes if n.get("type") == "point"]
+
+
+# ------------------------------------------------------------------ check
+
+@dataclass
+class Finding:
+    map: str
+    code: str
+    severity: str
+    message: str
+    node: str | None = None
+    link: str | None = None
+
+
+class Checker:
+    def __init__(self, path: Path, repo: Path):
+        self.path, self.repo = path, repo
+        self.slug = path.parent.name
+        self.items: list[Finding] = []
+        self._seen = set()
+        self.data, self.yaml_error = load_yaml(path)
+        self.m = Model(self.data)
+        under = (repo / DOCS_XPM / self.slug / "map.yaml").resolve() == path.resolve()
+        self.arg = self.slug if under else show(path, repo)       # как назвать карту в подсказках
+
+    # --- служебное
+
+    def add(self, code, message, node=None, link=None, severity=None):
+        key = (code, message, node, link)
+        if key in self._seen:
+            return
+        self._seen.add(key)
+        self.items.append(Finding(self.slug, code, severity or RULES[code][0], message, node, link))
+
+    def sibling(self, slug) -> Path:
+        return self.path.parent.parent / slug
+
+    def sorted_items(self):
+        def key(f):
+            return SEV_ORDER[f.severity], self.m.pos.get(f.node, -1), f.code
+        return sorted(self.items, key=key)
+
+    def run(self) -> list[Finding]:
+        if self.yaml_error:
+            self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error} — поправьте синтаксис")
+            return self.sorted_items()
+        if not isinstance(self.data, dict):
+            self.add("XPM-SCHEMA", "map.yaml пуст или не словарь — нужна карта по схеме map.schema.json "
+                                   "(заготовка — xpm.py new)")
+            return self.sorted_items()
+        self.schema()
+        for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.c01, self.c02,
+                     self.c05, self.c06, self.c07, self.c08, self.f01, self.f02, self.f03, self.f04, self.f05,
+                     self.f06, self.f08, self.f09):
+            rule()
+        return self.sorted_items()
+
+    def schema(self):
+        nodes = as_list(self.data.get("nodes"))
+        links = as_list(self.data.get("links"))
+        for path, msg in schema_errors("map", self.data):
+            node = link = None
+            if len(path) >= 2 and path[0] == "nodes" and isinstance(path[1], int) and path[1] < len(nodes):
+                node = sid(as_dict(nodes[path[1]]).get("id"))
+            if len(path) >= 2 and path[0] == "links" and isinstance(path[1], int) and path[1] < len(links):
+                x = as_dict(links[path[1]])
+                link = f"{sid(x.get('from'))}→{sid(x.get('to'))}"
+            self.add("XPM-SCHEMA", f"{fmt_path(path)}: {msg}", node=node, link=link)
+
+    # --- структура
+
+    def s01(self):
+        p = self.m.passport
+        b = as_dict(p.get("boundary"))
+        fields = (
+            ("name", "название процесса", p.get("name"), "назовите процесс"),
+            ("system", "целевая система", p.get("system"),
+             "опишите деятельность вокруг процесса целиком, а не одно приложение"),
+            ("purpose", "цель картирования", p.get("purpose"), "напишите, зачем нужна карта и что по ней решат"),
+            ("position", "мыслительная позиция", p.get("position"),
+             "запишите, как кто смотрим на процесс — со стороны, а не изнутри"),
+            ("modality", "модальность", p.get("modality"),
+             "выберите: как есть (as-is), как будет (to-be) или гибрид (hybrid)"),
+            ("boundary.start", "граница — начало", b.get("start"), "запишите, с чего процесс начинается"),
+            ("boundary.end", "граница — конец", b.get("end"), "запишите, чем процесс кончается"),
+            ("authors", "авторы", p.get("authors"), "перечислите, кто строит карту"),
+        )
+        for key, label, val, fix in fields:
+            if empty(val):
+                self.add("XPM-S01", f"паспорт: не заполнено поле «{label}» ({key}) — {fix}")
+
+    def s02(self):
+        lanes = self.m.lanes
+        if not any(x.get("kind") == "actor" for x in lanes):
+            self.add("XPM-S02", "на карте нет актора (kind: actor) — без того, кто волен сойти с пути, карта "
+                                "описывает механизм, а не опыт: заведите дорожку актора, обычно потребителя, и "
+                                "поставьте её наверх")
+        for i, lane in enumerate(lanes):
+            if lane.get("kind") != "agent" or lane.get("external") is True:
+                continue        # внешний участник стоит наверху вместе с акторами
+            below = lanes[i + 1:]
+            actors = [self.m.lane_name(x) for x in below if x.get("kind") == "actor"]
+            ext = [self.m.lane_name(x) for x in below if x.get("external") is True and x.get("kind") != "actor"]
+            parts = []
+            if actors:
+                parts.append(plural(len(actors), "актора ", "акторов ", "акторов ") +
+                             ", ".join(f"«{x}»" for x in actors))
+            if ext:
+                parts.append(plural(len(ext), "внешней дорожки ", "внешних дорожек ", "внешних дорожек ") +
+                             ", ".join(f"«{x}»" for x in ext))
+            if parts:
+                self.add("XPM-S02", f"дорожка-агент «{self.m.lane_name(lane)}» стоит выше {' и '.join(parts)} — "
+                                    "поднимите акторов и внешних участников наверх: сверху тот, кто получает "
+                                    "ценность, ниже — кто его обслуживает")
+
+    def s03(self):
+        m = self.m
+        for coll, word in ((m.lanes, "дорожек"), (m.nodes, "узлов"), (m.channels, "каналов"), (m.stages, "этапов"),
+                           (m.zones, "зон"), (m.corridors, "коридоров")):
+            seen = Counter(sid(x.get("id")) for x in coll if sid(x.get("id")) is not None)
+            for i, c in seen.items():
+                if c > 1:
+                    self.add("XPM-S03", f"id «{i}» повторяется у {word} {c} {plural(c, 'раз', 'раза', 'раз')} — дайте "
+                                        "каждому свой id: по id на них ссылаются линии, этапы и зоны",
+                             node=i if coll is m.nodes else None)
+
+        def no_channel(where, cid, node=None, link=None):
+            if cid is not None and cid not in m.channel:
+                self.add("XPM-S03", f"{where}: канала «{cid}» нет в channels — поправьте id или заведите канал",
+                         node=node, link=link)
+
+        for lane in m.lanes:
+            rows = [as_dict(r) for r in as_list(lane.get("rows"))]
+            for r, c in Counter(sid(r.get("id")) for r in rows if sid(r.get("id")) is not None).items():
+                if c > 1:
+                    self.add("XPM-S03", f"дорожка «{m.lane_name(lane)}»: ряд «{r}» повторяется — дайте рядам "
+                                        "разные id")
+            for r in rows:
+                no_channel(f"ряд «{sid(r.get('id'))}» дорожки «{m.lane_name(lane)}»", sid(r.get("channel")))
+
+        for n in m.nodes:
+            nid, w = sid(n.get("id")), m.who(n)
+            lane = sid(n.get("lane"))
+            if lane is not None and lane not in m.lane:
+                self.add("XPM-S03", f"{w}: дорожки «{lane}» нет — поправьте lane узла или заведите дорожку", node=nid)
+            row = sid(n.get("row"))
+            if row is not None and lane in m.lane and row not in m.rows_of(lane):
+                self.add("XPM-S03", f"{w}: у дорожки «{m.lane_name(lane)}» нет ряда «{row}» — поправьте row или "
+                                    "заведите ряд в rows дорожки", node=nid)
+            for c in as_list(n.get("channels")):
+                no_channel(w, sid(c), node=nid)
+            for a in as_list(n.get("artifacts")):
+                no_channel(f"{w}, артефакт «{short(as_dict(a).get('text'), 40)}»", sid(as_dict(a).get("channel")),
+                           node=nid)
+            att = sid(n.get("attach"))
+            if att is not None and att not in m.node:
+                self.add("XPM-S03", f"{w}: веха пристыкована к узлу «{att}», которого нет — поправьте attach",
+                         node=nid)
+            for j in as_list(n.get("joint")):
+                if sid(j) not in m.lane:
+                    self.add("XPM-S03", f"{w}: совместная точка ссылается на дорожку «{sid(j)}», которой нет — "
+                                        "поправьте joint", node=nid)
+            for r in as_list(as_dict(n.get("table")).get("rows")):
+                to = sid(as_dict(r).get("to"))
+                if to is not None and to not in m.node:
+                    self.add("XPM-S03", f"{w}: строка таблицы решений ведёт в узел «{to}», которого нет — "
+                                        "поправьте to строки", node=nid)
+            sub = n.get("map")
+            if isinstance(sub, str) and sub and not (self.sibling(sub) / "map.yaml").is_file():
+                self.add("XPM-S03", f"{w}: вложенной карты «{sub}» нет — нет файла "
+                                    f"{show(self.sibling(sub) / 'map.yaml', self.repo)}: заведите карту (xpm.py new) "
+                                    "или поправьте map", node=nid)
+
+        for s in m.stages:
+            fr = sid(s.get("from"))
+            if fr is not None and fr not in m.node:
+                self.add("XPM-S03", f"этап «{txt(s.get('name')) or sid(s.get('id'))}»: узла «{fr}» нет — поправьте "
+                                    "from этапа")
+        for x in m.links:
+            if x.implicit:
+                continue
+            for end, key in ((x.src, "from"), (x.dst, "to")):
+                if end is not None and end not in m.node:
+                    self.add("XPM-S03", f"линия {x.src} → {x.dst}: узла «{end}» нет — поправьте {key} линии",
+                             link=x.ref)
+            no_channel(f"линия {x.src} → {x.dst}", x.channel, link=x.ref)
+        for z in m.zones:
+            zw = f"{ZONE_KIND.get(z.get('kind'), 'зона')} «{sid(z.get('id'))}»"
+            for key in ("from", "to"):
+                v = sid(z.get(key))
+                if v is not None and v not in m.node:
+                    self.add("XPM-S03", f"{zw}: узла «{v}» нет — поправьте {key} зоны")
+            for ln in as_list(z.get("lanes")):
+                if sid(ln) not in m.lane:
+                    self.add("XPM-S03", f"{zw}: дорожки «{sid(ln)}» нет — поправьте lanes зоны")
+        for k in m.corridors:
+            for key in ("from", "to", "event"):
+                v = sid(k.get(key))
+                if v is not None and v not in m.node:
+                    self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — поправьте {key} коридора")
+
+    def s04(self):
+        for lane in self.m.lanes:
+            if lane.get("form") == "machine" and lane.get("external") is not True:
+                self.add("XPM-S04", f"дорожка «{self.m.lane_name(lane)}» — машина (form: machine) и не помечена "
+                                    "внешней — разрабатываемую систему на дорожку не ставят: опишите её в каналах, "
+                                    "артефактах и действиях точек; дорожка остаётся внешнему сервису, который не "
+                                    "меняем (external: true)")
+
+    def s06(self):
+        m = self.m
+        for x in m.links:
+            if x.type != "interaction":
+                continue
+            a, b = m.node.get(x.src), m.node.get(x.dst)
+            if a is None or b is None:
+                continue
+            ka = m.row_key(a)
+            if ka[0] is not None and ka == m.row_key(b):
+                self.add("XPM-S06", f"взаимодействие {x.src} ⋮ {x.dst} связывает узлы одного ряда дорожки "
+                                    f"«{m.lane_name(ka[0])}» — взаимодействие идёт между дорожками или рядами: в своём "
+                                    "ряду соедините узлы линией тока (type: flow)", link=x.ref)
+
+    def s07_s08(self):
+        """Вход и выход — по любой линии: точку агента запускает и взаимодействие (звонок актора, пинг-понг).
+        Вход: входящая линия тока или взаимодействие, синхронное взаимодействие с любой стороны, связь от
+        старт-события, edge: start. Выход: исходящая линия тока или взаимодействие, синхронное с любой стороны,
+        edge: end."""
+        m = self.m
+        for n in m.points():
+            nid = sid(n.get("id"))
+            if nid is None:
+                continue
+            ins, outs = m.inc.get(nid, []), m.out.get(nid, [])
+            sync = [x for x in ins + outs if x.type == "interaction" and x.direction == "both"]
+            has_in = (n.get("edge") == "start" or bool(sync)
+                      or any(x.flow or x.type == "interaction" or m.is_start_event(x.src) for x in ins))
+            has_out = n.get("edge") == "end" or bool(sync) or any(x.flow or x.type == "interaction" for x in outs)
+            w = m.who(n)
+            if not has_in and not has_out:
+                self.add("XPM-S07", f"{w}: нет ни входа, ни выхода — точка висит вне хода: непонятно, что её "
+                                    "запускает и куда уходит результат — свяжите её линиями, добавьте старт-событие "
+                                    "или отметьте границы edge", node=nid)
+            elif not has_in:
+                self.add("XPM-S07", f"{w}: нет входа — в точку не входит ни одна линия, нет связи от старт-события и "
+                                    "границы edge: start: непонятно, что её запускает — свяжите линией, добавьте "
+                                    "старт-событие или отметьте edge: start", node=nid)
+            elif not has_out:
+                self.add("XPM-S07", f"{w}: нет выхода — из точки не выходит ни одна линия и нет границы edge: end: "
+                                    "непонятно, куда уходит результат — свяжите линией дальше или отметьте "
+                                    "edge: end", node=nid)
+            both = ins + outs
+            if any(x.type == "interaction" for x in both) and not any(x.flow for x in both):
+                self.add("XPM-S08", f"{w}: у точки только линии взаимодействия, линий тока нет — не видна "
+                                    "последовательность участника: свяжите точки дорожки линиями тока", node=nid)
+
+    def s09(self):
+        pair = self.m.passport.get("pair")
+        if not (isinstance(pair, str) and pair):
+            return
+        f = self.sibling(pair) / "map.yaml"
+        if not f.is_file():
+            self.add("XPM-S09", f"паспорт: парной карты «{pair}» нет — нет файла {show(f, self.repo)}: переход «как "
+                                "есть → как будет» не прослеживается — заведите её (xpm.py new) или поправьте pair")
+            return
+        data, err = load_yaml(f)
+        theirs = as_dict(as_dict(data).get("map")).get("modality")
+        mine = self.m.passport.get("modality")
+        if not err and mine and theirs == mine:
+            self.add("XPM-S09", f"паспорт: парная карта «{pair}» той же модальности — {MODALITY.get(mine, mine)} "
+                                f"({mine}): пара — это как есть и как будет — поправьте pair или модальность одной "
+                                "из карт")
+
+    # --- смысловые эвристики по форме
+
+    def c01(self):
+        m = self.m
+        for n in m.points():
+            name = txt(n.get("name"))
+            if not name or "!" in name or "?" in name:
+                continue
+            if as_dict(m.lane.get(sid(n.get("lane")))).get("kind") == "actor":
+                continue        # мысль потребителя: «Хочу отменить», «Записываюсь»
+            mt = re.match(r"[\s«\"'(]*([А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?)", name)
+            if not mt:
+                continue
+            word = mt.group(1)
+            w = word.lower().replace("ё", "е")
+            if w in THOUGHT_START or w in NOT_VERB or w.endswith("сть") or w.endswith("дцать"):
+                continue
+            if VERB_TAIL.search(w) or w in FINITE_VERBS:
+                self.add("XPM-C01", f"{m.who(n)}: имя начинается с глагола «{word}» — точка-операция дробит карту: "
+                                    "назовите точку отглагольным существительным, а действия перенесите в actions",
+                         node=sid(n.get("id")))
+
+    def c02(self):
+        m = self.m
+        pats = []
+        for c in m.channels:
+            cname = txt(c.get("name"))
+            words = re.findall(f"[{LETTER}]+", cname.lower().replace("ё", "е"))
+            if not words:
+                continue
+            ends = "(?:" + "|".join(sorted(CASE_ENDINGS, key=len, reverse=True)) + ")"
+            parts = [re.escape(_stem(w)) + ends for w in words]
+            pats.append((cname, re.compile(f"(?<![{LETTER}])" + r"[\s-]+".join(parts) + f"(?![{LETTER}])")))
+        for n in m.points():
+            name = txt(n.get("name")).lower().replace("ё", "е")
+            for cname, rx in pats:
+                if rx.search(name):
+                    self.add("XPM-C02", f"{m.who(n)}: в имени — канал «{cname}» — точка одного канала дробится, когда "
+                                        "каналов много: обобщите имя, а канал перенесите в channels точки",
+                             node=sid(n.get("id")))
+                    break
+
+    def c05(self):
+        for n in self.m.points():
+            outs = [a for a in as_list(n.get("artifacts")) if as_dict(a).get("dir") == "out"]
+            if not texts(n.get("out")) and not outs:
+                self.add("XPM-C05", f"{self.m.who(n)}: не заполнен выход (out), и артефактов-выходов (dir: out) нет "
+                                    "— непонятно, что точка даёт следующей: допишите выход", node=sid(n.get("id")))
+
+    def c06(self):
+        for n in self.m.nodes:
+            for b in as_list(n.get("barriers")):
+                b = as_dict(b)
+                if not texts(b.get("remedies")):
+                    self.add("XPM-C06", f"{self.m.who(n)}: у барьера «{short(b.get('text'), 60)}» нет средств "
+                                        "(remedies) — запишите средство, даже если решать пока нельзя: к барьеру со "
+                                        "средством вернутся", node=sid(n.get("id")))
+
+    def c07(self):
+        for n in self.m.points():
+            if n.get("control") == "out" and not txt(n.get("control_reason")):
+                self.add("XPM-C07", f"{self.m.who(n)}: точка вне контроля (control: out) без причины — допишите "
+                                    "control_reason: почему не можем или не намерены влиять на ближайшем шаге",
+                         node=sid(n.get("id")))
+
+    def c08(self):
+        pos = norm(self.m.passport.get("position"))
+        if not pos:
+            return
+        for lane in self.m.lanes:
+            if lane.get("kind") == "actor" and pos == norm(lane.get("name")):
+                self.add("XPM-C08", f"паспорт: мыслительная позиция совпадает с актором «{self.m.lane_name(lane)}» "
+                                    "— составитель смотрит изнутри процесса и действует, а не наблюдает: запишите "
+                                    "позицию со стороны — как кто смотрим (например, руководитель сервиса)")
+
+    # --- форма линий и узлов
+
+    def f01(self):
+        m = self.m
+        for n in m.nodes:
+            if n.get("type") != "trigger":
+                continue
+            nid, w = sid(n.get("id")), m.who(n)
+            if "?" not in txt(n.get("name")):
+                self.add("XPM-F01", f"{w}: в имени нет вопроса — триггер называют вопросом с ответами на ветках; если "
+                                    "это не выбор, а мгновенное изменение, смените type на event", node=nid)
+            outs = [x for x in m.out.get(nid, []) if x.flow]
+            if len(outs) < 2:
+                k = len(outs)
+                self.add("XPM-F01", f"{w}: у триггера {k} {plural(k, 'исходящая линия', 'исходящие линии', 'исходящих линий')}"
+                                    " тока — у развилки от двух веток: добавьте ветки или замените триггер точкой",
+                         node=nid)
+            if not as_list(as_dict(n.get("table")).get("rows")):
+                for x in outs:
+                    if not x.label:
+                        self.add("XPM-F01", f"{w}: не подписана ветка → {x.dst} — подпишите ветки ответами («Да», "
+                                            "«Нет») в label или заведите таблицу решений (table)", node=nid,
+                                 link=x.ref)
+
+    def f02(self):
+        m = self.m
+        for n in m.nodes:
+            if n.get("type") != "event":
+                continue
+            nid, w = sid(n.get("id")), m.who(n)
+            if "?" in txt(n.get("name")):
+                self.add("XPM-F02", f"{w}: в имени события вопрос — событие называют в прошедшем времени; вопрос с "
+                                    "ветками — это триггер (type: trigger)", node=nid)
+            if n.get("role") == "start" and not m.out.get(nid):
+                self.add("XPM-F02", f"{w}: у старт-события нет исходящей линии — оно ничего не запускает: проведите "
+                                    "линию к первой точке цепочки", node=nid)
+            if n.get("role") == "milestone" and sid(n.get("attach")) is None:
+                self.add("XPM-F02", f"{w}: у вехи нет пристыковки (attach) — укажите точку, где завершились её "
+                                    "операции", node=nid)
+
+    def f03(self):
+        m = self.m
+        for n in m.points():
+            nid = sid(n.get("id"))
+            outs = [x for x in m.out.get(nid, []) if x.flow]
+            if len(outs) >= 2:
+                k = len(outs)
+                self.add("XPM-F03", f"{m.who(n)}: {k} {plural(k, 'исходящая линия', 'исходящие линии', 'исходящих линий')}"
+                                    " тока, а это не триггер — развилка без ромба двояка: если это выбор, поставьте "
+                                    "триггер с вопросом; если ветки идут параллельно, оставьте как есть", node=nid)
+
+    def f04(self):
+        for x in self.m.links:
+            if x.delay is None:
+                continue
+            miss = [k for k in ("time", "reason") if not txt(x.delay.get(k))]
+            if miss:
+                what = {("time",): "не указано время (time)", ("reason",): "не указана причина (reason)",
+                        ("time", "reason"): "не указаны время (time) и причина (reason)"}[tuple(miss)]
+                self.add("XPM-F04", f"линия {x.src} → {x.dst}: у задержки {what} — задержка бьёт по впечатлению, её "
+                                    "учитывают только со временем и причиной: допишите delay", link=x.ref)
+
+    def f05(self):
+        m = self.m
+        for x in m.links:
+            if not (x.flow and x.arrow and not x.back):
+                continue
+            a, b = m.node.get(x.src), m.node.get(x.dst)
+            if a is not None and b is not None and m.row_key(a) == m.row_key(b):
+                self.add("XPM-F05", f"линия {x.src} → {x.dst}: стрелка (arrow: true) на линии тока вперёд в своём "
+                                    "ряду — направление и так слева направо: стрелку ставят на нестандартном "
+                                    "направлении или для акцента", link=x.ref)
+
+    def f06(self):
+        stable = self.m.passport.get("status") == "stable"
+        for z in self.m.zones:
+            kind = ZONE_KIND.get(z.get("kind"), "зона")
+            span = f"{sid(z.get('from'))}–{sid(z.get('to'))}"
+            note = txt(z.get("note")).rstrip(".")
+            what = f"{kind} «{sid(z.get('id'))}» на участке {span}" + (f" («{note}»)" if note else "")
+            if stable:
+                self.add("XPM-F06", f"{what} — карта закрыта (stable), а зона открыта: проясните участок и уберите "
+                                    "зону или верните карту в работу (draft)", node=sid(z.get("from")),
+                         severity="warning")
+            else:
+                self.add("XPM-F06", f"{what} — пока на карте есть серые зоны и белые пятна, карта не закончена: "
+                                    "проясните участок на сессии и уберите зону", node=sid(z.get("from")))
+
+    def f08(self):
+        edges = {n.get("edge") for n in self.m.nodes}
+        if "start" not in edges:
+            self.add("XPM-F08", "на карте нет границы входа (edge: start) — отметьте точку, на которой процесс входит "
+                                "в карту")
+        if "end" not in edges:
+            self.add("XPM-F08", "на карте нет границы выхода (edge: end) — отметьте точку, на которой процесс выходит "
+                                "за карту")
+
+    def f09(self):
+        md = self.path.parent / "map.md"
+        if not md.is_file():
+            self.add("XPM-F09", f"рядом нет map.md — читаемый вид карты не собран: xpm.py build {self.arg}")
+            return
+        try:
+            first = md.read_text(encoding="utf-8").split("\n", 1)[0]
+        except (OSError, UnicodeDecodeError):
+            first = ""
+        mt = MD_HASH.search(first)
+        if not mt:
+            self.add("XPM-F09", f"в map.md нет отметки сборки — файл правили руками или собирали не xpm.py: "
+                                f"пересоберите — xpm.py build {self.arg}")
+        elif mt.group(1) != source_hash(self.data):
+            self.add("XPM-F09", f"map.md собран из другой версии map.yaml — пересоберите: xpm.py build {self.arg}")
+
+
+def _stem(w: str) -> str:
+    k = 0
+    while len(w) > 4 and k < 2 and w[-1] in "аяоеиыьйую":
+        w, k = w[:-1], k + 1
+    return w
+
+
+def check_map(path: Path, repo: Path) -> list[Finding]:
+    return Checker(path, repo).run()
+
+
+def print_findings(path: Path, repo: Path, items: list[Finding], name: str = ""):
+    print(f"{name or path.parent.name} — {show(path, repo)}")
+    if not items:
+        print("  находок нет")
+    for f in items:
+        print(f"  {SEV_WORD[f.severity]:<14}  {f.message} ({f.code})")
+    c = Counter(f.severity for f in items)
+    print(f"  итог: ошибок {c['error']} · предупреждений {c['warning']} · к сведению {c['info']}")
+
+
+def cmd_check(maps: list[Path], repo: Path, as_json: bool) -> int:
+    if not maps:
+        msg = f"карт нет: в {show(repo / DOCS_XPM, repo)}/ нет */map.yaml"
+        if as_json:
+            print("[]")
+            print(msg, file=sys.stderr)
+        else:
+            print(msg)
+        return EXIT_OK
+    found = []
+    for p in maps:
+        items = check_map(p, repo)
+        found += items
+        if not as_json:
+            name = txt(as_dict(as_dict(load_yaml(p)[0]).get("map")).get("name"))
+            print_findings(p, repo, items, f"Карта «{name}» ({p.parent.name})" if name else "")
+    if as_json:
+        print(json.dumps([asdict(f) for f in found], ensure_ascii=False, indent=1))
+    elif len(maps) > 1:
+        c = Counter(f.severity for f in found)
+        print(f"всего карт {len(maps)}: ошибок {c['error']} · предупреждений {c['warning']} · "
+              f"к сведению {c['info']}")
+    return EXIT_FINDINGS if any(f.severity == "error" for f in found) else EXIT_OK
+
+
+# ------------------------------------------------------------------ build
+
+def md_cell(s) -> str:
+    return txt(s).replace("|", "\\|") or "—"
+
+
+def md_list(xs) -> str:
+    return "; ".join(md_cell(x) for x in xs) if xs else "—"
+
+
+def link_words(m: Model, x: Link, incoming: bool = False) -> str:
+    """Линия словами: «→ 2», «⇢ 3 (может прерваться)», «⋮ 7 (взаимодействие синхронное, канал: Телефон)»."""
+    other = x.src if incoming else x.dst
+    attrs = []
+    if x.type == "interaction":
+        sign = "⋮"
+        attrs.append("взаимодействие " + ("синхронное" if x.direction == "both" else "направленное"))
+    elif x.back:
+        sign = "↶"
+        attrs.append("возврат")
+        if x.style == "dashed":
+            attrs.append("может прерваться")
+    elif x.style == "dashed":
+        sign = "⇠" if incoming else "⇢"
+        attrs.append("может прерваться")
+    else:
+        sign = "←" if incoming else "→"
+    if x.channel:
+        attrs.append(f"канал: {m.channel_name(x.channel)}")
+    if x.delay is not None:
+        d = " — ".join(t for t in (txt(x.delay.get("time")), txt(x.delay.get("reason"))) if t)
+        attrs.append(f"задержка: {d}" if d else "задержка")
+    if x.arrow:
+        attrs.append("со стрелкой")
+    s = f"{sign} {other}"
+    if x.label:
+        s += f" «{x.label}»"
+    if attrs:
+        s += f" ({', '.join(attrs)})"
+    return s
+
+
+def sign_line(m: Model, n: dict) -> str:
+    t = n.get("type")
+    if t == "point":
+        out_ = n.get("control") == "out"
+        head = ("○ точка вне контроля" if out_ else "● ключевая точка")
+        mods = []
+        if n.get("optional") is True:
+            mods.append("опциональная")
+        joint = [m.lane_name(sid(j)) for j in as_list(n.get("joint"))]
+        if joint:
+            mods.append("совместная (" + ", ".join(f"+ {j}" for j in joint) + ")")
+        if n.get("wip") is True:
+            mods.append("в разработке")
+        if mods:
+            head += ", " + ", ".join(mods)
+    elif t == "trigger":
+        head = "◇ триггер" + (", с таблицей решений" if as_list(as_dict(n.get("table")).get("rows")) else "")
+    elif t == "event":
+        role = ROLE.get(n.get("role"))
+        head = "◇ событие" + (f" — {role}" if role else "")
+    else:
+        head = "узел"
+    parts = [head]
+    lane_id = sid(n.get("lane"))
+    parts.append(m.lane_name(lane_id) if lane_id in m.lane else f"дорожка «{lane_id}» (нет на карте)")
+    row_id = sid(n.get("row"))
+    if row_id:
+        rname = txt(m.row(lane_id, row_id).get("name"))
+        parts.append(f"ряд «{rname}»" if rname else f"ряд `{row_id}`")
+    if n.get("edge") == "start":
+        parts.append("граница: вход в процесс")
+    elif n.get("edge") == "end":
+        parts.append("граница: выход за процесс")
+    if n.get("basis") in NODE_BASIS:
+        parts.append(f"основание: {NODE_BASIS[n['basis']]}")
+    return " · ".join(parts)
+
+
+def artifact_words(m: Model, a: dict) -> str:
+    attrs = []
+    if a.get("dir") == "in":
+        attrs.append("вход")
+    elif a.get("dir") == "out":
+        attrs.append("выход")
+    if a.get("nature") in NATURE:
+        attrs.append(NATURE[a["nature"]])
+    if a.get("design") is True:
+        attrs.append("артефакт проектирования")
+    if sid(a.get("channel")):
+        attrs.append(f"канал «{m.channel_name(sid(a.get('channel')))}»")
+    return txt(a.get("text")) + (f" — {', '.join(attrs)}" if attrs else "")
+
+
+def barrier_words(b: dict) -> str:
+    rem = texts(b.get("remedies"))
+    s = txt(b.get("text")) + " → " + ("; ".join(rem) if rem else "средств пока нет")
+    if b.get("basis") in BARRIER_BASIS:
+        s += f" ({BARRIER_BASIS[b['basis']]})"
+    return s
+
+
+def refs_words(refs: dict, names: dict) -> list[str]:
+    out = []
+    for key, word in names.items():
+        vals = [str(v) for v in as_list(as_dict(refs).get(key)) if isinstance(v, str) and v]
+        if vals:
+            out.append(f"{word}: " + ", ".join(f"`{v}`" for v in vals))
+    return out
+
+
+def node_md(m: Model, n: dict, level: str) -> list[str]:
+    nid = sid(n.get("id")) or "?"
+    out = [f"{level} {nid}. {txt(n.get('name')) or '(без имени)'}", "", sign_line(m, n)]
+    if txt(n.get("note")):
+        out += ["", f"_{txt(n.get('note'))}_"]
+    items = []
+
+    def item(label, values):
+        vals = [v for v in values if v]
+        if not vals:
+            return
+        if len(vals) == 1:
+            items.append(f"- **{label}:** {vals[0]}")
+        else:
+            items.append(f"- **{label}:**")
+            items.extend(f"  - {v}" for v in vals)
+
+    outs = [link_words(m, x) for x in m.out.get(nid, [])]
+    ins = [link_words(m, x, incoming=True) for x in m.inc.get(nid, [])]
+    if outs:
+        items.append("- **Линии:** " + " · ".join(outs))
+    if ins:
+        items.append("- **Входят:** " + " · ".join(ins))
+    if n.get("control") == "out":
+        item("Почему вне контроля", [txt(n.get("control_reason")) or "причина не записана"])
+    item("Каналы", [", ".join(m.channel_name(sid(c)) for c in as_list(n.get("channels")))])
+    item("Вход", texts(n.get("in")))
+    item("Выход", texts(n.get("out")))
+    item("Действия", texts(n.get("actions")))
+    item("Артефакты", [artifact_words(m, as_dict(a)) for a in as_list(n.get("artifacts"))])
+    item("Барьеры", [barrier_words(as_dict(b)) for b in as_list(n.get("barriers"))])
+    item("Идеи", texts(n.get("ideas")))
+    item("Инсайты", texts(n.get("insights")))
+    item("Мысли", texts(n.get("thoughts")))
+    item("Чувства", texts(n.get("feelings")))
+    for title, vals in as_dict(n.get("sections")).items():
+        item(txt(str(title)), texts(vals))
+    if n.get("type") == "event":
+        att = sid(n.get("attach"))
+        if att:
+            item("Пристыкована", [f"к {m.who(att, 'dat')}"])
+        item("Источник сигнала", [txt(n.get("source"))])
+        item("Код статуса", [txt(n.get("code"))])
+    if isinstance(n.get("map"), str) and n.get("map"):
+        item("Вложенная карта", [f"`{n['map']}`"])
+    item("Связи со слоями", refs_words(as_dict(n.get("refs")), NODE_REFS))
+    if items:
+        out += [""] + items
+    table = as_dict(n.get("table"))
+    rows = [as_dict(r) for r in as_list(table.get("rows"))]
+    if rows:
+        cols = texts(table.get("columns"))
+        width = max([len(cols)] + [len(as_list(r.get("cells"))) for r in rows])
+        cols = cols + [""] * (width - len(cols))
+        out += ["", "Таблица решений:", "", "| " + " | ".join(md_cell(c) for c in cols) + " | ветка |",
+                "|" + "---|" * (width + 1)]
+        for r in rows:
+            cells = [txt(c) for c in as_list(r.get("cells"))]
+            cells += [""] * (width - len(cells))
+            out.append("| " + " | ".join(md_cell(c) for c in cells) + f" | → {md_cell(sid(r.get('to')))} |")
+    return out + [""]
+
+
+def stage_groups(m: Model):
+    """Узлы по этапам: этап длится от своего первого узла до первого узла следующего (порядок — порядок узлов)."""
+    starts = []
+    for s in m.stages:
+        fr = sid(s.get("from"))
+        if fr in m.pos:
+            starts.append((m.pos[fr], s))
+    starts.sort(key=lambda t: t[0])
+    groups = []
+    if not starts:
+        return [(None, m.nodes)]
+    if starts[0][0] > 0:
+        groups.append(({"name": "До первого этапа"}, m.nodes[: starts[0][0]]))
+    for k, (pos, s) in enumerate(starts):
+        end = starts[k + 1][0] if k + 1 < len(starts) else len(m.nodes)
+        groups.append((s, m.nodes[pos:end]))
+    return groups
+
+
+LEGEND_SIGNS = (
+    ("●", "ключевая точка: место встречи, решения или преобразования"),
+    ("○", "точка вне контроля: не можем или не намерены влиять на ближайшем шаге"),
+    ("● опциональная", "точка, которая то есть, то нет: линия огибает её дугой"),
+    ("● совместная", "точка, в которой встречаются участники нескольких дорожек"),
+    ("◇ триггер", "развилка: вопрос в имени, ответы — на ветках или в таблице решений"),
+    ("◇ событие", "мгновенное изменение: старт цепочки, веха, управляющее, зарубка, внешний сигнал"),
+    ("→", "линия тока: переход обеспечен"),
+    ("⇢", "линия тока с разрывом: может прерваться или затянуться"),
+    ("↶", "возврат к более ранней точке"),
+    ("⋮", "линия взаимодействия между дорожками или рядами: синхронное или направленное"),
+    ("граница", "вход процесса в карту (edge: start) или выход за неё (edge: end)"),
+)
+
+
+def render_md(m: Model, slug: str, h: str) -> str:
+    p = m.passport
+    L = [f"<!-- Производный файл: собирает xpm.py build из map.yaml — правится map.yaml или приложение XPM-app, не "
+         f"этот файл. Хэш map.yaml: sha256:{h} -->", ""]
+    name = txt(p.get("name")) or slug
+    L.append(f"# {name}")
+    L.append("")
+    head = ["Карта процесса-опыта"]
+    if p.get("modality") in MODALITY:
+        head.append(f"{MODALITY[p['modality']]} (`{p['modality']}`)")
+    if p.get("status") in STATUS:
+        head.append(f"{STATUS[p['status']]} (`{p['status']}`)")
+    L.append(" · ".join(head))
+    kinds = Counter(n.get("type") for n in m.nodes)
+    nb = sum(len(as_list(n.get("barriers"))) for n in m.nodes)
+    L += ["", f"Узлов {len(m.nodes)}: точек {kinds['point']}, триггеров {kinds['trigger']}, событий {kinds['event']}"
+              f" · линий {sum(1 for x in m.links if not x.implicit)} · барьеров {nb}", ""]
+
+    # паспорт
+    b = as_dict(p.get("boundary"))
+    rows = [("Процесс", txt(p.get("name"))), ("Целевая система", txt(p.get("system"))),
+            ("Цель картирования", txt(p.get("purpose"))), ("Мыслительная позиция", txt(p.get("position"))),
+            ("Модальность", f"{MODALITY.get(p.get('modality'), '')} (`{p.get('modality')}`)"
+             if p.get("modality") in MODALITY else ""),
+            ("Перспектива", f"{PERSPECTIVE[p['perspective']]} (`{p['perspective']}`)"
+             if p.get("perspective") in PERSPECTIVE else None),
+            ("Граница — начало", txt(b.get("start"))), ("Граница — конец", txt(b.get("end"))),
+            ("Парная карта", f"`{p['pair']}`" if isinstance(p.get("pair"), str) and p.get("pair") else None),
+            ("Статус", f"{STATUS[p['status']]} (`{p['status']}`)" if p.get("status") in STATUS else ""),
+            ("Авторы", ", ".join(texts(p.get("authors"))))]
+    L += ["## Паспорт", "", "| поле | значение |", "|---|---|"]
+    # пустое поле паспорта, которого ждёт проверка (XPM-S01), — «не заполнено»; необязательное — прочерк
+    L += [f"| {k} | {md_cell(v) if v else ('—' if v is None else '— не заполнено')} |" for k, v in rows]
+    if txt(p.get("context")):
+        L += ["", f"**Контекст.** {txt(p.get('context'))}"]
+    refs = refs_words(as_dict(p.get("refs")), MAP_REFS)
+    L.append("")
+
+    # легенда
+    L += ["## Легенда", "", "| знак | что значит |", "|---|---|"]
+    L += [f"| {s} | {w} |" for s, w in LEGEND_SIGNS]
+    own = [(txt(x.get("sign")), txt(x.get("meaning"))) for x in m.legend if txt(x.get("sign"))]
+    if own:
+        L += ["", "Свои знаки карты:", "", "| знак | что значит |", "|---|---|"]
+        L += [f"| {md_cell(s)} | {md_cell(w)} |" for s, w in own]
+    L.append("")
+
+    # дорожки и каналы
+    L += ["## Дорожки", "", "Сверху вниз: акторы и внешние участники выше, обслуживающие ниже.", "",
+          "| дорожка | кто | ряды | связи | заметка |", "|---|---|---|---|---|"]
+    for lane in m.lanes:
+        who = [KIND.get(lane.get("kind"), "?"), FORM.get(lane.get("form") or "human", "?")]
+        if lane.get("external") is True:
+            who.append("внешний")
+        rows_ = []
+        for r in as_list(lane.get("rows")):
+            r = as_dict(r)
+            label = txt(r.get("name")) or "без подписи"
+            extra = [f"`{sid(r.get('id'))}`"]
+            if sid(r.get("channel")):
+                extra.append(f"канал «{m.channel_name(sid(r.get('channel')))}»")
+            rows_.append(f"{label} ({', '.join(extra)})")
+        links_ = []
+        if isinstance(lane.get("stakeholder"), str):
+            links_.append(f"стейкхолдер `{lane['stakeholder']}`")
+        if isinstance(lane.get("segment"), str):
+            links_.append(f"сегмент `{lane['segment']}`")
+        L.append(f"| {md_cell(m.lane_name(lane))} (`{sid(lane.get('id'))}`) | {', '.join(who)} | "
+                 f"{md_list(rows_)} | {md_list(links_)} | {md_cell(lane.get('note'))} |")
+    L.append("")
+    if m.channels:
+        L += ["## Каналы", "", "| канал | канал бизнеса | заметка |", "|---|---|---|"]
+        for c in m.channels:
+            ref = f"`{c['ref']}`" if isinstance(c.get("ref"), str) and c.get("ref") else "—"
+            L.append(f"| {md_cell(c.get('name'))} (`{sid(c.get('id'))}`) | {ref} | {md_cell(c.get('note'))} |")
+        L.append("")
+
+    # этапы и ход
+    groups = stage_groups(m)
+    if groups and groups[0][0] is not None:
+        L += ["## Этапы", ""]
+        k = 0
+        for s, nodes in groups:
+            if "id" not in s:
+                continue
+            k += 1
+            fr = sid(s.get("from"))
+            ids = ", ".join(sid(n.get("id")) or "?" for n in nodes)
+            L.append(f"{k}. **{txt(s.get('name'))}** — с {m.who(fr, 'gen')}; узлы: {ids}")
+        L.append("")
+    L += ["## Ход процесса", "", "Узлы — в порядке хода; под каждым — его линии и блок под точкой.", ""]
+    k = 0
+    for s, nodes in groups:
+        level = "####"
+        if s is None:
+            level = "###"
+        else:
+            if "id" in s:
+                k += 1
+                L += [f"### Этап {k}. {txt(s.get('name'))}", ""]
+            else:
+                L += [f"### {s['name']}", ""]
+        for n in nodes:
+            L += node_md(m, n, level)
+
+    # барьеры, зоны, коридоры, связи
+    L += ["## Барьеры и средства", ""]
+    brs = [(n, as_dict(b)) for n in m.nodes for b in as_list(n.get("barriers"))]
+    if brs:
+        L += ["| узел | барьер | средства | основание |", "|---|---|---|---|"]
+        for n, b in brs:
+            L.append(f"| {md_cell(m.who(n))} | {md_cell(b.get('text'))} | "
+                     f"{md_list(texts(b.get('remedies'))) if texts(b.get('remedies')) else 'средств пока нет'} | "
+                     f"{BARRIER_BASIS.get(b.get('basis'), '—')} |")
+    else:
+        L.append("Барьеров на карте нет.")
+    L += ["", "## Зоны", ""]
+    if m.zones:
+        L += ["Серые зоны и белые пятна: пока они есть, карта не закончена.", "",
+              "| зона | вид | участок | дорожки | что неясно |", "|---|---|---|---|---|"]
+        for z in m.zones:
+            span = f"от {m.who(sid(z.get('from')), 'gen')} до {m.who(sid(z.get('to')), 'gen')}"
+            lanes_ = [m.lane_name(sid(x)) for x in as_list(z.get("lanes"))]
+            L.append(f"| `{sid(z.get('id'))}` | {ZONE_KIND.get(z.get('kind'), '?')} | {md_cell(span)} | "
+                     f"{md_list(lanes_) if lanes_ else 'все'} | {md_cell(z.get('note'))} |")
+    else:
+        L.append("Серых зон и белых пятен нет.")
+    if m.corridors:
+        L += ["", "## Коридоры", "", "Участок между двумя событиями, где третье событие возможно в любой момент.", "",
+              "| коридор | от события | до события | событие внутри | заметка |", "|---|---|---|---|---|"]
+        for c in m.corridors:
+            to = sid(c.get("to"))
+            L.append(f"| `{sid(c.get('id'))}` | {md_cell(m.who(sid(c.get('from'))))} | "
+                     f"{md_cell(m.who(to)) if to else 'открыт'} | {md_cell(m.who(sid(c.get('event'))))} | "
+                     f"{md_cell(c.get('note'))} |")
+    L += ["", "## Связи со слоями", ""]
+    node_refs = [(n, refs_words(as_dict(n.get("refs")), NODE_REFS)) for n in m.nodes]
+    node_refs = [(n, r) for n, r in node_refs if r]
+    if refs:
+        L += ["Карта: " + "; ".join(refs) + ".", ""]
+    if node_refs:
+        L += ["| узел | связи |", "|---|---|"]
+        L += [f"| {md_cell(m.who(n))} | {'; '.join(r)} |" for n, r in node_refs]
+    if not refs and not node_refs:
+        L.append("Связей со слоями нет.")
+    return "\n".join(L).rstrip() + "\n"
+
+
+def build_one(path: Path, repo: Path) -> int:
+    data, err = load_yaml(path)
+    if err or not isinstance(data, dict):
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — поправьте map.yaml")
+        return EXIT_FINDINGS
+    errs = schema_errors("map", data)
+    if errs:
+        print(f"не собран: {show(path, repo)} не проходит схему — сначала xpm.py check:")
+        for pth, msg in errs[:20]:
+            print(f"  {fmt_path(pth)}: {msg}")
+        if len(errs) > 20:
+            print(f"  … и ещё {len(errs) - 20}")
+        return EXIT_FINDINGS
+    md = render_md(Model(data), path.parent.name, source_hash(data))
+    target = path.parent / "map.md"
+    old = target.read_text(encoding="utf-8") if target.is_file() else None
+    if old == md:
+        print(f"без изменений: {show(target, repo)}")
+    else:
+        target.write_text(md, encoding="utf-8")
+        print(f"собран: {show(target, repo)}")
+    return EXIT_OK
+
+
+def cmd_build(maps: list[Path], repo: Path) -> int:
+    if not maps:
+        print(f"карт нет: в {show(repo / DOCS_XPM, repo)}/ нет */map.yaml")
+        return EXIT_OK
+    rc = EXIT_OK
+    for p in maps:
+        rc = max(rc, build_one(p, repo))
+    return rc
+
+
+# ------------------------------------------------------------------ new
+
+def slugify(name: str, limit: int = 48) -> str:
+    s = "".join(TRANSLIT.get(ch, ch) for ch in name.lower())
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > limit:
+        s = s[:limit].rsplit("-", 1)[0] if "-" in s[:limit] else s[:limit]
+    return s.strip("-")
+
+
+def yq(s: str) -> str:
+    """Строка YAML в двойных кавычках (JSON-строка — валидный YAML)."""
+    return json.dumps(s, ensure_ascii=False)
+
+
+def new_map_text(name: str, modality: str, actor: str) -> str:
+    actor_id = slugify(actor, 24).replace("-", "_") or "actor"
+    return f"""# Карта процесса-опыта: узлы и связи по схеме .claude/skills/xpm-deep-dive/schemas/map.schema.json.
+# Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение XPM-app.
+xpm: 1
+map:
+  name: {yq(name)}
+  modality: {modality}
+  status: draft
+  # system: целевая система — вся деятельность вокруг процесса, а не одно приложение
+  # purpose: цель картирования — зачем эта карта
+  # position: мыслительная позиция — как кто смотрим на процесс
+  # boundary:
+  #   start: с чего процесс начинается
+  #   end: чем процесс кончается
+  # authors: [кто строит карту]
+lanes:
+  - id: {actor_id}
+    name: {yq(actor)}
+    kind: actor
+nodes: []
+"""
+
+
+def cmd_new(name: str, modality: str, actor: str, repo: Path) -> int:
+    base = slugify(name)
+    if not base:
+        raise UsageError(f"из имени «{name}» не выходит slug: нужны буквы или цифры")
+    root = repo / DOCS_XPM
+    slug, k = base, 1
+    while (root / slug).exists():
+        k += 1
+        slug = f"{base}-{k}"
+    print(f"завожу как `{slug}`")
+    folder = root / slug
+    folder.mkdir(parents=True)
+    path = folder / "map.yaml"
+    path.write_text(new_map_text(name, modality, actor), encoding="utf-8")
+    print(f"создан: {show(path, repo)}")
+    build_one(path, repo)
+    print("дальше: паспорт — целевая система, цель, позиция, граница, авторы; что не заполнено, покажет "
+          f"xpm.py check {slug}")
+    return EXIT_OK
+
+
+# ------------------------------------------------------------------ prep-pdf
+
+def esc(s) -> str:
+    return html.escape(txt(s) if not isinstance(s, str) else s.strip(), quote=True)
+
+
+def css_string(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
+
+
+def minutes(m: int) -> str:
+    return f"{m // 60}:{m % 60:02d}"
+
+
+def find_chrome() -> str | None:
+    env = os.environ.get("CHROME")
+    if env:
+        p = shutil.which(env) or (env if Path(env).is_file() else None)
+        return p
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
+        p = shutil.which(name)
+        if p:
+            return p
+    return None
+
+
+VOWELS = set("аеёиоуыэюяaeiouy")
+LONG_WORD = re.compile(r"[А-Яа-яЁё]{13,}")       # длиннее, чем помещается в узкую ячейку
+
+
+def hyphen_points(w: str) -> list[int]:
+    """Места переноса слова: после гласной перед слогом «согласная + гласная» (по-мощь) или между согласными
+    (под-твер-жде-ние); в обеих частях — гласная и не меньше двух букв; ь, ъ и й не отрываются от предыдущей буквы."""
+    low, pts = w.lower(), []
+    for k in range(2, len(w) - 1):
+        left, right = low[:k], low[k:]
+        a, b = left[-1], right[0]
+        if not (a.isalpha() and b.isalpha()) or b in "ьъй" or b in VOWELS:
+            continue
+        if not (VOWELS & set(left) and VOWELS & set(right)):
+            continue
+        if (a in VOWELS and right[1] in VOWELS) or a not in VOWELS:
+            pts.append(k)
+    return pts
+
+
+def hyphen_at(w: str, limit: int) -> int:
+    """Последнее место переноса не дальше limit букв; места нет — 0."""
+    pts = [k for k in hyphen_points(w) if k <= limit]
+    return pts[-1] if pts else 0
+
+
+def soft(s: str) -> str:
+    """Мягкие переносы в длинных русских словах: узкая ячейка таблицы переносит слово по слогу, а не рвёт его."""
+    def put(mt):
+        w = mt.group(0)
+        out, last = [], 0
+        for k in hyphen_points(w):
+            out.append(w[last:k])
+            last = k
+        out.append(w[last:])
+        return "­".join(out)
+    return LONG_WORD.sub(put, s)
+
+
+def wrap_label(text: str, chars: int, lines: int = 3) -> list[str]:
+    words, out, cur = txt(text).split(), [], ""
+    for w in words:
+        while len(w) > chars:                       # длинное слово — по своему дефису, по слогу, иначе по пределу
+            if cur:
+                out.append(cur)
+                cur = ""
+            dash = w.rfind("-", 0, chars)
+            if dash >= 2:
+                out.append(w[:dash + 1])
+                w = w[dash + 1:]
+                continue
+            k = hyphen_at(w, chars - 1) or chars - 1
+            out.append(w[:k] + "-")
+            w = w[k:]
+        if not cur:
+            cur = w
+        elif len(cur) + 1 + len(w) <= chars:
+            cur += " " + w
+        else:
+            out.append(cur)
+            cur = w
+    if cur:
+        out.append(cur)
+    if len(out) > lines:
+        out = out[:lines]
+        out[-1] = (out[-1][: max(1, chars - 1)]).rstrip() + "…"
+    return out
+
+
+def layout_columns(m: Model) -> dict:
+    """Столбцы узлов для заготовки карты: ток слева направо, пары синхронного взаимодействия — на одной вертикали,
+    `at` — левый предел, узлы одного ряда не делят столбец. Раскладку на холсте строит XPM-app; здесь — эскиз."""
+    ids = list(m.node)
+    if not ids:
+        return {}
+    col = {}
+    for i in ids:
+        at = m.node[i].get("at")
+        col[i] = at if isinstance(at, int) and not isinstance(at, bool) and at >= 0 else 0
+    fwd = [(x.src, x.dst) for x in m.links if x.flow and not x.back and x.src in col and x.dst in col
+           and x.src != x.dst]
+    sync = [(x.src, x.dst) for x in m.links if x.type == "interaction" and x.delay is None and x.src in col
+            and x.dst in col and x.src != x.dst]
+    lag = [(x.src, x.dst) for x in m.links if x.type == "interaction" and x.delay is not None and x.src in col
+           and x.dst in col and x.src != x.dst]
+    corr = [(sid(c.get("event")), sid(c.get("from"))) for c in m.corridors
+            if sid(c.get("event")) in col and sid(c.get("from")) in col]
+    strip = {i for i in ids if m.node[i].get("type") == "event" and m.node[i].get("role") == "milestone"
+             and sid(m.node[i].get("attach")) in col}
+    cap = len(ids) + 2
+
+    def relax():
+        for _ in range(4 * len(ids) + 10):
+            changed = False
+            for i in strip:                         # веха — в столбце своей точки
+                att = sid(m.node[i].get("attach"))
+                if col[i] != col[att]:
+                    col[i] = col[att]
+                    changed = True
+            for a, b in fwd + lag:
+                if col[b] < col[a] + 1 <= cap:
+                    col[b] = col[a] + 1
+                    changed = True
+            for a, b in sync:
+                hi = max(col[a], col[b])
+                if col[a] != hi or col[b] != hi:
+                    col[a] = col[b] = hi
+                    changed = True
+            for ev, fr in corr:
+                if col[ev] < col[fr] + 1 <= cap:
+                    col[ev] = col[fr] + 1
+                    changed = True
+            if not changed:
+                return
+
+    relax()
+    has_pred = {b for _, b in fwd + lag} | {a for a, _ in sync} | {b for _, b in sync} | {ev for ev, _ in corr}
+    linked = has_pred | {a for a, _ in fwd + lag} | strip
+    prev = None
+    for i in ids:                                   # исток цепочки — вплотную к первому узлу, который он запускает
+        if i not in has_pred and i not in strip:
+            succ = [col[b] for a, b in fwd + lag if a == i]
+            if succ:
+                col[i] = max(col[i], min(succ) - 1)
+            elif i not in linked and prev is not None:   # узел без линий — правее предыдущего по порядку хода
+                col[i] = max(col[i], col[prev] + 1)
+        if i not in strip:
+            prev = i
+    for _ in range(len(ids) + 5):                   # узлы одного ряда не делят столбец
+        relax()
+        taken, bumped = set(), False
+        for i in ids:
+            if i in strip:
+                continue
+            key = m.row_key(m.node[i])
+            while (key, col[i]) in taken and col[i] < cap * 2:
+                col[i] += 1
+                bumped = True
+            taken.add((key, col[i]))
+        if not bumped:
+            break
+    for i in strip:
+        col[i] = col[sid(m.node[i].get("attach"))]
+    used = sorted(set(col.values()))
+    remap = {c: k for k, c in enumerate(used)}
+    return {i: remap[c] for i, c in col.items()}
+
+
+# Знаки заготовки в долях d — диаметра ключевой точки (references/notation.md § Пропорции); единица рисунка — мм.
+# Толщины линий и шаг штрихов — в prep.css (.sv-*): линия 0,12 d, штрих 0,7 d, просвет 0,5 d.
+D = 3.6
+R_POINT = 0.5 * D           # ключевая точка и точка вне контроля
+R_OPT_ARC = 0.8 * D         # дуга опциональной точки — полуокружность диаметром 1,6 d
+R_OPT_POINT = 0.4 * D       # точка под дугой — 0,8 d
+R_TRIGGER = 0.85 * D        # триггер — диагональ 1,7 d
+R_EVENT = 0.6 * D           # событие — диагональ 1,2 d
+R_WIP = 0.9 * D             # кольцо «в разработке» — 1,8 d
+
+
+def sheet_svg(m: Model | None, prep: dict) -> str:
+    """Альбомный лист «Заготовка карты»: дорожки карты и участников, узлы карты, место рисовать."""
+    W, H = 277.0, 158.0                             # мм: область рисунка на листе A4 альбомом
+    label_w = 38.0
+    parts = [as_dict(x) for x in as_list(prep.get("participants"))]
+    by_lane = {}
+    for p in parts:
+        ln = sid(p.get("lane"))
+        if ln:
+            by_lane.setdefault(ln, []).append(p)
+    lanes = []                                       # {id, name, sub, rows: [(id, name)], people}
+    if m is not None and m.lanes:
+        for ln in m.lanes:
+            lid = sid(ln.get("id"))
+            rows = [(sid(as_dict(r).get("id")), txt(as_dict(r).get("name"))) for r in as_list(ln.get("rows"))
+                    if sid(as_dict(r).get("id"))] or [(None, "")]
+            sub = [KIND.get(ln.get("kind"), "")]
+            if ln.get("form") == "machine":
+                sub.append("машина")
+            if ln.get("external") is True:
+                sub.append("внешний")
+            lanes.append({"id": lid, "name": m.lane_name(ln), "sub": ", ".join(x for x in sub if x),
+                          "rows": rows, "people": by_lane.get(lid, [])})
+    known = {x["id"] for x in lanes}
+    extra = []
+    for p in parts:                                  # дорожки участников, которых на карте нет (или карты нет)
+        ln = sid(p.get("lane"))
+        if ln and ln not in known:
+            known.add(ln)
+            extra.append({"id": ln, "name": txt(p.get("role")) or ln, "sub": "нет на карте" if lanes else "",
+                          "rows": [(None, "")], "people": by_lane.get(ln, [])})
+    lanes += extra
+    if not lanes:                                    # ни карты, ни дорожек у участников — дорожка на участника
+        for p in parts:
+            lanes.append({"id": sid(p.get("id")), "name": txt(p.get("role")), "sub": "",
+                          "rows": [(None, "")], "people": [p]})
+    lanes.append({"id": None, "name": "+ дорожка", "sub": "кого нашли на сессии", "rows": [(None, "")],
+                  "people": [], "blank": True})
+
+    cols = layout_columns(m) if m is not None else {}
+    ncol = (max(cols.values()) + 1) if cols else 0
+    has_strip = bool(m is not None and (m.stages or any(n.get("role") == "milestone" for n in m.nodes)))
+    strip_h = 13.0 if has_strip else 4.0           # ряд этапов, под ним — ряд вех
+    units = sum(len(x["rows"]) for x in lanes)
+    unit_h = max(13.0, min(38.0, (H - strip_h) / max(units, 1)))   # мало дорожек — больше места рисовать
+    col_w = (W - label_w) / ncol if ncol else 0
+    col_w = max(col_w, 13.5) if ncol else 0
+    vw = max(W, label_w + col_w * ncol)
+    vh = max(H, strip_h + unit_h * units)
+    # координаты рядов
+    y, lane_y, row_y = strip_h, [], {}
+    for x in lanes:
+        top = y
+        for k, (rid, _) in enumerate(x["rows"]):
+            row_y[(x["id"], rid)] = y + unit_h * 0.36
+            if k == 0 and x["id"] is not None:
+                row_y[(x["id"], None)] = y + unit_h * 0.36
+            y += unit_h
+        lane_y.append((top, y))
+    out = [f'<svg class="sheet-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw:.1f} {vh:.1f}" '
+           f'width="{W}mm" height="{H}mm" preserveAspectRatio="xMinYMin meet">',
+           f'<defs><marker id="ar" viewBox="0 0 10 9" refX="10" refY="4.5" markerUnits="userSpaceOnUse" '
+           f'markerWidth="{0.5 * D:.2f}" markerHeight="{0.45 * D:.2f}" orient="auto-start-reverse">'
+           '<path d="M0,0 L10,4.5 L0,9 z" class="sv-arrow"/></marker></defs>']
+    # дорожки
+    for k, (x, (top, bot)) in enumerate(zip(lanes, lane_y)):
+        if k == 0:
+            out.append(f'<line class="sv-rule" x1="0" y1="{top:.2f}" x2="{vw:.1f}" y2="{top:.2f}"/>')
+        out.append(f'<line class="sv-rule" x1="0" y1="{bot:.2f}" x2="{vw:.1f}" y2="{bot:.2f}"/>')
+        cls = "sv-lane sv-lane-blank" if x.get("blank") else "sv-lane"
+        ty = top + 4.6
+        fit = max(1, min(3, int((bot - top - 3.0) / 3.6)))
+        for line in wrap_label(x["name"], int((label_w - 3.0) / 1.9), fit):  # имя — в колонке подписей
+            out.append(f'<text class="{cls}" x="1.5" y="{ty:.2f}" font-size="3">{esc(line)}</text>')
+            ty += 3.6
+        ty += 0.2
+        if x["sub"]:
+            out.append(f'<text class="sv-sub" x="1.5" y="{ty:.2f}" font-size="2.1">{esc(x["sub"])}</text>')
+            ty += 3.0
+        for p in x["people"][:3]:
+            who = txt(p.get("name")) or txt(p.get("role"))
+            for line in wrap_label(who, 24, 1):
+                if ty < bot - 1.0:
+                    out.append(f'<text class="sv-people" x="1.5" y="{ty:.2f}" font-size="2.1">{esc(line)}</text>')
+                    ty += 2.8
+        for rid, rname in x["rows"]:
+            ry = row_y[(x["id"], rid)] if x["id"] is not None else top + unit_h * 0.36
+            if x["id"] is None:
+                ry = top + unit_h * 0.36
+            out.append(f'<line class="sv-row" x1="{label_w:.1f}" y1="{ry:.2f}" x2="{vw:.1f}" y2="{ry:.2f}"/>')
+            if rname:
+                out.append(f'<text class="sv-rowname" x="{label_w - 1.2:.1f}" y="{ry + 0.8:.2f}" font-size="2" '
+                           f'text-anchor="end">{esc(rname.upper())}</text>')
+    out.append(f'<line class="sv-rule" x1="{label_w:.1f}" y1="{strip_h:.2f}" x2="{label_w:.1f}" '
+               f'y2="{lane_y[-1][1]:.2f}"/>')
+
+    def cx(i):
+        return label_w + col_w * (cols[i] + 0.5)
+
+    def cy(i):
+        n = m.node[i]
+        lane, row = m.row_key(n)
+        return row_y.get((lane, row), row_y.get((lane, None)))
+
+    if m is not None and cols:
+        # этапы
+        starts = sorted({cols[sid(s.get("from"))]: txt(s.get("name")) for s in m.stages
+                         if sid(s.get("from")) in cols}.items())
+        for k, (c, name) in enumerate(starts):
+            xx = label_w + col_w * c
+            span = ((starts[k + 1][0] if k + 1 < len(starts) else ncol) - c) * col_w
+            if c > 0:
+                out.append(f'<line class="sv-stage" x1="{xx:.2f}" y1="1" x2="{xx:.2f}" y2="{lane_y[-1][1]:.2f}"/>')
+            for j, line in enumerate(wrap_label(name.upper(), max(3, int((span - 1.6) / 1.45)), 2)):
+                out.append(f'<text class="sv-stagename" x="{xx + 1.2:.2f}" y="{3.6 + j * 2.5:.2f}" font-size="2.3">'
+                           f'{esc(line)}</text>')
+        drawn = [i for i in cols if cy(i) is not None or m.node[i].get("role") == "milestone"]
+        pos = {}
+        for i in drawn:
+            n = m.node[i]
+            if n.get("type") == "event" and n.get("role") == "milestone" and sid(n.get("attach")) in cols:
+                pos[i] = (cx(i), strip_h - 3.0)
+            elif cy(i) is not None:
+                pos[i] = (cx(i), cy(i))
+        def rad(i):                                   # радиус знака узла: до него доходят линии
+            n = m.node[i]
+            if n.get("type") == "trigger":
+                return R_TRIGGER
+            if n.get("type") == "event":
+                return R_EVENT
+            return R_OPT_POINT if n.get("optional") is True else R_POINT
+
+        # линии
+        for x in m.links:
+            if x.src not in pos or x.dst not in pos or x.src == x.dst:
+                continue
+            (x1, y1), (x2, y2) = pos[x.src], pos[x.dst]
+            ra, rb = rad(x.src) + 0.5, rad(x.dst) + 0.7
+            if x.type == "interaction":
+                dist = max(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5, 0.01)
+                ux, uy = (x2 - x1) / dist, (y2 - y1) / dist
+                if dist <= ra + rb:
+                    continue
+                mark = ' marker-end="url(#ar)"' if x.direction == "forward" else ""
+                out.append(f'<line class="sv-inter" x1="{x1 + ux * ra:.2f}" y1="{y1 + uy * ra:.2f}" '
+                           f'x2="{x2 - ux * rb:.2f}" y2="{y2 - uy * rb:.2f}"{mark}/>')
+                continue
+            cls = "sv-flow sv-dash" if x.style == "dashed" else "sv-flow"
+            mark = ' marker-end="url(#ar)"' if (x.arrow or x.back) else ""
+            if x.back or x2 < x1 - 0.1:               # возврат — дуга над рядом
+                top_ = min(y1, y2) - min(unit_h * 0.34, 6.5)
+                d = f"M{x1:.2f},{y1 - ra:.2f} C{x1:.2f},{top_:.2f} {x2:.2f},{top_:.2f} {x2:.2f},{y2 - rb:.2f}"
+            elif abs(y1 - y2) < 0.1:
+                d = f"M{x1 + ra:.2f},{y1:.2f} L{x2 - rb:.2f},{y2:.2f}"
+            else:                                     # на другую дорожку или ряд — излом со скруглением 0,5 d
+                xm = x2 - col_w * 0.5 if x2 - x1 > col_w * 0.75 else (x1 + x2) / 2
+                r = max(0.2, min(0.5 * D, abs(y2 - y1) / 2, max(xm - x1 - ra, 0.4) / 2))
+                sy = 1 if y2 > y1 else -1
+                d = (f"M{x1 + ra:.2f},{y1:.2f} L{xm - r:.2f},{y1:.2f} Q{xm:.2f},{y1:.2f} {xm:.2f},{y1 + sy * r:.2f} "
+                     f"L{xm:.2f},{y2 - sy * r:.2f} Q{xm:.2f},{y2:.2f} {xm + r:.2f},{y2:.2f} L{x2 - rb:.2f},{y2:.2f}")
+            out.append(f'<path class="{cls}" d="{d}"{mark}/>')
+        for i, (x0, y0) in pos.items():               # ножки вех к точкам
+            n = m.node[i]
+            att = sid(n.get("attach"))
+            if n.get("role") == "milestone" and att in pos and att != i:
+                ax, ay = pos[att]
+                out.append(f'<line class="sv-inter" x1="{x0:.2f}" y1="{y0 + R_EVENT + 0.5:.2f}" x2="{ax:.2f}" '
+                           f'y2="{ay - rad(att) - 0.7:.2f}" marker-end="url(#ar)"/>')
+        # узлы
+        chars = max(6, int((col_w - 1.4) / 1.02))
+        for i, (x0, y0) in pos.items():
+            n = m.node[i]
+            t = n.get("type")
+            if t == "point":
+                if n.get("optional") is True:
+                    out.append(f'<path class="sv-opt" d="M{x0 - R_OPT_ARC:.2f},{y0:.2f} A{R_OPT_ARC:.2f},{R_OPT_ARC:.2f} '
+                               f'0 0 1 {x0 + R_OPT_ARC:.2f},{y0:.2f}"/>')
+                if n.get("wip") is True:
+                    out.append(f'<circle class="sv-wip" cx="{x0:.2f}" cy="{y0:.2f}" r="{R_WIP:.2f}"/>')
+                cls = "sv-point-out" if n.get("control") == "out" else "sv-point"
+                out.append(f'<circle class="{cls}" cx="{x0:.2f}" cy="{y0:.2f}" r="{rad(i):.2f}"/>')
+            else:
+                r = rad(i)
+                out.append(f'<path class="sv-diamond" d="M{x0:.2f},{y0 - r:.2f} L{x0 + r:.2f},{y0:.2f} '
+                           f'L{x0:.2f},{y0 + r:.2f} L{x0 - r:.2f},{y0:.2f} z"/>')
+            out.append(f'<text class="sv-id" x="{x0 - rad(i) - 0.5:.2f}" y="{y0 - rad(i) - 0.6:.2f}" font-size="1.9" '
+                       f'text-anchor="end">{esc(i)}</text>')
+            if n.get("edge") == "start":                # граница: вход сверху в точку, стрелка 1,5 d
+                out.append(f'<line class="sv-flow" x1="{x0:.2f}" y1="{y0 - rad(i) - 0.6 - 1.5 * D:.2f}" x2="{x0:.2f}" '
+                           f'y2="{y0 - rad(i) - 0.6:.2f}" marker-end="url(#ar)"/>')
+            elif n.get("edge") == "end":                # граница: выход из точки вверх
+                out.append(f'<line class="sv-flow" x1="{x0 + 0.6:.2f}" y1="{y0 - rad(i) - 0.4:.2f}" '
+                           f'x2="{x0 + 0.6 + 0.9 * D:.2f}" y2="{y0 - rad(i) - 0.4 - 1.2 * D:.2f}" marker-end="url(#ar)"/>')
+            ly = y0 + max(rad(i), R_POINT) + 3.0
+            if t == "event" and n.get("role") == "milestone" and y0 < strip_h:
+                lines = wrap_label(txt(n.get("name")), chars + 4, 1)
+                for line in lines:
+                    out.append(f'<text class="sv-mname" x="{x0 + 2.8:.2f}" y="{y0 + 0.8:.2f}" font-size="1.9">'
+                               f'{esc(line)}</text>')
+                continue
+            for line in wrap_label(txt(n.get("name")), chars, 3):
+                out.append(f'<text class="sv-name" x="{x0:.2f}" y="{ly:.2f}" font-size="2.15" text-anchor="middle">'
+                           f'{esc(line)}</text>')
+                ly += 2.55
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
+    frame = as_dict(prep.get("frame"))
+    session = as_dict(prep.get("session"))
+    passport = m.passport if m is not None else {}
+    pb = as_dict(passport.get("boundary"))
+    fb = as_dict(frame.get("boundary"))
+
+    def fr(key):
+        return txt(frame.get(key)) or txt(passport.get(key))
+
+    modality = frame.get("modality") or passport.get("modality")
+    perspective = frame.get("perspective") or passport.get("perspective")
+    participants = [as_dict(x) for x in as_list(prep.get("participants"))]
+    pid = {sid(p.get("id")): p for p in participants}
+    blocks = [as_dict(x) for x in as_list(prep.get("blocks"))]
+    nq = sum(len(as_list(b.get("questions"))) for b in blocks)
+    title = txt(prep.get("title")) or "Подготовка к сессии"
+    map_name = txt(passport.get("name"))
+
+    def person(p):
+        return " — ".join(x for x in (txt(p.get("role")), txt(p.get("name"))) if x)
+
+    def lane_word(ln):
+        if not ln:
+            return '<span class="muted">—</span>'
+        if m is not None and ln in m.lane:
+            return esc(m.lane_name(ln))
+        return f'{esc(ln)} <span class="muted">(нет на карте)</span>'
+
+    def ul(items, cls="list"):
+        items = [x for x in items if x]
+        return f'<ul class="{cls}">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>" if items else ""
+
+    def checklist(items):
+        return ('<ul class="check">' + "".join(f'<li><span class="box"></span><span>{esc(x)}</span></li>'
+                                                for x in items) + "</ul>") if items else ""
+
+    B = []
+    # титул
+    facts = [("Цель карты", fr("purpose")),
+             ("Модальность", f"{MODALITY.get(modality, modality)}" if modality else ""),
+             ("Мыслительная позиция", fr("position")),
+             ("Целевая система", fr("system")),
+             ("Перспектива", PERSPECTIVE.get(perspective, perspective or "")),
+             ("Граница — начало", txt(fb.get("start")) or txt(pb.get("start"))),
+             ("Граница — конец", txt(fb.get("end")) or txt(pb.get("end"))),
+             ("Когда", txt(session.get("when"))),
+             ("Длительность", f"{session['duration']} минут" if isinstance(session.get("duration"), int) else ""),
+             ("Формат", FORMAT.get(session.get("format"), "")),
+             ("Ведущий", txt(session.get("facilitator"))),
+             ("Картограф", txt(session.get("cartographer")))]
+    grid = "".join(f'<div class="kv"><div class="k">{esc(k)}</div><div class="v">{esc(v) if v else "<span class=muted>—</span>"}</div></div>'
+                   for k, v in facts)
+    sub = []
+    if map_name:
+        sub.append(f"Карта «{esc(map_name)}»")
+    else:
+        sub.append(f"Карта {esc(sid(prep.get('map')) or '')}")
+    if modality in MODALITY:
+        sub.append(esc(MODALITY[modality]))
+    counts = (f"Участников {len(participants)} · блоков вопросов {len(blocks)} · вопросов {nq} · "
+              f"гипотез {len(as_list(prep.get('hypotheses')))}")
+    toc = []
+
+    def cover():
+        items = "".join(f'<li><span class="toc-n">{n_}</span><span>{esc(t_)}</span></li>' for n_, t_ in toc)
+        items += ('<li><span class="toc-n">—</span><span>Заготовка карты — альбомный лист, на нём рисуют во время '
+                  'сессии</span></li>')
+        return f"""<section class="cover">
+<div class="kicker">Подготовка к сессии картирования · карта процесса-опыта</div>
+<h1>{esc(title)}</h1>
+<div class="cover-sub">{' · '.join(sub)}</div>
+<div class="cover-grid">{grid}</div>
+<div class="cover-toc"><div class="k">в документе</div><ol>{items}</ol></div>
+<div class="cover-foot"><div>{counts}</div>
+<div class="muted">Карта — {esc(map_rel)}.</div></div>
+</section>"""
+
+    def sec(title_, body, cls=""):
+        toc.append((len(toc) + 1, title_))
+        return (f'<section class="sec {cls}"><h2><span class="num">{len(toc)}</span>{esc(title_)}</h2>'
+                f'{body}</section>')
+
+    # что знаем о бизнесе
+    bz = as_dict(prep.get("business"))
+    body = ""
+    if txt(bz.get("summary")):
+        body += f'<p class="lead">{esc(bz.get("summary"))}</p>'
+    fl = [as_dict(x) for x in as_list(bz.get("facts"))]
+    if fl:
+        body += ('<h3>Что знаем</h3><table class="tbl facts"><colgroup><col style="width:66%"><col style="width:34%">'
+                 '</colgroup><thead><tr><th>факт</th><th>откуда</th></tr></thead><tbody>' +
+                 "".join(f'<tr><td>{esc(f.get("text"))}</td><td class="muted">{esc(f.get("source"))}</td></tr>'
+                         for f in fl) + "</tbody></table>")
+    gaps = texts(bz.get("gaps"))
+    if gaps:
+        body += '<h3>Чего не знаем — спросить до сессии или в её начале</h3>' + checklist(gaps)
+    if body:
+        B.append(sec("Что знаем о бизнесе и чего не знаем", body))
+
+    # луковица
+    onion = sorted([as_dict(x) for x in as_list(prep.get("onion")) if isinstance(as_dict(x).get("ring"), int)],
+                   key=lambda r: r["ring"])
+    if onion:
+        n = max(r["ring"] for r in onion)
+        size, c0 = 56.0, 28.0
+        rmax = c0 - 0.8
+        svg = [f'<svg class="onion-svg" viewBox="0 0 {size} {size}" width="{size}mm" height="{size}mm" '
+               'xmlns="http://www.w3.org/2000/svg">']
+        for k in range(n, 0, -1):
+            r = rmax * k / n
+            svg.append(f'<circle class="on-ring on-ring-{k % 2}" cx="{c0}" cy="{c0}" r="{r:.2f}"/>')
+        for k in range(1, n + 1):
+            r_in, r_out = rmax * (k - 1) / n, rmax * k / n
+            yy = c0 - (r_in + r_out) / 2 + 1.2 if k > 1 else c0 + 1.3
+            svg.append(f'<text class="on-num" x="{c0}" y="{yy:.2f}" font-size="3.6" text-anchor="middle">{k}</text>')
+        svg.append("</svg>")
+        rows = "".join(f'<div class="ring"><div class="ring-n">{r["ring"]}</div><div>'
+                       f'{esc(", ".join(texts(r.get("who"))))}</div></div>' for r in onion)
+        body = (f'<div class="onion"><div>{"".join(svg)}</div><div class="rings">'
+                f'<div class="muted small">Ближе к центру — сильнее влияние на процесс.</div>{rows}</div></div>')
+        B.append(sec("Луковица заинтересованных лиц", body))
+
+    # участники
+    if participants:
+        trs = []
+        for p in participants:
+            role = f'<div class="strong">{esc(p.get("role"))}</div>'
+            if txt(p.get("name")):
+                role += f'<div class="muted">{esc(p.get("name"))}</div>'
+            srole = SESSION_ROLE.get(p.get("session_role"), "")
+            trs.append(f'<tr><td>{role}</td><td>{lane_word(sid(p.get("lane")))}</td><td>{esc(p.get("area"))}</td>'
+                       f'<td>{esc(srole) or "—"}</td><td>{ul([esc(x) for x in texts(p.get("ask"))], "list tight")}'
+                       f'</td><td>{ul([esc(x) for x in texts(p.get("dig"))], "list tight")}</td></tr>')
+        body = ('<table class="tbl people"><colgroup><col style="width:15%"><col style="width:13%">'
+                '<col style="width:16%"><col style="width:14%"><col style="width:22%"><col style="width:20%">'
+                '</colgroup><thead><tr><th>роль</th><th>дорожка</th><th>за какой участок отвечает</th>'
+                '<th>роль на сессии</th><th>что спросить</th><th>куда копать</th></tr></thead><tbody>' +
+                "".join(trs) + "</tbody></table>")
+        B.append(sec("Участники", body))
+
+    # план по минутам
+    agenda = [as_dict(x) for x in as_list(prep.get("agenda"))]
+    if agenda:
+        t, trs = 0, []
+        for a in agenda:
+            mins = a.get("minutes") if isinstance(a.get("minutes"), int) else 0
+            trs.append(f'<tr><td class="num-cell">{minutes(t)}–{minutes(t + mins)}</td>'
+                       f'<td class="num-cell">{mins}</td><td class="strong">{esc(a.get("topic"))}</td>'
+                       f'<td class="muted">{esc(a.get("goal"))}</td></tr>')
+            t += mins
+        dur = session.get("duration") if isinstance(session.get("duration"), int) else None
+        note = f"Всего {t} мин" + (f" из {dur}" if dur else "")
+        if dur and dur != t:
+            note += f" — план {'длиннее' if t > dur else 'короче'} сессии на {abs(t - dur)} мин"
+        body = ('<table class="tbl agenda"><colgroup><col style="width:15%"><col style="width:7%">'
+                '<col style="width:38%"><col style="width:40%"></colgroup><thead><tr><th>время</th><th>мин</th>'
+                '<th>тема</th><th>зачем</th></tr></thead><tbody>' + "".join(trs) +
+                f'</tbody></table><div class="muted small after">{esc(note)}</div>')
+        B.append(sec("План по минутам", body))
+
+    # вопросы
+    if blocks:
+        body = ""
+        for k, b in enumerate(blocks, 1):
+            fors = [person(pid[sid(x)]) if sid(x) in pid else f"{sid(x)} (нет среди участников)"
+                    for x in as_list(b.get("for"))]
+            qs = []
+            for j, q in enumerate([as_dict(x) for x in as_list(b.get("questions"))], 1):
+                probes = "".join(f'<li>{esc(x)}</li>' for x in texts(q.get("probes")))
+                fills = [f for f in as_list(q.get("fills")) if f in FILLS]
+                tags = "".join(f'<span class="tag{" tag-barrier" if f == "barriers" else ""}">{FILLS[f]}</span>'
+                               for f in fills)
+                parts_ = []
+                if tags:
+                    parts_.append(f'<span class="muted">закрывает:</span> {tags}')
+                if txt(q.get("why")):
+                    parts_.append(f'<span class="q-why">зачем: {esc(q.get("why"))}</span>')
+                meta = f'<div class="q-meta">{"<span class=q-sep></span>".join(parts_)}</div>' if parts_ else ""
+                qs.append(f'<li class="q"><div class="q-head"><span class="box"></span><span class="q-n">{k}.{j}</span>'
+                          f'<span class="q-text">{esc(q.get("text"))}</span></div>'
+                          f'{"<ul class=probes>" + probes + "</ul>" if probes else ""}{meta}</li>')
+            who = f'<div class="block-for">кому: {esc(", ".join(fors))}</div>' if fors else ""
+            body += (f'<div class="block"><div class="block-head"><span class="block-n">Блок {k}</span>'
+                     f'<span class="block-title">{esc(b.get("title"))}</span></div>{who}<ol class="qs">{"".join(qs)}'
+                     '</ol></div>')
+        B.append(sec("Вопросы по участкам процесса", body))
+
+    # гипотезы
+    hyps = [as_dict(x) for x in as_list(prep.get("hypotheses"))]
+    if hyps:
+        trs = []
+        for k, h_ in enumerate(hyps, 1):
+            kind = HYP_KIND.get(h_.get("kind"), "")
+            kcls = ' class="kind-barrier"' if h_.get("kind") == "barrier" else ""
+            trs.append(f'<tr><td class="num-cell">{k}</td><td>{esc(h_.get("text"))}</td><td{kcls}>{esc(kind) or "—"}'
+                       f'</td><td class="muted">{esc(h_.get("check"))}</td><td class="verdict"><span class="box"></span>да '
+                       '<span class="box"></span>нет</td></tr>')
+        body = ('<table class="tbl hyps"><colgroup><col style="width:5%"><col style="width:38%"><col style="width:11%">'
+                '<col style="width:31%"><col style="width:15%"></colgroup><thead><tr><th>№</th><th>гипотеза</th>'
+                '<th>о чём</th><th>как проверить на сессии</th><th>подтвердилась</th></tr></thead><tbody>' +
+                "".join(trs) + "</tbody></table>")
+        B.append(sec("Гипотезы к проверке", body))
+
+    mats = texts(prep.get("materials"))
+    if mats:
+        B.append(sec("Что попросить заранее", checklist(mats)))
+    memo = texts(prep.get("memo"))
+    if memo:
+        B.append(sec("Памятка ведущему", '<ol class="memo">' + "".join(f"<li>{esc(x)}</li>" for x in memo) + "</ol>"))
+
+    # заготовка карты — альбомный лист
+    sheet_sub = []
+    if map_name:
+        sheet_sub.append(f"по карте «{esc(map_name)}»: её дорожки и узлы")
+    else:
+        sheet_sub.append("карты ещё нет: дорожки — по участникам")
+    if modality in MODALITY:
+        sheet_sub.append(esc(MODALITY[modality]))
+    others = [person(p) for p in participants if not sid(p.get("lane"))]
+    if others:
+        sheet_sub.append("на сессии также: " + esc(", ".join(others)))
+    legend = ('<div class="sheet-legend">'
+              '<span><svg viewBox="0 0 6 6" class="lg"><circle cx="3" cy="3" r="2" class="sv-point"/></svg>ключевая точка</span>'
+              '<span><svg viewBox="0 0 6 6" class="lg"><circle cx="3" cy="3" r="2" class="sv-point-out"/></svg>вне контроля</span>'
+              '<span><svg viewBox="0 0 8 6" class="lg lg-w"><path d="M1,5 A3,3 0 0 1 7,5" class="sv-opt"/><circle cx="4" cy="5" r="1.2" class="sv-point"/></svg>опциональная</span>'
+              '<span><svg viewBox="0 0 6 6" class="lg"><path d="M3,0.4 L5.6,3 L3,5.6 L0.4,3 z" class="sv-diamond"/></svg>триггер · событие</span>'
+              '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-flow"/></svg>линия тока</span>'
+              '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-flow sv-dash"/></svg>может прерваться</span>'
+              '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-inter"/></svg>взаимодействие</span>'
+              '<span><svg viewBox="0 0 6 6" class="lg"><path d="M1,1 L5,5 M5,1 L1,5" class="lg-barrier"/></svg>барьер — отметить на сессии</span>'
+              '</div>')
+    B.append(f"""<section class="sheet">
+<div class="sheet-head"><div class="sheet-title">Заготовка карты</div><div class="sheet-sub">{' · '.join(sheet_sub)}</div></div>
+<div class="sheet-box">{sheet_svg(m, prep)}</div>
+{legend}
+</section>""")
+    B.insert(0, cover())
+    return "\n".join(B)
+
+
+AUDIENCES = ("facilitator", "participants")
+MODALITY_RESULT = {"as-is": "как процесс идёт сейчас — на деле, а не по регламенту",
+                   "to-be": "каким процесс станет после изменений",
+                   "hybrid": "как процесс идёт сейчас и что в нём поменяем"}
+METHOD_TALK = (
+    "Мы вместе нарисуем процесс шаг за шагом — от первого обращения до результата: кто в нём участвует, где люди "
+    "встречаются и принимают решения, что передают друг другу и что мешает на каждом шаге. Рассказывайте, как есть, "
+    "а не как написано в регламенте, и лучше всего — случаями из жизни: «вот на прошлой неделе было так». "
+    "Ошибиться нельзя: «не знаю» и «бывает по-разному» — нормальные ответы, такие места мы отметим и уточним позже. "
+    "Оцениваем процесс, а не людей. Встречу записываем, чтобы при разборе ничего не потерять.")
+
+
+def participants_html(prep: dict, m: Model | None) -> str:
+    """Документ участникам встречи — рассылают заранее: когда и как встречаемся, зачем, кто участвует, план, что
+    принести, как пройдёт разговор. Вопросов, гипотез, памятки ведущему и кухни подготовки в нём нет."""
+    frame, session = as_dict(prep.get("frame")), as_dict(prep.get("session"))
+    passport = m.passport if m is not None else {}
+    fb, pb = as_dict(frame.get("boundary")), as_dict(passport.get("boundary"))
+    title = txt(prep.get("title")) or "Встреча по карте процесса"
+    modality = frame.get("modality") or passport.get("modality")
+    purpose = txt(frame.get("purpose")) or txt(passport.get("purpose"))
+    start, end = txt(fb.get("start")) or txt(pb.get("start")), txt(fb.get("end")) or txt(pb.get("end"))
+    facts = [("Когда", txt(session.get("when"))),
+             ("Формат", FORMAT.get(session.get("format"), "")),
+             ("Сколько длится", f"{session['duration']} минут" if isinstance(session.get("duration"), int) else "")]
+    grid = "".join(f'<div class="kv"><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>'
+                   for k, v in facts if v)
+    B = [f"""<section class="lead-block">
+<div class="kicker">Участникам встречи · карта процесса</div>
+<h1 class="doc-title">{esc(title)}</h1>
+<div class="facts-row">{grid}</div>
+</section>"""]
+    num = 0
+
+    def sec(title_, body):
+        nonlocal num
+        num += 1
+        return f'<section class="sec"><h2><span class="num">{num}</span>{esc(title_)}</h2>{body}</section>'
+
+    body = ""
+    if purpose:
+        body += f'<p class="lead">{esc(purpose)}</p>'
+    result = MODALITY_RESULT.get(modality, "как устроен процесс")
+    body += (f'<p class="after">В итоге у нас будет карта процесса{(" «" + esc(passport["name"]) + "»") if txt(passport.get("name")) else ""}: '
+             f'{esc(result)}. По ней видно, где процесс теряет людей и время и что стоит поменять первым.</p>')
+    if start or end:
+        body += ('<div class="bounds">'
+                 + (f'<div class="kv"><div class="k">начинаем с</div><div class="v">{esc(start)}</div></div>' if start else "")
+                 + (f'<div class="kv"><div class="k">заканчиваем на</div><div class="v">{esc(end)}</div></div>' if end else "")
+                 + "</div>")
+    B.append(sec("Зачем встречаемся и что получится", body))
+
+    people = [as_dict(x) for x in as_list(prep.get("participants"))]
+    if people:
+        trs = "".join(f'<tr><td><div class="strong">{esc(p.get("role"))}</div>'
+                      f'{"<div class=muted>" + esc(p.get("name")) + "</div>" if txt(p.get("name")) else ""}</td>'
+                      f'<td>{esc(p.get("area"))}</td></tr>' for p in people)
+        B.append(sec("Кто участвует", '<table class="tbl"><colgroup><col style="width:38%"><col style="width:62%">'
+                                      '</colgroup><thead><tr><th>кто</th><th>за какой участок процесса отвечает</th>'
+                                      f'</tr></thead><tbody>{trs}</tbody></table>'))
+
+    agenda = [as_dict(x) for x in as_list(prep.get("agenda"))]
+    if agenda:
+        t, trs = 0, []
+        for a in agenda:
+            mins = a.get("minutes") if isinstance(a.get("minutes"), int) else 0
+            trs.append(f'<tr><td class="num-cell">{minutes(t)}–{minutes(t + mins)}</td><td class="num-cell">{mins}</td>'
+                       f'<td class="strong">{esc(a.get("topic"))}</td></tr>')
+            t += mins
+        B.append(sec("План встречи", '<table class="tbl agenda"><colgroup><col style="width:16%"><col style="width:9%">'
+                                     '<col style="width:75%"></colgroup><thead><tr><th>время</th><th>мин</th><th>тема</th>'
+                                     f'</tr></thead><tbody>{"".join(trs)}</tbody></table>'
+                                     f'<div class="muted small after">Всего {t} мин</div>'))
+
+    mats = texts(prep.get("materials"))
+    if mats:
+        B.append(sec("Что подготовить и принести",
+                     '<p class="muted after-0">Если что-то из списка есть под рукой — пришлите заранее или '
+                     'возьмите на встречу.</p><ul class="check">' +
+                     "".join(f'<li><span class="box"></span><span>{esc(x)}</span></li>' for x in mats) + "</ul>"))
+    talk = prep.get("talk") if isinstance(prep.get("talk"), str) and prep.get("talk").strip() else METHOD_TALK
+    B.append(sec("Как пройдёт разговор", f'<div class="talk">{esc(talk)}</div>'))
+    return "\n".join(B)
+
+
+def hyphenate_html(doc: str) -> str:
+    """Мягкие переносы в тексте HTML вне SVG: узкие ячейки переносят длинные слова по слогу."""
+    parts = re.split(r"(<svg\b.*?</svg>)", doc, flags=re.S)
+    for k in range(0, len(parts), 2):
+        parts[k] = re.sub(r">([^<]+)<", lambda mt: ">" + soft(mt.group(1)) + "<", parts[k])
+    return "".join(parts)
+
+
+def cells_atomic(doc: str) -> str:
+    """Содержимое ячейки — неразрывный блок: строка таблицы целиком переходит на следующий лист."""
+    return re.sub(r"<td([^>]*)>(.*?)</td>", r'<td\1><div class="cell">\2</div></td>', doc, flags=re.S)
+
+
+def render_prep(prep: dict, m: Model | None, map_rel: str, audience: str = "facilitator") -> str:
+    template = (PREP_ASSETS / "prep.html").read_text(encoding="utf-8")
+    css = (PREP_ASSETS / "prep.css").read_text(encoding="utf-8")
+    title = txt(prep.get("title")) or "Подготовка к сессии"
+    running = short(title, 90)
+    page_css = (f"@page {{ @bottom-left {{ content: {css_string(running)}; }} "
+                f"@bottom-right {{ content: \"стр. \" counter(page) \" из \" counter(pages); }} }}\n"
+                f"@page sheet {{ @bottom-left {{ content: {css_string(running)}; }} "
+                f"@bottom-right {{ content: \"стр. \" counter(page) \" из \" counter(pages); }} }}\n")
+    if audience == "participants":
+        body = participants_html(prep, m)
+    else:
+        body = prep_html(prep, m, map_rel)
+        page_css += "@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }"
+    body = hyphenate_html(cells_atomic(body))
+    out = template
+    for key, val in (("title", esc(title)), ("css", css), ("page_css", page_css), ("body", body)):
+        out = out.replace("{{" + key + "}}", val)
+    return out.replace('<main class="prep">', f'<main class="prep prep-{audience}">')
+
+
+def resolve_prep(arg: str, repo: Path) -> Path:
+    for c in (Path(arg), repo / arg):
+        if c.is_file():
+            return c.resolve()
+        if c.is_dir() and (c / "prep.yaml").is_file():
+            return (c / "prep.yaml").resolve()
+    if SLUG.match(arg):
+        p = repo / STATE_XPM / arg / "prep.yaml"
+        if p.is_file():
+            return p.resolve()
+    raise UsageError(f"подготовка «{arg}» не найдена: нет файла {arg}, папки с prep.yaml и "
+                     f"{show(repo / STATE_XPM / arg / 'prep.yaml', repo)}")
+
+
+def load_prep(path: Path, repo: Path):
+    """→ (prep, модель карты или None, путь карты для титула, предупреждения); ошибка схемы — UsageError(1)."""
+    data, err = load_yaml(path)
+    if err or not isinstance(data, dict):
+        raise PrepError([f"{show(path, repo)} {err or 'пуст или не словарь'}"])
+    errs = schema_errors("prep", data)
+    if errs:
+        raise PrepError([f"{fmt_path(p)}: {msg}" for p, msg in errs])
+    warn = []
+    slug = sid(data.get("map")) or ""
+    m, map_rel = None, f"docs/xpm/{slug}/map.yaml (ещё не заведена)"
+    for cand in (path.parent / "map.yaml", repo / DOCS_XPM / slug / "map.yaml"):
+        if cand.is_file():
+            mdata, merr = load_yaml(cand)
+            if merr or not isinstance(mdata, dict):
+                warn.append(f"карта {show(cand, repo)} {merr or 'пуста'} — заготовка без узлов")
+            else:
+                if schema_errors("map", mdata):
+                    warn.append(f"карта {show(cand, repo)} не проходит схему — заготовка по тому, что читается "
+                                "(xpm.py check)")
+                m = Model(mdata)
+                map_rel = show(cand, repo)
+            break
+    pids = {sid(as_dict(p).get("id")) for p in as_list(data.get("participants"))}
+    for b in as_list(data.get("blocks")):
+        for x in as_list(as_dict(b).get("for")):
+            if sid(x) not in pids:
+                warn.append(f"блок «{txt(as_dict(b).get('title'))}»: участника «{sid(x)}» нет в participants")
+    if m is not None:
+        for p in as_list(data.get("participants")):
+            ln = sid(as_dict(p).get("lane"))
+            if ln and ln not in m.lane:
+                warn.append(f"участник «{txt(as_dict(p).get('role'))}»: дорожки «{ln}» нет на карте — на заготовке "
+                            "она добавлена снизу")
+    return data, m, map_rel, warn
+
+
+class PrepError(Exception):
+    def __init__(self, lines):
+        super().__init__("\n".join(lines))
+        self.lines = lines
+
+
+def default_pdf_path(repo: Path, slug: str, audience: str = "facilitator") -> Path:
+    """../local/xpm/ у корня проекта (у родителя репозитория есть local/), иначе out/ скилла (в .gitignore)."""
+    name = f"{slug}-prep.pdf" if audience == "facilitator" else f"{slug}-prep-{audience}.pdf"
+    local = repo.resolve().parent / "local"
+    if local.is_dir():
+        return local / "xpm" / name
+    return repo / SKILL_OUT / name
+
+
+def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audience: str = "facilitator") -> int:
+    path = resolve_prep(arg, repo)
+    try:
+        prep, m, map_rel, warn = load_prep(path, repo)
+    except PrepError as e:
+        print(f"{show(path, repo)} не проходит схему prep.schema.json:")
+        for line in e.lines:
+            print(f"  {line}")
+        return EXIT_FINDINGS
+    for w in warn:
+        print(f"внимание: {w}", file=sys.stderr)
+    slug = sid(prep.get("map")) or path.parent.name
+    target = Path(out).resolve() if out else default_pdf_path(repo, slug, audience)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    doc = render_prep(prep, m, map_rel, audience)
+    chrome = find_chrome()
+    if keep_html or not chrome:
+        target.with_suffix(".html").write_text(doc, encoding="utf-8")
+    if not chrome:
+        print("нет Chromium: задайте CHROME или поставьте chromium (chromium-browser, google-chrome) — HTML лежит "
+              f"здесь: {target.with_suffix('.html')}", file=sys.stderr)
+        return EXIT_USAGE
+    with tempfile.TemporaryDirectory(prefix="xpm-prep-") as td:
+        src = Path(td) / "prep.html"
+        src.write_text(doc, encoding="utf-8")
+        tmp_pdf = Path(td) / "prep.pdf"
+        cmd = [chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--disable-extensions", "--disable-background-networking", "--disable-sync", "--mute-audio",
+               f"--user-data-dir={Path(td) / 'profile'}", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+               f"--print-to-pdf={tmp_pdf}", src.as_uri()]
+        try:
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
+        except subprocess.TimeoutExpired:
+            print(f"Chromium не уложился в 180 с: {chrome}", file=sys.stderr)
+            return EXIT_USAGE
+        if not tmp_pdf.is_file() or tmp_pdf.stat().st_size < 1000:
+            tail = (res.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-3:]
+            print(f"Chromium не напечатал PDF ({chrome}, код {res.returncode}): {' / '.join(tail)}", file=sys.stderr)
+            return EXIT_USAGE
+        shutil.copyfile(tmp_pdf, target)
+    print(str(target))
+    return EXIT_OK
+
+
+# ------------------------------------------------------------------ selftest
+
+def selftest() -> int:
+    problems = []
+    expected = yaml.safe_load((FIXTURES / "expected.yaml").read_text(encoding="utf-8"))
+
+    def compare(label, items, want):
+        got = Counter(f.code for f in items)
+        want = Counter({k: int(v) for k, v in as_dict(want).items()})
+        for code in sorted(set(got) | set(want)):
+            if got[code] != want[code]:
+                problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
+        for f in items:
+            base = RULES[f.code][0]
+            if f.severity != base and not (f.code == "XPM-F06" and f.severity == "warning"):
+                problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
+
+    def quiet(fn, *a):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = fn(*a)
+        return rc, buf.getvalue()
+
+    with tempfile.TemporaryDirectory(prefix="xpm-selftest-") as td:
+        root = Path(td)
+        fx = root / DOCS_XPM
+        shutil.copytree(FIXTURES, fx, ignore=shutil.ignore_patterns("expected.yaml"))
+        for name in as_list(expected.get("build")):
+            rc, out = quiet(build_one, fx / name / "map.yaml", root)
+            if rc != EXIT_OK:
+                problems.append(f"build {name}: код {rc} — {out.strip()}")
+        for name, want in as_dict(expected.get("check")).items():
+            compare(f"фикстура {name}", check_map(fx / name / "map.yaml", root), want)
+
+        # map.md клона после правки map.yaml — F09
+        p = fx / "clean-to-be" / "map.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["map"]["name"] = d["map"]["name"] + " (правка)"
+        p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        compare("clean-to-be после правки map.yaml", check_map(p, root), {"XPM-F09": 1})
+
+        # закрытая карта с зоной — F06 предупреждением
+        seeded = fx / "seeded" / "map.yaml"
+        stable = fx / "seeded-stable"
+        stable.mkdir()
+        d = yaml.safe_load(seeded.read_text(encoding="utf-8"))
+        d["map"]["status"] = "stable"
+        (stable / "map.yaml").write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        f06 = [f for f in check_map(stable / "map.yaml", root) if f.code == "XPM-F06"]
+        if not f06 or any(f.severity != "warning" for f in f06):
+            problems.append("seeded со status: stable — F06 должна быть warning")
+
+        # сборка снимает F09 у посева, остальное на месте
+        want = dict(as_dict(as_dict(expected.get("check")).get("seeded")))
+        want.pop("XPM-F09", None)
+        rc, out = quiet(build_one, seeded, root)
+        if rc != EXIT_OK:
+            problems.append(f"build seeded: код {rc} — {out.strip()}")
+        compare("seeded после build", check_map(seeded, root), want)
+
+        # вид map.md
+        md = (fx / "clean" / "map.md").read_text(encoding="utf-8")
+        first = md.split("\n", 1)[0]
+        if not (first.startswith("<!-- Производный файл") and MD_HASH.search(first) and "XPM-app" in first):
+            problems.append("map.md: первая строка — не пометка сборки с хэшем")
+        for needle in ("## Паспорт", "## Легенда", "## Дорожки", "## Этапы", "## Ход процесса", "## Барьеры и средства",
+                       "## Зоны", "## Связи со слоями", "→ ", "⇢ ", "(может прерваться", "↶ ", "(возврат",
+                       "⋮ ", "(взаимодействие", "ключевая точка", "вне контроля", "опциональная", "◇ триггер",
+                       "◇ событие", "Таблица решений", "**Барьеры:**", "**Вход:**", "**Выход:**"):
+            if needle not in md:
+                problems.append(f"map.md чистой фикстуры: нет «{needle}»")
+
+        # new: slug, коллизия, форма
+        repo2 = root / "repo"
+        (repo2 / DOCS_XPM).mkdir(parents=True)
+        for k in (1, 2):
+            rc, out = quiet(cmd_new, "Запись к врачу", "to-be", "Пациент", repo2)
+            slug = "zapis-k-vrachu" + ("" if k == 1 else "-2")
+            if f"завожу как `{slug}`" not in out or not (repo2 / DOCS_XPM / slug / "map.yaml").is_file():
+                problems.append(f"new: ждём «завожу как `{slug}`» и файл — вывод: {out.strip()}")
+        newmap = repo2 / DOCS_XPM / "zapis-k-vrachu" / "map.yaml"
+        if newmap.is_file():
+            compare("новая карта", check_map(newmap, repo2), expected.get("new"))
+        if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
+            problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
+
+    # пример
+    for name, want in as_dict(expected.get("example")).items():
+        path = EXAMPLES / name / "map.yaml"
+        if not path.is_file():
+            problems.append(f"пример {name}: нет {show(path)}")
+            continue
+        compare(f"пример {name}", check_map(path, REPO), want)
+        prep_path = EXAMPLES / name / "prep.yaml"
+        if prep_path.is_file():
+            try:
+                prep, m, map_rel, warn = load_prep(prep_path, REPO)
+                docs = {"facilitator": render_prep(prep, m, map_rel), "participants":
+                        render_prep(prep, m, map_rel, "participants")}
+                want_in = {"facilitator": ("Заготовка карты", "Участники", "План по минутам", "Луковица",
+                                           "Вопросы по участкам процесса", "Гипотезы к проверке",
+                                           "Что попросить заранее", "Памятка ведущему", "<svg"),
+                           "participants": ("Зачем встречаемся", "Кто участвует", "План встречи",
+                                            "Что подготовить и принести", "Как пройдёт разговор")}
+                want_out = {"facilitator": ("{{",),
+                            "participants": ("{{", "Гипотезы", "Памятка", "Луковица", "Что знаем о бизнесе",
+                                             "Вопросы по участкам", "что спросить", "куда копать", "Заготовка карты")}
+                for aud, doc in docs.items():
+                    plain = doc.replace("­", "")
+                    for needle in want_in[aud]:
+                        if needle not in plain:
+                            problems.append(f"HTML {aud} примера {name}: нет «{needle}»")
+                    for needle in want_out[aud]:
+                        if needle in plain:
+                            problems.append(f"HTML {aud} примера {name}: лишнее «{needle}»")
+                for w in warn:
+                    problems.append(f"подготовка {name}: {w}")
+            except PrepError as e:
+                problems.append(f"prep.yaml примера {name} не проходит схему: {'; '.join(e.lines)}")
+
+    if problems:
+        print(f"расхождений: {len(problems)}")
+        for line in problems:
+            print(f"  {line}")
+        return EXIT_FINDINGS
+    print("ок")
+    return EXIT_OK
+
+
+# ------------------------------------------------------------------ CLI
+
+def resolve_maps(args: list[str], repo: Path) -> list[Path]:
+    if not args:
+        base = repo / DOCS_XPM
+        return sorted(p.resolve() for p in base.glob("*/map.yaml") if p.is_file()) if base.is_dir() else []
+    out = []
+    for a in args:
+        found = None
+        for c in (Path(a), repo / a):
+            if c.is_file():
+                found = c.resolve()
+                break
+            if c.is_dir() and (c / "map.yaml").is_file():
+                found = (c / "map.yaml").resolve()
+                break
+        if found is None and SLUG.match(a) and (repo / DOCS_XPM / a / "map.yaml").is_file():
+            found = (repo / DOCS_XPM / a / "map.yaml").resolve()
+        if found is None:
+            raise UsageError(f"карта «{a}» не найдена: нет файла, папки с map.yaml и "
+                             f"{show(repo / DOCS_XPM / a / 'map.yaml', repo)}")
+        out.append(found)
+    return out
+
+
+def parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="xpm.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--repo", metavar="PATH", help="корень репозитория стратегии (по умолчанию — тот, где лежит скилл)")
+    sub = ap.add_subparsers(dest="cmd", metavar="команда")
+    p = sub.add_parser("check", parents=[common], help="схема и машинные правила карты")
+    p.add_argument("maps", nargs="*", metavar="MAP")
+    p.add_argument("--json", action="store_true", help="находки списком JSON: map, code, severity, message, node, link")
+    p = sub.add_parser("build", parents=[common], help="собрать map.md из map.yaml")
+    p.add_argument("maps", nargs="*", metavar="MAP")
+    p = sub.add_parser("new", parents=[common], help="завести docs/xpm/<slug>/map.yaml")
+    p.add_argument("name", metavar="NAME", help="название процесса словами")
+    p.add_argument("--modality", choices=("as-is", "to-be", "hybrid"), default="as-is")
+    p.add_argument("--actor", default="Потребитель", help="роль дорожки-актора (по умолчанию «Потребитель»)")
+    p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
+    p.add_argument("map", metavar="MAP")
+    p.add_argument("--for", dest="audience", choices=AUDIENCES, default="facilitator",
+                   help="кому документ: ведущему (по умолчанию, всё и заготовка карты) или участникам встречи "
+                        "(рассылают заранее: когда, зачем, кто участвует, план, что принести, как пройдёт разговор)")
+    p.add_argument("--out", metavar="PATH", help="куда положить PDF")
+    p.add_argument("--html", action="store_true", help="сохранить рядом с PDF и HTML, из которого он напечатан")
+    sub.add_parser("selftest", help="самопроверка на фикстурах и примере")
+    return ap
+
+
+def main(argv=None) -> int:
+    ap = parser()
+    a = ap.parse_args(argv)
+    if not a.cmd:
+        ap.print_help()
+        return EXIT_USAGE
+    try:
+        repo = Path(a.repo).resolve() if getattr(a, "repo", None) else REPO
+        if not repo.is_dir():
+            raise UsageError(f"--repo {a.repo}: папки нет")
+        if a.cmd == "check":
+            return cmd_check(resolve_maps(a.maps, repo), repo, a.json)
+        if a.cmd == "build":
+            return cmd_build(resolve_maps(a.maps, repo), repo)
+        if a.cmd == "new":
+            return cmd_new(a.name, a.modality, a.actor, repo)
+        if a.cmd == "prep-pdf":
+            return cmd_prep_pdf(a.map, a.out, a.html, repo, a.audience)
+        if a.cmd == "selftest":
+            return selftest()
+    except UsageError as e:
+        print(f"xpm.py: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    return EXIT_USAGE
+
+
+if __name__ == "__main__":
+    sys.exit(main())
