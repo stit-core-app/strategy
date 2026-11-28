@@ -5,7 +5,7 @@
 ### Понятый бизнес, рынок и стейкхолдеры → стратегия. Продукт — один из возможных исходов
 
 Design-time источник истины **стратегии бизнеса**. Аналитик (или сам заказчик в
-клиент-режиме) разбирает бизнес, его проблемы, рынок, спрос по работам и
+клиент-режиме) разбирает бизнес, его проблемы, процессы, рынок, спрос по работам и
 стейкхолдеров — и строит стратегию: от факторов **SWOT** через **Карту гипотез**
 до **задач проверки**. Исход не обязан быть IT-продуктом — проблему бизнеса может
 закрыть и отдельная **задача** (`task`). Когда стратегия требует продукта,
@@ -39,6 +39,10 @@ profile · offering · channel ·              segment · job · job-graph · fa
 competitor · current-metric ·               solution · segment-problem                  hypothesis · task
 material · business-problem (реестр) ·
 stakeholder · stakeholder-map
+
+КАРТА ПРОЦЕССА-ОПЫТА — наравне с AJTBD, по методу следом за Картой гипотез: где в процессе сработают цель и гипотезы
+docs/xpm/<map>/
+map.yaml: дорожки · этапы · каналы · точки, триггеры, события · линии · барьеры и средства; map.md — читаемый вид
 
 ИСХОД проблемы (по результату стратегии):
   • task — закрывает проблему без продукта (процесс, партнёрство, цена, операционное действие)
@@ -88,6 +92,13 @@ M:N (`vision.addresses-problem`). Макет собирает слой диза�
   измеримая метрика → субъект → гипотеза → задача проверки. Ядро — метрика как
   best-effort таргет, не гарантия. Терминал стратегии — **задача** (`task`):
   она может закрыть проблему сама либо развернуться в продукт.
+- **xpm** (Карта процесса-опыта, метод Андрея Шапиро) — процесс бизнеса одной
+  схемой: дорожки участников, людей и машин, ключевые точки, где решают,
+  меняют и встречаются, линии тока, где поток ждёт и рвётся, барьеры со
+  средствами. Карту собирают с участниками процесса: подготовка к сессии и PDF
+  к звонку → сессия → разбор расшифровки. Найденное уходит вверх — в проблемы
+  бизнеса и трения сегментов — и вниз — в возможности продукта, ситуации
+  интерфейса и сервисы; холст карты — приложение XPM-app.
 - **projects/`<slug>`** (опционально) — когда исход стратегии — продукт под
   проблему(ы): vision + user / object / action / capability / boundary /
   surface / integration / constraint / market, факты и голос продукта, плюс
@@ -122,7 +133,7 @@ Claude Design) и на каждом этапе называет, каких пр
 
 | Шаблон → форк | Роль |
 |---|---|
-| `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, продукты (vision/surface, interface, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
+| `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукты (vision/surface, interface, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
 | [`project-infra-template-compose`](https://github.com/stit-core/project-infra-template-compose) → `<org>/infra` | runtime проекта (docker-compose на VPS) и хаб: программы сквозных задач, выкатка тегов (`make bump`) |
 | [`go-backend-template`](https://github.com/stit-core/go-backend-template) → `<org>/backend` | Go-сервис |
 | [`spa-frontend-template`](https://github.com/stit-core/spa-frontend-template) → `<org>/frontend` | React SPA (кабинет, всё за логином) |
@@ -191,7 +202,8 @@ Claude Design) и на каждом этапе называет, каких пр
 
 ```
 business (профиль + реестр проблем + стейкхолдеры) → ajtbd (спрос по работам) → swot (ставки)
-  → hypothesis-map (цель · метрика · task) → [опц.] projects/<slug> (продукт → interface / services / screens / fsd / site / design / telegram-bot-flow / mobile) + infrastructure (ИТ-периметр бизнеса)
+  → hypothesis-map (цель · метрика · task) → xpm (процесс бизнеса; наравне с ajtbd)
+  → [опц.] projects/<slug> (продукт → interface / services / screens / fsd / site / design / telegram-bot-flow / mobile) + infrastructure (ИТ-периметр бизнеса)
 ```
 
 Под оркестратором — рой исполнителей, прямой вызов которых тоже допустим:
@@ -202,6 +214,7 @@ business (профиль + реестр проблем + стейкхолдер�
 | `ajtbd` | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` | `/ajtbd-audit` |
 | `swot` | `/swot-deep-dive` | `/swot-audit` |
 | `hypothesis-map` | `/hypothesis-map-deep-dive` | `/hypothesis-map-audit` |
+| `xpm` | `/xpm-deep-dive` | `/xpm-audit` |
 | `projects/<slug>` (опц.) | `/project-deep-dive` · `/interface-deep-dive` · `/service-deep-dive` · `/domain-deep-dive` · `/screen-deep-dive` · `/fsd-deep-dive` · `/design-deep-dive` · `/telegram-bot-flow-deep-dive` · `/mobile-deep-dive` | `/project-audit` · `/interface-audit` · `/service-audit` · `/screen-audit` · `/fsd-audit` · `/design-audit` · `/telegram-bot-flow-audit` · `/mobile-audit` |
 | `projects/infrastructure` | `/infrastructure-deep-dive` | `/infrastructure-audit` |
 

@@ -1,6 +1,6 @@
 ---
 name: cross-audit
-description: "Сквозной семантический аудит между слоями роем агентов: общие слои (бизнес с проблемами и стейкхолдерами, AJTBD, SWOT, Карта гипотез) против каждого проекта, внутри проекта — продукт, interface, композиция поверхностей, слой страницы и облик, сервисы и домены; плюс межпроектные стыки и ИТ-периметр. Агент сверяет два слоя смыслом и ищет тупики: метрика как гарантия, страница обещает лишнее, поверхность без принятого макета. Только отчёт и решения аналитика по находкам. Звать перед коммитом правок в нескольких слоях и после крупного обновления слоя; аргументы — проект, угол, `--quick`."
+description: "Сквозной семантический аудит между слоями роем агентов: общие слои (бизнес с проблемами и стейкхолдерами, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта) против каждого проекта, внутри проекта — продукт, interface, композиция поверхностей, слой страницы и облик, сервисы и домены; плюс межпроектные стыки и ИТ-периметр. Агент сверяет два слоя смыслом и ищет тупики: метрика как гарантия, страница обещает лишнее, поверхность без принятого макета. Только отчёт и решения аналитика по находкам. Звать перед коммитом правок в нескольких слоях и после крупного обновления слоя; аргументы — проект, угол, `--quick`."
 ---
 
 # cross-audit
@@ -14,6 +14,9 @@ description: "Сквозной семантический аудит между 
 - `docs/ajtbd/` — сегменты по работам и граф работ Advanced JTBD; общий.
 - `docs/swot/` (factor · bet) и `docs/hypothesis-map/` (goal · metric ·
   subject · hypothesis · task) — многопроблемные; общие.
+- `docs/xpm/` — Карта процесса-опыта: папка на процесс `<map>/`, карта
+  `map.yaml` (дорожки, точки, линии, каналы, барьеры) и её связи со слоями;
+  общий, может отсутствовать.
 - `docs/projects/project-map.md` — граф межпроектных стыков; общий.
 - `docs/projects/infrastructure/` — ИТ-периметр бизнеса (server · runtime ·
   shared-platform · job · placement); один на бизнес, может отсутствовать,
@@ -49,7 +52,7 @@ description: "Сквозной семантический аудит между 
 раскрывается в одну из четырёх единиц:
 
 - **верхнеуровневый** — один агент на прогон (общие слои, граф стыков,
-  периметр, M:N продуктов с проблемами);
+  периметр, M:N продуктов с проблемами и карт процесса с продуктами);
 - **пара** `проект × lens` — цель угла корневая (`vision`, `user`,
   `integration`) или кросс-поверхностная (сервисы, факты продукта, обещания
   всех страниц);
@@ -79,12 +82,14 @@ description: "Сквозной семантический аудит между 
 Карточка каждого угла (source, destination, «применим если», что искать,
 промпт-добавка) и сводная карта углов — `references/angles.md`.
 
-- **Верхнеуровневые** (15): `factor-business`, `currentmetric-metric`,
+- **Верхнеуровневые** (19): `factor-business`, `currentmetric-metric`,
   `addresses-problem-bizproblem` (M:N над всеми проектами),
   `segmentproblem-bizproblem`, `segment-subject`, `solution-business`,
   `business-segment`, `prospective-consistency`, `provenance-upstream`,
   `stakeholder-subject`, `stakeholder-factor`, `stakeholder-strategy`,
-  `projectmap-reciprocity`, `service-placement`, `platform-shared`.
+  `xpm-business`, `xpm-ajtbd`, `xpm-hypothesis`, `xpm-project` (M:N карт
+  процесса с проектами), `projectmap-reciprocity`, `service-placement`,
+  `platform-shared`.
 - **Пары `проект × lens`** (9): `goal-vision`, `subject-user` (скоуп — к
   проблемам проекта), `segment-user`, `job-vision`, `segmentproblem-vision`,
   `integration-crossproject`, `service-capability`, `facts-business` (факты
@@ -106,7 +111,7 @@ description: "Сквозной семантический аудит между 
 ## Что делать при запуске
 
 1. Освежить каноны формы: `docs/business/README.md`, `docs/ajtbd/README.md`,
-   `docs/swot/README.md`, `docs/hypothesis-map/README.md`,
+   `docs/swot/README.md`, `docs/hypothesis-map/README.md`, `docs/xpm/README.md`,
    `docs/projects/README.md`, `docs/projects/_template/project/README.md`,
    `docs/projects/_template/project/{surface,capability,integration}.md`,
    `docs/projects/project-map.md`, `docs/projects/_template/interface/README.md`,
@@ -123,8 +128,8 @@ description: "Сквозной семантический аудит между 
 5. **Проверить, какие слои есть:** `services/` с доменами,
    `screens/<surface>/`, `site/<surface>/`, `telegram-bot-flow/<surface>/`,
    `mobile/<surface>/`, файлы уровня продукта (`facts.yaml`), `design/` и
-   `design/<surface>/`, `docs/projects/infrastructure/` — каждый может
-   отсутствовать независимо.
+   `design/<surface>/`, `docs/projects/infrastructure/`, карты
+   `docs/xpm/*/map.yaml` — каждый может отсутствовать независимо.
 6. **Раскрыть углы** по скоупу (по аргументам или полным прогоном):
    верхнеуровневый — один агент; пара — агент на `(проект × lens)`; тройка —
    агент на `(проект × поверхность × lens)` для каждой поверхности проекта;
@@ -201,7 +206,9 @@ business-problem ↔ продукт — перечисленных пробле�
   `projects/<project-slug>/{interface,screens,telegram-bot-flow,mobile}/<surface>/`;
   у углов слоя страницы и дизайна — `projects/<project-slug>/site/` и
   `projects/<project-slug>/design/` (заметки пропусков `_phase-jump.md`
-  говорят, что пропущено намеренно и записано долгом).
+  говорят, что пропущено намеренно и записано долгом); у углов карты
+  процесса — заметки карт `xpm/<map>/<map>.md` (решения и открытые вопросы
+  карты).
 
 Что искать:
 <промпт-добавка угла из angles.md>
@@ -267,11 +274,11 @@ findings — решает по смыслу, не строковым совпа�
   `/mobile-audit`, `/service-audit` (дубли, папки вне реестра, парность
   produces/consumes), `/infrastructure-audit` (битые рефы placement).
   Методологию внутри слоя держат `/swot-audit` и `/hypothesis-map-audit` (в
-  пределах проблемы) и `/ajtbd-audit` (в пределах сегмента). Cross-audit
-  смотрит семантику между слоями: для кого поверхность, что чем покрыто,
-  сходятся ли стороны стыка, принят ли дизайн у закрытой композиции, не
-  спорят ли факты страницы с бизнесом и не обещает ли страница того, чего
-  продукт не делает.
+  пределах проблемы), `/ajtbd-audit` (в пределах сегмента) и `/xpm-audit` (в
+  пределах карты). Cross-audit смотрит семантику между слоями: для кого
+  поверхность, что чем покрыто, сходятся ли стороны стыка, принят ли дизайн
+  у закрытой композиции, не спорят ли факты страницы с бизнесом и не
+  обещает ли страница того, чего продукт не делает.
 - **Поверхностная изоляция.** Агент тройки сопоставляет только в пределах
   своей `<surface>`; кросс-поверхностные вопросы ведут отдельные углы
   (`dataitems-crosssurface`, `mobile-web` и обратные стороны

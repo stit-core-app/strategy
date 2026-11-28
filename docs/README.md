@@ -17,8 +17,10 @@ Claude Design по слою страницы или экранам. Заполн
 ## Слои
 
 Поток сверху вниз: бизнес (+ реестр проблем и стейкхолдеры) → сегменты и граф работ
-(AJTBD) → SWOT → Карта гипотез (терминал — `task`). Исход — задача, закрывающая
-проблему, либо **опционально** продукт → интерфейс / сервисы и домены / экраны,
+(AJTBD) → SWOT → Карта гипотез (терминал — `task`). Карта процесса-опыта (XPM) —
+наравне с AJTBD, по методу — следом за Картой гипотез: где в процессе бизнеса
+сработают цель и гипотезы. Исход — задача, закрывающая проблему, либо
+**опционально** продукт → интерфейс / сервисы и домены / экраны,
 FSD-карта, слой страницы сайта и лендинга, диалоги бота или карта мобильного
 приложения, облик продукта; физика всех продуктов — ИТ-периметр бизнеса
 (`projects/infrastructure/`).
@@ -29,6 +31,7 @@ FSD-карта, слой страницы сайта и лендинга, диа
 | [`ajtbd/`](./ajtbd/README.md) | **кто наш сегмент по работам, его граф работ и трения** (Advanced JTBD, 5 kind) | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` (аналитик); клиент — `/entrypoint-for-business` |
 | [`swot/`](./swot/README.md) | **за счёт чего возможен следующий шаг** (LinkedSWOT: `factor` · `bet`, M:N) | `/swot-deep-dive` |
 | [`hypothesis-map/`](./hypothesis-map/README.md) | **под какие метрики целимся** (Карта гипотез: `goal` · `metric` · `subject` · `hypothesis` · `task`, M:N) | `/hypothesis-map-deep-dive` |
+| [`xpm/`](./xpm/README.md) | **как идёт процесс бизнеса: кто участвует, где решают, меняют и встречаются, где ждут и что мешает** (Карта процесса-опыта: папка на процесс `<map>/` — карта `map.yaml` по схеме скилла и её читаемый вид `map.md`; холст — приложение XPM-app) | `/xpm-deep-dive` |
 | [`projects/`](./projects/README.md) | **продукты под бизнес** (опционально, когда исход — продукт; несколько, см. ниже) | `/project-deep-dive <slug>` (аналитик); клиент — `/entrypoint-for-business` |
 | `projects/_template/` | **канон формы** продуктовых слоёв (образец, не данные) | read-only, наследуется форком |
 | `projects/<slug>/` | **данные одного продукта** (vision + surface-реестр + kind, в том числе `object.md` · `action.md` + файлы уровня продукта `facts.yaml` · `voice*.yaml` + `capability/<surface>` + `interface/<surface>/` (кроме сайта и лендинга) + `screens/<surface>/`, `site/<surface>/`, `telegram-bot-flow/<surface>/` или `mobile/<surface>/` — по `type` и роду поверхности + `fsd/<surface>/` для фронтовых поверхностей кабинета + облик `design/` + `services/`) | скиллы слоёв `<slug>` |
@@ -96,6 +99,8 @@ FSD-карта, слой страницы сайта и лендинга, диа
 - `/ajtbd-audit` — инварианты методологии графа работ по каждому сегменту (рой).
 - `/swot-audit` — инварианты LinkedSWOT по каждой проблеме (рой).
 - `/hypothesis-map-audit` — инварианты Карты гипотез по каждой проблеме (рой).
+- `/xpm-audit` — машинная проверка и инварианты Карты процесса-опыта по каждой
+  карте (рой).
 - `/cross-audit` — сквозная семантика между слоями (рой).
 
 ## Связи между слоями
@@ -104,8 +109,11 @@ FSD-карта, слой страницы сайта и лендинга, диа
 **снизу вверх**: проектная или UX-сущность ссылается на глобальную
 (`situation.jobs` · `situation.capabilities` · `situation.hypotheses`,
 `capability.trace`, `user.segments`, `subject.segments`); обратную сторону и
-несостыковки сводит рой `/cross-audit` (по каждому проекту). Подробности каждой
-связи — в README слоёв.
+несостыковки сводит рой `/cross-audit` (по каждому проекту). Карта
+процесса-опыта ведёт свои связи на своей стороне — `map.refs`,
+`lane.stakeholder` · `lane.segment`, `node.refs`, — и к верхним слоям, и к
+продукту; их обратную сторону сводят углы `xpm-*` того же роя. Подробности
+каждой связи — в README слоёв.
 
 | связь | смысл |
 |---|---|
@@ -120,6 +128,10 @@ FSD-карта, слой страницы сайта и лендинга, диа
 | `business/business-problem` ↔ `projects/<slug>/vision.addresses-problem` | проблема ↔ продукт, M:N; авторская сторона — продукт |
 | `hypothesis-map/goal` · `metric` · `subject` → `vision` · `capability` · `user` | цель, метрика и субъект проявляются в проекте |
 | `business/stakeholder` ↔ `subject` · `user` · `who` · `swot/factor` · `bet` · `goal` · `constraint` | человек-решатель внутри заказчика в других линзах (`manifests-as`); детали — [`business/README.md`](./business/README.md) |
+| `xpm/<map>`: `map.refs.business-problem` · `offering` · `lane.stakeholder` · `channels[].ref` → `business/business-problem` · `offering` · `stakeholder` · `channel` | карта собрана под проблему бизнеса и проходит его продукт или услугу; роль на дорожке — кресло человека бизнеса; каналы под точками — каналы бизнеса |
+| `xpm/<map>`: `map.refs.segment` · `lane.segment` · `node.refs.job` · `segment-problem` → `ajtbd/segment` · `job` · `segment-problem` | актор карты — сегмент по работам; точки потребителя — его работы; барьер — трение пары «решение + работа» |
+| `xpm/<map>`: `map.refs.goal` · `hypothesis` · `node.refs.hypothesis` → `hypothesis-map/goal` · `hypothesis` | цель шага и гипотезы, ради которых картируем; идея точки с замером эффекта — кандидат в гипотезу |
+| `xpm/<map>`: `map.refs.project` · `node.refs.capability` · `situation` · `event` → `projects/<slug>` · `capability` · `interface/<surface>/situation` · `<ctx>.<Event>` | продукт, который меняет процесс; артефакт проектирования — возможность продукта, точка — ситуация интерфейса, событие карты — мост к доменам сервисов; детали — [`xpm/README.md`](./xpm/README.md) |
 | `user` → `interface/<surface>/who` | пользователь продукта проявляется ролью участника |
 | `capability/<surface>` → `interface/<surface>/situation` + домен сервиса-владельца | возможность реализуется ситуациями той же поверхности и доменом |
 | `surface` → `capability/<surface>` · `interface/` · `screens/` · `site/` · `telegram-bot-flow/` · `mobile/` · `fsd/` · `design/<surface>/` | поверхность — ось партиционирования продуктовых слоёв |

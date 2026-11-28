@@ -1,6 +1,6 @@
 ---
 name: entrypoint
-description: "Вход аналитика во все слои стратегии и проектирования: принести сырьё любого объёма или намерение, не думая, в какой слой. Оркестратор делит сырьё на темы, относит каждую к слою и поверхности — бизнес, AJTBD, SWOT, Карта гипотез, продукт, interface, экраны, FSD, бот, мобильное приложение, сайт и лендинг, облик, сервисы, ИТ-периметр — и по подтверждению запускает исполнителя; единственный скилл, который зовёт другие. Режимы: наполнить, актуализировать, рефакторить с каскадом, чистить, аудитить; сводка «где мы» по всем слоям и маршрут по роду поверхности. Исполнителей можно звать и напрямую."
+description: "Вход аналитика во все слои стратегии и проектирования: принести сырьё любого объёма или намерение, не думая, в какой слой. Оркестратор делит сырьё на темы, относит каждую к слою и поверхности — бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукт, interface, экраны, FSD, бот, мобильное приложение, сайт и лендинг, облик, сервисы, ИТ-периметр — и по подтверждению запускает исполнителя; единственный скилл, который зовёт другие. Режимы: наполнить, актуализировать, рефакторить с каскадом, чистить, аудитить; сводка «где мы» по всем слоям и маршрут по роду поверхности. Исполнителей можно звать и напрямую."
 ---
 
 # entrypoint
@@ -19,6 +19,7 @@ description: "Вход аналитика во все слои стратеги�
 | `docs/ajtbd/` (сегменты + граф работ) | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` |
 | `docs/swot/` (LinkedSWOT) | `/swot-deep-dive` |
 | `docs/hypothesis-map/` (Карта гипотез) | `/hypothesis-map-deep-dive` |
+| `docs/xpm/<map>/` (Карта процесса-опыта: папка на процесс) | `/xpm-deep-dive` |
 | `docs/projects/<slug>/` (продукт: vision, роли, хребет `surface` с родом, объекты и действия, `capability/<surface>`) | `/project-deep-dive <slug>` |
 | `docs/projects/<slug>/` — файлы уровня продукта: факты, голос, слова клиента (`…/facts*.yaml`, `…/voice*.yaml`, `…/voc.yaml`) | `/design-deep-dive <slug>` |
 | `docs/projects/<slug>/site/<surface>/` (слой страницы: `web` рода `landing` · `site`) | `/design-deep-dive <slug> [<surface>]` |
@@ -32,7 +33,7 @@ description: "Вход аналитика во все слои стратеги�
 | `docs/projects/<slug>/mobile/<surface>/` (мобильные поверхности, карта приложения и мост к его коду) | `/mobile-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/design/` (облик продукта; `design/<surface>/` — поверхность) | `/design-deep-dive <slug> [<surface>]` |
 | `docs/projects/project-map.md` (межпроектные стыки) | `/project-deep-dive <slug>` (авторская сторона — `integration` инициатора) |
-| аудиты | `/swot-audit` · `/hypothesis-map-audit` · `/ajtbd-audit` · `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>` · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` · `/mobile-audit <slug>` · `/design-audit <slug>` · `/service-audit <slug>` · `/infrastructure-audit` · `/cross-audit` |
+| аудиты | `/swot-audit` · `/hypothesis-map-audit` · `/xpm-audit` · `/ajtbd-audit` · `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>` · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` · `/mobile-audit <slug>` · `/design-audit <slug>` · `/service-audit <slug>` · `/infrastructure-audit` · `/cross-audit` |
 
 Поверхность (`surface`) — ось продукта: реестр-хребет `surface.md`
 партиционирует возможности (`capability/<surface>`), интерфейс
@@ -144,6 +145,7 @@ state (`references/state-model.md`) + быстрый проход по `docs/`.
    Клиенты и их работы (AJTBD)     3 группы клиентов закрыты · граф работ собран у 2 из 3
    Стороны и ставки (SWOT)         факторы по 4 проблемам · 1 проблема без ставок
    Цель и число (Карта гипотез)    показатели по 3 проблемам · 1 цель без показателя
+   Процесс (Карта процесса-опыта)  «Запись к врачу», как есть — в работе: скелет собран, 2 барьера без средства
    Продукт «Клиника удержания» (clinic)
      зачем и для кого              закрыто (vision — stable) · стадия: первая версия (mvp)
      поверхности   ← вы здесь      кабинет, бот и лендинг «Промо» (web, bot, promo)
@@ -222,8 +224,9 @@ state (`references/state-model.md`) + быстрый проход по `docs/`.
    вторым, без поверхности — уровень продукта (факты, голос, бренд, ДС,
    бриф на вид); для `services` — без доп. аргументов или `<service-slug>`; для
    `domains` — `<ctx>` (сервис выводится); для `infrastructure` — без
-   аргументов; сырьё передаёт чанком). Этап оркестратор не выбирает: первый
-   этап с готовым входом находит исполнитель.
+   аргументов; для `xpm` — карта (`<map>`) или имя процесса для новой; сырьё
+   передаёт чанком). Этап оркестратор не выбирает: первый этап с готовым
+   входом находит исполнитель.
 3. Исполнитель ведёт свой слой по своим фазам и пишет per-kind заметку в
    **свою ветку** общего дерева (`state/<слой>/...`) — оркестратор её не
    дублирует.
@@ -247,6 +250,7 @@ anti-patterns, draft→stable, каскады внутри слоя) — у ис
 ├── threads/<slug>.md        ← оркестратор: открытая нить (маршрут)
 ├── _conditions.md           ← общая заметка: условия работы, названные человеком
 ├── business/ · ajtbd/ · swot/ · hypothesis-map/   ← исполнители верхних слоёв
+├── xpm/<map>/                                      ← xpm-deep-dive: подготовка к сессии, расшифровки, кандидаты, заметка карты
 ├── infrastructure/                                 ← infrastructure-deep-dive
 └── projects/<slug>/                                ← проектные исполнители
     ├── _conditions.md                              ← общая заметка: условия работы над продуктом
@@ -332,9 +336,9 @@ anti-patterns, draft→stable, каскады внутри слоя) — у ис
    спроектирован»).
 4. Через `AskUserQuestion` предложить эти ходы: продолжить нить / войти в
    другой слой, где вход готов / вернуться к сделанному / прогнать нужный
-   аудит (`/swot-audit`,
-   `/hypothesis-map-audit`, `/ajtbd-audit`, `/project-audit <slug>`,
-   `/interface-audit <slug>`, `/screen-audit <slug>`, `/fsd-audit <slug>`,
+   аудит (`/swot-audit`, `/hypothesis-map-audit`, `/xpm-audit`,
+   `/ajtbd-audit`, `/project-audit <slug>`, `/interface-audit <slug>`,
+   `/screen-audit <slug>`, `/fsd-audit <slug>`,
    `/telegram-bot-flow-audit <slug>`, `/mobile-audit <slug>`,
    `/design-audit <slug>`, `/service-audit <slug>`, `/infrastructure-audit`,
    `/cross-audit`).

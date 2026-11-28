@@ -138,14 +138,15 @@ tg-bot), loyalty-app (mobile). Агентов 75: 15 по общим слоям;
 referral-network — 7 пар, 15 и 18 троек по web-partner и tg-bot, один по
 словарю данных (dataitems-crosssurface); loyalty-app — 6 пар и 13 троек
 по mobile. Время: <duration>.
-Что пропущено. У web-partner — экраны и макет (surface-screen,
-surface-design): папок screens/web-partner/ и design/web-partner/ нет. У
-tg-bot и mobile — макет (surface-design): у бота и мобильного своего
-макета нет. У обоих проектов — факты и обещания страницы (facts-business,
-promise-product): нет facts.yaml и слоя страницы. У loyalty-app — углы
-сервисов и доменов (capability-domain, integration-domain,
-surface-service, service-capability, mobile-domain, mobile-service): нет
-services/.
+Что пропущено. У общих слоёв — углы карты процесса (xpm-business,
+xpm-ajtbd, xpm-hypothesis, xpm-project): карт процесса нет. У
+web-partner — экраны и макет (surface-screen, surface-design): папок
+screens/web-partner/ и design/web-partner/ нет. У tg-bot и mobile — макет
+(surface-design): у бота и мобильного своего макета нет. У обоих
+проектов — факты и обещания страницы (facts-business, promise-product):
+нет facts.yaml и слоя страницы. У loyalty-app — углы сервисов и доменов
+(capability-domain, integration-domain, surface-service,
+service-capability, mobile-domain, mobile-service): нет services/.
 Счёт: 5 ошибок, 2 предупреждения, 2 подсказки.
 ```
 

@@ -35,7 +35,7 @@
 | `title` | string | одна строка, что найдено |
 | `evidence` | string | конкретные доказательства: какие slug, какие поля, какой контраст |
 | `suggestion` | string | что аналитику дальше делать (текст, какую команду запустить) |
-| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`) |
+| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`; у карты процесса — `docs/xpm/<map>/map.yaml:<id>`, id дорожки или узла) |
 | `destination-refs` | array | ссылки на destination-слой |
 
 `project` обязателен (не `null`) у всех пар и троек; агент получает свой

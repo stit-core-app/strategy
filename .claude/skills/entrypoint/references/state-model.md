@@ -32,6 +32,11 @@ Forward-only: закрытое **удаляется**, история живёт
 │       └── candidates/<тема>-<ts>.md
 ├── swot/<kind>/<slug>.md    ← swot-deep-dive            (factor · bet)
 ├── hypothesis-map/<kind>/<slug>.md  ← hypothesis-map-deep-dive  (goal · metric · subject · hypothesis · task)
+├── xpm/<map>/               ← xpm-deep-dive            (папка на карту docs/xpm/<map>/)
+│   ├── <map>.md                 (заметка карты)
+│   ├── prep.yaml                (подготовка к сессии по схеме скилла — из неё PDF к звонку)
+│   ├── transcripts/<YYYY-MM-DD>--<тема>.md
+│   └── candidates/<YYYY-MM-DD>--<тема>.md
 ├── infrastructure/          ← infrastructure-deep-dive (ИТ-периметр бизнеса: server · runtime · shared-platform · job · placement)
 └── projects/<project-slug>/ ← проектные исполнители (изоляция по продукту)
     ├── _conditions.md       ← общая заметка: условия работы над продуктом
@@ -85,6 +90,14 @@ state-ветки `project-map` не держим — заметки идут в 
 живёт вне дерева, рядом со своим скиллом, как у узких аудитов:
 `.claude/skills/design-audit/audit-state/<project-slug>/last-report.md`.
 
+Ветка `xpm/<map>/` — сырьё Карты процесса-опыта, папка на карту
+`docs/xpm/<map>/`: подготовка к сессии `prep.yaml` по схеме
+`.claude/skills/xpm-deep-dive/schemas/prep.schema.json` (из неё утилита скилла
+собирает PDF к звонку), расшифровки звонков `transcripts/`, кандидаты разбора
+`candidates/` — до подтверждения владельцем — и заметка карты `<map>.md`.
+Самой карты в state нет: подтверждённое исполнитель переносит в `map.yaml`,
+разобранный кандидат удаляется.
+
 Оркестратор владеет **только** `index.md` + `threads/` — это срез и
 маршрут. Детальную per-kind проработку держат **исполнители** в своих
 ветках; оркестратор их не дублирует, а в `index.md` лишь ссылается на
@@ -117,6 +130,10 @@ Singleton-карта «где мы». По каждому слою (и кажд�
 ## hypothesis-map
 - метрики по 3 проблемам · цель `retain-paid` без метрики
 - детально: `hypothesis-map/`
+
+## xpm
+- карта `zapis-k-vrachu` (as-is) draft: скелет собран, подготовка ко второй сессии · барьеров без средства: 2
+- детально: `xpm/`
 
 ## projects/clinic
 - фаза: `surface` · vision stable · lifecycle: `mvp`
@@ -269,6 +286,8 @@ Frontmatter: `kind` (имя слоевого kind), `slug` (= slug в табли
 `design/` строки таблицы нет — артефакт там машинный файл: `ref` — путь к
 файлу, `slug` — id страницы у файла на страницу, slug поверхности у
 файла-одиночки поверхности и slug проекта у заметки уровня продукта.
+Заметка карты процесса (`xpm/<map>/<map>.md`) — тоже о машинном файле:
+`kind: map`, `slug` — slug карты, `ref` — `docs/xpm/<map>/map.yaml`.
 
 ### Секции (все опциональны)
 
