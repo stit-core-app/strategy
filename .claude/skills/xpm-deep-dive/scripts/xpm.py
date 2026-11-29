@@ -1,26 +1,36 @@
 #!/usr/bin/env python3
-"""xpm.py — утилита скилла xpm-deep-dive: машинная проверка карты процесса-опыта (XPM), сборка её читаемого вида
-map.md, заведение новой карты, PDF подготовки к сессии картирования и самопроверка.
+"""xpm.py — утилита скилла xpm-deep-dive: машинная проверка карты процесса-опыта (XPM) и файлов общего контекста рядом
+с ней, сборка её читаемого вида map.md, заведение новой карты, PDF подготовки к сессии картирования, адреса элементов
+карты, реестр правил и самопроверка.
 
-Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build.
+Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build, и файлы
+общего контекста приложения XPM-app — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
+(.claude/rules/method-layers.md §4): их проверяет общая проверка .claude/skills/method-context/ по индексу карты.
 Подготовка к сессии — .claude/skills/entrypoint/state/xpm/<map>/prep.yaml по схеме schemas/prep.schema.json.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/xpm-deep-dive/venv/bin/python -I .claude/skills/xpm-deep-dive/scripts/xpm.py <команда> …
 
-  check [MAP…] [--json] [--repo PATH]     схема и машинные правила; без MAP — все docs/xpm/*/map.yaml
+  check [MAP…] [--json] [--repo PATH]     схема, машинные правила и файлы общего контекста рядом с картой (CTX-…);
+                                          без MAP — все docs/xpm/*/map.yaml
   build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--modality "как есть"|"как будет"|гибрид] [--actor ИМЯ] [--repo PATH]
                                           завести docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                           PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
                                           участникам — рассылка заранее: когда, зачем, кто, план, что принести
-  selftest                                check и build на фикстурах scripts/fixtures/ и на примере examples/clinic/
+  index [MAP…] [--json] [--repo PATH]     адреса элементов карты для общего контекста: карта, её части, подготовка
+  rules [--json]                          реестр машинных правил вместе с правилами CTX-… общей проверки
+  selftest                                check, build и index на фикстурах scripts/fixtures/, файлах общего контекста
+                                          и примере examples/clinic/
 
 MAP — slug папки docs/xpm/<slug>/, путь к папке карты или к map.yaml; у prep-pdf — slug папки
 state/xpm/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень репозитория — --repo, иначе репозиторий,
 в котором лежит скилл. Соседние карты (pair, map узла) — папки рядом с папкой карты: у карт проекта это
 docs/xpm/<slug>/.
+
+Предупреждения и сведения, которые человек решил «принята» или «ложная» в файле находок карты (audit: xpm.py,
+lens: check), check не показывает и не считает; ошибку решением не снимают — рядом с ней находка CTX-A02.
 
 Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, map.yaml или prep.yaml не
 проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
@@ -46,6 +56,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
+SKILLS = SKILL.parent
 REPO = SKILL.parents[2]
 SCHEMAS = SKILL / "schemas"
 PREP_ASSETS = HERE / "prep"
@@ -79,6 +90,9 @@ def _reexec():
 _reexec()
 import yaml  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
+
+sys.path.insert(0, str(SKILLS / "method-context" / "scripts"))
+import context as ctx  # noqa: E402 — файлы общего контекста: одна проверка на четыре утилиты методов
 
 
 class UsageError(Exception):
@@ -124,6 +138,9 @@ RULES = {   # код: (тяжесть, что проверяет)
     "XPM-L05": ("warning", "у связи есть пояснение (why): на сессии его дописывают после; у карты stable — error"),
 }
 STABLE_SEVERITY = {"XPM-F06": "warning", "XPM-L03": "warning", "XPM-L05": "error"}   # тяжесть у карты stable
+CTX_RULES = {k: (r.severity, r.checks) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
+ALL_RULES = {**RULES, **CTX_RULES}
+TOOL = "xpm.py"            # audit записи решения человека по машинной находке утилиты (канон слоёв методов §4)
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
 
@@ -173,6 +190,16 @@ ENUMS = (   # (схема, путь к списку в ней, список ут
 )
 STATUS = {"draft": "в работе", "stable": "закрыта"}
 TYPE_WORD = {"point": "точка", "trigger": "триггер", "event": "событие"}
+# Адреса элементов карты для общего контекста (.claude/rules/method-layers.md §1, §4): xpm:<вид>:<карта>/<id>, карта
+# целиком — xpm:map:<карта>, подготовка к сессии — xpm:prep:<карта>. Вид — ключ части в единственном числе, у узла — его
+# type. Поля элемента — ключи его определения в схеме; у карты целиком — поля паспорта и части карты без своего id.
+ENTITY_KIND = {"lanes": "lane", "stages": "stage", "channels": "channel", "zones": "zone", "corridors": "corridor"}
+SCHEMA_DEF = {"map": "passport", "lane": "lane", "stage": "stage", "channel": "channel", "point": "node",
+              "trigger": "node", "event": "node", "zone": "zone", "corridor": "corridor"}
+MAP_PARTS = ("links", "legend")       # линии и легенда — без своего id: поля карты целиком
+ELEMENT_WORD = {"map": "карта", "lane": "дорожка", "stage": "этап", "channel": "канал", "point": "ключевая точка",
+                "trigger": "триггер", "event": "событие", "zone": "зона", "corridor": "коридор",
+                "prep": "подготовка к сессии"}
 TYPE_CASES = {"point": ("точка", "точки", "точке"), "trigger": ("триггер", "триггера", "триггеру"),
               "event": ("событие", "события", "событию"), None: ("узел", "узла", "узлу")}
 EMPTY_CELLS = {"—", "–", "-"}
@@ -510,6 +537,23 @@ def schema_errors(kind: str, data):
     return [(list(e.absolute_path), schema_message(e)) for e in errs]
 
 
+_FIELDS = {}
+
+
+def element_fields(kind: str) -> list[str]:
+    """Поля первого уровня элемента по схеме (поле field записей общего контекста): у карты целиком — поля паспорта,
+    линии и легенда, у подготовки — ключи корня prep.yaml, у части карты — ключи её определения в map.schema.json."""
+    if kind not in _FIELDS:
+        if kind == "prep":
+            props = list(validator("prep").schema.get("properties", {}))
+        else:
+            props = list(validator("map").schema.get("$defs", {}).get(SCHEMA_DEF[kind], {}).get("properties", {}))
+            if kind == "map":
+                props += [k for k in MAP_PARTS if k not in props]
+        _FIELDS[kind] = props
+    return list(_FIELDS[kind])
+
+
 # ------------------------------------------------------------------ модель карты
 
 @dataclass
@@ -698,6 +742,15 @@ class Finding:
     message: str
     node: str | None = None
     link: str | None = None
+    ref: str | None = None      # адрес элемента по канону слоёв методов (§1, §4) — ключ решения в файле находок
+    field: str | None = None    # поле первого уровня, когда находка о нём одном
+    file: str = "map.yaml"      # файл находки: файл карты или файл общего контекста рядом с ним
+    item: str | None = None     # запись файла общего контекста: «ветка 3», «правка 5», «метка …», «находка …»
+
+
+def link_src(link) -> str | None:
+    """Начало линии по её записи «from→to»."""
+    return link.split("→", 1)[0] if isinstance(link, str) and "→" in link else None
 
 
 class Checker:
@@ -708,25 +761,107 @@ class Checker:
         self._seen = set()
         self.data, self.yaml_error = load_yaml(path)
         self.m = Model(self.data)
-        under = (repo / DOCS_XPM / self.slug / "map.yaml").resolve() == path.resolve()
-        self.arg = self.slug if under else show(path, repo)       # как назвать карту в подсказках
+        self.under = (repo / DOCS_XPM / self.slug / "map.yaml").resolve() == path.resolve()
+        self.arg = self.slug if self.under else show(path, repo)       # как назвать карту в подсказках
 
     # --- служебное
 
-    def add(self, code, message, node=None, link=None, severity=None):
+    def add(self, code, message, node=None, link=None, severity=None, ref=None, field=None):
+        """Находка у элемента: ref — явно (дорожка, этап, канал, зона, коридор), иначе узел, начало линии — линия
+        видна у узла, откуда выходит, — или карта целиком."""
         key = (code, message, node, link)
         if key in self._seen:
             return
         self._seen.add(key)
-        self.items.append(Finding(self.slug, code, severity or RULES[code][0], message, node, link))
+        ref = ref or self.node_ref(node) or self.node_ref(link_src(link)) or self.addr("map")
+        self.items.append(Finding(self.slug, code, severity or RULES[code][0], message, node, link, ref, field,
+                                  self.path.name))
 
     def sibling(self, slug) -> Path:
         return self.path.parent.parent / slug
 
-    def sorted_items(self):
+    def order(self, items):
+        """Ошибки, предупреждения, сведения; внутри — находки карты по ходу процесса, затем файлов общего контекста."""
         def key(f):
-            return SEV_ORDER[f.severity], self.m.pos.get(f.node, -1), f.code
-        return sorted(self.items, key=key)
+            return SEV_ORDER[f.severity], f.file != self.path.name, self.m.pos.get(f.node, -1), f.code
+        return sorted(items, key=key)
+
+    def sorted_items(self):
+        return self.order(self.items)
+
+    # --- адреса элементов и общий контекст (канон слоёв методов §1, §4)
+
+    def addr(self, kind: str, eid=None) -> str:
+        """Адрес элемента карты: xpm:<вид>:<карта>/<id>; карта целиком (и часть без id) — xpm:map:<карта>."""
+        return f"xpm:map:{self.slug}" if kind == "map" or eid is None else f"xpm:{kind}:{self.slug}/{eid}"
+
+    def node_ref(self, nid) -> str | None:
+        """Адрес узла по его виду (point · trigger · event); узла нет или вид не из списка — None."""
+        t = as_dict(self.m.node.get(nid)).get("type") if nid is not None else None
+        return self.addr(t, nid) if t in TYPE_WORD else None
+
+    def part_ref(self, kind: str, x) -> str:
+        """Адрес части карты — дорожки, этапа, канала, зоны, коридора; без id — карта целиком."""
+        return self.addr(kind, sid(as_dict(x).get("id")))
+
+    def holder_ref(self, kind: str, obj, nid) -> tuple[str, str]:
+        """Элемент и поле связи (refs): у карты, дорожки, канала и узла — их refs, у участника совместной точки — поле
+        joint её узла."""
+        if kind == "participant":
+            return self.node_ref(nid) or self.addr("map"), "joint"
+        if kind == "node":
+            return self.node_ref(nid) or self.addr("map"), "refs"
+        if kind in ("lane", "channel"):
+            return self.part_ref(kind, obj), "refs"
+        return self.addr("map"), "refs"
+
+    def prep_path(self) -> Path | None:
+        """Подготовка к сессии карты: prep.yaml ветки state карты, у примера и карты вне docs/xpm/ — рядом с картой."""
+        p = self.repo / STATE_XPM / self.slug / "prep.yaml" if self.under else self.path.parent / "prep.yaml"
+        return p if p.is_file() else None
+
+    def index(self) -> dict:
+        """Индекс карты для общей проверки файлов контекста (канон слоёв методов §4): {map, status, elements, links}.
+        elements — {адрес: {kind, fields[, status]}}: карта целиком, её дорожки, этапы, каналы, узлы, зоны и коридоры,
+        подготовка к сессии, если она есть; fields — поля первого уровня по схеме. Статус закрытия — только у карты
+        целиком, из паспорта (map.status): у частей карты его нет, а status средства (means) и способа снять барьер
+        (remedies) — пометка метода «есть» · «строим» · «кандидат», не закрытие. links — адреса из refs карты: записи
+        других слоёв и методов, на которые она ссылается."""
+        m = self.m
+        status = known(m.passport.get("status"), STATUS, "draft")
+        els = {self.addr("map"): {"kind": "map", "fields": element_fields("map"), "status": status}}
+        for coll in ("lanes", "stages", "channels"):
+            for x in getattr(m, coll):
+                if sid(x.get("id")) is not None:
+                    kind = ENTITY_KIND[coll]
+                    els.setdefault(self.part_ref(kind, x), {"kind": kind, "fields": element_fields(kind)})
+        for n in m.nodes:
+            t, nid = n.get("type"), sid(n.get("id"))
+            if t in TYPE_WORD and nid is not None:
+                els.setdefault(self.addr(t, nid), {"kind": t, "fields": element_fields(t)})
+        for coll in ("zones", "corridors"):
+            for x in getattr(m, coll):
+                if sid(x.get("id")) is not None:
+                    kind = ENTITY_KIND[coll]
+                    els.setdefault(self.part_ref(kind, x), {"kind": kind, "fields": element_fields(kind)})
+        if self.prep_path():
+            els[f"xpm:prep:{self.slug}"] = {"kind": "prep", "fields": element_fields("prep")}
+        links = {r["ref"] for _, _, _, _, refs in m.ref_holders() for r in refs
+                 if isinstance(r, dict) and isinstance(r.get("ref"), str) and ADDRESS.match(r["ref"])}
+        return {"map": self.addr("map"), "status": status, "elements": els, "links": sorted(links)}
+
+    def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
+        """Решения человека по машинным находкам и общая проверка файлов общего контекста рядом с картой (канон слоёв
+        методов §4): предупреждения и сведения, решённые «принята» или «ложная» в файле находок карты (audit: xpm.py,
+        lens: check), не показываются и не считаются, решение на ошибке — находка CTX-A02 рядом с ней; комментарии,
+        журнал правок, метки и находки проверяет общая проверка по индексу карты — коды CTX-…; карта не читается —
+        по тому, что выводится без индекса. → (находки, сколько решённых не показано)."""
+        kept, extra = ctx.apply_decisions(items, self.path, TOOL)
+        hidden = len(items) - len(kept)
+        index = {self.path.name: self.index()} if isinstance(self.data, dict) and not self.yaml_error else None
+        for f in ctx.check_folder(self.path.parent, index) + extra:
+            kept.append(Finding(self.slug, f.code, f.severity, f.message, file=f.file, item=f.item))
+        return self.order(kept), hidden
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
@@ -744,16 +879,31 @@ class Checker:
         return self.sorted_items()
 
     def schema(self):
-        nodes = as_list(self.data.get("nodes"))
-        links = as_list(self.data.get("links"))
         for path, msg in schema_errors("map", self.data):
-            node = link = None
-            if len(path) >= 2 and path[0] == "nodes" and isinstance(path[1], int) and path[1] < len(nodes):
-                node = sid(as_dict(nodes[path[1]]).get("id"))
-            if len(path) >= 2 and path[0] == "links" and isinstance(path[1], int) and path[1] < len(links):
-                x = as_dict(links[path[1]])
-                link = f"{sid(x.get('from'))}→{sid(x.get('to'))}"
-            self.add("XPM-SCHEMA", f"{fmt_path(path)}: {msg}", node=node, link=link)
+            node, link, ref, field = self.schema_place(path)
+            self.add("XPM-SCHEMA", f"{fmt_path(path)}: {msg}", node=node, link=link, ref=ref, field=field)
+
+    def schema_place(self, path) -> tuple:
+        """Элемент находки схемы по пути в файле — (узел, линия, адрес, поле): узел, линия, часть карты с id или карта
+        целиком; поле — ключ первого уровня элемента."""
+        head = path[0] if path else None
+        i = path[1] if len(path) >= 2 and isinstance(path[1], int) else None
+        sub = path[2] if len(path) >= 3 and isinstance(path[2], str) else None
+        if head == "map":
+            return None, None, None, path[1] if len(path) >= 2 and isinstance(path[1], str) else None
+        if head in MAP_PARTS and head != "links":
+            return None, None, None, head
+        items = as_list(self.data.get(head)) if head else []
+        if i is None or i >= len(items):
+            return None, None, None, head if head in MAP_PARTS else None
+        x = as_dict(items[i])
+        if head == "nodes":
+            return sid(x.get("id")), None, None, sub
+        if head == "links":
+            return None, f"{sid(x.get('from'))}→{sid(x.get('to'))}", None, None
+        if head in ENTITY_KIND and sid(x.get("id")) is not None:
+            return None, None, self.part_ref(ENTITY_KIND[head], x), sub
+        return None, None, None, None
 
     # --- структура
 
@@ -774,7 +924,7 @@ class Checker:
         )
         for key, label, val, fix in fields:
             if empty(val):
-                self.add("XPM-S01", f"паспорт: не заполнено поле «{label}» ({key}) — {fix}")
+                self.add("XPM-S01", f"паспорт: не заполнено поле «{label}» ({key}) — {fix}", field=key.split(".")[0])
 
     def s02(self):
         lanes = self.m.lanes
@@ -791,68 +941,74 @@ class Checker:
                 self.add("XPM-S02", f"дорожка-агент «{self.m.lane_name(lane)}» стоит выше "
                                     f"{plural(len(actors), 'актора ', 'акторов ', 'акторов ')}"
                                     f"{', '.join(f'«{x}»' for x in actors)} — поднимите актора наверх: каждая "
-                                    "следующая дорожка обслуживает ту, что выше")
+                                    "следующая дорожка обслуживает ту, что выше", ref=self.part_ref("lane", lane))
 
     def s03(self):
         m = self.m
-        for coll, word in ((m.lanes, "дорожек"), (m.nodes, "узлов"), (m.channels, "каналов"), (m.stages, "этапов"),
-                           (m.zones, "зон"), (m.corridors, "коридоров")):
+        for coll, key, word in ((m.lanes, "lanes", "дорожек"), (m.nodes, "nodes", "узлов"),
+                                (m.channels, "channels", "каналов"), (m.stages, "stages", "этапов"),
+                                (m.zones, "zones", "зон"), (m.corridors, "corridors", "коридоров")):
             seen = Counter(sid(x.get("id")) for x in coll if sid(x.get("id")) is not None)
             for i, c in seen.items():
                 if c > 1:
                     self.add("XPM-S03", f"id «{i}» повторяется у {word} {c} {plural(c, 'раз', 'раза', 'раз')} — дайте "
                                         "каждому свой id: по id на них ссылаются линии, этапы и зоны",
-                             node=i if coll is m.nodes else None)
+                             node=i if coll is m.nodes else None,
+                             ref=None if coll is m.nodes else self.addr(ENTITY_KIND[key], i))
 
-        def no_channel(where, cid, node=None, link=None):
+        def no_channel(where, cid, node=None, link=None, ref=None, field=None):
             if cid is not None and cid not in m.channel:
                 self.add("XPM-S03", f"{where}: канала «{cid}» нет в channels — поправьте id или заведите канал",
-                         node=node, link=link)
+                         node=node, link=link, ref=ref, field=field)
 
         for lane in m.lanes:
             rows = [as_dict(r) for r in as_list(lane.get("rows"))]
+            ref = self.part_ref("lane", lane)
             for r, c in Counter(sid(r.get("id")) for r in rows if sid(r.get("id")) is not None).items():
                 if c > 1:
                     self.add("XPM-S03", f"дорожка «{m.lane_name(lane)}»: ряд «{r}» повторяется — дайте рядам "
-                                        "разные id")
+                                        "разные id", ref=ref, field="rows")
             for r in rows:
-                no_channel(f"ряд «{sid(r.get('id'))}» дорожки «{m.lane_name(lane)}»", sid(r.get("channel")))
+                no_channel(f"ряд «{sid(r.get('id'))}» дорожки «{m.lane_name(lane)}»", sid(r.get("channel")), ref=ref,
+                           field="rows")
 
         for n in m.nodes:
             nid, w = sid(n.get("id")), m.who(n)
             lane = sid(n.get("lane"))
             if lane is not None and lane not in m.lane:
-                self.add("XPM-S03", f"{w}: дорожки «{lane}» нет — поправьте lane узла или заведите дорожку", node=nid)
+                self.add("XPM-S03", f"{w}: дорожки «{lane}» нет — поправьте lane узла или заведите дорожку", node=nid,
+                         field="lane")
             row = sid(n.get("row"))
             if row is not None and lane in m.lane and row not in m.rows_of(lane):
                 self.add("XPM-S03", f"{w}: у дорожки «{m.lane_name(lane)}» нет ряда «{row}» — поправьте row или "
-                                    "заведите ряд в rows дорожки", node=nid)
+                                    "заведите ряд в rows дорожки", node=nid, field="row")
             for c in as_list(n.get("channels")):
-                no_channel(w, sid(c), node=nid)
+                no_channel(w, sid(c), node=nid, field="channels")
             for key, word in (("in", "вход"), ("out", "выход"), ("means", "средство")):
                 for a in as_list(n.get(key)):
                     if isinstance(a, dict):
-                        no_channel(f"{w}, {word} «{short(a.get('text'), 40)}»", sid(a.get("channel")), node=nid)
+                        no_channel(f"{w}, {word} «{short(a.get('text'), 40)}»", sid(a.get("channel")), node=nid,
+                                   field=key)
             att = sid(n.get("attach"))
             if att is not None and att not in m.node:
                 self.add("XPM-S03", f"{w}: веха пристыкована к узлу «{att}», которого нет — поправьте attach",
-                         node=nid)
+                         node=nid, field="attach")
             for r in as_list(as_dict(n.get("table")).get("rows")):
                 to = sid(as_dict(r).get("to"))
                 if to is not None and to not in m.node:
                     self.add("XPM-S03", f"{w}: строка таблицы решений ведёт в узел «{to}», которого нет — "
-                                        "поправьте to строки", node=nid)
+                                        "поправьте to строки", node=nid, field="table")
             sub = n.get("map")
             if isinstance(sub, str) and sub and not (self.sibling(sub) / "map.yaml").is_file():
                 self.add("XPM-S03", f"{w}: вложенной карты «{sub}» нет — нет файла "
                                     f"{show(self.sibling(sub) / 'map.yaml', self.repo)}: заведите карту (xpm.py new) "
-                                    "или поправьте map", node=nid)
+                                    "или поправьте map", node=nid, field="map")
 
         for s in m.stages:
             fr = sid(s.get("from"))
             if fr is not None and fr not in m.node:
                 self.add("XPM-S03", f"этап «{txt(s.get('name')) or sid(s.get('id'))}»: узла «{fr}» нет — поправьте "
-                                    "from этапа")
+                                    "from этапа", ref=self.part_ref("stage", s), field="from")
         for x in m.links:
             if x.implicit:
                 continue
@@ -863,19 +1019,20 @@ class Checker:
             no_channel(f"линия {x.src} → {x.dst}", x.channel, link=x.ref)
         self.s03_duplicates()
         for z in m.zones:
-            zw = f"{known(z.get('kind'), ZONE_KIND, 'зона')} «{sid(z.get('id'))}»"
+            zw, ref = f"{known(z.get('kind'), ZONE_KIND, 'зона')} «{sid(z.get('id'))}»", self.part_ref("zone", z)
             for key in ("from", "to"):
                 v = sid(z.get(key))
                 if v is not None and v not in m.node:
-                    self.add("XPM-S03", f"{zw}: узла «{v}» нет — поправьте {key} зоны")
+                    self.add("XPM-S03", f"{zw}: узла «{v}» нет — поправьте {key} зоны", ref=ref, field=key)
             for ln in as_list(z.get("lanes")):
                 if sid(ln) not in m.lane:
-                    self.add("XPM-S03", f"{zw}: дорожки «{sid(ln)}» нет — поправьте lanes зоны")
+                    self.add("XPM-S03", f"{zw}: дорожки «{sid(ln)}» нет — поправьте lanes зоны", ref=ref, field="lanes")
         for k in m.corridors:
             for key in ("from", "to", "event"):
                 v = sid(k.get(key))
                 if v is not None and v not in m.node:
-                    self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — поправьте {key} коридора")
+                    self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — поправьте {key} коридора",
+                             ref=self.part_ref("corridor", k), field=key)
 
     def s03_duplicates(self):
         """Между парой узлов — одна линия: повтор линии тока в ту же сторону, второе взаимодействие той же пары (в любую
@@ -910,7 +1067,8 @@ class Checker:
                 self.add("XPM-S04", f"дорожка «{self.m.lane_name(lane)}» — машина (form: машина) и не помечена "
                                     "внешней — разрабатываемую систему на дорожку не ставят: опишите её в каналах, "
                                     "средствах, входах и выходах и действиях точек; дорожка остаётся внешнему "
-                                    "сервису или API, который не меняем (external: true)")
+                                    "сервису или API, который не меняем (external: true)",
+                         ref=self.part_ref("lane", lane))
 
     def s06(self):
         """Взаимодействие — стык разных участников в одной ситуации: оба конца — ключевые точки, дорожки разные."""
@@ -969,14 +1127,15 @@ class Checker:
         f = self.sibling(pair) / "map.yaml"
         if not f.is_file():
             self.add("XPM-S09", f"паспорт: парной карты «{pair}» нет — нет файла {show(f, self.repo)}: переход «как "
-                                "есть → как будет» не прослеживается — заведите её (xpm.py new) или поправьте pair")
+                                "есть → как будет» не прослеживается — заведите её (xpm.py new) или поправьте pair",
+                     field="pair")
             return
         data, err = load_yaml(f)
         theirs = as_dict(as_dict(data).get("map")).get("modality")
         mine = self.m.passport.get("modality")
         if not err and mine and theirs == mine:
             self.add("XPM-S09", f"паспорт: парная карта «{pair}» той же модальности — «{mine}»: пара — это как есть "
-                                "и как будет — поправьте pair или модальность одной из карт")
+                                "и как будет — поправьте pair или модальность одной из карт", field="pair")
 
     # --- смысловые эвристики по форме
 
@@ -998,7 +1157,7 @@ class Checker:
             if VERB_TAIL.search(w) or w in FINITE_VERBS:
                 self.add("XPM-C01", f"{m.who(n)}: имя начинается с глагола «{word}» — точка-операция дробит карту: "
                                     "назовите точку отглагольным существительным, а действия перенесите в actions; "
-                                    "мысль потребителя пишут с «!» или в кавычках", node=sid(n.get("id")))
+                                    "мысль потребителя пишут с «!» или в кавычках", node=sid(n.get("id")), field="name")
 
     def c02(self):
         m = self.m
@@ -1017,7 +1176,7 @@ class Checker:
                 if rx.search(name):
                     self.add("XPM-C02", f"{m.who(n)}: в имени — канал «{cname}» — точка одного канала дробится, когда "
                                         "каналов много: обобщите имя, а канал перенесите в channels точки",
-                             node=sid(n.get("id")))
+                             node=sid(n.get("id")), field="name")
                     break
 
     def c05(self):
@@ -1035,11 +1194,11 @@ class Checker:
                                     "получается в ней", node=nid)
             elif no_out:
                 self.add("XPM-C05", f"{m.who(n)}: не заполнен выход (out) и нет вердиктов таблицы решений — "
-                                    "непонятно, что точка даёт следующей: допишите выход", node=nid)
+                                    "непонятно, что точка даёт следующей: допишите выход", node=nid, field="out")
             elif no_in:
                 self.add("XPM-C05", f"{m.who(n)}: не заполнен вход (in), а по линии тока своей дорожки выход другой "
                                     "точки в неё не приходит — непонятно, с чем точка начинается: допишите вход; у "
-                                    "сторон встречи он свой", node=nid)
+                                    "сторон встречи он свой", node=nid, field="in")
 
     def c06(self):
         for n in self.m.nodes:
@@ -1048,7 +1207,8 @@ class Checker:
                 if not item_texts(b.get("remedies")):
                     self.add("XPM-C06", f"{self.m.who(n)}: у барьера «{short(b.get('text'), 60)}» нет средств "
                                         "(remedies) — запишите средство, даже если решать пока нельзя: к барьеру со "
-                                        "средством вернутся; решения нет — средством-задачей", node=sid(n.get("id")))
+                                        "средством вернутся; решения нет — средством-задачей", node=sid(n.get("id")),
+                             field="barriers")
 
     def c07(self):
         for n in self.m.points():
@@ -1056,7 +1216,7 @@ class Checker:
                 self.add("XPM-C07", f"{self.m.who(n)}: точка вне контроля (control: вне контроля) без причины — "
                                     "допишите control_reason: почему не можем или не намерены влиять на ближайшем "
                                     "шаге",
-                         node=sid(n.get("id")))
+                         node=sid(n.get("id")), field="control_reason")
 
     def c08(self):
         pos = norm(self.m.passport.get("position"))
@@ -1066,7 +1226,8 @@ class Checker:
             if lane.get("kind") == "актор" and pos == norm(lane.get("name")):
                 self.add("XPM-C08", f"паспорт: мыслительная позиция совпадает с актором «{self.m.lane_name(lane)}» "
                                     "— составитель смотрит изнутри процесса и действует, а не наблюдает: запишите "
-                                    "позицию со стороны — как кто смотрим (например, руководитель сервиса)")
+                                    "позицию со стороны — как кто смотрим (например, руководитель сервиса)",
+                         field="position")
 
     # --- форма линий и узлов
 
@@ -1078,7 +1239,8 @@ class Checker:
             nid, w = sid(n.get("id")), m.who(n)
             if "?" not in txt(n.get("name")):
                 self.add("XPM-F01", f"{w}: в имени нет вопроса — триггер называют вопросом с ответами на ветках; если "
-                                    "это не выбор, а мгновенное изменение, смените type на event", node=nid)
+                                    "это не выбор, а мгновенное изменение, смените type на event", node=nid,
+                         field="name")
             outs = [x for x in m.out.get(nid, []) if x.flow]
             k = len({x.dst for x in outs})              # повтор линии к той же цели — не ветка (его ловит S03)
             if k < 2:
@@ -1096,13 +1258,13 @@ class Checker:
                 if sid(r.get("to")) is None:
                     self.add("XPM-F01", f"{w}: строка таблицы решений «{' · '.join(texts(r.get('cells'))) or '…'}» не "
                                         "ведёт в узел — у триггера строка таблицы и есть ветка: укажите в ней to",
-                             node=nid)
+                             node=nid, field="table")
         for n in m.points():                        # таблица решений внутри точки — вердикты, а не ветки
             for r in [as_dict(r) for r in as_list(as_dict(n.get("table")).get("rows"))]:
                 if not txt(r.get("verdict")):
                     self.add("XPM-F01", f"{m.who(n)}: строка таблицы решений «{' · '.join(texts(r.get('cells'))) or '…'}»"
                                         " без вердикта (verdict) — неясно, что решено в точке при этих условиях: "
-                                        "допишите verdict", node=sid(n.get("id")))
+                                        "допишите verdict", node=sid(n.get("id")), field="table")
 
     def f02(self):
         m = self.m
@@ -1112,13 +1274,13 @@ class Checker:
             nid, w = sid(n.get("id")), m.who(n)
             if "?" in txt(n.get("name")):
                 self.add("XPM-F02", f"{w}: в имени события вопрос — событие называют в прошедшем времени; вопрос с "
-                                    "ветками — это триггер (type: trigger)", node=nid)
+                                    "ветками — это триггер (type: trigger)", node=nid, field="name")
             if n.get("role") == "старт" and not m.out.get(nid):
                 self.add("XPM-F02", f"{w}: у старт-события нет исходящей линии — оно ничего не запускает: проведите "
                                     "линию к первой точке цепочки", node=nid)
             if n.get("role") == "веха" and sid(n.get("attach")) is None:
                 self.add("XPM-F02", f"{w}: у вехи нет пристыковки (attach) — укажите точку, где завершились её "
-                                    "операции", node=nid)
+                                    "операции", node=nid, field="attach")
 
     def f03(self):
         m = self.m
@@ -1165,13 +1327,14 @@ class Checker:
             span = f"{sid(z.get('from'))}–{sid(z.get('to'))}"
             note = txt(z.get("note")).rstrip(".")
             what = f"{kind} «{sid(z.get('id'))}» на участке {span}" + (f" («{note}»)" if note else "")
+            ref = self.part_ref("zone", z)
             if stable:
                 self.add("XPM-F06", f"{what} — карта закрыта (stable), а зона открыта: проясните участок и уберите "
                                     "зону или верните карту в работу (draft)", node=sid(z.get("from")),
-                         severity="warning")
+                         severity="warning", ref=ref)
             else:
                 self.add("XPM-F06", f"{what} — пока на карте есть серые зоны и белые пятна, карта не закончена: "
-                                    "проясните участок на сессии и уберите зону", node=sid(z.get("from")))
+                                    "проясните участок на сессии и уберите зону", node=sid(z.get("from")), ref=ref)
 
     def f08(self):
         if not any(n.get("edge") == "начало" or (n.get("type") == "event" and n.get("role") == "старт")
@@ -1186,7 +1349,8 @@ class Checker:
         for n in self.m.points():
             if n.get("optional") is True and not txt(n.get("condition")):
                 self.add("XPM-F11", f"{self.m.who(n)}: опциональная точка без условия (condition) — неясно, когда она "
-                                    "бывает: запишите, при каком условии точка есть", node=sid(n.get("id")))
+                                    "бывает: запишите, при каком условии точка есть", node=sid(n.get("id")),
+                         field="condition")
 
     def f12(self):
         m = self.m
@@ -1254,6 +1418,7 @@ class Checker:
         m = self.m
         for kind, obj, places, nid, refs in m.ref_holders():
             who = m.holder_word(kind, obj, nid)
+            at, field = self.holder_ref(kind, obj, nid)
             seen = set()
             for r in refs:
                 if not isinstance(r, dict) or not isinstance(r.get("ref"), str):
@@ -1268,29 +1433,31 @@ class Checker:
                 what = f"связь {inst + ' ' if inst else ''}{addr}"
                 if (addr, rel) in seen:
                     self.add("XPM-L01", f"{who}: {what} родом «{rel or '?'}» повторяется — у сущности одна такая "
-                                        "связь: пояснения соберите в одной, лишнюю уберите", node=nid)
+                                        "связь: пояснения соберите в одной, лишнюю уберите", node=nid, ref=at,
+                             field=field)
                     continue
                 seen.add((addr, rel))
                 problem = self.address_problem(key, code, vid, rest)
                 if problem:
-                    self.add("XPM-L01", f"{who}: {problem}", node=nid)
+                    self.add("XPM-L01", f"{who}: {problem}", node=nid, ref=at, field=field)
                     continue
                 _, allowed, rels = LINKS[key]
                 if not places & set(allowed):
                     own = next((p for p in allowed if PLACE_OF.get(p) == kind), None)   # дорожка не актора и т. п.
                     fix = PLACE_FIX[own] if own else \
                         f"не на своём месте: её держит {' или '.join(PLACE[p] for p in allowed)} — перенесите связь туда"
-                    self.add("XPM-L02", f"{who}: {what} — {fix}", node=nid)
+                    self.add("XPM-L02", f"{who}: {what} — {fix}", node=nid, ref=at, field=field)
                 if isinstance(rel, str) and rel in REL and rel not in rels:
                     want = " или ".join(f"«{x}»" for x in rels)
                     self.add("XPM-L02", f"{who}: {what} родом «{rel}» — у этой связи род {want} (таблица связей — "
                                         "docs/xpm/README.md § Связи): поправьте rel; другой род — словом владельца "
-                                        "шаблона", node=nid)
+                                        "шаблона", node=nid, ref=at, field=field)
 
     def l03(self):
         stable = self.m.passport.get("status") == "stable"
         for kind, obj, _, nid, refs in self.m.ref_holders():
             who = self.m.holder_word(kind, obj, nid)
+            at, field = self.holder_ref(kind, obj, nid)
             for r in refs:
                 c = as_dict(as_dict(r).get("claim"))
                 if c.get("state") != "допущение":
@@ -1301,11 +1468,11 @@ class Checker:
                 if stable:
                     self.add("XPM-L03", f"{what} — карта закрыта (stable), а пояснение не подтверждено: подтвердите его "
                                         "у владельца (claim.state: подтверждено, кем и когда) или верните карту в работу "
-                                        "(draft)", node=nid, severity="warning")
+                                        "(draft)", node=nid, severity="warning", ref=at, field=field)
                 else:
                     self.add("XPM-L03", f"{what} — владелец его не подтвердил: покажите пояснение владельцу; подтвердит "
                                         "— claim.state: подтверждено, кем и когда, отклонит — поправьте пояснение или "
-                                        "уберите связь", node=nid)
+                                        "уберите связь", node=nid, ref=at, field=field)
 
     def l05(self):
         """Пояснение связи: на живой сессии связь ставят сразу, а пояснение дописывают после
@@ -1313,6 +1480,7 @@ class Checker:
         stable = self.m.passport.get("status") == "stable"
         for kind, obj, _, nid, refs in self.m.ref_holders():
             who = self.m.holder_word(kind, obj, nid)
+            at, field = self.holder_ref(kind, obj, nid)
             for r in refs:
                 if not isinstance(r, dict):
                     continue
@@ -1326,11 +1494,11 @@ class Checker:
                 if stable:
                     self.add("XPM-L05", f"{who}: {what} без пояснения (why) — карта закрыта (stable), а почему "
                                         "связаны, не написано: допишите пояснение или верните карту в работу (draft)",
-                             node=nid, severity="error")
+                             node=nid, severity="error", ref=at, field=field)
                 else:
                     self.add("XPM-L05", f"{who}: {what} без пояснения (why) — связь поставлена, а почему связаны, не "
                                         "написано: допишите, что что дополняет и откуда идёт; у закрытой карты "
-                                        "(stable) пояснение обязательно", node=nid)
+                                        "(stable) пояснение обязательно", node=nid, ref=at, field=field)
 
     def f09(self):
         md = self.path.parent / "map.md"
@@ -1357,17 +1525,31 @@ def _stem(w: str) -> str:
 
 
 def check_map(path: Path, repo: Path) -> list[Finding]:
-    return Checker(path, repo).run()
+    return check_map_full(path, repo)[0]
 
 
-def print_findings(path: Path, repo: Path, items: list[Finding], name: str = ""):
+def check_map_full(path: Path, repo: Path) -> tuple[list[Finding], int]:
+    """Находки карты и файлов общего контекста рядом с ней и число предупреждений и сведений, которые человек решил в
+    файле находок."""
+    c = Checker(path, repo)
+    return c.with_context(c.run())
+
+
+def print_findings(path: Path, repo: Path, items: list[Finding], name: str = "", hidden: int = 0):
     print(f"{name or path.parent.name} — {show(path, repo)}")
     if not items:
         print("  находок нет")
     for f in items:
-        print(f"  {SEV_WORD[f.severity]:<14}  {f.message} ({f.code})")
+        where = f"{f.file} · " if f.file != path.name else ""
+        print(f"  {SEV_WORD[f.severity]:<14}  {where}{f.message} ({f.code})")
     c = Counter(f.severity for f in items)
     print(f"  итог: ошибок {c['error']} · предупреждений {c['warning']} · к сведению {c['info']}")
+    if hidden:
+        print(f"  решены человеком в файле находок и не показаны: {hidden}")
+
+
+def map_name(path: Path) -> str:
+    return txt(as_dict(as_dict(load_yaml(path)[0]).get("map")).get("name"))
 
 
 def cmd_check(maps: list[Path], repo: Path, as_json: bool) -> int:
@@ -1381,11 +1563,11 @@ def cmd_check(maps: list[Path], repo: Path, as_json: bool) -> int:
         return EXIT_OK
     found = []
     for p in maps:
-        items = check_map(p, repo)
+        items, hidden = check_map_full(p, repo)
         found += items
         if not as_json:
-            name = txt(as_dict(as_dict(load_yaml(p)[0]).get("map")).get("name"))
-            print_findings(p, repo, items, f"Карта «{name}» ({p.parent.name})" if name else "")
+            name = map_name(p)
+            print_findings(p, repo, items, f"Карта «{name}» ({p.parent.name})" if name else "", hidden)
     if as_json:
         print(json.dumps([asdict(f) for f in found], ensure_ascii=False, indent=1))
     elif len(maps) > 1:
@@ -1393,6 +1575,51 @@ def cmd_check(maps: list[Path], repo: Path, as_json: bool) -> int:
         print(f"всего карт {len(maps)}: ошибок {c['error']} · предупреждений {c['warning']} · "
               f"к сведению {c['info']}")
     return EXIT_FINDINGS if any(f.severity == "error" for f in found) else EXIT_OK
+
+
+# ------------------------------------------------------------------ index и rules
+
+def indexes(maps: list[Path], repo: Path) -> dict:
+    """Индексы карт по папкам: {<карта>: {<файл карты>: индекс}}; индекс одной карты в этой форме берёт общая проверка
+    (context.py check --index, context.py merge --index)."""
+    out = {}
+    for p in maps:
+        key = p.parent.name if p.parent.name not in out else show(p.parent, repo)
+        out[key] = {p.name: Checker(p, repo).index()}
+    return out
+
+
+def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
+    out = indexes(maps, repo)
+    if as_json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return EXIT_OK
+    if not maps:
+        print(f"карт нет: в {show(repo / DOCS_XPM, repo)}/ нет */map.yaml")
+    for p, (label, files) in zip(maps, out.items()):
+        idx = files[p.name]
+        name = map_name(p)
+        print(f"Адреса карты «{name or label}» ({label}) — {idx['map']} ({STATUS[idx['status']]}): записи общего "
+              f"контекста этих элементов — в {p.name.removesuffix('.yaml')}.{{comments,changes,marks,findings}}.yaml")
+        for ref, e in idx["elements"].items():
+            tail = f" · {STATUS[e['status']]}" if "status" in e else ""
+            print(f"  {ref} — {ELEMENT_WORD.get(e['kind'], e['kind'])}{tail}")
+        if idx["links"]:
+            print(f"  ссылается на: {', '.join(idx['links'])}")
+    return EXIT_OK
+
+
+def cmd_rules(as_json: bool) -> int:
+    rows = [(k, sev, STABLE_SEVERITY.get(k), text) for k, (sev, text) in ALL_RULES.items()]
+    if as_json:
+        print(json.dumps([{"code": k, "severity": sev, "stable_severity": st, "rule": text}
+                          for k, sev, st, text in rows], ensure_ascii=False, indent=1))
+        return EXIT_OK
+    print("| код | тяжесть | что проверяет |")
+    print("|---|---|---|")
+    for k, sev, st, text in rows:
+        print(f"| {k} | {sev}{' → ' + st + ' у карты stable' if st else ''} | {text} |")
+    return EXIT_OK
 
 
 # ------------------------------------------------------------------ build
@@ -2865,7 +3092,10 @@ def selftest() -> int:
             if got[code] != want[code]:
                 problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
         for f in items:
-            base = RULES[f.code][0]
+            if f.code not in ALL_RULES:
+                problems.append(f"{label}: код {f.code} вне реестра RULES и общей проверки")
+                continue
+            base = ALL_RULES[f.code][0]
             if f.severity not in (base, STABLE_SEVERITY.get(f.code)):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
@@ -2901,7 +3131,26 @@ def selftest() -> int:
         p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         compare("clean-to-be после правки map.yaml", check_map(p, root), {"XPM-F09": 1})
 
-        # закрытая карта с зоной, связью-допущением и связью без пояснения — F06 и L03 предупреждениями, L05 ошибкой
+        # файлы общего контекста рядом с картой (канон слоёв методов §4) и решения человека по машинным находкам
+        at = "2026-11-29T12:00:00+03:00"
+
+        def ctx_file(folder: Path, kind: str, records: list, name: str = "map"):
+            doc = {"context": 1, "map": f"xpm:map:{folder.name}", kind: records}
+            (folder / f"{name}.{kind}.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False),
+                                                        encoding="utf-8")
+
+        def decision(f: Finding, state: str, severity: str, why: str) -> dict:
+            """Решение человека по машинной находке — запись файла находок: audit — утилита, lens — check."""
+            return {"ref": f.ref, **({"field": f.field} if f.field else {}), "audit": TOOL, "lens": "check",
+                    "code": f.code, "severity": severity, "title": short(f.message), "risk": "—", "suggestion": "—",
+                    "evidence": f"xpm.py check: {short(f.message, 40)}", "at": at, "state": state,
+                    "decided": {"by": "аналитик", "at": at, "why": why}}
+
+        def ctx_only(items):
+            return [f for f in items if f.code in CTX_RULES]
+
+        # закрытая карта с зоной, связью-допущением и связью без пояснения — F06 и L03 предупреждениями, L05 ошибкой;
+        # решение «принята», которое снимало предупреждение L05 у черновика, ошибку закрытой карты не снимает — CTX-A02
         seeded = fx / "seeded" / "map.yaml"
         stable = fx / "seeded-stable"
         stable.mkdir()
@@ -2913,6 +3162,16 @@ def selftest() -> int:
             got = [f for f in found if f.code == code]
             if not got or any(f.severity != sev for f in got):
                 problems.append(f"seeded со status: stable — {code} должна быть {sev}")
+        l05 = next((f for f in found if f.code == "XPM-L05" and f.ref == "xpm:channel:seeded-stable/phone"), None)
+        if l05 is None or l05.field != "refs":
+            problems.append("seeded со status: stable — нет XPM-L05 у канала phone с адресом канала и полем refs")
+        else:
+            ctx_file(stable, "findings", [decision(l05, "принята", "предупреждение", "Связь канала поясним на сессии")])
+            items, hidden = check_map_full(stable / "map.yaml", root)
+            compare("закрытая карта: решение у черновика по XPM-L05", items,
+                    Counter(f.code for f in found) + Counter({"CTX-A02": 1}))
+            if hidden:
+                problems.append(f"закрытая карта: решение у ошибки скрыло находок {hidden}, а не должно ни одной")
 
         # сборка снимает F09 у посева, остальное на месте
         want = dict(as_dict(as_dict(expected.get("check")).get("seeded")))
@@ -2941,6 +3200,124 @@ def selftest() -> int:
                        "источник `business:material:", "_(подтверждено — ", "; слова участника"):
             if needle not in md:
                 problems.append(f"map.md чистой фикстуры: нет «{needle}»")
+
+        # индекс карты для общей проверки: адреса частей, поля по схеме, статус закрытия только у карты целиком (status
+        # средства и способа снять барьер — пометка метода), подготовка из ветки state, ссылки из refs
+        cc = fx / "ctx-clean"             # копия чистой карты: pair и map точки ведут в те же папки рядом
+        shutil.copytree(fx / "clean", cc)
+        prep = root / STATE_XPM / "ctx-clean" / "prep.yaml"
+        prep.parent.mkdir(parents=True)
+        shutil.copyfile(EXAMPLES / "clinic" / "prep.yaml", prep)
+        idx = Checker(cc / "map.yaml", root).index()
+        els = as_dict(idx.get("elements"))
+        for ref in ("xpm:map:ctx-clean", "xpm:lane:ctx-clean/buyer", "xpm:stage:ctx-clean/s2",
+                    "xpm:channel:ctx-clean/web", "xpm:event:ctx-clean/С1", "xpm:trigger:ctx-clean/Т2",
+                    "xpm:point:ctx-clean/3", "xpm:prep:ctx-clean"):
+            if ref not in els:
+                problems.append(f"index ctx-clean: нет элемента {ref}")
+        if idx.get("map") != "xpm:map:ctx-clean" or idx.get("status") != "draft":
+            problems.append(f"index ctx-clean: карта {idx.get('map')}, статус {idx.get('status')} — ждём "
+                            "xpm:map:ctx-clean и draft")
+        if [a for a, e in els.items() if "status" in e] != ["xpm:map:ctx-clean"]:
+            problems.append("index ctx-clean: статус закрытия — только у карты целиком, у частей карты его нет")
+        if not {"means", "out", "refs"} <= set(as_dict(els.get("xpm:point:ctx-clean/3")).get("fields", [])) or \
+                not {"pair", "status", "refs", "links", "legend"} <= set(as_dict(els.get("xpm:map:ctx-clean")).get(
+                    "fields", [])):
+            problems.append("index ctx-clean: поля точки и карты — не ключи схемы")
+        if not {"business:business-problem:dolgiy-vozvrat", "business:stakeholder:nachalnik-sklada"} <= \
+                set(idx.get("links", [])):
+            problems.append("index ctx-clean: ссылки карты — не значения ref её связей (refs)")
+
+        # ветка комментариев закрытию не мешает, открытая метка не даёт закрыть карту (CTX-K04); элемента нет или поле
+        # не по схеме — CTX-R01 и CTX-R02, файл не у карты — CTX-F01
+        post = [{"by": "аналитик", "at": at, "text": "Сверить с регламентом склада"}]
+        threads = [
+            {"id": 1, "ref": "xpm:point:ctx-clean/2", "field": "barriers", "state": "открыт", "posts": post},
+            {"id": 2, "ref": "xpm:map:ctx-clean", "field": "purpose", "state": "решён",
+             "resolved": {"by": "аналитик", "at": at}, "posts": post},
+            {"id": 3, "ref": "xpm:prep:ctx-clean", "field": "participants", "state": "открыт", "posts": post},
+            {"id": 4, "ref": "business:business-problem:dolgiy-vozvrat", "state": "открыт", "posts": post}]
+        ctx_file(cc, "comments", threads)
+        ctx_file(cc, "marks", [
+            {"ref": "xpm:point:ctx-clean/3", "field": "out", "kind": "перепроверить",
+             "why": "Поменялся вход точки — держит ли его выход", "by": "аналитик", "at": at},
+            {"ref": "xpm:lane:ctx-clean/support", "kind": "перепроверить",
+             "why": "Поменялся регламент поддержки — та ли это роль", "by": "аналитик", "at": at}])
+        compare("общий контекст: ветки и метки у карты в работе", ctx_only(check_map(cc / "map.yaml", root)), {})
+        q = cc / "map.yaml"
+        d = yaml.safe_load(q.read_text(encoding="utf-8"))
+        d["map"]["status"] = "stable"
+        q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        compare("общий контекст: метки у закрытой карты", ctx_only(check_map(q, root)), {"CTX-K04": 2})
+        ctx_file(cc, "comments", threads + [
+            {"id": 5, "ref": "xpm:point:ctx-clean/99", "state": "открыт", "posts": post},
+            {"id": 6, "ref": "xpm:point:ctx-clean/2", "field": "goal", "state": "открыт", "posts": post}])
+        ctx_file(cc, "marks", [{"ref": "xpm:point:ctx-clean/2", "kind": "перепроверить", "why": "Метка без карты",
+                                "by": "аналитик", "at": at}], name="draft")
+        compare("общий контекст: элемента нет, поле не по схеме, файл не у карты", ctx_only(check_map(q, root)),
+                {"CTX-K04": 2, "CTX-R01": 1, "CTX-R02": 1, "CTX-F01": 1})
+
+        # решения человека по машинным находкам: «принята» и «ложная» снимают предупреждение и сведение — у элемента,
+        # не у всех находок того же правила; решение на ошибке её не снимает — рядом CTX-A02
+        cs = fx / "ctx-seeded"
+        shutil.copytree(fx / "seeded", cs)
+        before = check_map(cs / "map.yaml", root)
+        warn = next((f for f in before if f.code == "XPM-C01" and f.node == "2"), None)
+        info = next((f for f in before if f.code == "XPM-F05"), None)
+        err = next((f for f in before if f.code == "XPM-S03" and f.node == "Т2"), None)
+        places = [(warn, "xpm:point:ctx-seeded/2", "name"), (info, "xpm:point:ctx-seeded/10", None),
+                  (err, "xpm:trigger:ctx-seeded/Т2", "table")]
+        if any(f is None or (f.ref, f.field) != (ref, field) for f, ref, field in places):
+            problems.append("решения: у XPM-C01, XPM-F05 и XPM-S03 посева не те адрес и поле элемента — ждём "
+                            + "; ".join(f"{r} · {fl}" for _, r, fl in places))
+        else:
+            ctx_file(cs, "findings", [
+                decision(warn, "принята", "предупреждение", "Так назвал точку владелец"),
+                decision(info, "ложная", "подсказка", "Подпись — ожидание согласия, а не условие"),
+                decision(err, "принята", "предупреждение", "Строку уберём на сессии")])
+            items, hidden = check_map_full(cs / "map.yaml", root)
+            want = Counter(f.code for f in before)
+            want.subtract({"XPM-C01": 1, "XPM-F05": 1})
+            want["CTX-A02"] += 1
+            compare("решения по машинным находкам", items, +want)
+            if hidden != 2:
+                problems.append(f"решения: скрыто находок {hidden}, а ждём 2 — XPM-C01 точки 2 и XPM-F05")
+            rc, out = quiet(cmd_check, [cs / "map.yaml"], root, True)
+            try:
+                rows = json.loads(out)
+            except ValueError:
+                rows = []
+            if rc != EXIT_FINDINGS or not any(r.get("code") == "CTX-A02" and r.get("file") == "map.findings.yaml"
+                                              for r in rows) or any(r.get("code") == "XPM-F05" for r in rows):
+                problems.append(f"check --json с решениями: код {rc}; ждём 1, CTX-A02 из map.findings.yaml и без "
+                                "решённой XPM-F05")
+
+            # слияние находок прогона аудита по индексу карты: находка у элемента — в файл, без элемента — в отчёт
+            rc, out = quiet(cmd_index, [cs / "map.yaml"], root, True)
+            sidx = json.loads(out) if rc == EXIT_OK else {}
+            if not {"xpm:zone:ctx-seeded/z1", "xpm:corridor:ctx-seeded/k1"} <= \
+                    set(as_dict(as_dict(as_dict(sidx.get("ctx-seeded")).get("map.yaml")).get("elements"))):
+                problems.append("index --json ctx-seeded: нет зоны z1 и коридора k1")
+            lens = {"lens": "point-cut", "code": "XPM-C04", "severity": "предупреждение",
+                    "title": "Два преобразования", "risk": "Выход точки не становится входом следующей",
+                    "suggestion": "Разделить точку — /xpm-deep-dive", "evidence": "map.yaml: точка 4",
+                    "audit": "xpm-audit", "at": at}
+            try:
+                res = ctx.merge_file(cs / "map.findings.yaml",
+                                     [{**lens, "ref": "xpm:point:ctx-seeded/4", "field": "out"},
+                                      {**lens, "ref": "xpm:point:ctx-seeded/99"}],
+                                     {"audit": "xpm-audit", "lenses": ["point-cut"]}, index=sidx, write=True)
+                if len(res.added) != 1 or len(res.report) != 1:
+                    problems.append(f"слияние по индексу карты: добавлено {len(res.added)}, в отчёт "
+                                    f"{len(res.report)} — ждём 1 и 1")
+                compare("check после слияния прогона", ctx_only(check_map(cs / "map.yaml", root)), {"CTX-A02": 1})
+            except ctx.MergeError as e:
+                problems.append(f"слияние по индексу карты: {e}")
+
+        # реестр правил: свои коды и коды общей проверки
+        rc, out = quiet(cmd_rules, False)
+        if rc != EXIT_OK or any(f"| {k} |" not in out for k in ALL_RULES):
+            problems.append("rules: в таблице не все коды XPM-… и CTX-…")
 
         # new: slug, коллизия, форма
         repo2 = root / "repo"
@@ -3039,9 +3416,10 @@ def parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo", metavar="PATH", help="корень репозитория стратегии (по умолчанию — тот, где лежит скилл)")
     sub = ap.add_subparsers(dest="cmd", metavar="команда")
-    p = sub.add_parser("check", parents=[common], help="схема и машинные правила карты")
+    p = sub.add_parser("check", parents=[common], help="схема, машинные правила карты и файлы общего контекста рядом")
     p.add_argument("maps", nargs="*", metavar="MAP")
-    p.add_argument("--json", action="store_true", help="находки списком JSON: map, code, severity, message, node, link")
+    p.add_argument("--json", action="store_true", help="находки списком JSON: map, code, severity, message, node, "
+                                                       "link, ref, field, file, item")
     p = sub.add_parser("build", parents=[common], help="собрать map.md из map.yaml")
     p.add_argument("maps", nargs="*", metavar="MAP")
     p = sub.add_parser("new", parents=[common], help="завести docs/xpm/<slug>/map.yaml")
@@ -3056,7 +3434,14 @@ def parser() -> argparse.ArgumentParser:
                         "(рассылают заранее: когда, зачем, кто участвует, план, что принести, как пройдёт разговор)")
     p.add_argument("--out", metavar="PATH", help="куда положить PDF")
     p.add_argument("--html", action="store_true", help="сохранить рядом с PDF и HTML, из которого он напечатан")
-    sub.add_parser("selftest", help="самопроверка на фикстурах и примере")
+    p = sub.add_parser("index", parents=[common], help="адреса элементов карты для общего контекста приложения")
+    p.add_argument("maps", nargs="*", metavar="MAP")
+    p.add_argument("--json", action="store_true", help="индекс JSON {<карта>: {<файл карты>: {map, status, elements, "
+                                                       "links}}}; индекс одной карты берут context.py check --index "
+                                                       "и merge --index")
+    p = sub.add_parser("rules", help="реестр машинных правил вместе с правилами CTX-… общей проверки")
+    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
+    sub.add_parser("selftest", help="самопроверка на фикстурах, файлах общего контекста и примере")
     return ap
 
 
@@ -3078,6 +3463,10 @@ def main(argv=None) -> int:
             return cmd_new(a.name, a.modality, a.actor, repo)
         if a.cmd == "prep-pdf":
             return cmd_prep_pdf(a.map, a.out, a.html, repo, a.audience)
+        if a.cmd == "index":
+            return cmd_index(resolve_maps(a.maps, repo), repo, a.json)
+        if a.cmd == "rules":
+            return cmd_rules(a.json)
         if a.cmd == "selftest":
             return selftest()
     except UsageError as e:

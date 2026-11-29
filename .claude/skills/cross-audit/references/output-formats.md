@@ -1,9 +1,10 @@
-# Вывод прогона cross-audit: чат, last-report и suppressions
+# Вывод прогона cross-audit: чат, last-report, файлы находок и suppressions
 
 Форматы вывода прогона: что показать аналитику в чате, чем перезаписать
-`audit-state/last-report.md` и как записать подавление в
-`audit-state/suppressions.md`. Примеры иллюстративные (проекты, slug и числа
-условные); форма — обязательная.
+`audit-state/last-report.md`, как записать находку у элемента карты метода
+в её файл находок и как записать подавление в `audit-state/suppressions.md`.
+Примеры иллюстративные (проекты, slug и числа условные); форма —
+обязательная.
 
 ## Отчёт в чат
 
@@ -26,8 +27,12 @@
 - **Группировка** — по `(проект, поверхность, угол)`, внутри группы — по
   уровню; верхнеуровневые — первой группой «Общие слои», углы одного
   проекта по всем его поверхностям — группой «все поверхности».
+- **Решённые находки** — находки, которые аналитик решил в файлах находок
+  карт методов, в отчёт не идут: одной строкой — сколько их и в каких
+  картах.
 - **Что проверено и что пропущено** — в конце: слои, проекты и
-  поверхности, число агентов, пропущенные углы с причиной.
+  поверхности, число агентов, пропущенные углы с причиной; какие файлы
+  находок карт методов прогон записал.
 
 Пример — иллюстрация формы на вымышленных данных:
 
@@ -148,6 +153,10 @@ screens/web-partner/ и design/web-partner/ нет. У tg-bot и mobile — ма
 нет facts.yaml и слоя страницы. У loyalty-app — углы сервисов и доменов
 (capability-domain, integration-domain, surface-service,
 service-capability, mobile-domain, mobile-service): нет services/.
+Находки у элементов карт: история бота «Переподтверждение слота» — в
+файле находок карты бота (interface/tg-bot/story-map.findings.yaml);
+решено вами в файлах находок и не показано: 1 — в карте
+interface/web-partner.
 Счёт: 5 ошибок, 2 предупреждения, 2 подсказки.
 ```
 
@@ -172,6 +181,10 @@ per-project-layers:
   loyalty-app:      { project: yes, interface: yes, domain: no,  screen: no, botflow: no,  mobile: yes, site: no, design: no }
 findings: { error: X, warning: Y, hint: Z }
 verdicts: { accepted: A, needs-fix: B, false-positive: C, deferred: D }
+method-findings:          # файлы находок карт методов, которые прогон записал
+  docs/projects/referral-network/interface/tg-bot/story-map.findings.yaml: { added: 1, updated: 0, removed: 0 }
+decided-in-files: 1       # решённые в файлах находок — в отчёт не пошли
+backlog: []               # записи бэклога о находках «ложная»
 ---
 
 # Reasoning trace
@@ -233,11 +246,41 @@ verdicts: { accepted: A, needs-fix: B, false-positive: C, deferred: D }
 …
 ```
 
+## Файл находок карты метода
+
+Находка об элементе карты метода ложится записью в файл находок этой карты
+(`../SKILL.md`, «Находки у элементов карт методов»): слияние с прошлым
+прогоном — `context.py merge` по границам прогона, решение аналитика —
+`state` и `decided` у записи. Запись — общей формы приложений методов
+(`.claude/rules/method-layers.md` §4, «Находка аудита»):
+
+```yaml
+context: 1
+map: sim:map:referral-network.tg-bot
+findings:
+  - ref: sim:story:referral-network.tg-bot/РИ-4
+    field: refs
+    audit: cross-audit
+    lens: capability-story
+    code: capability-story
+    severity: подсказка
+    title: История «Переподтверждение слота» не воплощает ни одну возможность capability/tg-bot.md
+    risk: Шаг на карте есть, а возможности, ради которой он нужен, нет
+    suggestion: Завести возможность бота — /project-deep-dive referral-network capability:tg-bot — или решить, что история лишняя
+    evidence: "interface/tg-bot/story-map.yaml:РИ-4 — связи «воплощает» нет; capability/tg-bot.md: 3 возможности, ни одна не про переподтверждение"
+    at: "2026-11-29T12:00:00+03:00"
+    state: открыта
+```
+
+Ответ аналитика «Находка ложная» ставит у записи `state: ложная` и
+дописывает `decided: {by, at, why}` с его причиной; следующий прогон
+находку не поднимает и пишет о ней запись в бэклог шаблона.
+
 ## `audit-state/suppressions.md`
 
-Одна запись на подавленный паттерн; `reason` — слова аналитика из Other в
-`AskUserQuestion`. Для верхнеуровневых углов `project: —`, для пар и
-верхнеуровневых `surface: —`.
+Одна запись на подавленный паттерн находки, которая не легла у элемента
+карты метода; `reason` — слова аналитика из Other в `AskUserQuestion`. Для
+верхнеуровневых углов `project: —`, для пар и верхнеуровневых `surface: —`.
 
 ```markdown
 - lens: user-carrier; project: referral-network; surface: web-partner;

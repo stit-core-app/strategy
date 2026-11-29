@@ -85,7 +85,13 @@ FSD-карта, слой страницы сайта и лендинга, диа
   внутри сервиса-владельца (surface-агностичны) — вход
   `/domain-deep-dive <slug> <ctx>`.
 
-## Аудиты (только отчёт)
+## Аудиты
+
+Аудиты артефакты слоя не правят — их правит исполнитель слоя, — а дают
+отчёт. Находки у элементов карт методов и решения человека по ним
+`/interface-audit`, `/xpm-audit` и `/cross-audit` кладут в файл находок
+рядом с картой (`<файл слоя>.findings.yaml`, `.claude/rules/method-layers.md`
+§4).
 
 - `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>`
   · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` ·
