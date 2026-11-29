@@ -8,9 +8,11 @@
 
 Всё собирается в `.claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml` по `../schemas/prep.schema.json`;
 из него утилита собирает два PDF — ведущему (`hm.py prep-pdf <map>`) и участникам (`hm.py prep-pdf <map> --for
-participants`); установка и ключи — `../scripts/README.md`. Непрошедший проверку файл PDF не даёт. Людей, роли и
-факты даёт владелец; рамку, вопросы, план и памятку агент предлагает, владелец правит до PDF (`CLAUDE.md` §3).
-Полный пример — `../examples/clinic/prep.yaml`; ниже — фрагменты на той же вымышленной сети клиник.
+participants`); установка и ключи — `../scripts/README.md`. Непрошедший проверку файл PDF не даёт. С приложением
+Карты гипотез подготовку правят в нём, а её правки и ветки комментариев идут в файлы общего контекста её карты —
+элемент `hm:prep:<map>` (`docs/hypothesis-map/README.md § Просмотр и правка`). Людей, роли и факты даёт владелец;
+рамку, вопросы, план и памятку агент предлагает, владелец правит до PDF (`CLAUDE.md` §3). Полный пример —
+`../examples/clinic/prep.yaml`; ниже — фрагменты на той же вымышленной сети клиник.
 
 Ссылки: стандарт 1.2; «БЗ: файл, «раздел»» — база знаний github.com/Byndyusoft/hypothesismapping; «скилл автора:
 файл» — скилл `hypothesis-mapping` в github.com/Byndyusoft/sociotech-ai-skills; «книга, с. N» — А. Бындю, «Карта

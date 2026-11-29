@@ -9,6 +9,7 @@ map:
   kind: организационный
   status: draft
   owner: Олег Петров, директор по развитию сети
+  owner_stakeholder: business:stakeholder:direktor-po-razvitiyu
   contour:
     decides: >-
       Стратегия сети; цель и ресурс утверждает директор по развитию, ветки в клиниках ведёт старший
