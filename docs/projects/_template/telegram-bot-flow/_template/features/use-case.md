@@ -30,14 +30,14 @@
 ​```yaml
 name: <человекочитаемое имя>
 operation: <PascalCase>
-who: [<who-slug>]
+carriers: [<carrier-slug>]          # носители-люди: роль, позиция, группа; не машина
 status: draft | stable
 ​```
 
 <одна-две фразы об оркестрации>
 
 ### Actor
-- **Role:** <who> · **Trigger:** виджет `<id>` окна `<window-slug>` | вход диалога | system
+- **Role:** <carrier> · **Trigger:** виджет `<id>` окна `<window-slug>` | вход диалога | system
 
 ### Inputs
 | field | source | required | description |
@@ -82,7 +82,7 @@ status: draft | stable
 
 ### Что use-case НЕ
 
-- ❌ Не носитель бизнес-правил: инвариант, бизнес-валидация, policy — в
+- ❌ Не место бизнес-правил: инвариант, бизнес-валидация, policy — в
   доменах сервисов (`services/*/domains/`). Bot UC их **вызывает**, не повторяет.
 - ❌ Не доменный use-case: реф на доменный — с точкой
   (`use-case:<ctx>.<Operation>`), на bot UC — без точки.

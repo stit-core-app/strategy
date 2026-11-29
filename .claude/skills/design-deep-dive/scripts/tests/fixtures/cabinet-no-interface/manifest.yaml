@@ -1,0 +1,16 @@
+# Фикстура cabinet-no-interface — иллюстрация для самопроверки scripts/project/tree.py: чистый кабинет фикстуры cabinet
+# без interface поверхности office — карта историй story-map.yaml и архитектура ia.yaml сняты, ссылки экранов и блоков в
+# них не сверить. Экран request-new и блок request-form — черновики. Ожидание — R-STRUCT-002 на каждую запись и файл,
+# ссылки в который у неё есть: warning у черновика, error у закрытой записи; служебный экран not-found ссылается только
+# на носителей карты. Формат манифеста — докстринг fixture_project.py.
+example: true
+description: кабинет без interface — ссылки экранов и блоков в карту историй и ia.yaml не сверить; черновик и закрытые
+project: otves-office
+extends: [cabinet]
+layers:
+  - drop: [interface/office/story-map.yaml, interface/office/ia.yaml]
+  - replace:
+      screens/office/screens/request-new/index.md:
+        - {find: "status: stable\n", to: "status: draft\n"}
+      screens/office/blocks/request-form/index.md:
+        - {find: "status: stable\n", to: "status: draft\n"}

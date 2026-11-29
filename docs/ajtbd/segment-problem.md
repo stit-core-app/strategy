@@ -8,7 +8,9 @@
 > Не путать с `business/business-problem` — то проблема **бизнеса** заказчика.
 > `segment-problem` (проблема **клиента**) её **доказывает и питает**:
 > сильное трение при низкой удовлетворённости → SWOT-фактор и baseline
-> метрики бизнеса.
+> метрики бизнеса. Подтверждённое трение — опора боли субъекта Карты
+> гипотез: мотив ссылается на него сам (`ajtbd:segment-problem:<slug>`, род
+> «источник»).
 >
 > `solution` ссылается на `solution.slug`, `job` — на `job.slug`, `segment`
 > — на `segment.slug`, `feeds-problem` (опц.) — на `business/business-problem.slug`.

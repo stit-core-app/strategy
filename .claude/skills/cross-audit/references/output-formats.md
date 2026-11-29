@@ -99,11 +99,12 @@
   понижает поверхность (surface-capability, error).
 
 Ошибка. Пользователь «Врач» (user:doctor) назван у кабинета партнёра, а
-  среди участников interface его нет (interface/web-partner/who.md).
-  Чем грозит: для врача не будет ни ситуаций, ни экранов.
-  Как исправить: аналитик заводит участника —
-  /interface-deep-dive referral-network web-partner who — или решает, что
-  кабинет врача не обслуживает (user-who, error).
+  в карте кабинета к нему не сводится ни один носитель
+  (interface/web-partner/story-map.yaml, carriers).
+  Чем грозит: для врача не будет ни историй, ни экранов.
+  Как исправить: аналитик заводит носителя —
+  /interface-deep-dive referral-network web-partner carrier — или решает,
+  что кабинет врача не обслуживает (user-carrier, error).
 
 Предупреждение. У возможности «Отправить направление»
   (capability/web-partner.md:send-referral) нет домена в сервисах проекта:
@@ -115,13 +116,13 @@
 
 — Проект «Сеть направлений» · бот (tg-bot) —
 
-Подсказка. У ситуации «Переподтвердить слот»
-  (interface/tg-bot/situation.md:confirm-via-bot) нет возможности в
+Подсказка. История «Переподтверждение слота»
+  (interface/tg-bot/story-map.yaml:РИ-4) не воплощает ни одну возможность
   capability/tg-bot.md.
-  Чем грозит: ситуация есть, а возможности, ради которой она нужна, нет.
+  Чем грозит: шаг на карте есть, а возможности, ради которой он нужен, нет.
   Как исправить: аналитик заводит возможность бота —
   /project-deep-dive referral-network capability:tg-bot — или решает, что
-  ситуация лишняя (capability-situation, hint).
+  история лишняя (capability-story, hint).
 
 — Проект «Лояльность» (loyalty-app) · приложение (mobile) —
 
@@ -206,17 +207,17 @@ verdicts: { accepted: A, needs-fix: B, false-positive: C, deferred: D }
 
 ## Проект: referral-network · поверхность web-partner (тройки)
 
-### Lens: user-who
+### Lens: user-carrier
 - agent-id: agent-7c
 - duration: 18s
 - findings: 2
 - verdicts: [needs-fix, accepted]
 - details:
-  - finding-1 (error): user:doctor без who поверхности web-partner →
-    verdict: needs-fix
+  - finding-1 (error): user:doctor без носителя в карте поверхности
+    web-partner → verdict: needs-fix
   - …
 
-### Lens: capability-situation
+### Lens: capability-story
 - …
 
 ## Проект: referral-network · поверхность tg-bot (тройки)
@@ -239,7 +240,7 @@ verdicts: { accepted: A, needs-fix: B, false-positive: C, deferred: D }
 верхнеуровневых `surface: —`.
 
 ```markdown
-- lens: user-who; project: referral-network; surface: web-partner;
-  pattern: "user:doctor without who"; reason: <от аналитика, через Other в
+- lens: user-carrier; project: referral-network; surface: web-partner;
+  pattern: "user:doctor without carrier"; reason: <от аналитика, через Other в
   AskUserQuestion>; suppressed-since: <ts>
 ```

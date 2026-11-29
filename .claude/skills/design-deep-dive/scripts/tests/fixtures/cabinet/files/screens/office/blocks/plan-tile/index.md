@@ -3,8 +3,8 @@
 slug: plan-tile
 name: 'План месяца'
 description: 'Плитка «проведено замеров против плана месяца» со своим источником данных'
-interface-block: plan-tile
-ux-substrates:
+ui-group: plan-tile
+ui-blocks:
   - plan-progress
 data:
   item: data:plan

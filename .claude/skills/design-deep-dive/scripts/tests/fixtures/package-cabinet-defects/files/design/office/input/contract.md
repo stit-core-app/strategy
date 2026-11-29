@@ -179,7 +179,7 @@
 
 ## Обязательные состояния
 
-Источник: `docs/projects/otves-office/screens/office/screens` § states · `docs/projects/otves-office/interface/office/situation.md` § refusals · `docs/projects/otves-office/capability/office.md` § Паспорта: duration · `docs/projects/otves-office/screens/office/shells/app-shell/index.md` § Состояния приложения · `kb/ux/06-feedback-states-motion/screen-states.yaml`
+Источник: `docs/projects/otves-office/screens/office/screens` § states · `docs/projects/otves-office/interface/office/story-map.yaml` § stories: refusals · `docs/projects/otves-office/capability/office.md` § Паспорта: duration · `docs/projects/otves-office/screens/office/shells/app-shell/index.md` § Состояния приложения · `kb/ux/06-feedback-states-motion/screen-states.yaml`
 
 Экран, коллекция, форма: состояния — по id словаря, а не словами; набор каждого экрана — в его разделе ниже: ключи `states` ∪ обязательный набор, «не применимо» — с причиной.
 
@@ -220,7 +220,7 @@
 
 ## Данные
 
-Источник: `docs/projects/otves-office/object.md` § Объекты, Атрибуты · `docs/projects/otves-office/interface/office/data-items.md` § object · `docs/projects/otves-office/screens/office/blocks/requests-list/index.md` § collection.volume
+Источник: `docs/projects/otves-office/object.md` § Объекты, Атрибуты · `docs/projects/otves-office/interface/office/story-map.yaml` § data-items: refs · `docs/projects/otves-office/screens/office/blocks/requests-list/index.md` § collection.volume
 
 Набор: `demo-data.json` рядом с контрактом — производный (`scripts/project/demo_data.py`, зерно `otves-office`, «сегодня» — 2026-09-29); каждая запись и набор — `example: true`: макет на нём допустим, публикация — нет. Числа на экране — только из набора.
 
@@ -360,7 +360,7 @@
 
 ## Примеры
 
-Источник: `docs/projects/otves-office/interface/office/scenario.md` § Happy path, Ветвления · `docs/projects/otves-office/screens/office/map.md` § События
+Источник: `docs/projects/otves-office/interface/office/ia.yaml` § scenarios: steps, branches · `docs/projects/otves-office/screens/office/map.md` § События
 
 Пробел: эталонных экранов нет: они появляются после приёмки первых экранов макета (`design/system.yaml`, `starter`)
 
@@ -370,9 +370,9 @@
 
 Сценарий `schedule-visit` — Назначить замер:
 
-1. `find-request`: находит заявку в списке → заявку с адресом и статусом
-2. `schedule-visit`: выбирает дату и замерщика → заявку в статусе «замер назначен»
-- если заявки нет в списке (шаг 1) → create-request: менеджер заводит заявку со слов клиента
+1. `РИ-1` «Поиск заявки»: Находит заявку в списке → Заявку с адресом и статусом
+2. `РИ-3` «Назначение замера»: Выбирает дату и замерщика → Заявку в статусе «замер назначен»
+- если Заявки нет в списке (шаг 1) → `РИ-2` «Заведение заявки»: Менеджер заводит заявку со слов клиента
 
 События — одна форма сообщения на событие (map.md):
 
@@ -383,7 +383,7 @@
 
 ## Критерии приёмки
 
-Источник: `docs/projects/otves-office/interface/office/scenario.md` § Приёмка · `kb/ux/06-feedback-states-motion/screen-states.yaml` § check
+Источник: `docs/projects/otves-office/interface/office/ia.yaml` § scenarios: acceptance · `kb/ux/06-feedback-states-motion/screen-states.yaml` § check
 
 Все перечисленные функции, состояния, ограничения и контент присутствуют.
 
@@ -393,7 +393,7 @@
 
 Сценарии:
 
-- `schedule-visit`: менеджер назначает замер по новой заявке за минуту
+- `schedule-visit`: Менеджер назначает замер по новой заявке за минуту
 
 Состояния — как проверить (ux 06/01 §2):
 
@@ -428,7 +428,7 @@
 - Каркас `app-shell`: `main` — дерево; `overlay` — пусто
 - Блоки: —; компоненты: Link
 - Переходы: → `requests-list` (ссылка «К заявкам»; сохраняется: —; назад: назад в браузере)
-- Ситуации: —; сценарии: —
+- Истории: —; сценарии: —
 - Данные: —
 - Тексты — 3 ключа, строки — в разделе «Тексты»: `system.not-found.title.title`, `system.not-found.body.body`, `system.not-found.to-requests.link`
 
@@ -453,7 +453,7 @@
 - Каркас `app-shell`: `main` — дерево; `overlay` — пусто
 - Блоки: `plan-tile`; компоненты: EmptyState, KpiTile
 - Переходы: → `requests-list` (переход по плитке плана; сохраняется: —; назад: назад)
-- Ситуации: `check-plan`; сценарии: —
+- Истории: `РИ-5` «Сверка с планом»; сценарии: —
 - Данные: `plan` → `objects.plan.records` (`plan-1` …), крайние случаи — `objects.plan.edge_cases`
 - Тексты — 5 ключей, строки — в разделе «Тексты»: `plan.dashboard.empty-first-run.empty`, `plan.dashboard.no-permission.title`, `plan.dashboard.no-permission.body`, `plan.dashboard.plan-tile-error.inline-message`, `plan.dashboard.plan-tile.empty`
 
@@ -464,7 +464,7 @@
 | S01 | `empty-first-run` | дельта | строка типа экрана «Дашборд и плитка показателя» |
 | S04 | `partial-few` | не применимо: на экране одна плитка | строка типа экрана «Дашборд и плитка показателя» |
 | S07 | `loading-initial` | не применимо: плитка грузит данные сама и держит свою загрузку | строка типа экрана «Дашборд и плитка показателя»; строка «Экран или маршрут целиком» — у каждого экрана |
-| S13 | `error-load` | не применимо: плитка держит свою ошибку, других источников у экрана нет | строка типа экрана «Дашборд и плитка показателя»; строка «Экран или маршрут целиком» — у каждого экрана; отказ ситуации check-plan |
+| S13 | `error-load` | не применимо: плитка держит свою ошибку, других источников у экрана нет | строка типа экрана «Дашборд и плитка показателя»; строка «Экран или маршрут целиком» — у каждого экрана; отказ истории РИ-5 |
 | S15 | `partial-failure` | не применимо: у экрана один источник — плитка | строка типа экрана «Дашборд и плитка показателя» |
 | S18 | `no-permission` | дельта | строка «Экран или маршрут целиком» — у каждого экрана; доступ к маршруту ограничен ролями (access: roles) |
 
@@ -485,7 +485,7 @@
 - Каркас `app-shell`: `main` — блок `request-details`; `overlay` — пусто
 - Блоки: `request-details`; компоненты: AddressMap, Alert, Banner, Button, DescriptionList, Link, Skeleton
 - Переходы: → `requests-list` (назад к списку; сохраняется: фильтры, сортировка, страница; назад: выбор строки в списке)
-- Ситуации: `schedule-visit`, `mark-measured`; сценарии: `schedule-visit`
+- Истории: `РИ-3` «Назначение замера», `РИ-4` «Отметка замера»; сценарии: `schedule-visit`
 - Данные: `request` → `objects.request.records` (`request-1` …), крайние случаи — `objects.request.edge_cases`
 - Тексты — 12 ключей, строки — в разделе «Тексты»: `requests.card.error-load.inline-message`, `requests.card.retry.action`, `requests.card.error-action.inline-message`, `requests.card.no-permission.title`, `requests.card.no-permission.body`, `requests.card.not-found.title`, `requests.card.not-found.body`, `requests.card.back-to-list.link`, `requests.card.offline.banner`, `requests.card.title.title`, `requests.card.schedule.action`, `requests.card.complete.action`
 
@@ -496,8 +496,8 @@
 | S07 | `loading-initial` | дельта | экран грузит данные (ui:DescriptionList items=data:request); строка типа экрана «Карточка объекта»; строка «Экран или маршрут целиком» — у каждого экрана |
 | S12 | `success` | не применимо: результат виден сменой статуса заявки | строка типа экрана «Карточка объекта» |
 | S13 | `error-load` | дельта | экран грузит данные (ui:DescriptionList items=data:request); строка типа экрана «Карточка объекта»; строка «Экран или маршрут целиком» — у каждого экрана |
-| S14 | `error-action` | дельта | строка типа экрана «Карточка объекта»; отказ ситуации schedule-visit; отказ ситуации mark-measured |
-| S16 | `offline` | дельта | отказ ситуации mark-measured |
+| S14 | `error-action` | дельта | строка типа экрана «Карточка объекта»; отказ истории РИ-3; отказ истории РИ-4 |
+| S16 | `offline` | дельта | отказ истории РИ-4 |
 | S18 | `no-permission` | дельта | строка «Экран или маршрут целиком» — у каждого экрана; доступ к маршруту ограничен ролями (access: roles) |
 | S23 | `not-found` | дельта | у маршрута параметр объекта (id: request) |
 
@@ -513,7 +513,7 @@
 - Каркас `app-shell`: `main` — блок `request-form`; `overlay` — пусто
 - Блоки: `request-form`; компоненты: Alert, Button, Field, Progress, TextInput
 - Переходы: → `request-card` (`create` — «Создать»; сохраняется: —; назад: назад к списку заявок); → `requests-list` (отмена; сохраняется: фильтры, сортировка, страница; назад: кнопка «Создать заявку»)
-- Ситуации: `create-request`; сценарии: —
+- Истории: `РИ-2` «Заведение заявки»; сценарии: —
 - Данные: `request` → `objects.request.records` (`request-1` …), крайние случаи — `objects.request.edge_cases`
 - Тексты — 12 ключей, строки — в разделе «Тексты»: `requests.new.saving.status`, `requests.new.error-action.inline-message`, `requests.new.no-permission.title`, `requests.new.no-permission.body`, `requests.new.client.label`, `requests.new.client.error`, `requests.new.phone.label`, `requests.new.phone.error`, `requests.new.address.label`, `requests.new.address.error`, `requests.new.cancel.action`, `requests.new.create.action`
 
@@ -525,7 +525,7 @@
 | S11 | `saving` | дельта | строка типа экрана «Форма» |
 | S12 | `success` | не применимо: после создания открывается карточка новой заявки | строка типа экрана «Форма» |
 | S13 | `error-load` | не применимо: бланк не грузит данных | экран грузит данные (ui:TextInput value=data:request.client); строка «Экран или маршрут целиком» — у каждого экрана |
-| S14 | `error-action` | дельта | строка типа экрана «Форма»; отказ ситуации create-request |
+| S14 | `error-action` | дельта | строка типа экрана «Форма»; отказ истории РИ-2 |
 | S18 | `no-permission` | дельта | строка «Экран или маршрут целиком» — у каждого экрана; доступ к маршруту ограничен ролями (access: roles) |
 
 По решению поверхности — `offline`: работа без сети — решение поверхности («Решения» map.md); состояние решает экран, в набор оно не входит.
@@ -542,7 +542,7 @@
 - Каркас `app-shell`: `main` — блок `requests-list`; `overlay` — пусто
 - Блоки: `requests-list`; компоненты: Alert, Button, EmptyState, Pagination, Progress, SearchInput, Select, Skeleton, Table
 - Переходы: → `request-card` (выбор строки; сохраняется: фильтры, сортировка, страница; назад: назад, крошки); → `request-new` (`create` — «Создать»; сохраняется: —; назад: отмена возвращает сюда)
-- Ситуации: `find-request`, `create-request`; сценарии: `schedule-visit`
+- Истории: `РИ-1` «Поиск заявки», `РИ-2` «Заведение заявки»; сценарии: `schedule-visit`
 - Данные: коллекция `requests-list` → `demo-data.json` `collections.requests-list` (empty 0 · few 1 · typical 60 · max 3 000); `request` → `objects.request.records` (`request-1` …), крайние случаи — `objects.request.edge_cases`
 - Тексты — 15 ключей, строки — в разделе «Тексты»: `requests.list.empty-first-run.empty`, `requests.list.empty-filtered.empty`, `requests.list.reset-filters.action`, `requests.list.error-load.inline-message`, `requests.list.retry.action`, `requests.list.no-permission.title`, `requests.list.no-permission.body`, `requests.list.search.placeholder`, `requests.list.status-filter.placeholder`, `requests.list.create.action`, `requests.list.number.column-header`, `requests.list.client.column-header`, `requests.list.address.column-header`, `requests.list.visit-date.column-header`, `requests.list.status.column-header`
 
@@ -556,8 +556,8 @@
 | S05 | `overflow-many` | не применимо: пагинация и счётчик найденного — в дереве блока requests-list | строка типа экрана «Список и таблица»; компонент ui:Table — строка «Список и таблица» |
 | S07 | `loading-initial` | дельта | экран грузит данные (ui:Select items=data:request.status); строка типа экрана «Список и таблица»; строка типа экрана «Поиск»; строка «Экран или маршрут целиком» — у каждого экрана; компонент ui:SearchInput — строка «Поиск»; компонент ui:Table — строка «Список и таблица» |
 | S08 | `loading-refresh` | дельта | строка типа экрана «Список и таблица»; компонент ui:Table — строка «Список и таблица» |
-| S13 | `error-load` | дельта | экран грузит данные (ui:Select items=data:request.status); строка типа экрана «Список и таблица»; строка типа экрана «Поиск»; строка «Экран или маршрут целиком» — у каждого экрана; компонент ui:SearchInput — строка «Поиск»; компонент ui:Table — строка «Список и таблица»; отказ ситуации find-request |
-| S14 | `error-action` | не применимо: список только ведёт к бланку, создание и его ошибка — на экране request-new | отказ ситуации create-request |
+| S13 | `error-load` | дельта | экран грузит данные (ui:Select items=data:request.status); строка типа экрана «Список и таблица»; строка типа экрана «Поиск»; строка «Экран или маршрут целиком» — у каждого экрана; компонент ui:SearchInput — строка «Поиск»; компонент ui:Table — строка «Список и таблица»; отказ истории РИ-1 |
+| S14 | `error-action` | не применимо: список только ведёт к бланку, создание и его ошибка — на экране request-new | отказ истории РИ-2 |
 | S18 | `no-permission` | дельта | строка «Экран или маршрут целиком» — у каждого экрана; доступ к маршруту ограничен ролями (access: roles) |
 
 По решению поверхности — `offline`: работа без сети — решение поверхности («Решения» map.md); состояние решает экран, в набор оно не входит.

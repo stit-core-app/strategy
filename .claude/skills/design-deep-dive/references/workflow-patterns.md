@@ -286,7 +286,7 @@
 | поверхность, её тип и род; vision, роли и постуры, объекты и действия, возможности, границы, ограничения | md-файлы продуктового слоя в `…/` | `/project-deep-dive` |
 | получатель заявок, внешняя система | `…/integration.md` | `/project-deep-dive` |
 | решение «у поверхности своего сервиса нет» | `…/services/architecture.md` | `/service-deep-dive` (архитектор) |
-| ситуации и сценарии кабинета | `…/interface/<surface>/` | `/interface-deep-dive` |
+| рабочие истории, формы реализации, навигация и сценарии кабинета | `…/interface/<surface>/` | `/interface-deep-dive` |
 | экраны, карта экранов, строки интерфейса — и правка текста с холста кабинета | `…/screens/<surface>/` | `/screen-deep-dive` |
 | FSD-карта кабинета | `…/fsd/<surface>/` | `/fsd-deep-dive` |
 | метрика воронки | `docs/hypothesis-map/` | `/hypothesis-map-deep-dive`; Карты нет — слово заказчика и долг «сверить» |

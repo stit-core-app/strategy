@@ -1,7 +1,7 @@
 # Информационная архитектура и сценарии поверхности — дополнение к Карте реализации историй рядом.
 # Форма — .claude/skills/interface-deep-dive/schemas/ia.schema.json, канон — docs/projects/_template/interface/README.md.
 # Носители, группы и истории (РИ-<N>) — id из story-map.yaml этой папки; межметодных связей у файла нет.
-ia: 1
+ia: 2
 status: draft                       # draft — в работе, stable — закрыта
 
 # Зоны — разделы навигации: корневые с order — уровень 1, их дочерние с order — уровень 2; без order — вне навигации.
@@ -40,9 +40,9 @@ scenarios: []
 #    steps: [{story: РИ-1, user: <что делает>, system: <что показывает система>}]
 #    branches: [{condition: <условие>, at: 1, to: РИ-2, change: <что меняется>}]   # или to-step: <номер шага>
 #    errors: [{at: 1, what: <что не сработало>, state: error-action, see: <что видит>, exit: <как выйти>}]
-#    outcomes:                      # success | rejected | deferred | partial | cancelled — все пять
-#      - {outcome: success, when: <когда>, show: <что показываем>, next: [<действие>, <действие>]}
-#      - {outcome: partial, na: <почему исход невозможен>}
+#    outcomes:                      # успех | отклонено | отложено | частично | отменено — все пять
+#      - {outcome: успех, when: <когда>, show: <что показываем>, next: [<действие>, <действие>]}
+#      - {outcome: частично, na: <почему исход невозможен>}
 #    turns: [{at: 1, holder: <носитель>, others: <что видят остальные>, idle: <что при бездействии>}]
 #    changes: {objects: [{object: <объект>, from: <статус>, to: <статус>}], notifications: [<кому — каким каналом>], log: нет}
 #    acceptance: [<проверяемое утверждение>]

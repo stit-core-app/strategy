@@ -37,10 +37,14 @@
   R-STRUCT-013  обязательный слот каркаса пуст                                          warning, error у stable
   R-STRUCT-025  основной каркас (с навигацией items=nav) без раздела «Состояния приложения»   warning, error у stable
   R-STRUCT-001  block:<slug> узлов и tiles[].link — нет записи этой поверхности          error
-  R-STRUCT-002  data:<датум> узлов, атрибутов, block.data, form, tiles — нет строки data-items.md   error
-  R-STRUCT-023  data:<датум>.<атрибут> — нет атрибута у объекта датума; action=, bulk, tiles[].action,
-                колонка action реестра — нет действия action.md; колонка object — нет объекта   error
-Ссылки в interface и продукт проверяются, когда файл-источник есть (data-items.md, object.md, action.md).
+  R-STRUCT-002  data:<объект> узлов, атрибутов, block.data, form, tiles — нет объекта оперирования в
+                story-map.yaml (error); interface, которого нет или который не разбирается, — находка на каждую
+                запись со ссылкой в него: stories, carriers, ui-group, ui-blocks, data: — карта историй, zone,
+                place — ia.yaml                                                         warning, error у stable
+  R-STRUCT-023  data:<объект>.<атрибут> — объект оперирования не связан с объектом глоссария целиком (refs рода
+                «соответствует») или атрибута нет у объекта; action=, bulk, tiles[].action, колонка action
+                реестра — нет действия action.md; колонка object — нет объекта                error
+Ссылки в продукт проверяются, когда файл-источник есть (object.md, action.md); ссылки в interface — всегда.
 Код выхода: 0 — нет error, 1 — есть error, 2 — ошибка вызова или окружения.
 """
 from __future__ import annotations
@@ -105,7 +109,7 @@ class Node:
     pointer: str                                        # JSON Pointer места узла в разобранном YAML тела
     head: str | None = None                             # голова как в файле; у литерала — None
     prefix: str | None = None
-    name: str | None = None                             # ui: Тип[.Часть]; data: датум[.атрибут]; text: ключ; …
+    name: str | None = None                             # ui: Тип[.Часть]; data: объект[.атрибут]; text: ключ; …
     attrs: dict = field(default_factory=dict)
     struct: dict = field(default_factory=dict)          # items, columns, areas — как в YAML; fill — {область: [Node]}
     children: list = field(default_factory=list)
@@ -263,7 +267,7 @@ def parse_head(text, pointer, issues):
     elif prefix in ("block", "icon") and not SLUG.match(name):
         bad = f"{prefix}:<slug> в kebab-case"
     elif prefix == "data" and not DATA_NAME.match(name):
-        bad = "data:<датум>[.<атрибут>]"
+        bad = "data:<объект оперирования>[.<атрибут>]"
     elif prefix == "text" and not TEXT_KEY.match(name):
         bad = "text:<ключ реестра> — сегменты латиницей через точку"
     if bad:
@@ -650,6 +654,19 @@ def _literals(p):
 
 # ------------------------------------------------------------------ проверки
 
+# поля записей со ссылками в interface: поле → файл слоя (story-map — карты историй, ia — архитектура)
+INTERFACE_REFS = {"screen": (("stories", "story-map"), ("carriers", "story-map"), ("zone", "ia"), ("place", "ia")),
+                  "flow": (("carriers", "story-map"),),
+                  "block": (("ui-group", "story-map"), ("ui-blocks", "story-map"))}
+
+
+@dataclass
+class FlowRef:
+    """Поток как запись находки: дерева у потока нет, ссылки в interface — поля frontmatter."""
+    record: L.Record
+    kind: str = "flow"
+
+
 class Checker:
     def __init__(self, lay, trees=None):
         self.lay = lay
@@ -658,6 +675,43 @@ class Checker:
         self.rep = F.Report()
         self.ext = lay.design.extensions
         self.space = lay.design.space_tokens
+        self.gaps = self.interface_gaps()
+        self.unverified = {}                            # (запись, файл) → [запись, поля со ссылкой]
+
+    def interface_gaps(self):
+        """{файл слоя: (почему ссылки в него не сверить, ход) или None}: файла нет — interface не начат, файл не
+        разбирается — его аудит."""
+        iface, where = self.lay.interface, f"interface/{self.lay.surface}/"
+        start = f"/interface-deep-dive {self.lay.slug} {self.lay.surface}"
+        audit = f"/interface-audit {self.lay.slug} {self.lay.surface}"
+        broken = [p for p in iface.map_paths if p in iface.errors]
+        maps = (f"нет карты историй {where}story-map.yaml", start) if not iface.map_paths else \
+            ((f"{where}{broken[0].name} не разбирается ({iface.errors[broken[0]]})", audit) if broken else None)
+        ia = iface.path("ia")
+        arch = (f"нет {where}ia.yaml", start) if not ia.is_file() else \
+            ((f"{where}ia.yaml не разбирается ({iface.errors[ia]})", audit) if ia in iface.errors else None)
+        return {"story-map": maps, "ia": arch}
+
+    def unverified_ref(self, p, file, what):
+        entry = self.unverified.setdefault((id(p), file), [p, []])
+        if what not in entry[1]:
+            entry[1].append(what)
+
+    def interface_refs(self, p):
+        """Поля записи со ссылками в interface, которого нет или который не разбирается, — в список несверенных."""
+        fm = p.record.fm
+        for key, file in INTERFACE_REFS.get(p.kind, ()):
+            v = fm.get(key)
+            empty = v is None or (L.is_empty(v) if not isinstance(v, list) else not [x for x in v if not L.is_empty(x)])
+            if self.gaps[file] and not empty:
+                self.unverified_ref(p, file, key)
+
+    def report_unverified(self):
+        """R-STRUCT-002: одна находка на запись и файл interface, ссылки в который не сверить."""
+        for (_, file), (p, what) in self.unverified.items():
+            why, fix = self.gaps[file]
+            self.add("R-STRUCT-002", F.severity_for(p.record.status), p, "",
+                     f"ссылки в interface не сверить: {why} — {', '.join(what)}", fix)
 
     def add(self, rule, severity, parsed, pointer, message, fix=None):
         rec = parsed.record if parsed is not None else None
@@ -679,8 +733,11 @@ class Checker:
             for iss in p.issues:
                 sev = iss.severity or ("warning" if iss.rule == "R-SEM-014" else "error")
                 self.add(iss.rule, sev, p, iss.pointer, iss.message)
+            self.interface_refs(p)
             self.nodes(p)
             self.literals(p)
+        for rec in self.lay.flows.values():
+            self.interface_refs(FlowRef(rec))
         for p in self.trees.blocks.values():
             self.block(p)
         for p in self.trees.screens.values():
@@ -688,6 +745,7 @@ class Checker:
         for p in main_shells(self.trees):
             self.app_states(p)
         self.texts()
+        self.report_unverified()
         return self.rep
 
     # --- узлы
@@ -822,22 +880,29 @@ class Checker:
 
     def data_ref(self, p, pointer, name):
         m = DATA_NAME.match(name)
-        if not m or not self.lay.interface.exists("data-items"):
+        iface = self.lay.interface
+        if not m:
+            return
+        if self.gaps["story-map"]:
+            self.unverified_ref(p, "story-map", f"data:{m.group('item')}")
             return
         item, attr = m.group("item"), m.group("attr")
-        rows = self.lay.interface.table("data-items")
-        if item not in rows:
+        if item not in iface.data_items:
             self.add("R-STRUCT-002", "error", p, pointer,
-                     f"`data:{name}` — датума `{item}` нет в interface/{self.lay.surface}/data-items.md")
+                     f"`data:{name}` — объекта оперирования `{item}` нет в interface/{self.lay.surface}/story-map.yaml")
             return
         if attr is None or not self.lay.product.has_objects:
             return
-        obj = rows[item].value("object")
-        obj = obj.split(".", 1)[0] if obj else None
+        obj = iface.object_of(item)
         if not obj:
             self.add("R-STRUCT-023", "error", p, pointer,
-                     f"`data:{name}` — у датума `{item}` нет объекта (data-items.object: —): атрибуту `{attr}` не на "
-                     "что сослаться", f"/interface-deep-dive {self.lay.slug} {self.lay.surface}")
+                     f"`data:{name}` — объект оперирования `{item}` не связан с объектом глоссария (refs рода "
+                     f"«соответствует»): атрибуту `{attr}` не на что сослаться",
+                     f"/interface-deep-dive {self.lay.slug} {self.lay.surface} data-item:{item}")
+        elif "." in obj:
+            self.add("R-STRUCT-023", "error", p, pointer,
+                     f"`data:{name}` — объект оперирования `{item}` соответствует атрибуту `{obj}`: узел — "
+                     f"`data:{item}` без атрибута")
         elif attr not in self.lay.product.attributes(obj):
             have = ", ".join(self.lay.product.attributes(obj)) or "атрибутов нет"
             self.add("R-STRUCT-023", "error", p, pointer,
@@ -1243,6 +1308,37 @@ def selftest_fixtures(check, run_check=check_layer, expect=None, tool="tree", ex
         return items
 
 
+# фикстура cabinet-no-interface: R-STRUCT-002 на запись и файл interface — (kind, ref, тяжесть, файл)
+EXPECT_NO_INTERFACE = sorted(
+    [("screen", s, "error", "story-map") for s in ("not-found", "plan-dashboard", "request-card", "requests-list")]
+    + [("screen", s, "error", "ia") for s in ("plan-dashboard", "request-card", "requests-list")]
+    + [("block", s, "error", "story-map") for s in ("plan-tile", "request-details", "requests-list")]
+    + [("screen", "request-new", "warning", "story-map"), ("screen", "request-new", "warning", "ia"),
+       ("block", "request-form", "warning", "story-map")])
+
+
+def no_interface(check):
+    """interface поверхности нет или он не разбирается: находка на каждую запись со ссылкой в него."""
+    import shutil
+    import tempfile
+    kbpaths.use("tests")
+    import fixture_project
+    with fixture_project.built("cabinet-no-interface") as fx:
+        items = check_layer(L.Layer(fx.slug, "office", fx.root))
+        got = sorted((f.kind, f.ref, f.severity, "ia" if "ia.yaml" in f.message else "story-map") for f in items
+                     if f.rule == "R-STRUCT-002")
+        check("нет карты историй и ia.yaml: R-STRUCT-002 на каждую запись и файл со ссылкой — warning у черновика, "
+              "error у stable; других находок нет", got == EXPECT_NO_INTERFACE and len(items) == len(got))
+    with fixture_project.built("cabinet") as fx, tempfile.TemporaryDirectory(prefix="ddd-tree-iface-") as td:
+        root = Path(td) / "r"
+        shutil.copytree(fx.root, root)
+        sm = root / "docs" / "projects" / fx.slug / "interface" / "office" / "story-map.yaml"
+        sm.write_text("sim: 1\nmap: [не закрыт\n", encoding="utf-8")
+        bad = [f for f in check_layer(L.Layer(fx.slug, "office", root)) if f.rule == "R-STRUCT-002"]
+        check("карта историй не разбирается: R-STRUCT-002 у каждой записи со ссылкой в неё, ход — /interface-audit",
+              len(bad) == 9 and all("не разбирается" in f.message and "/interface-audit" in f.fix for f in bad))
+
+
 def _selftest():
     ok = True
 
@@ -1326,6 +1422,7 @@ def _selftest():
                   + (f" (нет: {sorted(want - got)})" if want - got else ""), want <= got)
 
     selftest_fixtures(check, extra=extra)
+    no_interface(check)
     print("tree selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

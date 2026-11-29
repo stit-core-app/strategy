@@ -19,13 +19,14 @@ README.md`, «Что слой отдаёт макету»; раскладка в
   Тексты                  глоссарий (имена и aliases объектов, verb, past и banned действий), правила текстов, строки
                           texts.md статусов этапа
   Запреты                 список сбоев шаблона, этика ux 06/04 §8.1, бан-лист холста — brief.yaml входа
-  Примеры                 эталонные экраны design/system.yaml#starter; взаимодействия — шаги и ветвления сценариев,
-                          события map.md
-  Критерии приёмки        строки шаблона, «Приёмка» сценариев, «как проверить» словаря по S-id, ACCEPTANCE.md входа
-Раздел экрана: тип, объект, главная задача, ключевое действие, для кого и плотность, маршрут и доступ, каркас и слоты,
-блоки и компоненты (tree), переходы, ситуации и сценарии, данные набора, ключи текстов; обязательные состояния — S-id:
-ключи `states` экрана ∪ обязательный набор (states), покрытие — дельта или «не применимо: причина»; блоки со своим
-источником — свой набор; работа без сети и живые данные — по решению поверхности, чтением.
+  Примеры                 эталонные экраны design/system.yaml#starter; взаимодействия — шаги-истории и ветвления
+                          сценариев ia.yaml, события map.md
+  Критерии приёмки        строки шаблона, приёмка сценариев ia.yaml, «как проверить» словаря по S-id, ACCEPTANCE.md
+                          входа
+Раздел экрана: тип, объект, главная задача, ключевое действие, носители и плотность, маршрут и доступ, каркас и
+слоты, блоки и компоненты (tree), переходы, рабочие истории и сценарии, данные набора, ключи текстов; обязательные
+состояния — S-id: ключи `states` экрана ∪ обязательный набор (states), покрытие — дельта или «не применимо: причина»;
+блоки со своим источником — свой набор; работа без сети и живые данные — по решению поверхности, чтением.
 
 Тексты — строки реестра статуса этапа: этап холста контракта — mockup (`--stage`), он берёт только approved;
 остальные строки — пробел, на артборде — заглушка.
@@ -289,39 +290,44 @@ def _trigger(lay, value):
 @dataclass
 class Scenario:
     slug: str
-    meta: dict
-    steps: list                                         # [(№, ситуация, что делает, что показывает)]
-    branches: list                                      # [(условие, на шаге, куда, что меняется)]
+    meta: dict                                          # поля сценария ia.yaml без разделов
+    steps: list                                         # [(№, история, что делает, что показывает)]
+    branches: list                                      # [(условие, на шаге, история или «шаг N», что меняется)]
     acceptance: list
 
 
+SCENARIO_PARTS = ("steps", "branches", "errors", "outcomes", "turns", "changes", "acceptance")
+
+
+def _records(value):
+    return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
+
+
+def _text(value):
+    return " ".join(value.split()) if isinstance(value, str) else (str(value) if value is not None else "")
+
+
 def scenarios(lay):
-    """Сценарии поверхности (interface/<surface>/scenario.md): мета, основной путь, ветвления, приёмка."""
+    """Сценарии поверхности (`interface/<surface>/ia.yaml`, `scenarios[]`): поля, основной путь по рабочим историям,
+    ветвления, приёмка."""
     out = []
-    for title, _, body in L.sections(lay.interface.scenario_text(), 2):
-        slug = title.strip().strip("`")
-        if not docpaths.SLUG.match(slug):
-            continue
-        meta = {}
-        m = re.search(r"^```ya?ml\s*\n(.*?)^```", body, re.S | re.M)
-        if m:
-            try:
-                meta = L._yaml().safe_load(m.group(1)) or {}
-            except Exception:                           # noqa: BLE001 — битую мету проверяет /interface-audit
-                meta = {}
-        subs = {t.strip(): b for t, _, b in L.sections(body, 3)}
-
-        def rows(name, cols):
-            t = L.find_table(subs.get(name) or "", cols[:1])
-            return [tuple((r.get(c) or "").strip() for c in cols) for r in (t.rows if t else [])
-                    if not all(L.is_empty(r.get(c)) for c in cols)]
-
-        steps = rows("Happy path", ("#", "situation", "что делает пользователь", "что показывает система"))
-        branches = rows("Ветвления", ("условие", "на шаге", "куда", "что меняется"))
-        acc = [x.strip()[2:].strip() for x in (subs.get("Приёмка") or "").splitlines()
-               if x.strip().startswith("- ") and not L.is_empty(x.strip()[2:])]
-        out.append(Scenario(slug, meta if isinstance(meta, dict) else {}, steps, branches, acc))
+    for slug, sc in lay.interface.scenarios.items():
+        steps = [(k, _text(st.get("story")), _text(st.get("user")), _text(st.get("system")))
+                 for k, st in enumerate(_records(sc.get("steps")), 1)]
+        branches = []
+        for b in _records(sc.get("branches")):
+            to = _text(b.get("to")) or (f"шаг {b['to-step']}" if b.get("to-step") is not None else "")
+            branches.append((_text(b.get("condition")), _text(b.get("at")), to, _text(b.get("change"))))
+        acc = [_text(x) for x in sc.get("acceptance") or [] if _text(x)] if isinstance(sc.get("acceptance"), list) \
+            else []
+        out.append(Scenario(slug, {k: v for k, v in sc.items() if k not in SCENARIO_PARTS}, steps, branches, acc))
     return out
+
+
+def story_word(lay, story):
+    """История кодом с алиасом: `РИ-3` «Назначение замера»; истории нет в карте — код."""
+    alias = _text((lay.interface.stories.get(story) or {}).get("alias"))
+    return f"`{story}` «{alias}»" if alias else f"`{story}`"
 
 
 def text_rows(lay, stage, keys=None):
@@ -351,7 +357,7 @@ def record_note(rec):
 def batch_scope(lay, trees, screens):
     """Состав экранов партии: {screens, blocks — блоки состава с вложенными, shells — каркасы экранов, keys — ключи
     texts.md, которые называют экраны, их блоки и каркасы (порядок — первое упоминание), objects — объекты глоссария
-    экранов (поле object и датумы деревьев)}."""
+    экранов (поле object и объекты оперирования деревьев)}."""
     blocks, shells, parsed = [], [], []
     for s in screens:
         p = trees.screens[s]
@@ -685,8 +691,7 @@ def sec_map(c, part):
     if nav:
         s.lines += ["Навигация:", ""] + _table(("уровень", "элемент", "пункты", "для кого", "активное",
                                                 "на узкой ширине"),
-                                               [[r.get(x) for x in ("level", "element", "items", "who", "active",
-                                                                    "narrow")] for r in nav]) + [""]
+                                               [[r.get(x) for x in M.NAV_COLS] for r in nav]) + [""]
     narrow = _map_rows(lay, "Узкий экран", "тип экрана")
     if narrow:
         s.lines += ["На узкой ширине:", ""] + _table(("тип экрана", "reveal", "divide", "resize", "reposition", "swap"),
@@ -772,9 +777,8 @@ def sec_states(c, part):
     s = Section(part.short)
     lay = c.lay
     s.sources.append(c.src(lay.folder / "screens", "states"))
-    for name in ("situation",):
-        if lay.interface.exists(name):
-            s.sources.append(c.src(lay.interface.path(name), "refusals"))
+    if lay.interface.exists():
+        s.sources.append(c.src(lay.interface.path(), "stories: refusals"))
     cap = docpaths.layer(lay.slug, "capability", lay.surface, lay.repo)
     if cap.is_file() and lay.product.passports:
         s.sources.append(c.src(cap, "Паспорта: duration"))
@@ -813,8 +817,8 @@ def sec_data(c, part):
     omd = c.proj("object.md")
     if omd.is_file():
         s.sources.append(c.src(omd, "Объекты, Атрибуты"))
-    if lay.interface.exists("data-items"):
-        s.sources.append(c.src(lay.interface.path("data-items"), "object"))
+    if lay.interface.exists():
+        s.sources.append(c.src(lay.interface.path(), "data-items: refs"))
     for coll in D.collections(lay, c.trees).values():
         if coll.kind == "block":
             s.sources.append(c.src(coll.rec.path, "collection.volume"))
@@ -944,7 +948,7 @@ def sec_examples(c, part):
     if starter:
         s.sources.append(c.src(c.design["system"], "starter"))
     if c.scen:
-        s.sources.append(c.src(lay.interface.path("scenario"), "Happy path, Ветвления"))
+        s.sources.append(c.src(lay.interface.path("ia"), "scenarios: steps, branches"))
     events = _map_rows(lay, "События", "событие")
     if events:
         s.sources.append(c.src(lay.map_path, "События"))
@@ -964,9 +968,11 @@ def sec_examples(c, part):
             s.lines += [f"{k}:", ""]
             for sc in c.scen:
                 s.lines += [f"Сценарий `{sc.slug}` — {sc.meta.get('name') or sc.slug}:", ""]
-                s.lines += [f"{no}. `{L.cell(sit) or '—'}`: {does} → {shows}" for no, sit, does, shows in sc.steps]
-                s.lines += [f"- если {cond} (шаг {step}) → {L.cell(to) or to}: {what}" for cond, step, to, what in
-                            sc.branches]
+                s.lines += [f"{no}. {story_word(lay, st) if st else '—'}: {does} → {shows}"
+                            for no, st, does, shows in sc.steps]
+                s.lines += [f"- если {cond} (шаг {step}) → "
+                            f"{story_word(lay, to) if to in lay.interface.stories else to}: {what}"
+                            for cond, step, to, what in sc.branches]
                 s.lines.append("")
             if not c.scen:
                 s.gaps.append("сценариев поверхности нет — взаимодействия только по переходам экранов")
@@ -984,9 +990,9 @@ def sec_accept(c, part):
     lay = c.lay
     acc = [(sc.slug, x) for sc in c.scen for x in sc.acceptance]
     if acc:
-        s.sources.append(c.src(lay.interface.path("scenario"), "Приёмка"))
+        s.sources.append(c.src(lay.interface.path("ia"), "scenarios: acceptance"))
     else:
-        s.gaps.append("у сценариев поверхности нет «Приёмки» — критерии только по состояниям и маршрутам")
+        s.gaps.append("у сценариев поверхности нет приёмки (acceptance) — критерии только по состояниям и маршрутам")
     s.sources.append(c.src(S.DICT_PATH, "check"))
     s.lines += [x for f in c.fixed(part) for x in (f, "")]
     if acc:
@@ -1062,7 +1068,7 @@ def screen_part(c, slug):
                                                  f"`{ka}`" if ka else "— (экран только для чтения)"))
     mrow = {L.cell(r.get("screen")): r for r in _map_rows(lay, "Карта экранов", "screen")}.get(slug)
     entry = M.entry_items(mrow.get("entry-points")) if mrow is not None else row.get("entry-points") or []
-    part.lines.append(f"- Для кого: {_codes(M._list(fm.get('who')))} · плотность: {row.get('density') or '—'} · "
+    part.lines.append(f"- Для кого: {_codes(M._list(fm.get('carriers')))} · плотность: {row.get('density') or '—'} · "
                       f"точки входа: {', '.join(entry) or '—'}")
     part.lines.append(f"- Маршрут `{route.get('route') or '—'}` · параметры {M.cparams(route.get('params'))} · доступ "
                       f"`{route.get('access') or '—'}` · в адресе: {', '.join(route.get('url-state') or []) or '—'} · "
@@ -1078,9 +1084,10 @@ def screen_part(c, slug):
     part.lines.append("- Переходы: " + ("; ".join(f"→ `{t.get('to')}` ({_trigger(lay, t.get('trigger'))}; "
                                                   f"сохраняется: {t.get('keeps') or '—'}; "
                                                   f"назад: {t.get('back') or '—'})" for t in trs) or "—"))
-    sits = M._list(fm.get("situations"))
-    scs = [sc.slug for sc in c.scen if any(L.cell(st[1]) in sits for st in sc.steps)]
-    part.lines.append(f"- Ситуации: {_codes(sits)}; сценарии: {_codes(scs)}")
+    stories = M._list(fm.get("stories"))
+    scs = [sc.slug for sc in c.scen if any(st[1] in stories for st in sc.steps)]
+    part.lines.append("- Истории: " + (", ".join(story_word(lay, x) for x in stories) or "—")
+                      + f"; сценарии: {_codes(scs)}")
     doc = c.demo
     data = []
     for cid, coll in doc["collections"].items():
@@ -1275,7 +1282,8 @@ def _selftest():
                "`requests-list`" in "\n".join(con.sections[5].lines) and "demo-data.json" in text)
         check_("запреты: список сбоев, этика, бан-лист холста", "- отсутствующий интерактивный элемент" in
                con.sections[7].lines and "brief.yaml" in "\n".join(con.sections[7].lines))
-        check_("примеры: шаги сценария и события", any("`find-request`" in x for x in con.sections[8].lines) and
+        check_("примеры: шаги-истории сценария и события", any("`РИ-1` «Поиск заявки»" in x
+                                                                for x in con.sections[8].lines) and
                any("`create` →" in x for x in con.sections[8].lines))
         script = HERE / "contract.py"
         with tempfile.TemporaryDirectory(prefix="ddd-contract-") as td:

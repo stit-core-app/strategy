@@ -11,17 +11,17 @@
 
 2. **Ссылки на источники валидны** (в слоях той же поверхности того же
    проекта):
-   - `screens.situation-ref`, `features.situation`,
-     `permissions.situation`, `system-actions.situation`,
-     `widgets.situation-ref`, `background-tasks.situation` → записи
-     `interface/<surface>/situation.md`;
+   - `screens.story-ref`, `features.story`, `permissions.story`,
+     `system-actions.story`, `widgets.story-ref`, `background-tasks.story`
+     → истории `РИ-<N>` карт поверхности (`interface/<surface>/story-map.yaml`
+     и `story-map.<имя>.yaml`);
    - `entities.source` / `domain-ref` → агрегат/сущность в
      `services/<svc>/domains/<ctx>/` либо `local`;
    - `shared-api.владелец` → сервис реестра `services/service.md`;
    - `event:<ctx>.<Event>` (`entry-points.trigger`, `widgets.refresh`,
      `background-tasks.when`) → событие в `services/*/domains/<ctx>/events/`.
    Доменные рефы — семантические: при отсутствующем домене фиксируются
-   требованием в state и stable не блокируют. Ситуации — блокируют: записи
+   требованием в state и stable не блокируют. Истории — блокируют: записи
    без источника в interface в stable не поднимаются.
 
 3. **Внутрислойная согласованность и инварианты канона:**
@@ -30,8 +30,12 @@
      существующие записи поверхности;
    - экран достижим (оболочка, сценарий, точка входа или `target`
      системного действия); экран с сетью несёт `loading` и `error`;
-   - фича имеет носитель (экран, точка входа, системное действие или
+   - у фичи есть точка вызова (экран, точка входа, системное действие или
      фоновая задача); cross-feature отсутствует;
+   - отказы историй экрана представлены в его `states` по таблице «Отказы
+     историй» канона; `read-only` — по причине: права роли —
+     `permission-denied`, состояние объекта — `populated` с выключенной
+     правкой;
    - вход `kind: widget` ↔ запись `widgets.md` (`pattern` = slug виджета,
      `widgets.tap` = slug входа);
    - зеркало `widgets.actions` = системные действия с каналом

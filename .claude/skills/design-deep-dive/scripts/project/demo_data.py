@@ -7,8 +7,9 @@
 Источники:
   object.md                      объекты (имя, статусы, синонимы, examples) и атрибуты (ранг, тип, обязательность,
                                  length — мин / тип / макс, values)
-  interface/<surface>/data-items.md   датум → объект (колонка object)
-  screens/<surface>/             какие датумы на поверхности; коллекции — ui:Table · List · TreeView и ui:Card items=
+  interface/<surface>/story-map.yaml   объект оперирования → объект глоссария (связь refs рода «соответствует»)
+  screens/<surface>/             какие объекты оперирования на поверхности; коллекции — ui:Table · List · TreeView и
+                                 ui:Card items=
                                  в деревьях блоков и экранов; объём — collection.volume блока {typical, max}
   screens/<surface>/texts.md     самая длинная строка каждой роли на каждом языке реестра
   scripts/project/data/demo.yaml нормы с адресом базы: окно записей, «мало», объёмы без volume, классы крайних случаев
@@ -234,23 +235,21 @@ def used_items(parsed):
     return items
 
 
-def obj_of(items, item):
-    """Объект глоссария датума: колонка object строки data-items (`<object>.<атрибут>` — тот же объект)."""
-    row = items.get(item) if item else None
-    v = row.value("object") if row else None
+def obj_of(lay, item):
+    """Объект глоссария объекта оперирования — по его связи refs (`<object>.<атрибут>` — тот же объект)."""
+    v = lay.interface.object_of(item) if item else None
     return v.split(".", 1)[0] if v else None
 
 
 def items_of(lay, parsed):
-    """Объекты глоссария датумов, которые называют разобранные записи, — по порядку."""
-    items = lay.interface.table("data-items")
-    return [o for o in dict.fromkeys(obj_of(items, i) for i in used_items(parsed)) if o]
+    """Объекты глоссария объектов оперирования, которые называют разобранные записи, — по порядку."""
+    return [o for o in dict.fromkeys(obj_of(lay, i) for i in used_items(parsed)) if o]
 
 
 def surface_objects(lay, trees, objs):
-    """Объекты поверхности: объекты датумов деревьев и поле object экранов — в порядке object.md."""
-    items = lay.interface.table("data-items")
-    used = {obj_of(items, i) for i in used_items(trees.all())}
+    """Объекты поверхности: объекты глоссария объектов оперирования деревьев и поле object экранов — в порядке
+    object.md."""
+    used = {obj_of(lay, i) for i in used_items(trees.all())}
     used |= {L.cell(str(p.record.fm.get("object") or "")) for p in trees.screens.values()}
     return [o for o in objs if o in used]
 
@@ -296,7 +295,6 @@ def _volume(c):
 
 def collections(lay, trees):
     """{id: Coll}: блоки с коллекцией или контрактом collection, затем коллекции прямо в slot-fills экранов."""
-    items = lay.interface.table("data-items")
     uses = {}
     for s in trees.screens:
         for b in T.composition(trees, s)["blocks"]:
@@ -312,7 +310,7 @@ def collections(lay, trees):
             item = next((_item_of(v) for v in p.record.fm["data"].values() if _item_of(v)), None)
         vol, problem = _volume(c)
         out[slug] = Coll(id=slug, kind="block", rec=p.record, pointer=nodes[0].pointer if nodes else "/collection",
-                         item=item, obj=obj_of(items, item), has_contract=isinstance(c, dict), volume=vol,
+                         item=item, obj=obj_of(lay, item), has_contract=isinstance(c, dict), volume=vol,
                          problem=problem, screens=sorted(uses.get(slug, [])))
     for s, p in trees.screens.items():
         for f in p.fills.values():
@@ -320,7 +318,7 @@ def collections(lay, trees):
                 if _is_coll(n):
                     item = _item_of(n.attrs.get("items"))
                     out[f"{s}#{n.pointer}"] = Coll(id=f"{s}#{n.pointer}", kind="screen", rec=p.record,
-                                                   pointer=n.pointer, item=item, obj=obj_of(items, item),
+                                                   pointer=n.pointer, item=item, obj=obj_of(lay, item),
                                                    has_contract=False, volume=None, problem=None, screens=[s])
     return out
 
@@ -640,7 +638,7 @@ def build(lay, seed=None, anchor=None, trees=None):
                           "volume": c.volume, "counts_from": "collection.volume" if c.volume else
                           f"{n['fallback']['source']} (объёма у коллекции нет)", "sets": sets}
     sources = [docpaths.project(lay.slug, "object.md", repo=lay.repo),
-               lay.interface.path("data-items")] + [c.rec.path for c in colls.values()] + [lay.texts_path]
+               lay.interface.path()] + [c.rec.path for c in colls.values()] + [lay.texts_path]
     seen = []
     for p in sources:
         r = lay.rel(p)
@@ -685,9 +683,11 @@ def gaps(lay, trees=None):
                             "записей (ux 13/04 §12)", fix=fix)
         if c.obj is None:
             rep.add("R-DEBT-002", "hint", surface=lay.surface, kind=c.kind, ref=f"{rec.slug}#{c.pointer}",
-                    path=lay.rel(rec.path), message=f"коллекция {where}: у датума `{c.item or '?'}` нет объекта "
-                                                    "глоссария (data-items.object) — записей набора нет",
-                    fix=f"/interface-deep-dive {lay.slug} {lay.surface}")
+                    path=lay.rel(rec.path), message=f"коллекция {where}: объект оперирования `{c.item or '?'}` не "
+                                                    "связан с объектом глоссария (refs рода «соответствует») — "
+                                                    "записей набора нет",
+                    fix=f"/interface-deep-dive {lay.slug} {lay.surface}"
+                        + (f" data-item:{c.item}" if c.item else ""))
     objs = objects(lay)
     opath = lay.rel(docpaths.project(lay.slug, "object.md", repo=lay.repo))
     ofix = f"/project-deep-dive {lay.slug} object:"

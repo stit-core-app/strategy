@@ -8,7 +8,7 @@
 - **R-SURF** — целостность хребта поверхностей (папка ↔ реестр `surface.md`).
 - **R-XSURF** — изоляция поверхностей (ссылка не уходит в чужую поверхность).
 - **R-XFEAT** — изоляция фич (ссылка не уходит в чужую фичу минуя мосты).
-- **R-STRUCT** — структурная целостность: форма артефактов, enum'ы, slug-рефы.
+- **R-STRUCT** — структурная целостность: форма артефактов, enum'ы, ссылки.
 - **R-MIRROR** — синхронность зеркал (внутри слоя и с interface).
 - **R-GRAPH** — связность графа диалогов и уникальность структурных идентификаторов.
 - **R-DATA** — контракты данных (getter, dialog-data, плейсхолдеры).
@@ -105,17 +105,20 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
 - **severity**: `error`.
 - **scope**: все 5 kind любой папки `…/bot-flow/`; зеркала с
   `…/interface/`.
-- **проверка**: каждое slug-значение в ссылочном поле (внутрь слоя —
+- **проверка**: каждое значение ссылочного поля (внутрь слоя —
   `windows`, `transition`, `started-by`, `starts`, `action`, `source`,
-  `feature:<slug>`; в interface — `who`, `situations`, `interface-block`,
-  `ux-substrates`, `data:<slug>`) разрешается среди записей **той же**
-  поверхности. Если slug не найден в своей поверхности, но найден в другой
+  `feature:<slug>`; в interface — `carriers`, `to`, `ui-group`,
+  `ui-blocks`, `data:<slug>`) разрешается среди записей **той же**
+  поверхности. Если id не найден в своей поверхности, но найден в другой
   (в её `bot-flow/`, `screens/` или `interface/`) — это пересечение
   границы (а не просто битая ссылка R-STRUCT): поверхности изолированы.
-- **пример**: нарушение — `window.interface-block: lab-results` из
-  `interface/web-clinic/block.md`, когда окно живёт в
-  `telegram-bot-flow/tg-client-bot/`; норма — блок-источник из
-  `interface/tg-client-bot/block.md`.
+  У номеров историй `РИ-<N>` у каждой поверхности свой ряд: история
+  `stories`, которой нет в картах своей поверхности, — битая ссылка
+  R-STRUCT-018, а не пересечение границы.
+- **пример**: нарушение — `window.ui-group: lab-results`, а группа
+  `lab-results` есть только в карте поверхности `web-clinic`, хотя окно
+  живёт в боте `tg-client-bot`; норма — группа-источник из карты
+  `…/interface/story-map.yaml` той же поверхности `tg-client-bot`.
 - **рекомендация**: «Поверхности изолированы — ссылка не должна уходить в
   чужую папку. Завести сущность в своей поверхности через
   `/telegram-bot-flow-deep-dive <project-slug> <surface> <kind>` (или
@@ -155,7 +158,7 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
 
 ---
 
-## R-STRUCT (структура: форма, enum'ы, slug-рефы)
+## R-STRUCT (структура: форма, enum'ы, ссылки)
 
 ### R-STRUCT-001 «секция без мета-блока / диалог без frontmatter»
 
@@ -219,10 +222,10 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
 - **проверка**: каждое обязательное поле/колонка/секция **присутствует** в
   записи:
   - dialog (frontmatter): `slug`, `name`, `description`, `states-group`,
-    `windows`, `started-by`, `launch-mode`, `who`, `status`;
-  - window (мета-блок): `name`, `state`, `interface-block`,
-    `ux-substrates`, `situations`, `who`, `status` (slug — заголовок H2);
-  - use-case (мета-блок): `name`, `operation`, `who`, `status` (slug —
+    `windows`, `started-by`, `launch-mode`, `carriers`, `status`;
+  - window (мета-блок): `name`, `state`, `ui-group`, `ui-blocks`,
+    `stories`, `carriers`, `status` (slug — заголовок H2);
+  - use-case (мета-блок): `name`, `operation`, `carriers`, `status` (slug —
     заголовок H2) + H3-секции `### Actor`, `### Inputs`, `### Outputs`,
     `### Dependencies`, `### Steps`, `### Errors`;
   - command: все 9 колонок; notification: все 9 колонок.
@@ -400,37 +403,41 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
   через `/telegram-bot-flow-deep-dive <project-slug> <surface>
   notification:<slug>`».
 
-### R-STRUCT-017 «битый `data:<slug>` → словарь interface»
+### R-STRUCT-017 «битый `data:<slug>` → объекты оперирования карты»
 
 - **severity**: `error`.
 - **scope**: `…/feat/window.md` (поля `getter.*.data`,
   `message.media.source` в форме `data:<slug>.<поле>`).
 - **проверка**: каждый реф `data:<slug>` (и база `data:<slug>.<поле>`)
-  существует строкой в `…/interface/data-items.md` **той же поверхности**.
-- **пример**: нарушение — `data: data:servce` при строке `service` в
-  `data-items.md`.
-- **рекомендация**: «Завести датум через `/interface-deep-dive
-  <project-slug> <surface> data-items:<missing-slug>` (это другой скилл)
-  или поправить реф через `/telegram-bot-flow-deep-dive <project-slug>
-  <surface> window:<slug>`».
-- **примечание**: датум, найденный только в другой поверхности, —
-  R-XSURF-001; кросс-поверхностную сверку словаря ведёт `/cross-audit`.
+  существует объектом оперирования `data-items` в одной из карт **той же
+  поверхности** — `…/interface/story-map.yaml` или второй карте
+  `…/interface/story-map.<имя>.yaml`.
+- **пример**: нарушение — `data: data:servce` при объекте `service` в
+  `data-items` карты.
+- **рекомендация**: «Завести объект оперирования через
+  `/interface-deep-dive <project-slug> <surface> data-item` (это другой
+  скилл) или поправить реф через `/telegram-bot-flow-deep-dive
+  <project-slug> <surface> window:<slug>`».
+- **примечание**: объект, найденный только в другой поверхности, —
+  R-XSURF-001; кросс-поверхностную сверку объектов ведёт `/cross-audit`.
 
-### R-STRUCT-018 «битый interface-реф (`who`/`situations`/`interface-block`/`ux-substrates`)»
+### R-STRUCT-018 «битый interface-реф (`carriers`/`stories`/`ui-group`/`ui-blocks`)»
 
 - **severity**: `error`.
-- **scope**: `…/feat/dialog.md` (`who`), `…/feat/window.md` (`who`,
-  `situations`, `interface-block`, `ux-substrates`),
-  `…/feat/use-case.md` (`who`), `command.md` (`who`),
-  `notification.md` (`to`).
-- **проверка**: каждый slug существует строкой в соответствующем файле
-  `…/interface/` **той же поверхности**: `who` / `to` → `who.md`,
-  `situations` → `situation.md`, `interface-block` → `block.md`,
-  `ux-substrates` → `ux-substrate.md`.
-- **рекомендация**: «Завести запись в interface той же поверхности через
-  `/interface-deep-dive <project-slug> <surface> <kind>:<missing-slug>`
-  или поправить реф через `/telegram-bot-flow-deep-dive <project-slug>
-  <surface> <kind>:<slug>`».
+- **scope**: `…/feat/dialog.md` (`carriers`), `…/feat/window.md`
+  (`carriers`, `stories`, `ui-group`, `ui-blocks`), `…/feat/use-case.md`
+  (`carriers`), `command.md` (`carriers`), `notification.md` (`to`).
+- **проверка**: каждый id существует записью карт **той же поверхности**
+  (`…/interface/story-map.yaml` и `story-map.<имя>.yaml`, ряд `РИ-<N>` у
+  них общий): `carriers` / `to` → `carriers`, `stories` → `stories`
+  (`РИ-<N>`), `ui-group` → `ui-groups`, `ui-blocks` → `ui-blocks`. Номер
+  истории, которого в картах своей поверхности нет, — битая ссылка, даже
+  если такой номер есть у другой поверхности: ряд у каждой поверхности
+  свой.
+- **рекомендация**: «Завести запись в карте той же поверхности через
+  `/interface-deep-dive <project-slug> <surface> <kind>` (`carrier`,
+  `story`, `ui-group`, `ui-block`) или поправить реф через
+  `/telegram-bot-flow-deep-dive <project-slug> <surface> <kind>:<slug>`».
 
 ### R-STRUCT-019 «slug не kebab-case / структурный идентификатор не в своём регистре»
 
@@ -528,22 +535,21 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
   сводка выводима из окон, скилл пересчитает (смысловое расхождение —
   вопрос аналитику)».
 
-### R-MIRROR-002 «`window.ux-substrates` ↔ interface `block.ux-substrates`»
+### R-MIRROR-002 «`window.ui-blocks` ↔ блоки группы карты»
 
 - **severity**: `error`.
-- **scope**: мета-блок окна-секции в `…/feat/window.md` ↔
-  `…/interface/block.md` **той же поверхности**.
-- **проверка**: для каждой секции окна — множество `ux-substrates` её
-  мета-блока равно множеству `ux-substrates` строки `interface-block`
-  (из того же мета-блока) в `…/interface/block.md`. Сравнение как
-  множество (порядок не важен).
-- **пример**: нарушение — interface-блок объявил
+- **scope**: мета-блок окна-секции в `…/feat/window.md` ↔ группы
+  `ui-groups` карты `…/interface/story-map.yaml` **той же поверхности**.
+- **проверка**: для каждой секции окна — множество `ui-blocks` её
+  мета-блока равно множеству `blocks` группы `ui-group` (из того же
+  мета-блока) в карте. Сравнение как множество (порядок не важен).
+- **пример**: нарушение — группа карты собрала
   `[services-list, services-next]`, мета-блок окна — только
   `[services-list]`.
 - **рекомендация**: «Пересинхронизировать через
   `/telegram-bot-flow-deep-dive <project-slug> <surface> window:<slug>` —
-  скилл переспросит источник правды (окно отстало от блока, блок
-  изменился, или смысловое расхождение → blocker)».
+  скилл переспросит источник правды (окно отстало от группы, группа
+  изменилась, или смысловое расхождение → blocker)».
 - **примечание**: в узком аудите рассинхрон зеркала — `error`; тот же
   рассинхрон в сквозном `/cross-audit` (угол `surface-botflow`) — warning:
   осознанная разница severity слоёв.
@@ -807,7 +813,7 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
 - **severity**: `warning`.
 - **scope**: `…/feat/window.md` (виджеты с `items`; смысловой разбор).
 - **проверка**: коллекция, по смыслу большая или растущая (каталог,
-  история заказов, «все …»), листается внутри окна — носитель инварианта
+  история заказов, «все …»), листается внутри окна — так держится инвариант
   «одно окно = одно сообщение» — атрибут `paginated: true` у виджета с
   `items`. Большой список без `paginated` — подозрение на серию сообщений
   или нечитаемую клавиатуру. Заведомо короткий перечень (3 услуги,
@@ -879,23 +885,23 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
   <project-slug> <surface> notification:<slug>`, либо спроектировать
   событие через `/domain-deep-dive <project-slug> <ctx>`».
 
-### R-SEM-004 «окно без соотносимой ситуации»
+### R-SEM-004 «окно без соотносимой истории»
 
 - **severity**: `warning`.
-- **scope**: `…/feat/window.md` ↔ `…/interface/situation.md` (смысловой
-  разбор).
-- **проверка**: `situations` окна не пуст (пустой при `stable` — R-SEM-007)
-  и перечисленные ситуации **по смыслу** разыгрываются в окне: то, что
-  участник делает в окне (текст, виджеты, действия), узнаётся в
-  goal/action ситуаций. Окно, чей смысл не находит ни одной ситуации
-  interface, — дыра анализа: композиция придумала шаг, которого UX-слой
-  не знает.
-- **пример**: подозрение — окно «Оценка заказа» при `situations:
-  [make-order]` и отсутствии ситуации про оценку.
-- **рекомендация**: «Либо дозавести ситуацию в interface
-  (`/interface-deep-dive <project-slug> <surface>`), либо пересмотреть
-  привязку окна через `/telegram-bot-flow-deep-dive <project-slug>
-  <surface> window:<slug>`».
+- **scope**: `…/feat/window.md` ↔ истории `stories` карты
+  `…/interface/story-map.yaml` (смысловой разбор).
+- **проверка**: `stories` окна не пуст (пустой при `stable` — R-SEM-007)
+  и перечисленные истории **по смыслу** разыгрываются в окне: то, что
+  носитель делает в окне (текст, виджеты, действия), узнаётся в цели,
+  способе действия и объектах историй. Окно, чей смысл не находит ни
+  одной истории карты, — дыра анализа: композиция придумала шаг, которого
+  UX-слой не знает.
+- **пример**: подозрение — окно «Оценка заказа» при `stories: [РИ-2]`,
+  где `РИ-2` — оформление заказа, и отсутствии истории про оценку.
+- **рекомендация**: «Либо дозавести историю в карте
+  (`/interface-deep-dive <project-slug> <surface> story`), либо
+  пересмотреть привязку окна через `/telegram-bot-flow-deep-dive
+  <project-slug> <surface> window:<slug>`».
 
 ### R-SEM-005 «облик в артефакте»
 
@@ -960,19 +966,19 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
 - **рекомендация**: «Развести через ключ getter'а или отдельные окна —
   `/telegram-bot-flow-deep-dive <project-slug> <surface> window:<slug>`».
 
-### R-SEM-009 «виджет без соотносимого атома»
+### R-SEM-009 «виджет без соотносимого блока»
 
 - **severity**: `warning`.
-- **scope**: `…/feat/window.md` ↔ `…/interface/ux-substrate.md` (смысловой
-  разбор).
-- **проверка**: каждый виджет и предъявление текста соотносимы с атомами
-  блока-источника: `команда` → `button`, `ввод` → `text-input`, `выбор` →
-  `select`/`multiselect`/`calendar`, `инфо`/`список` → текст и `items`.
-  Виджет, не находящий атома (окно умеет больше, чем блок), и атом без
-  воплощения (окно умеет меньше) — рассинхрон синтеза.
+- **scope**: `…/feat/window.md` ↔ блоки `ui-blocks` карты
+  `…/interface/story-map.yaml` (смысловой разбор).
+- **проверка**: каждый виджет и предъявление текста соотносимы с блоками
+  группы-источника по типу: `команда` → `button`, `ввод` → `text-input`,
+  `выбор` → `select`/`multiselect`/`calendar`, `инфо`/`список` → текст и
+  `items`. Виджет, не находящий блока (окно умеет больше, чем группа), и
+  блок без воплощения (окно умеет меньше) — рассинхрон синтеза.
 - **рекомендация**: «Сверить состав через `/telegram-bot-flow-deep-dive
-  <project-slug> <surface> window:<slug>`; недостающий атом — в interface
-  через `/interface-deep-dive`».
+  <project-slug> <surface> window:<slug>`; недостающий блок — в карте
+  через `/interface-deep-dive <project-slug> <surface> ui-block`».
 
 ### R-SEM-010 «бизнес-правило в `Steps` use-case бота»
 
@@ -1030,18 +1036,37 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
   `/telegram-bot-flow-deep-dive <project-slug> <surface>
   use-case:<uc-slug>`».
 
+### R-SEM-013 «носитель-машина в полях бота»
+
+- **severity**: `warning`.
+- **scope**: `…/feat/dialog.md`, `…/feat/window.md`, `…/feat/use-case.md`
+  (`carriers`), `command.md` (`carriers`), `notification.md` (`to`) ↔
+  носители карт поверхности.
+- **проверка**: каждый носитель в этих полях — человек: у записи
+  `carriers` карты `kind` — роль, позиция или группа. Носитель-машина
+  (`kind: машина`) — находка: окон бота она не видит, команд не вызывает и
+  адресатом не бывает; её история — источник уведомления, которое бот
+  шлёт людям.
+- **пример**: нарушение — `notification.to: [servis-zapisi]`, где
+  «Сервис записи» — машина; норма — адресат-пациент, а история сервиса
+  записи — триггер этого уведомления.
+- **рекомендация**: «Оставить в поле носителей-людей через
+  `/telegram-bot-flow-deep-dive <project-slug> <surface> <kind>:<slug>`;
+  историю машины воплотить уведомлением (`notification`)».
+
 ---
 
 ## R-COV (coverage и стиль)
 
-### R-COV-001 «блок interface bot-поверхности без окна»
+### R-COV-001 «группа блоков bot-поверхности без окна»
 
 - **severity**: `hint`.
-- **scope**: `…/interface/block.md` ↔ окна всех фич `…/feat/window.md`
-  поверхности (смысловой разбор, чтение целиком).
-- **проверка**: для каждой строки `…/interface/block.md` этой поверхности
-  существует окно (в какой-нибудь фиче) с `interface-block` на неё. Блок
-  без окна — дыра синтеза: UX-анализ есть, композиция не доехала.
+- **scope**: группы `ui-groups` карты `…/interface/story-map.yaml` ↔ окна
+  всех фич `…/feat/window.md` поверхности (смысловой разбор, чтение
+  целиком).
+- **проверка**: для каждой группы блоков карты этой поверхности
+  существует окно (в какой-нибудь фиче) с `ui-group` на неё. Группа без
+  окна — дыра синтеза: UX-анализ есть, композиция не доехала.
 - **рекомендация**: «Синтезировать окно через
   `/telegram-bot-flow-deep-dive <project-slug> <surface> window`, либо
   это сознательно отложено».
@@ -1148,7 +1173,7 @@ H2-секция `## <slug>` (заголовок секции = slug; мета-б
   окно отказа). Пути нет — находка по тяжести выше. Неполный путь —
   `hint`: `text-input` без `escalate` при существующей фиче передачи;
   фича передачи без уведомления оператору (запись `notification.md` с
-  адресатом-ролью оператора) и без функции интеграции (`trigger:
+  адресатом — носителем-оператором карты) и без функции интеграции (`trigger:
   integration:<slug>`).
 - **пример**: подозрение — бот поддержки с `text-input` в каждой фиче и
   без команды и кнопки передачи человеку; норма — команда пути к

@@ -9,9 +9,13 @@
 2. Раунд 1 `AskUserQuestion` — `name` / `description` (Other); `slug`
    скилл выводит из `name` и показывает одной строкой для контроля
    (`.claude/rules/naming.md`).
-3. Записать строку, `status=draft`, прочее `—`.
+3. Записать строку, `status=draft`; незаполненное — видимой заглушкой
+   `<уточнить>`. Прочерк `—` ставится только ответом: у `slice`,
+   `deferred`, `rights`, `strategic-stance` и `from-project` он значит
+   «по всему бизнесу», «берёмся», «прав нет», «стойки нет», «не из
+   проекта» — заглушкой он стал бы ложным фактом.
 4. Раунд 2+ — батч по слотам kind (`field-checklists.md`). Опции для
-   enum/соседей, Other для значений.
+   закрытых списков и соседей, Other для значений.
 5. Тест-критерий → чек-лист `draft-stable.md`.
 6. Записать state-заметку, если есть что. Следующий шаг по `phases.md`.
 
@@ -20,11 +24,13 @@
 **Сигнал:** args = материал клиента (текст/ссылка/путь) или «расскажу
 про бизнес». Подробно — `intake.md`.
 
-1. Завести `material`-запись (провенанс).
+1. Завести `material`-запись (провенанс): вид, чей, дата, правило
+   указателя, путь.
 2. Прочитать/забрать содержимое (`Read`/`WebFetch`).
 3. Извлечь кандидатов **только прямо названное** по слоям.
 4. Показать план, `AskUserQuestion` — подтвердить/поправить.
-5. Завести stub'ы, привязать факты к `material` через state.
+5. Завести stub'ы, привязать факты к `material` в «Доменных решениях»
+   заметки записи — адресом материала и местом по его правилу указателя.
 6. `AskUserQuestion` — что углубить первым → режим C.
 
 ### Границы режима B
@@ -41,7 +47,10 @@
 
 1. Прочитать строку + state-заметку.
 2. Прочитать соседей (для offering/channel — их сегмент в
-   `docs/ajtbd/segment.md`, read-only).
+   `docs/ajtbd/segment.md`, read-only) и тех, кто опирается на запись:
+   поиск её адреса `business:<вид>:<slug>` и slug по `docs/` и подготовкам
+   сессий (SWOT, Карта гипотез, Карта процесса-опыта, КРИ, продукт, AJTBD)
+   — правка значения затронет их.
 3. Найти дыры, anti-pattern-подозрения, открытые вопросы.
 4. Раунд `AskUserQuestion` (до 4): дыры → Other; anti-pattern →
    «да/нет почему»; тупик → «связать / оставить почему».
@@ -52,16 +61,17 @@
 | ситуация | формат |
 |---|---|
 | anti-pattern | две опции «соответствует / не (Other)» |
-| enum (`offering.kind`, `channel.kind`, `competitor.position`, `material.kind`, `business-problem.served`) | по опции на значение |
+| закрытый список (`offering.kind`, `channel.kind`, `competitor.position`, `material.kind`, `material.pointer`, `business-problem.served`, `stakeholder.deal-role`, `power`, `interest`, `attitude`, `rights`) | по опции на значение; в списке больше четырёх значений — три-четыре вероятных по материалу, остальное — Other |
 | тест-критерий | опции ✅/❌ |
 | выбор slug соседа | по опции на каждого + «нужен новый» |
 | `from-project` (провенанс) | по опции на каждый проект `docs/projects/` + «не из проекта (`—`)» |
-| запуск research | «3 / 5 / 10 / 15 агентов» / «не сейчас» |
+| запуск research | «3 / 5 / 10 агентов» + «не сейчас»; 15 — через Other |
 | promotion кандидата | «принять как `<kind>:<slug>`» / «отбросить» / «доработать» |
 
-**Только Other (значения):** `name`, `description`, `value`,
-`position`-текст, числа метрик, текст проблемы и границы
-(`business-problem.statement`/`guarantee`/`target`/`out-of-control`/`scope`).
+**Только Other (значения):** `name`, `description`, `value`, паспорт
+метрики (`unit`, `slice`, `source`, `calc`, `frequency`, `owner`,
+`quality`), источник и дата материала, текст проблемы и границы
+(`business-problem.statement`/`guarantee`/`target`/`out-of-control`/`scope`/`deferred`).
 Факты о бизнесе — из материалов или подтверждённого research, не догадкой
 скилла. Метрика в `target` — best-effort таргет, не гарантия.
 

@@ -1,0 +1,11 @@
+# Фикстура самопроверки sim.py: подготовка к сессии не проходит схему — остальные правила PREP-… её не читают.
+sim-prep: 2                         # PREP-SCHEMA: версия
+map: fx_broken                      # PREP-SCHEMA: не имя карты <проект>.<поверхность>
+title: Битая подготовка
+session:
+  format: online                    # PREP-SCHEMA: не из списка — очно или удалённо
+participants:
+  - id: p1
+    role: Кладовщик
+    session_role: beneficiary       # PREP-SCHEMA: роль на сессии — словами автора метода
+                                    # PREP-SCHEMA: нет blocks

@@ -16,11 +16,11 @@
    читает из экрана — своей колонки у page нет.
 3. **Доступ — доступ экрана.** `guard` совпадает с `access`
    экрана-источника: `public`, `authenticated` или — при `access: roles` —
-   массив ролей `who` экрана. Массив пишется и для одной роли
-   (`` [`manager`] ``): роль не спутать со словом доступа; порядок ролей не
-   значим. Роль-участник становится ролью доступа через `access` маршрута,
-   а не через `who` как список прав; идентификатор роли для кода — slug
-   `who`.
+   массив носителей `carriers` экрана. Массив пишется и для одного носителя
+   (`` [`manager`] ``): носителя не спутать со словом доступа; порядок не
+   значим. Носитель становится ролью доступа через `access` маршрута, а не
+   через `carriers` как список прав; идентификатор роли для кода — id
+   носителя карты (`carriers[].id`).
 4. **Композиция, не логика.** Page собирает widgets/features/entities;
    собственной бизнес-логики не описывает.
 5. **Pages-first.** Блок, живущий на одной page, остаётся её частью — в
@@ -47,7 +47,7 @@ screens?»
 - «**/orders** — список заказов» (есть screen `orders` с `route: /orders`)
   → `orders` ✅
 - «**/orders/:id**» с охраной `` [`manager`, `courier`] `` при экране с
-  `access: roles` и `who: [manager, courier]` → доступ совпал ✅
+  `access: roles` и `carriers: [manager, courier]` → доступ совпал ✅
 - «**Фильтр заказов**» — часть экрана → блок/widget ❌
 - «**/admin/orders**», когда маршрут экрана `orders` — `/orders` → путь
   расходится с экраном ❌
@@ -59,7 +59,7 @@ screens?»
 - `description` — что здесь происходит · строка · обяз.
 - `screen` — экран-источник · реф → `screens/<surface>/screens/<slug>/` · обяз.
 - `path` — маршрут = `route` экрана `screen` с его параметрами (`/orders/:id`); у служебного экрана маршрута вне реестра — `*` · строка · обяз.
-- `guard` — доступ = `access` экрана `screen` · `public` \| `authenticated` \| массив ролей — рефы → `interface/<surface>/who.md` (`who` экрана при `access: roles`) · обяз.
+- `guard` — доступ = `access` экрана `screen` · `public` \| `authenticated` \| массив носителей — id `carriers` карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`) (`carriers` экрана при `access: roles`) · обяз.
 - `widgets` — используемые widgets; зоны каркаса называет каркас (`app.md`), сюда они не пишутся · массив ссылок → `widgets` (или `—`) · опц.
 - `features` — используемые сценарии · массив ссылок → `features` (или `—`) · опц.
 - `entities` — используемые сущности · массив ссылок → `entities` (или `—`) · опц.
@@ -67,4 +67,4 @@ screens?»
 
 | slug | name | description | screen | path | guard | widgets | features | entities | status |
 |---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что происходит> | `<screen>` | </path> | `public` \| `authenticated` \| [`<who>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |
+| `<slug>` | <имя> | <что происходит> | `<screen>` | </path> | `public` \| `authenticated` \| [`<carrier>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |

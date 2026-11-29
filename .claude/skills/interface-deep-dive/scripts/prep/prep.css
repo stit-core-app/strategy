@@ -1,0 +1,659 @@
+/* prep.css — вид PDF подготовки к сессии Карты реализации историй (sim.py prep-pdf): токены и вёрстка листов.
+   Язык документа — нотация карты: белая бумага, цвета слоёв истории по книге метода (Ц, Н, С, Д, О, Р и белая
+   структура интерфейса) и черта — жирная линия, над которой задача, под которой решение. Других цветов нет: облик
+   продукта выбирает слой дизайна, здесь — только знаки метода. Шаблон страницы — prep.html рядом; подвал с номерами
+   страниц дописывает sim.py. */
+
+:root {
+  /* бумага и знаки */
+  --sim-paper: #ffffff;
+  --sim-ink: #16171b;           /* основной текст и черта */
+  --sim-ink-2: #4b4e56;         /* пояснения */
+  --sim-ink-3: #868992;         /* подписи, номера, второстепенное */
+  --sim-rule: #cfd2d8;          /* разделители */
+  --sim-rule-2: #e4e6ea;        /* линейки строк */
+  --sim-wash: #f2f3f5;          /* плашки и шапки таблиц */
+
+  /* нотация карты: слои истории — цвета книги метода */
+  --sim-g: #ed9fc1;             /* Ц — цель */
+  --sim-c: #fffab3;             /* Н — носитель */
+  --sim-w: #b5bafd;             /* С — ситуация */
+  --sim-m: #adcff6;             /* Д — способ действия */
+  --sim-o: #dbdcdd;             /* О — объекты оперирования */
+  --sim-r: #f5d634;             /* Р — формы реализации */
+  --sim-u: #ffffff;             /* структура интерфейса */
+  --sim-g-edge: #c56f97;        /* кромки пустых карточек: тон слоя, различимый на белом */
+  --sim-c-edge: #c9bd3c;
+  --sim-w-edge: #7179df;
+  --sim-m-edge: #5f97d6;
+  --sim-o-edge: #9b9ea3;
+  --sim-r-edge: #c3a20c;
+  --sim-u-edge: #9b9ea3;
+
+  /* решение о форме реализации */
+  --sim-live: #c5de99;          /* в эксплуатации */
+  --sim-plan: #f5d634;          /* в плане */
+  --sim-later: #16171b;         /* отложено */
+
+  /* шрифт */
+  --sim-font: "Noto Sans", "PT Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --sim-text-xs: 6.4pt;
+  --sim-text-s: 7.4pt;
+  --sim-text: 8.7pt;
+  --sim-text-m: 10pt;
+  --sim-text-l: 12.8pt;
+  --sim-text-xl: 24pt;
+  --sim-leading: 1.42;
+
+  /* пространство */
+  --sim-s1: 1mm;
+  --sim-s2: 2mm;
+  --sim-s3: 3mm;
+  --sim-s4: 4.5mm;
+  --sim-s5: 7mm;
+  --sim-s6: 11mm;
+
+  /* линии и формы */
+  --sim-hair: 0.35pt;
+  --sim-thin: 0.6pt;
+  --sim-line-w: 1.6pt;          /* черта */
+  --sim-radius: 0.5mm;          /* карточка — стикер, а не плашка */
+  --sim-box: 2.7mm;             /* квадрат для отметки на встрече */
+}
+
+/* ------------------------------------------------------------ листы */
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 15mm 15mm;
+  background: var(--sim-paper);
+  @bottom-left {
+    font: 400 var(--sim-text-xs)/1.2 var(--sim-font);
+    color: var(--sim-ink-3);
+    vertical-align: top;
+    padding-top: 4.5mm;
+  }
+  @bottom-right {
+    font: 400 var(--sim-text-xs)/1.2 var(--sim-font);
+    color: var(--sim-ink-3);
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+    padding-top: 4.5mm;
+  }
+}
+
+@page sheet {
+  size: A4 landscape;
+  margin: 8mm 9mm 9mm;
+  @bottom-left { padding-top: 2.5mm; }
+  @bottom-right { padding-top: 2.5mm; }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  background: var(--sim-paper);
+  color: var(--sim-ink);
+  font: 400 var(--sim-text)/var(--sim-leading) var(--sim-font);
+  font-variant-numeric: tabular-nums;
+  font-kerning: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+.muted { color: var(--sim-ink-2); }
+.small { font-size: var(--sim-text-s); }
+.strong { font-weight: 600; }
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+.box {
+  display: inline-block;
+  flex: none;
+  width: var(--sim-box);
+  height: var(--sim-box);
+  border: var(--sim-thin) solid var(--sim-ink-2);
+  border-radius: 0.4mm;
+}
+
+/* метка документа: пять цветов карточек над чертой */
+.sws { display: inline-flex; gap: 0.6mm; margin-right: var(--sim-s2); vertical-align: -0.4mm; }
+
+.sw {
+  display: inline-block;
+  flex: none;
+  width: 2.5mm;
+  height: 2.5mm;
+  border-radius: 0.3mm;
+  border: var(--sim-hair) solid rgba(22, 23, 27, 0.28);
+}
+
+.sw-g { background: var(--sim-g); }
+.sw-c { background: var(--sim-c); }
+.sw-w { background: var(--sim-w); }
+.sw-m { background: var(--sim-m); }
+.sw-o { background: var(--sim-o); }
+.sw-r { background: var(--sim-r); }
+.sw-u { background: var(--sim-u); }
+.sw-open { background: transparent; border: var(--sim-thin) dashed var(--sim-ink-3); }
+
+/* ------------------------------------------------------------ бланк истории полосой */
+
+.blank {
+  display: grid;
+  grid-template-columns: 1fr 2mm 1fr 1fr 1.3fr 2mm 1fr 4mm 1.25fr 1mm 1.35fr;
+  grid-template-rows: 15mm auto;
+  margin-top: var(--sim-s5);
+}
+
+.bk {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4mm 1.6mm 1.5mm;
+  border-radius: var(--sim-radius);
+  border: var(--sim-hair) solid rgba(22, 23, 27, 0.18);
+}
+
+.bk b { font-size: 11pt; font-weight: 700; line-height: 1; }
+.bk span { font-size: var(--sim-text-xs); color: var(--sim-ink-2); line-height: 1.2; }
+.bk-g { background: var(--sim-g); }
+.bk-c { background: var(--sim-c); }
+.bk-w { background: var(--sim-w); }
+.bk-m { background: var(--sim-m); }
+.bk-o { background: var(--sim-o); }
+.bk-r { background: var(--sim-r); }
+.bk-u { background: var(--sim-u); border-color: var(--sim-rule); }
+.bk-line { width: 1.2mm; justify-self: center; background: var(--sim-ink); }
+
+.bk-cap {
+  margin-top: 1.4mm;
+  padding-top: 1mm;
+  border-top: var(--sim-hair) solid var(--sim-rule);
+  font-size: var(--sim-text-xs);
+  color: var(--sim-ink-3);
+}
+
+.bk-cap-up { grid-column: 1 / 8; }
+.bk-cap-down { grid-column: 9 / 12; }
+
+/* ------------------------------------------------------------ титул */
+
+.cover {
+  break-after: page;
+  min-height: 262mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--sim-s3);
+  border-bottom: var(--sim-line-w) solid var(--sim-ink);
+  font-size: var(--sim-text-s);
+  color: var(--sim-ink-2);
+}
+
+.cover h1 {
+  margin-top: var(--sim-s6);
+  max-width: 165mm;
+  font-size: var(--sim-text-xl);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.cover-sub { margin-top: var(--sim-s3); font-size: var(--sim-text-m); color: var(--sim-ink-2); }
+
+.cover-grid, .kv-grid, .bounds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--sim-s5);
+}
+
+.cover-grid { margin-top: var(--sim-s5); }
+.bounds { margin-top: var(--sim-s3); }
+
+.kv {
+  padding: var(--sim-s2) 0 var(--sim-s3);
+  border-top: var(--sim-hair) solid var(--sim-rule);
+  break-inside: avoid;
+}
+
+.kv .k, .cover-toc .k {
+  margin-bottom: 0.8mm;
+  font-size: var(--sim-text-xs);
+  font-weight: 600;
+  color: var(--sim-ink-3);
+}
+
+.cover-toc { margin-top: var(--sim-s5); }
+.cover-toc ol { list-style: none; padding: 0; columns: 2; column-gap: var(--sim-s5); }
+
+.cover-toc li {
+  display: grid;
+  grid-template-columns: 6mm 1fr;
+  padding: 1.3mm 0;
+  border-top: var(--sim-hair) solid var(--sim-rule-2);
+  break-inside: avoid;
+}
+
+.toc-n { color: var(--sim-ink-3); }
+
+.cover-foot {
+  margin-top: auto;
+  padding-top: var(--sim-s3);
+  border-top: var(--sim-line-w) solid var(--sim-ink);
+  display: grid;
+  gap: var(--sim-s1);
+  font-size: var(--sim-text-s);
+}
+
+/* ------------------------------------------------------------ разделы: заголовок стоит на черте */
+
+.sec { margin-top: var(--sim-s5); }
+.cover + .sec { margin-top: 0; }
+
+.sec h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sim-s2);
+  margin-bottom: var(--sim-s3);
+  padding-bottom: 1.6mm;
+  border-bottom: var(--sim-line-w) solid var(--sim-ink);
+  font-size: var(--sim-text-l);
+  font-weight: 650;
+  break-after: avoid;
+}
+
+.sec h2 .num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 5mm;
+  height: 5mm;
+  padding: 0 1mm;
+  border-radius: var(--sim-radius);
+  background: var(--sim-ink);
+  color: var(--sim-paper);
+  font-size: var(--sim-text-s);
+  font-weight: 600;
+}
+
+h3 {
+  margin: var(--sim-s4) 0 var(--sim-s2);
+  font-size: var(--sim-text-s);
+  font-weight: 650;
+  color: var(--sim-ink-2);
+  break-after: avoid;
+}
+
+.lead { max-width: 172mm; font-size: var(--sim-text-m); line-height: 1.45; }
+.after { margin-top: var(--sim-s2); }
+.after-0 { margin-bottom: var(--sim-s3); }
+
+/* ------------------------------------------------------------ таблицы и списки */
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--sim-text-s);
+  line-height: 1.38;
+}
+
+/* верхний отступ шапки: её повтор на новом листе не задевает низ предыдущего */
+.tbl th {
+  padding: 1.3mm var(--sim-s2) 1.1mm;
+  background: var(--sim-wash);
+  text-align: left;
+  vertical-align: bottom;
+  font-size: var(--sim-text-xs);
+  font-weight: 650;
+  color: var(--sim-ink-2);
+}
+
+.tbl td {
+  padding: var(--sim-s2);
+  border-bottom: var(--sim-hair) solid var(--sim-rule-2);
+  vertical-align: top;
+}
+
+.tbl tr { break-inside: avoid; }
+.tbl .cell { break-inside: avoid; }
+.tbl tr.brk td { background: var(--sim-wash); color: var(--sim-ink-2); font-style: italic; }
+.num-cell { white-space: nowrap; color: var(--sim-ink-2); }
+
+ul.list { list-style: none; padding: 0; }
+ul.list li { position: relative; padding-left: 3mm; margin-bottom: 0.9mm; }
+ul.list li:last-child { margin-bottom: 0; }
+ul.list li::before { content: "–"; position: absolute; left: 0; color: var(--sim-ink-3); }
+
+.check { list-style: none; padding: 0; display: grid; gap: var(--sim-s2); }
+.check li { display: flex; gap: var(--sim-s2); align-items: flex-start; break-inside: avoid; }
+.check .box { margin-top: 0.5mm; }
+
+.chip {
+  display: inline-grid;
+  place-items: center;
+  width: 3.4mm;
+  height: 3.4mm;
+  border-radius: 0.4mm;
+  font-size: var(--sim-text-xs);
+  font-weight: 700;
+  vertical-align: -0.6mm;
+}
+
+.chip-r { background: var(--sim-r); }
+
+/* ------------------------------------------------------------ вопросы по фазам */
+
+.block { margin-bottom: var(--sim-s5); }
+.block:last-child { margin-bottom: 0; }
+
+.block-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sim-s3);
+  padding-bottom: var(--sim-s1);
+  border-bottom: var(--sim-hair) solid var(--sim-rule);
+  break-after: avoid;
+}
+
+.phase {
+  flex: none;
+  padding: 0.2mm 1.6mm 0.3mm;
+  border: var(--sim-thin) solid var(--sim-ink);
+  border-radius: 2mm;
+  font-size: var(--sim-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.block-title { font-size: var(--sim-text-m); font-weight: 650; }
+.block-for { margin-top: var(--sim-s1); font-size: var(--sim-text-s); color: var(--sim-ink-2); break-after: avoid; }
+
+.qs { list-style: none; padding: 0; }
+
+.q {
+  --q-indent: calc(var(--sim-box) + 7mm + 2 * var(--sim-s2));
+  padding: var(--sim-s2) 0 var(--sim-s3);
+  border-bottom: var(--sim-hair) dashed var(--sim-rule-2);
+  break-inside: avoid;
+}
+
+.q:last-child { border-bottom: 0; }
+.q-head { display: flex; gap: var(--sim-s2); align-items: flex-start; }
+.q-head .box { margin-top: 0.55mm; }
+.q-n { min-width: 7mm; color: var(--sim-ink-3); }
+.q-text { font-weight: 560; }
+
+.probes { list-style: none; margin-top: var(--sim-s1); padding: 0 0 0 var(--q-indent); color: var(--sim-ink-2); }
+.probes li { position: relative; padding-left: 3.4mm; margin-bottom: 0.6mm; }
+.probes li::before { content: "→"; position: absolute; left: 0; color: var(--sim-ink-3); }
+
+.q-meta { margin-top: 1mm; padding-left: var(--q-indent); font-size: var(--sim-text-s); }
+.q-why { color: var(--sim-ink-2); }
+.q-sep { display: inline-block; width: var(--sim-s3); }
+
+/* что закрывает ответ: цвет слоя карты, у прочих частей — нейтральный */
+.tag {
+  display: inline-block;
+  margin: 0 0.8mm 0.6mm 0;
+  padding: 0.1mm 1.4mm 0.25mm;
+  border-radius: var(--sim-radius);
+  font-size: var(--sim-text-xs);
+  color: var(--sim-ink);
+}
+
+.tag-g { background: var(--sim-g); }
+.tag-c { background: var(--sim-c); box-shadow: inset 0 0 0 var(--sim-hair) var(--sim-c-edge); }
+.tag-w { background: var(--sim-w); }
+.tag-m { background: var(--sim-m); }
+.tag-o { background: var(--sim-o); }
+.tag-r { background: var(--sim-r); }
+.tag-u { background: var(--sim-u); box-shadow: inset 0 0 0 var(--sim-hair) var(--sim-u-edge); }
+.tag-n { background: var(--sim-wash); color: var(--sim-ink-2); }
+
+/* ------------------------------------------------------------ памятка и разговор */
+
+.memo { counter-reset: memo; list-style: none; padding: 0; display: grid; gap: 0; }
+
+.memo li {
+  counter-increment: memo;
+  display: grid;
+  grid-template-columns: 7mm 1fr;
+  padding: 1.6mm 0;
+  border-bottom: var(--sim-hair) solid var(--sim-rule-2);
+  break-inside: avoid;
+}
+
+.memo li::before { content: counter(memo); font-weight: 650; color: var(--sim-ink-3); }
+
+.talk {
+  padding: var(--sim-s3) var(--sim-s4);
+  border-left: var(--sim-line-w) solid var(--sim-ink);
+  background: var(--sim-wash);
+  font-size: var(--sim-text-m);
+  line-height: 1.5;
+  break-inside: avoid;
+}
+
+/* ------------------------------------------------------------ документ участникам */
+
+.lead-block { padding-bottom: var(--sim-s2); }
+
+.doc-title {
+  margin-top: var(--sim-s5);
+  max-width: 168mm;
+  font-size: 19pt;
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.facts-row {
+  margin-top: var(--sim-s5);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: var(--sim-s5);
+}
+
+.prep-participants .blank { margin-top: var(--sim-s1); }
+
+/* ------------------------------------------------------------ альбомный лист: карта в нотации метода */
+
+.sheet {
+  page: sheet;
+  break-before: page;
+  height: 191mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sim-s4);
+  margin-bottom: var(--sim-s2);
+  padding-bottom: 1.4mm;
+  border-bottom: var(--sim-thin) solid var(--sim-rule);
+}
+
+.sheet-title { white-space: nowrap; font-size: var(--sim-text-l); font-weight: 650; }
+.sheet-sub { text-align: right; font-size: var(--sim-text-s); color: var(--sim-ink-2); }
+
+/* ряды: этап, шапка, Ц | зазор | Н, С, Д встык | зазор | О | черта | Р | структура */
+.board {
+  display: grid;
+  grid-template-columns: 5mm repeat(8, minmax(0, 1fr));
+  grid-template-rows: 5mm 8mm 22mm 1.6mm 9mm 15mm 23mm 1.6mm 18mm 3.6mm 42mm 20mm;
+  column-gap: 1.6mm;
+}
+
+.lab {
+  display: grid;
+  place-items: center;
+  border-radius: var(--sim-radius);
+  font-size: 6.6pt;
+  font-weight: 700;
+}
+
+.lab-g { background: var(--sim-g); }
+.lab-c { background: var(--sim-c); box-shadow: inset 0 0 0 var(--sim-hair) var(--sim-c-edge); }
+.lab-w { background: var(--sim-w); }
+.lab-m { background: var(--sim-m); }
+.lab-o { background: var(--sim-o); }
+.lab-r { background: var(--sim-r); }
+.lab-u { background: var(--sim-u); box-shadow: inset 0 0 0 var(--sim-hair) var(--sim-u-edge); }
+
+/* имя этапа — прописными над его историями */
+.stage {
+  align-self: end;
+  padding-bottom: 0.5mm;
+  border-bottom: var(--sim-thin) solid var(--sim-ink);
+  font-size: 6.2pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hd {
+  align-self: center;
+  font-size: 6.4pt;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hd b { font-weight: 700; }
+.hd-new { color: var(--sim-ink-3); }
+
+.ok {
+  padding: 0 0.8mm;
+  border-radius: var(--sim-radius);
+  background: var(--sim-live);
+  font-size: 5.4pt;
+}
+
+.cd {
+  padding: 0.9mm 1.1mm;
+  border-radius: var(--sim-radius);
+  overflow: hidden;
+  font-size: 6.1pt;
+  line-height: 1.22;
+}
+
+.cd-t, .cd-s { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.cd-s { margin-top: 0.5mm; color: var(--sim-ink-2); font-size: 5.6pt; -webkit-line-clamp: 2; }
+.cd-g { background: var(--sim-g); }
+.cd-c { background: var(--sim-c); }
+.cd-w { background: var(--sim-w); }
+.cd-m { background: var(--sim-m); }
+.cd-o { background: var(--sim-o); }
+.cd-g .cd-t { -webkit-line-clamp: 4; }
+.cd-c .cd-t { -webkit-line-clamp: 1; }
+.cd-w .cd-t { -webkit-line-clamp: 5; }
+.cd-m .cd-t { -webkit-line-clamp: 5; }
+.cd-o .cd-t { -webkit-line-clamp: 6; }
+.cd-c .cd-s { -webkit-line-clamp: 1; }
+
+/* не выяснено — пустая карточка с кромкой слоя; новая история — то же с вопросом слоя */
+.cd-open, .cd-new { background: var(--sim-paper); border: var(--sim-thin) dashed var(--sim-o-edge); }
+.cd-open.cd-g, .cd-new.cd-g { border-color: var(--sim-g-edge); }
+.cd-open.cd-c, .cd-new.cd-c { border-color: var(--sim-c-edge); }
+.cd-open.cd-w, .cd-new.cd-w { border-color: var(--sim-w-edge); }
+.cd-open.cd-m, .cd-new.cd-m { border-color: var(--sim-m-edge); }
+.cd-new .cd-t { color: var(--sim-ink-3); font-style: italic; }
+.ph { font-weight: 650; }
+
+/* опущена — пустое место: повторяет карточку слева или значит «всегда» */
+.cd-skip { background: transparent; color: var(--sim-ink-3); font-style: italic; }
+
+.as {
+  font-size: 5.2pt;
+  font-style: italic;
+  color: var(--sim-ink-2);
+  white-space: nowrap;
+}
+
+/* черта — через весь лист */
+.line { align-self: center; height: 1.1mm; background: var(--sim-ink); border-radius: 0.2mm; }
+
+.rs { display: flex; flex-direction: column; gap: 0.8mm; overflow: hidden; }
+
+.r {
+  padding: 0.7mm 1mm 0.8mm;
+  border-radius: var(--sim-radius);
+  background: var(--sim-r);
+}
+
+.r-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2mm 0.8mm; font-size: 5.4pt; }
+.r-h b { font-weight: 700; }
+.r-t { font-size: 5.9pt; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+       overflow: hidden; }
+.r-none { background: var(--sim-paper); border: var(--sim-thin) dashed var(--sim-r-edge); color: var(--sim-ink-3);
+          font-size: 5.9pt; font-style: italic; }
+.rs-new .r-none { flex: 1; }
+.more { font-size: 5.4pt; color: var(--sim-ink-3); }
+
+/* решение о форме: квадрат статуса */
+.dec { display: inline-flex; align-items: center; gap: 0.6mm; margin-left: auto; white-space: nowrap; }
+.dec::before {
+  content: "";
+  flex: none;
+  width: 1.8mm;
+  height: 1.8mm;
+  border: var(--sim-hair) solid var(--sim-ink);
+  border-radius: 0.2mm;
+  background: var(--dec, transparent);
+}
+
+.dec-live { --dec: var(--sim-live); }
+.dec-plan { --dec: var(--sim-plan); }
+.dec-later { --dec: var(--sim-later); }
+.dec-no { --dec: var(--sim-paper); text-decoration: line-through; }
+.dec-none::before { border-style: dashed; }
+
+.ui {
+  padding: 0.8mm 1mm;
+  border: var(--sim-thin) solid var(--sim-rule);
+  border-radius: var(--sim-radius);
+  background: var(--sim-u);
+  overflow: hidden;
+  font-size: 5.9pt;
+  line-height: 1.25;
+}
+
+.ui .g { margin-bottom: 0.6mm; }
+.ui .g b { font-weight: 650; }
+.ui .ic { letter-spacing: 0.08em; }
+.ui-none { color: var(--sim-ink-3); font-style: italic; border-style: dashed; }
+.ui-new { color: var(--sim-ink-3); font-style: italic; border-style: dashed; }
+
+.sheet-legend {
+  margin-top: auto;
+  padding-top: 1.6mm;
+  border-top: var(--sim-hair) solid var(--sim-rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8mm var(--sim-s3);
+  font-size: 5.9pt;
+  color: var(--sim-ink-2);
+}
+
+.lg { display: inline-flex; align-items: center; gap: 0.8mm; }
+.lg .dec { margin-left: 0; }
+.lg-line { display: inline-block; width: 6mm; height: 1mm; background: var(--sim-ink); }

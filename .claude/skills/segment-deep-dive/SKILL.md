@@ -221,7 +221,9 @@ segment + level + status=draft`, прочее `—`), записать state-з�
 
 1. Прочитать `segment.md` + `job.md` + ветку
    `../entrypoint/state/ajtbd/` — найти семантические упоминания slug
-   (`job.segment`, stub-работы сегмента, заметки).
+   (`job.segment`, stub-работы сегмента, заметки). Адреса
+   `ajtbd:segment:<slug>` у субъектов карт `docs/hypothesis-map/*/map.yaml`
+   скилл не правит, а подсвечивает для `/hypothesis-map-deep-dive`.
 2. Показать каскад. Через `AskUserQuestion` по каждому месту: «заменить
    на другой slug» / «удалить упоминание» / «оставить».
 3. Применить пакетом. Удалить запись из `segment.md` и
@@ -241,7 +243,8 @@ segment + level + status=draft`, прочее `—`), записать state-з�
    - `/job-graph-deep-dive` — собрать граф работ выбранного по Score
      сегмента;
    - `/ajtbd-audit` — рой: методологические инварианты слоя;
-   - `/cross-audit` — стыки с business / business-problem / projects.
+   - `/cross-audit` — стыки с business / business-problem / Картой гипотез
+     (сегмент — кандидат в субъекты) / projects.
 
 Скилл **сам не вызывает** другие скилы — аналитик запускает руками.
 

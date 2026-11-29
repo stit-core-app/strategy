@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/interface/prep.schema.json",
+  "title": "Подготовка к сессии Карты реализации историй (КРИ)",
+  "description": "Файл .claude/skills/entrypoint/state/projects/<проект>/interface/<поверхность>/prep.yaml: зачем встреча, кто придёт и какую работу он знает, паспорт карты до сессии, вопросы по фазам карты, решения заказчика, которые раскручивают вверх, план по минутам, что попросить заранее и памятка ведущему. По нему sim.py prep-pdf собирает два PDF: ведущему — всё и лист «Карта сейчас» в нотации карты; участникам — встреча, зачем она, как записывают шаг работы, кто участвует, план, что принести и как пройдёт разговор. Только ведущему: business, blocks, solutions, memo, у участника — ask и dig. Ключи английские; тексты и значения закрытых списков — по-русски, словами автора метода; латиницей — id фаз (phase) и коды частей карты (fills): они называют фазы скилла и ключи story-map.yaml и ia.yaml.",
+  "type": "object",
+  "required": ["sim-prep", "map", "title", "participants", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "sim-prep": { "const": 1, "description": "Код метода — Карта реализации историй — и версия формата файла подготовки." },
+    "map": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Карта, под которую встреча, — <проект>.<поверхность>: папка docs/projects/<проект>/interface/<поверхность>/ и её карты."
+    },
+    "title": { "$ref": "#/$defs/text", "description": "Название встречи." },
+    "session": {
+      "type": "object",
+      "description": "Встреча: какая, зачем, когда и кто её ведёт.",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["картирование", "проверка"],
+          "description": "Картирование — истории по ходу деятельности пишут при людях; проверка — готовую карту читают вслух полным составом, вместе с представителями носителей, и правят неточности. Без поля — картирование."
+        },
+        "goal": { "$ref": "#/$defs/text", "description": "Что должно получиться к концу встречи: участок деятельности, набор историй или проверенная карта." },
+        "when": { "$ref": "#/$defs/text", "description": "Когда — словами." },
+        "duration": { "type": "integer", "minimum": 15, "description": "Длительность в минутах: до полутора часов с перерывом, не больше двух таких сессий в день." },
+        "format": { "enum": ["очно", "удалённо"], "description": "Очно или удалённо." },
+        "facilitator": { "$ref": "#/$defs/text", "description": "Ведущий: набил руку на картах, задаёт темп, пишет карту при людях и втягивает в разговор всех." },
+        "scribe": { "$ref": "#/$defs/text", "description": "Кто записывает: стенограмма с указанием говорящих и аудиозапись — помощник из участников или агент; ведущий пишет карту, и конспект за ним не успеть." }
+      }
+    },
+    "passport": {
+      "type": "object",
+      "description": "Паспорт карты до сессии: на встрече его подтверждают первым, потом он уходит в паспорт карты (map в story-map.yaml). Пустое поле утилита берёт из паспорта карты.",
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "$ref": "#/$defs/text", "description": "Проектируемый инструмент: приложение или его часть, которой отдана карта." },
+        "modality": { "enum": ["как сейчас", "как будет"], "description": "Модальность: восстановить, как работают сейчас, или спроектировать, как будет." },
+        "context": { "$ref": "#/$defs/text", "description": "Контекст изменений: что за шаг, какая деятельность и что в ней меняется." },
+        "frame": { "$ref": "#/$defs/text", "description": "Рамка шага развития: граница изменений деятельности." },
+        "scale": { "enum": ["продукт", "процедуры", "инструмент"], "description": "Масштаб историй — один на карту." },
+        "depth": { "enum": ["истории", "реализация", "интерфейс"], "description": "Докуда прорабатываем: истории над чертой, ещё формы реализации или ещё структуру интерфейса." }
+      }
+    },
+    "business": {
+      "type": "object",
+      "description": "Что известно о бизнесе к встрече и чего не хватает: цели, гипотезы, как бизнес устроен и работает. Только ведущему.",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "$ref": "#/$defs/text", "description": "Бизнес и ситуация в трёх-пяти фразах." },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/text" },
+              "source": { "$ref": "#/$defs/text", "description": "Откуда факт: файл слоя стратегии, материал заказчика, ответ владельца." }
+            }
+          }
+        },
+        "gaps": { "$ref": "#/$defs/texts", "description": "Чего не знаем — спросить до встречи или в её начале." }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Кто придёт: в какой роли, какую работу знает, что у него спросить и куда копать.",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "session_role"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/text", "description": "Имя." },
+          "stakeholder": { "$ref": "#/$defs/stakeholder" },
+          "role": { "$ref": "#/$defs/text", "description": "Роль в бизнесе." },
+          "session_role": {
+            "enum": ["носитель", "эксперт", "заказчик", "разработчик"],
+            "description": "Роль на сессии: носитель — человек с места, который сам делает эту работу, или будущий потребитель изменений; эксперт — знает предметную область; заказчик — представитель бизнеса, который устраивает изменение: рамка, цели, решение о формах; разработчик — команда разработки: уточняет формулировки, предлагает и оценивает формы."
+          },
+          "carrier": { "$ref": "#/$defs/slug", "description": "Носитель карты (carriers[].id), за которого человек говорит." },
+          "area": { "$ref": "#/$defs/text", "description": "Какую часть работы знает или за что отвечает." },
+          "ask": { "$ref": "#/$defs/texts", "description": "Что спросить именно его." },
+          "dig": { "$ref": "#/$defs/texts", "description": "Куда копать с ним глубже." }
+        }
+      }
+    },
+    "agenda": {
+      "type": "array",
+      "description": "План встречи по минутам: шаги — по фазам карты, перерыв — своей строкой.",
+      "items": {
+        "type": "object",
+        "required": ["minutes", "topic"],
+        "additionalProperties": false,
+        "properties": {
+          "minutes": { "type": "integer", "minimum": 1 },
+          "topic": { "$ref": "#/$defs/text" },
+          "goal": { "$ref": "#/$defs/text", "description": "Что должно получиться к концу шага." },
+          "phase": { "$ref": "#/$defs/phase" },
+          "break": { "type": "boolean", "description": "Перерыв: отдохнуть и проветрить." }
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Вопросы по фазам карты, в порядке разговора. Только ведущему.",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "phase", "questions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "phase": { "$ref": "#/$defs/phase" },
+          "for": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "Участники, кому эти вопросы." },
+          "stories": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/storyId" }, "description": "Истории карты, которые блок углубляет." },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "$ref": "#/$defs/text" },
+                "probes": { "$ref": "#/$defs/texts", "description": "Уточнения: куда копать глубже." },
+                "why": { "$ref": "#/$defs/text", "description": "Что ответ даст карте." },
+                "fills": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["map", "goal", "carrier", "when", "method", "objects", "stages", "pair", "frequency", "refusals", "data-items", "schemes", "realizations", "ui-blocks", "ui-groups", "gaps", "zones", "places", "scenarios"] },
+                  "description": "Какие части карты закрывает ответ: паспорт (map), карточки истории — Ц, Н, С, Д, О (goal, carrier, when, method, objects), поля и разделы story-map.yaml и ia.yaml."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "solutions": {
+      "type": "array",
+      "description": "Решения, которые заказчик уже назвал: на встрече их кладут формой под черту и раскручивают вверх — к объектам, способу и цели, не оспаривая. Только ведущему.",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "$ref": "#/$defs/text", "description": "Решение словами заказчика." },
+          "from": { "$ref": "#/$defs/id", "description": "Кто назвал — участник." },
+          "story": { "$ref": "#/$defs/storyId", "description": "История, под чертой которой решение уже стоит." },
+          "probes": { "$ref": "#/$defs/texts", "description": "Как раскрутить вверх: с чем работает решение, что по сути делается, чтобы что, как вы об этом узнали." }
+        }
+      }
+    },
+    "materials": { "$ref": "#/$defs/texts", "description": "Что попросить заранее: регламенты, снимки экранов, карты процесса, решения заказчика в эскизах." },
+    "talk": { "$ref": "#/$defs/text", "description": "Как пройдёт разговор — для участников своими словами; без поля утилита берёт стандартный абзац по виду встречи." },
+    "memo": { "$ref": "#/$defs/texts", "description": "Памятка ведущему." }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" },
+    "storyId": { "type": "string", "pattern": "^РИ-[1-9][0-9]*$", "description": "id истории карты — РИ-<N>." },
+    "stakeholder": {
+      "type": "string",
+      "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Строка docs/business/stakeholder.md — адрес business:stakeholder:<slug>."
+    },
+    "phase": {
+      "enum": ["passport", "hub-frames", "stories", "stages", "objects", "realizations", "cleanup", "ui", "ia", "readiness"],
+      "description": "Фаза карты по references/phases.md скилла: паспорт и старт, каркасы сценариев хабов, истории над чертой, этапы, носители и пары, объекты, формы реализации, чистка, блоки и группы, навигация и сценарии, чтение вслух и готовность."
+    }
+  }
+}

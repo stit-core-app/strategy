@@ -1,0 +1,73 @@
+# Фикстура самопроверки sim.py: чистая подготовка к сессии — находок нет. Самопроверка кладёт её в ветку state
+# поверхности: .claude/skills/entrypoint/state/projects/fx/interface/clean/prep.yaml.
+sim-prep: 1
+map: fx.clean
+title: Прокат у стойки — выдача и возврат
+
+session:
+  kind: картирование
+  goal: Истории выдачи и возврата велосипеда — от подхода к стойке до конца поездки
+  when: среда, 10:00–11:30
+  duration: 90
+  format: очно
+  facilitator: Аналитик фикстуры
+  scribe: Агент — стенограмма с говорящими
+
+passport:
+  tool: Кабинет арендатора на стойке проката
+  modality: как будет
+  scale: инструмент
+  depth: интерфейс
+
+participants:
+  - id: arendator
+    name: Арендатор с абонементом
+    role: Постоянный арендатор
+    session_role: носитель
+    carrier: arendator
+    area: Берёт и сдаёт велосипед сам
+    ask: [Как вы выбираете велосипед у стойки]
+  - id: vladelec
+    name: Владелец проката
+    stakeholder: business:stakeholder:vladelec-prokata
+    role: Владелец проката
+    session_role: заказчик
+    area: Решает, что менять в выдаче и возврате
+  - id: razrabotchik
+    role: Разработчик стойки
+    session_role: разработчик
+    area: Замки и программа стойки
+
+agenda:
+  - {minutes: 10, topic: Как записываем шаг работы, phase: passport}
+  - {minutes: 35, topic: Истории выдачи, phase: stories}
+  - {minutes: 10, topic: Перерыв, break: true}
+  - {minutes: 30, topic: Возврат и что под чертой, phase: realizations}
+  - {minutes: 5, topic: Итог, phase: readiness}
+
+blocks:
+  - id: start
+    title: С чего всё начинается
+    phase: passport
+    for: [arendator]
+    questions:
+      - text: С чего всё начинается, когда вы подходите к стойке?
+        fills: [map, when]
+  - id: vozvrat
+    title: Возврат
+    phase: stories
+    for: [arendator, razrabotchik]
+    stories: [РИ-3]
+    questions:
+      - text: Что вы делаете, когда поездка закончена?
+        probes: [Всегда ли так, или бывает иначе]
+        fills: [when, method, objects]
+
+solutions:
+  - text: Пусть замок сам открывается по залогу
+    from: vladelec
+    story: РИ-2
+    probes: [Зачем замку знать о залоге]
+
+materials: [Регламент выдачи и возврата]
+memo: [Сначала пять карточек над чертой, решения — под черту]

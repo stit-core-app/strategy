@@ -381,7 +381,8 @@ S2–S3 цепочки текстов; `site-map` — `step:site-map`; `page-pla
 ### `funnel` — воронка
 
 - **Вход.** Бриф, факты, смысл (осведомлённость по источникам); `integration.md` проекта;
-  `docs/hypothesis-map/metric.md`, `docs/business/current-metric.md`, `docs/business/channel.md` — если есть.
+  метрики Карты гипотез (`docs/hypothesis-map/<map>/map.yaml`), `docs/business/current-metric.md`,
+  `docs/business/channel.md` — если есть.
 - **Выход.** В брифе — `conversion` (действие, цель кнопки, каналы, вторая цель, срок ответа — фактом, «спасибо»),
   `traffic.sources[]`, `offer`, `analytics`, `business.kpi[]`, `search`, `pages.list[]` (действие и главные источники
   каждой страницы); получатели заявок — в брифе (`conversion.channels`, `analytics.crm`, `constraints.integrations`);
@@ -391,7 +392,8 @@ S2–S3 цепочки текстов; `site-map` — `step:site-map`; `page-pla
   `/service-deep-dive` (`docs/projects/_template/site/README.md § Бэкенд и внешние системы`); пока строки нет — долг в
   заметке этапа и предложение соседа, утверждение брифа её не ждёт.
 - **Метрика воронки — совместная цель, а не гарантия** (`CLAUDE.md` §3). Есть Карта гипотез и лендинг целит в метрику
-  проблемы проекта — `business.kpi[]` берёт метрику и цель из `docs/hypothesis-map/metric.md`, текущее значение — из
+  проблемы проекта — `business.kpi[]` берёт имя метрики и желаемое из метрики карты (`metrics` в
+  `docs/hypothesis-map/<map>/map.yaml`), в `kpi[].source` — её адрес `hm:metric:<карта>/М-<n>`, текущее значение — из
   `docs/business/current-metric.md`. Карты нет — метрику называет заказчик, `kpi[].source` — система (CRM, счётчик), в
   заметку пропусков — долг «сверить с Картой гипотез». Главная метрика и страхующие — site 05/03 §6.4.
 - **Проверка.** `site_validate.py` — все разделы брифа на статусах `proposed` и `approved`; у каждого получателя есть
@@ -560,8 +562,8 @@ S2–S3 цепочки текстов; `site-map` — `step:site-map`; `page-pla
 | `surfaces` | `/project-deep-dive`, фаза `surface` | vision, постуры | `surface.md` с `type` и `web-kind`; решение о разделении приложений (ux 13/04 §17) — в state поверхности, затем в `map.md` | `/project-audit` | бизнес, аналитик |
 | `objects` | `/project-deep-dive`, фаза `objects` | vision; экземпляры и названия из материалов клиента | `object.md` с атрибутами и представлениями, `action.md` | `/project-audit` | аналитик |
 | `capability` | `/project-deep-dive`, фазы `capability` и `cohesion` | объекты и действия (`stable` или stub), пользователи, поверхности | `capability/<surface>.md`: реестр, паспорта `hub`, `critical` и ИИ, урезание у мобильной; vision `MVP` | `/project-audit`, `/cross-audit` | бизнес, аналитик |
-| `scenarios` | `/interface-deep-dive` | возможности `hub` и `critical` `stable`; объекты и действия | `interface/<surface>/scenario.md` — секция на каждую; ситуации шагов — stub-строками | `/interface-audit` | аналитик |
-| `interface` | `/interface-deep-dive` | сценарии, возможности, объекты | участники, этапы, ситуации с частотой и отказами, зоны, блоки, субстраты, данные | `/interface-audit` | аналитик |
+| `scenarios` | `/interface-deep-dive` | возможности `hub` и `critical` `stable`; объекты и действия | `interface/<surface>/ia.yaml` — каркас сценария на каждую: цель, участники, точки входа; шаги-истории — после историй карты | `sim.py check`, `/interface-audit` | аналитик |
+| `interface` | `/interface-deep-dive` | каркасы сценариев, возможности, объекты | Карта реализации историй `story-map.yaml` — этапы, носители, истории с частотой и отказами, формы реализации, объекты оперирования, блоки и группы интерфейса; `ia.yaml` — зоны, узлы навигации, сценарии полностью | `sim.py check`, `/interface-audit` | аналитик |
 | `screens` | `/screen-deep-dive` | interface `stable`, сценарии, объекты, постуры; токены ДС — после первого входа дизайна | `screens/<surface>/`: раздел «Переход» `map.md` — первым, каркасы, экраны, блоки с контрактами, потоки узкого экрана, свод `map.md` | утилиты `tree`, `states`, `screen_map` (`scripts/README.md § project`); `/screen-audit` | аналитик |
 | `ui-texts` | `/screen-deep-dive` | экраны с ключами текстов; `aliases` объектов, `verb`, `past`, `banned` действий; голос продукта; ширины компонентов ДС для `maxlen` | `screens/<surface>/texts.md`: `assumed` → `checked` → `approved` | `copy_lint.py texts.md` — словарь запретов и межстрочные проверки ux 07/06 §7.3 в жанре `interface`; `/screen-audit` | владелец продукта — `approved` |
 | `fsd` | `/fsd-deep-dive` | маршрут, доступ и состояние в адресе экранов, типы `ui:`, ключи `texts.md`, наборы состояний; домены — если есть | `fsd/<surface>/` `stable` (стыки — `docs/projects/_template/fsd/README.md § Связи`) | `/fsd-audit` | архитектор |

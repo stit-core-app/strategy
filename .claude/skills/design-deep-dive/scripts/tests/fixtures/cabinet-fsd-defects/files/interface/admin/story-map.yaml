@@ -1,0 +1,39 @@
+# Иллюстрация: Карта реализации историй поверхности admin демо-кабинета фикстуры cabinet-fsd-defects — для
+# самопроверок утилит скилла дизайна, не данные проекта. Форма — .claude/skills/interface-deep-dive/schemas/.
+sim: 1
+map:
+  name: Админка студии
+  tool: Админка студии — согласование дорогих заявок
+  modality: как будет
+  context: Руководитель согласует заявки с бюджетом выше порога студии, пока замер не назначен
+  frame: От дорогой заявки до решения руководителя; назначение замера — за рамкой
+  scale: инструмент
+  depth: реализация
+  status: draft
+  authors: [Аналитик демо-кабинета]
+
+carriers:
+  - {id: head, name: Руководитель студии, kind: позиция}
+
+stories:
+  - id: РИ-6
+    alias: Согласование заявки
+    carrier: {ref: head}
+    when: {text: Бюджет заявки выше порога студии}
+    method: {text: "Смотрит заявку и согласует замер, чтобы студия не выезжала в убыток"}
+    objects:
+      verb: преобразуя
+      in: [{item: request, state: ждёт согласования}]
+      out: [{item: request, state: согласована}, {item: approval, state: принято}]
+    goal: {text: Чтобы замер не ушёл в убыток}
+    frequency: daily
+    status: draft
+
+realizations:
+  - id: РИ-6.Р1
+    text: Очередь согласования заявок
+    kind: кандидат
+
+data-items:
+  - {id: request, name: Заявка, nature: данные, source: Просьба клиента о замере}
+  - {id: approval, name: Решение по заявке, nature: данные, source: Решение руководителя по дорогой заявке}

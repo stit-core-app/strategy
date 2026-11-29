@@ -8,10 +8,11 @@ object: request
 main-task: create-request
 key-action: create
 zone: requests
+place: request-intake
 shell: app-shell
 blocks: [request-form]
-situations: [create-request]
-who: [manager]
+stories: [РИ-2]
+carriers: [manager]
 route: /requests/new
 params: —
 access: roles

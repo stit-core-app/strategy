@@ -1,0 +1,76 @@
+# Иллюстрация: информационная архитектура и сценарий поверхности office демо-кабинета фикстуры cabinet — для
+# самопроверок утилит скилла дизайна, не данные проекта. Форма —
+# .claude/skills/interface-deep-dive/schemas/ia.schema.json.
+ia: 2
+status: draft
+
+zones:
+  - {id: requests, name: Заявки, order: 1, object: request}
+  - {id: request-card, name: Карточка заявки, parent: requests, object: request}
+  - {id: plan, name: План замеров, order: 2, object: plan}
+
+places:
+  - id: requests-home
+    name: Заявки студии
+    zone: requests
+    carriers: [manager, surveyor]
+    groups: [requests-list]
+    entry: true
+    to: [request-view]
+  - id: request-view
+    name: Заявка
+    zone: request-card
+    carriers: [manager, surveyor]
+    groups: [request-details]
+    from-zones: [requests]
+  - id: request-intake
+    name: Новая заявка
+    zone: requests
+    carriers: [manager]
+    groups: [request-form]
+    to: [request-view]
+  - id: month-plan
+    name: План месяца
+    zone: plan
+    carriers: [manager]
+    groups: [plan-tile]
+    entry: true
+    to: [requests-home]
+
+scenarios:
+  - id: schedule-visit
+    name: Назначить замер
+    capability: schedule-visit
+    carriers: [manager]
+    goal: Клиент знает дату замера в тот же день
+    frequency: hours-daily
+    expertise: intermediate
+    preconditions: [Заявка в статусе «новая»]
+    trigger: [Новая заявка в списке, Звонок клиента]
+    context-needed: false
+    reversibility: undo
+    status: draft
+    steps:
+      - {story: РИ-1, user: Находит заявку в списке, system: Заявку с адресом и статусом}
+      - {story: РИ-3, user: Выбирает дату и замерщика, system: Заявку в статусе «замер назначен»}
+    branches:
+      - {condition: Заявки нет в списке, at: 1, to: РИ-2, change: Менеджер заводит заявку со слов клиента}
+    errors:
+      - {at: 2, what: Назначение не сохранилось, state: error-action, see: "Замер не назначен, выбранное сохранено",
+         exit: Повторить}
+    outcomes:
+      - {outcome: успех, when: Дата и замерщик сохранены, show: Статус «замер назначен»,
+         next: [Вернуться к списку, Открыть следующую новую заявку]}
+      - {outcome: отклонено, when: Сохранение не прошло, show: "Ошибка над карточкой, выбранное сохранено",
+         next: [Повторить, Позвонить клиенту позже]}
+      - {outcome: отложено, na: Назначение сохраняется сразу}
+      - {outcome: частично, na: Одна заявка за раз}
+      - {outcome: отменено, when: Менеджер вышел из карточки, show: Заявка остаётся новой,
+         next: [Вернуться к списку, Открыть заявку снова]}
+    changes:
+      objects:
+        - {object: request, from: new, to: scheduled}
+      notifications: [Замерщику — письмо о назначенном замере]
+      log: нет
+    acceptance:
+      - Менеджер назначает замер по новой заявке за минуту

@@ -10,8 +10,10 @@
 
 ## Критерии background-task
 
-1. **Есть польза и ситуация.** `situation` → `interface/<surface>/situation.md` (обычно шаг
-   системного участника — планировщика); «фон на всякий случай» не заводится.
+1. **Есть польза и история.** `story` → история `РИ-<N>` карт поверхности
+   (`interface/<surface>/story-map.yaml`, вторая карта — `story-map.<имя>.yaml`); обычно это
+   история носителя-машины, названного по делу, — «планировщик напоминаний»; «фон на всякий
+   случай» не заводится.
 2. **Триггер назван.** `trigger`: `time` (момент или расписание, обещанные пользователю) ·
    `periodic` (регулярно, без привязки к моменту) · `connectivity` (появилась сеть) ·
    `remote-event` (сигнал бэкенда — `event:<ctx>.<Event>`) · `user-started` (пользователь начал
@@ -68,14 +70,14 @@
 - `fallback` — поведение, если фон не отработал или запрещён · текст · обяз.
 - `permissions` — нужные разрешения · массив ссылок → `permissions` (или `—`) · опц.
 - `platforms` — `all` \| `android` \| `ios` · обяз.
-- `situation` — ситуация-источник · реф → `interface/<surface>/situation.md` · обяз.
+- `story` — история-источник · id `РИ-<N>` истории карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`) · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
-| slug | name | description | trigger | when | timing | runs | entities | conditions | result | fallback | permissions | platforms | situation | status |
+| slug | name | description | trigger | when | timing | runs | entities | conditions | result | fallback | permissions | platforms | story | status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что делает и зачем> | `time` \| `periodic` \| … | <когда> | `exact` \| `window` \| … | [`<feature>`] \| — | [`<entity>`] \| — | [`network`] \| — | [`notification:<slug>`, …] | <без фона> | [`<permission>`] \| — | `all` | `<situation>` | `draft` \| `stable` |
+| `<slug>` | <имя> | <что делает и зачем> | `time` \| `periodic` \| … | <когда> | `exact` \| `window` \| … | [`<feature>`] \| — | [`<entity>`] \| — | [`network`] \| — | [`notification:<slug>`, …] | <без фона> | [`<permission>`] \| — | `all` | `РИ-<N>` | `draft` \| `stable` |
 
 > Пример: `due-reminder` · «Напоминание о сроке» · «Напоминает о задаче в выбранное
 > пользователем время» · `time` · «за час до срока задачи» · `exact` · `—` · `[todo]` · `—` ·
 > `[notification:todo-due-push]` · «напомним при следующем запуске приложения» ·
-> `[notifications]` · `all` · `remind-due` · `draft`.
+> `[notifications]` · `all` · `РИ-6` · `draft`.

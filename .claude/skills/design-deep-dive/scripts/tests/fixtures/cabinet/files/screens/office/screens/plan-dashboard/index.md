@@ -8,10 +8,11 @@ object: plan
 main-task: track-plan
 key-action: —
 zone: plan
+place: month-plan
 shell: app-shell
 blocks: [plan-tile]
-situations: [check-plan]
-who: [manager]
+stories: [РИ-5]
+carriers: [manager]
 route: /
 params: —
 access: roles

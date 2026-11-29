@@ -2927,7 +2927,8 @@ def acc_context(ctx, themes, a11y, level):
 # ------------------------------------------------------------------ сборка кабинета
 
 def app_sources(ctx, con, doc):
-    """Источники контракта и демо-набора — в манифест: пути от корня данных или от папки скилла, папки — по файлам."""
+    """Источники контракта и демо-набора — в манифест: пути от корня данных или от папки скилла, папки — по файлам;
+    файлы слоя interface — по своему id: `story-map` (Карта реализации историй) и `ia` (архитектура и сценарии)."""
     paths = []
     for part in list(con.sections) + list(con.screens):
         paths += [s.path for s in part.sources]
@@ -2942,7 +2943,8 @@ def app_sources(ctx, con, doc):
         parts = Path(p).parts
         i = parts.index(ctx.slug) + 1 if ctx.slug in parts else 0
         rest = parts[i:]
-        doc_id = named.get(Path(p).name) if rest and rest[0] == "design" else None
+        doc_id = named.get(Path(p).name) if rest and rest[0] == "design" else \
+            Path(p).stem if rest and rest[0] == "interface" else None
         doc_id = doc_id or (rest[0] if len(rest) > 1 else Path(rest[0]).stem if rest else "project")
         ctx.load(doc_id, ctx.repo / p, cover=False)
 
@@ -3028,11 +3030,11 @@ def app_brief(ctx, lay, ab, art, cond, tone, brand, cond_mobile=None):
     allowed = set(get(ab, "allow", "markers", default=[]) or [])
     ptr = get(core, "pointer", ctx.surface)
     screens = list(ctx.units)
-    # постуры — из слоя проекта; копия брифа на вид — когда таблицы «Постура» нет, затем пользователи экранов
+    # постуры — из слоя проекта; копия брифа на вид — когда таблицы «Постура» нет, затем носители экранов
     users = project_postures(ctx, lay) or \
         [f"{x.get('user')} ({x.get('posture')})" for x in core.get("postures") or []
          if isinstance(x, dict) and x.get("user") and x.get("surface") in (None, "—", ctx.surface)] or \
-        sorted({u for s in lay.screens.values() for u in (s.fm.get("who") or []) if isinstance(u, str)})
+        sorted({u for s in lay.screens.values() for u in (s.fm.get("carriers") or []) if isinstance(u, str)})
     tiles = [t for t in ab.get("style_tiles") or [] if isinstance(t, dict) and t.get("id")]
     chosen = get(ab, "choice", "chosen")
     tile = next((t for t in tiles if t.get("id") == chosen), None)

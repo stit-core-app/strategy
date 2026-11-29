@@ -48,12 +48,12 @@
 - `starts` — какую фичу запускает (её диалог) · ссылка `feature:<slug>` \| `—` (статичный ответ) · обяз.
 - `stack` — поведение стека диалогов · enum `reset \| push` · обяз.
 - `payload` — что из параметра уезжает в `start-data` · строка \| `—` · обяз.
-- `who` — роли interface, которым команда доступна · `[who-slug]` · обяз.
+- `carriers` — носители-люди карты interface, которым команда доступна: роль, позиция, группа; не машина · `[carrier-slug]` · обяз.
 - `status` — зрелость записи · `draft \| stable` · обяз.
 
-| slug | name | description | command | starts | stack | payload | who | status |
+| slug | name | description | command | starts | stack | payload | carriers | status |
 |---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что происходит> | `/start` | `feature:<slug>` \| `—` | `reset` \| `push` | <что в start-data> \| `—` | [`<who>`] | `draft` \| `stable` |
+| `<slug>` | <имя> | <что происходит> | `/start` | `feature:<slug>` \| `—` | `reset` \| `push` | <что в start-data> \| `—` | [`<carrier>`] | `draft` \| `stable` |
 
 > Заполняется под проект. Пример (иллюстрация формы, не образец ответа):
 > `start-menu` · «Главное меню» · «Вход в бот, сброс открытых диалогов» ·

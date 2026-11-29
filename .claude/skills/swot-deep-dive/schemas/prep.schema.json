@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/swot/prep.schema.json",
+  "title": "Подготовка к сессии LinkedSWOT",
+  "description": "Файл state/swot/<analysis>/prep.yaml: рамка анализа до сессии, кто придёт и за что отвечает, вопросы и подсказки к областям, план сессии волнами, памятки ведущему и участникам, опора фильтра через ценности. По нему swot.py prep-pdf собирает PDF ведущему и участникам. Ключи — английские, тексты значений — по-русски.",
+  "type": "object",
+  "required": ["swot-prep", "analysis", "title", "participants", "areas"],
+  "additionalProperties": false,
+  "properties": {
+    "swot-prep": { "const": 1, "description": "Версия формата файла." },
+    "analysis": { "$ref": "#/$defs/slug", "description": "Анализ, под который сессия: папка docs/swot/<analysis>/." },
+    "title": { "$ref": "#/$defs/text", "description": "Название сессии." },
+    "session": {
+      "type": "object",
+      "description": "Когда и как проходит сессия.",
+      "additionalProperties": false,
+      "properties": {
+        "when": { "type": "string", "description": "Когда сессия — словами." },
+        "duration": { "type": "integer", "minimum": 15, "description": "Длительность в минутах." },
+        "format": { "enum": ["очно", "удалённо"], "description": "Очно или удалённо." },
+        "facilitator": { "type": "string", "description": "Ведущий: держит рамку, порядок волн и метод." },
+        "scribe": { "type": "string", "description": "Кто ведёт доску: записывает карточки, номера и связи." }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "description": "Рамка анализа до сессии; на сессии её подтверждают первой. Пустое поле утилита берёт из swot.yaml анализа, если он есть.",
+      "additionalProperties": false,
+      "properties": {
+        "object": { "type": "string", "description": "Объект анализа: он задаёт границу внутреннего и внешнего." },
+        "decision": { "type": "string", "description": "Какое решение готовит анализ." },
+        "horizon": { "type": "string", "description": "Горизонт." },
+        "goal": { "type": "string", "description": "Цель, с учётом которой ищут ставки, если она уже есть." },
+        "owner": { "type": "string", "description": "Кто принимает решение." },
+        "resources": { "type": "string", "description": "Доступный ресурс, обязательства и границы изменений." },
+        "sources": { "$ref": "#/$defs/texts", "description": "Материалы и имеющиеся карты, на которые опирается анализ." }
+      }
+    },
+    "business": {
+      "type": "object",
+      "description": "Что известно о бизнесе к сессии и чего не хватает.",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string", "description": "Бизнес и ситуация в трёх-пяти фразах." },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/text" },
+              "source": { "$ref": "#/$defs/text", "description": "Откуда факт: файл слоя стратегии, материал заказчика, ответ владельца." }
+            }
+          }
+        },
+        "gaps": { "$ref": "#/$defs/texts", "description": "Чего не знаем — спросить до сессии или в её начале." }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Кто придёт: за какую часть знания отвечает, что у него спросить и куда копать.",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "area"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "description": "Имя." },
+          "stakeholder": { "$ref": "#/$defs/stakeholder" },
+          "role": { "$ref": "#/$defs/text", "description": "Роль в бизнесе." },
+          "area": { "$ref": "#/$defs/text", "description": "За что отвечает на сессии: участок бизнеса, данные или знание о среде." },
+          "session_role": {
+            "enum": ["владелец", "эксперт", "участник"],
+            "description": "Роль на сессии: владелец — владелец стратегии, решает по ставкам; эксперт — предметный участник, проверяет основания; участник — даёт факты своего участка."
+          },
+          "ask": { "$ref": "#/$defs/texts", "description": "Что спросить." },
+          "dig": { "$ref": "#/$defs/texts", "description": "Куда копать глубже." }
+        }
+      }
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Вопросы и подсказки к областям анализа, к ставкам и к фильтру через ценности — в порядке разговора.",
+      "items": {
+        "type": "object",
+        "required": ["area", "questions"],
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "enum": ["strengths", "weaknesses", "trends", "threats", "bets", "filter"],
+            "description": "Область факторов, ставки или фильтр через ценности."
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "$ref": "#/$defs/text", "description": "Вопрос." },
+                "probes": { "$ref": "#/$defs/texts", "description": "Уточняющие вопросы: куда копать глубже." },
+                "why": { "type": "string", "description": "Что этот ответ даст анализу." },
+                "for": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Участники, кому вопрос." }
+              }
+            }
+          },
+          "hints": { "$ref": "#/$defs/texts", "description": "Подсказки ведущему к области: как звучит карточка, какие ошибки ловить вслух." }
+        }
+      }
+    },
+    "waves": {
+      "type": "array",
+      "description": "План сессии волнами: анализ строят проходами — факторы, порядок, ставки, снова факторы, фильтр, решения.",
+      "items": {
+        "type": "object",
+        "required": ["minutes", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "minutes": { "type": "integer", "minimum": 1, "description": "Сколько минут." },
+          "title": { "$ref": "#/$defs/text", "description": "Что делаем." },
+          "goal": { "type": "string", "description": "Что должно получиться к концу волны." },
+          "focus": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Какие части анализа наполняет волна — ключами swot.yaml: рамка (analysis), области, заметки о порядке (order-notes), ставки (bets) и у ставок — фильтр через ценности (filter) и решение (decision).",
+            "items": { "enum": ["analysis", "strengths", "weaknesses", "trends", "threats", "order-notes", "bets", "filter", "decision"] }
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Кандидаты, найденные до сессии в материалах, — проверить на ней: войдут в анализ, только если их подтвердят участники.",
+      "items": {
+        "type": "object",
+        "required": ["area", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "area": { "enum": ["strengths", "weaknesses", "trends", "threats", "bets"], "description": "Куда кандидат просится." },
+          "text": { "$ref": "#/$defs/text", "description": "Формулировка кандидата." },
+          "source": { "type": "string", "description": "Откуда: материал, данные, слова на вводной встрече." },
+          "check": { "type": "string", "description": "Как проверить на сессии." }
+        }
+      }
+    },
+    "filter": {
+      "type": "array",
+      "description": "Опора фильтра через ценности: миссия, ценности и принципы — «красные линии», чего компания не делает, — из раздела «Миссия, ценности и принципы» профиля бизнеса и видение властных стейкхолдеров. Ставки сверяют с каждой записью; записи нет — вопрос владельцу.",
+      "items": {
+        "type": "object",
+        "required": ["ref", "kind", "text", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^(business:profile:(mission|value-[a-z0-9]+(-[a-z0-9]+)*|principle-[a-z0-9]+(-[a-z0-9]+)*)|business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*)$",
+            "description": "Адрес записи: business:profile:mission, business:profile:value-<slug>, business:profile:principle-<slug> или business:stakeholder:<slug>; его же пишет проверка ставки (bets[].filter[].ref)."
+          },
+          "kind": {
+            "enum": ["миссия", "ценность", "принцип", "видение"],
+            "description": "Миссия — зачем компания существует; ценность — во что верит; принцип — «красная линия», чего не делает ни при каких условиях; видение — куда властный стейкхолдер хочет вести бизнес."
+          },
+          "text": { "$ref": "#/$defs/text", "description": "Формулировка словами владельцев." },
+          "source": { "$ref": "#/$defs/text", "description": "Откуда: профиль бизнеса, материал, интервью, слова владельца." }
+        }
+      }
+    },
+    "materials": { "$ref": "#/$defs/texts", "description": "Что попросить заранее: отчёты, выгрузки, регламенты, обзоры конкурентов." },
+    "talk": { "type": "string", "description": "Как пройдёт разговор — текст участникам своими словами; без него документ участникам берёт стандартный абзац утилиты." },
+    "memo": {
+      "type": "object",
+      "description": "Памятки: ведущему — как держать метод; участникам — как формулировать карточки.",
+      "additionalProperties": false,
+      "properties": {
+        "facilitator": { "$ref": "#/$defs/texts", "description": "Памятка ведущему." },
+        "participants": { "$ref": "#/$defs/texts", "description": "Памятка участникам — идёт и в документ участникам." }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" },
+    "stakeholder": {
+      "type": "string",
+      "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Строка docs/business/stakeholder.md — адрес business:stakeholder:<slug>."
+    }
+  }
+}

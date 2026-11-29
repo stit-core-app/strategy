@@ -3,8 +3,8 @@
 slug: request-form
 name: 'Бланк заявки'
 description: 'Поля новой заявки — клиент, телефон, адрес — и сохранение'
-interface-block: request-form
-ux-substrates:
+ui-group: request-form
+ui-blocks:
   - client-input
   - phone-input
   - address-input

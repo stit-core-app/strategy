@@ -11,8 +11,11 @@
 
 1. **Срез, не приложение.** `shows` — сущности и их ключевые поля (`entities.md`), которые
    пользователь видит «на лету»; виджет закрывает один взгляд или одно действие.
-2. **Есть ситуация-источник.** `situation-ref` → `interface/<surface>/situation.md`: момент,
-   когда пользователь смотрит на виджет вместо открытия приложения.
+2. **Есть история-источник.** `story-ref` → истории `РИ-<N>` карт поверхности
+   (`interface/<surface>/story-map.yaml`, вторая карта — `story-map.<имя>.yaml`): решённая форма
+   реализации истории — показ вне экранов приложения (виджет, живое событие, плитка), а ситуация
+   истории (`when`) — внешнее событие или момент деятельности («курьер в пути», «до приёма час»),
+   не канал.
 3. **Состояния явные.** `states` ⊇ `{placeholder, populated}`; словарь — `placeholder` (до первых
    данных), `populated`, `empty`, `signed-out` (нет сессии), `stale` (данные устарели: нет сети,
    фон не отработал). Соответствие словарю состояний экрана — канон слоя, раздел «Состояния
@@ -41,7 +44,7 @@
 - ❌ Уведомление — `entry-points.md` (`push`); живой виджет — не замена пушу.
 - ❌ Размеры и сетка — платформа код-репо; цвета и шрифты — токены ДС продукта; в карте их нет.
 - ❌ Интервал обновления в минутах, расписание — механика код-репо; здесь — требование смыслом.
-- ❌ Виджет «чтобы был» — без ситуации, в которой пользователь смотрит на него.
+- ❌ Виджет «чтобы был» — без истории, чья решённая форма — показ вне экранов приложения.
 
 ## Тест-критерий
 
@@ -66,14 +69,14 @@
 - `freshness` — требование к свежести данных, в языке пользователя · текст · обяз.
 - `refresh` — чем обновляется · массив из `on-app-use` \| `background:<slug>` \| `event:<ctx>.<Event>` · обяз.
 - `platforms` — `all` \| `android` \| `ios` · обяз.
-- `situation-ref` — ситуации-источники · массив ссылок → `interface/<surface>/situation.md` · обяз.
+- `story-ref` — истории-источники · массив id `РИ-<N>` историй карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`) · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
-| slug | name | description | kind | shows | states | tap | actions | freshness | refresh | platforms | situation-ref | status |
+| slug | name | description | kind | shows | states | tap | actions | freshness | refresh | platforms | story-ref | status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что видит и зачем> | `home` \| `lock` \| `live` \| `tile` | [`<entity>`: <поля>] | [`placeholder`, `populated`, …] | `<entry-point>` \| — | [`<system-action>`] \| — | <требование свежести> | [`on-app-use`, `background:<slug>`, …] | `all` | [`<situation>`] | `draft` \| `stable` |
+| `<slug>` | <имя> | <что видит и зачем> | `home` \| `lock` \| `live` \| `tile` | [`<entity>`: <поля>] | [`placeholder`, `populated`, …] | `<entry-point>` \| — | [`<system-action>`] \| — | <требование свежести> | [`on-app-use`, `background:<slug>`, …] | `all` | [`РИ-<N>`] | `draft` \| `stable` |
 
 > Пример: `today-tasks` · «Задачи на сегодня» · «Ближайшие три задачи; отметка без открытия
 > приложения» · `home` · `[todo: title, dueAt, done]` · `[placeholder, populated, empty,
 > signed-out, stale]` · `open-today` · `[complete-todo]` · «актуально в пределах часа» ·
-> `[on-app-use, background:refresh-today]` · `all` · `[glance-today]` · `draft`.
+> `[on-app-use, background:refresh-today]` · `all` · `[РИ-5]` · `draft`.

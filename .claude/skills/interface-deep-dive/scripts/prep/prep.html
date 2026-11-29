@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Шаблон PDF подготовки к сессии Карты реализации историй. sim.py prep-pdf подставляет в метки в двойных фигурных
+     скобках: title — название встречи, css — стили prep.css, page_css — подвал с номерами страниц, body — листы из
+     prep.yaml и карты поверхности. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="sim.py prep-pdf">
+<title>{{title}}</title>
+<style>
+{{css}}
+</style>
+<style>
+{{page_css}}
+</style>
+</head>
+<body>
+<main class="prep">
+{{body}}
+</main>
+</body>
+</html>

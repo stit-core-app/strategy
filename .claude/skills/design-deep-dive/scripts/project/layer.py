@@ -4,14 +4,16 @@
 
 Формы — по канону `docs/projects/_template/`: у записей экранов (`screens/<surface>/{screens,blocks,shells,flows}/
 <slug>/index.md`) — frontmatter YAML и блоки ```yaml``` в теле; `map.md` и `texts.md` — свод и реестр таблицами;
-interface и продукт — таблицы md (ячейки: `` `slug` ``, `` [`a`, `b`] ``, `—`); паспорта возможностей — разделы
-`### <slug>` с блоком YAML; `design/system.yaml` — расширения словаря (`extensions`); `design/system.tokens.json` —
-токены DTCG (шкала `space.*`).
+продукт — таблицы md (ячейки: `` `slug` ``, `` [`a`, `b`] ``, `—`); паспорта возможностей — разделы `### <slug>` с
+блоком YAML; interface — YAML по схемам скилла interface-deep-dive: Карта реализации историй `story-map.yaml` и
+информационная архитектура со сценариями `ia.yaml`; `design/system.yaml` — расширения словаря (`extensions`);
+`design/system.tokens.json` — токены DTCG (шкала `space.*`).
 
     lay = layer.Layer("otves-office", "office", repo=None)   # корень данных — docpaths: --repo → DDD_REPO → скилл
     lay.screens["requests-list"].fm["route"]                 # записи экранов: kind, slug, path, fm, data, status
     lay.texts.rows["requests.list.create.action"].status     # реестр текстов
-    lay.interface.table("situation")                         # строки таблицы interface по slug
+    lay.interface.stories["РИ-3"]["refusals"]                # записи interface по id: истории, носители, узлы …
+    lay.interface.object_of("request")                       # объект глоссария объекта оперирования — по связи refs
     lay.product.attributes("request")                        # атрибуты объекта глоссария
     lay.components.type_of("Navbar")                         # словарь компонентов: тип по имени из aka
 
@@ -387,39 +389,162 @@ class Texts:
 
 # ------------------------------------------------------------------ interface поверхности
 
-INTERFACE_FILES = ("who", "stage", "situation", "zone", "block", "ux-substrate", "data-items")
+MAP_KEYS = ("stages", "carriers", "stories", "realizations", "data-items", "schemes", "ui-blocks", "ui-groups", "gaps")
+IA_KEYS = ("zones", "places", "scenarios")
+SECOND_MAP = re.compile(r"^story-map\.[a-z0-9]+(?:-[a-z0-9]+)*\.yaml$")
+LINK = re.compile(r"^(?P<kind>[a-z][a-z-]*:[a-z][a-z-]*):(?P<rest>\S+)$")
+LINK_PARTS = {"project:user": 2, "project:object": 2, "project:capability": 3}   # проект[/поверхность]/запись
 
 
 class Interface:
-    """Таблицы interface поверхности: строки по slug."""
+    """interface поверхности — Карта реализации историй `story-map.yaml` (вторая карта другого масштаба —
+    `story-map.<имя>.yaml`, её записи идут после записей основной) и информационная архитектура со сценариями
+    `ia.yaml`; канон — `docs/projects/_template/interface/README.md`, схемы — скилл interface-deep-dive. Записи —
+    словари YAML по id в порядке файлов (`records`, `stories`, `places` …); связь вверх — поле `refs` записи с адресом и
+    родом канона слоёв методов (`links`). Файл, который не читается, даёт пустые записи и причину в `errors`: форму и
+    ссылки слоя проверяет `sim.py check`."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, project=None, surface=None):
         self.folder = Path(folder)
-        self._cache = {}
+        self.project, self.surface = project, surface
 
-    def path(self, name):
-        return self.folder / f"{name}.md"
+    def path(self, name="story-map"):
+        """Файл слоя: `story-map` — Карта реализации историй, `ia` — архитектура и сценарии."""
+        return self.folder / docpaths.INTERFACE_FILES[name]
 
-    def table(self, name):
-        """{slug: Row} таблицы файла name (who, zone, situation, block, ux-substrate, data-items, stage)."""
-        if name not in self._cache:
-            rows = {}
-            p = self.path(name)
-            if p.is_file():
-                t = Md(p).table(("slug",))
-                for r in t.rows if t else []:
-                    s = cell(r.get("slug"))
-                    if s and docpaths.SLUG.match(s):
-                        rows[s] = r
-            self._cache[name] = rows
-        return self._cache[name]
-
-    def exists(self, name):
+    def exists(self, name="story-map"):
         return self.path(name).is_file()
 
-    def scenario_text(self):
-        p = self.path("scenario")
-        return p.read_text(encoding="utf-8") if p.is_file() else ""
+    @cached_property
+    def map_paths(self):
+        """Карты поверхности: основная, затем карты другого масштаба по имени."""
+        rest = sorted(p for p in self.folder.iterdir() if SECOND_MAP.match(p.name) and p.is_file()) \
+            if self.folder.is_dir() else []
+        return ([self.path()] if self.exists() else []) + rest
+
+    @cached_property
+    def _docs(self):
+        """([(путь, данные, ключи записей)], {путь: причина}) — по файлам, которые читаются и не читаются."""
+        docs, errors = [], {}
+        files = [(p, MAP_KEYS) for p in self.map_paths] + ([(self.path("ia"), IA_KEYS)] if self.exists("ia") else [])
+        for p, keys in files:
+            try:
+                data = _yaml().safe_load(p.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError) as e:
+                errors[p] = f"не читается: {e}"
+                continue
+            except Exception as e:                      # noqa: BLE001 — yaml.YAMLError и ошибки конструктора
+                errors[p] = "не разбирается как YAML: " + _yaml_err(e)
+                continue
+            if not isinstance(data, dict):
+                errors[p] = "не словарь YAML"
+                continue
+            docs.append((p, data, keys))
+        return docs, errors
+
+    @property
+    def errors(self):
+        return self._docs[1]
+
+    @cached_property
+    def _records(self):
+        out = {k: {} for k in MAP_KEYS + IA_KEYS}
+        for _, data, keys in self._docs[0]:
+            for k in keys:
+                for x in data.get(k) if isinstance(data.get(k), list) else []:
+                    if isinstance(x, dict) and isinstance(x.get("id"), str):
+                        out[k].setdefault(x["id"], x)
+        return out
+
+    def records(self, kind):
+        """{id: запись} вида kind — ключа файла слоя: stages, carriers, stories, realizations, data-items, schemes,
+        ui-blocks, ui-groups, gaps (`story-map.yaml`); zones, places, scenarios (`ia.yaml`)."""
+        return self._records[kind]
+
+    @property
+    def stories(self):
+        return self._records["stories"]
+
+    @property
+    def carriers(self):
+        return self._records["carriers"]
+
+    @property
+    def data_items(self):
+        return self._records["data-items"]
+
+    @property
+    def ui_blocks(self):
+        return self._records["ui-blocks"]
+
+    @property
+    def ui_groups(self):
+        return self._records["ui-groups"]
+
+    @property
+    def zones(self):
+        return self._records["zones"]
+
+    @property
+    def places(self):
+        return self._records["places"]
+
+    @property
+    def scenarios(self):
+        return self._records["scenarios"]
+
+    def counts(self):
+        """Число записей каждого вида, у которого они есть."""
+        return {k: len(v) for k, v in self._records.items() if v}
+
+    def links(self, rec, kind, rel):
+        """Связи `refs` записи с адресом вида kind (`project:user`, `project:object`, `project:capability`) и родом
+        rel — хвосты адресов своего проекта, у возможности — и своей поверхности: `manager`, `request.status`,
+        `schedule-visit`. Связь с чужим проектом или поверхностью не читается: её отмечает `sim.py check`."""
+        out = []
+        refs = rec.get("refs") if isinstance(rec, dict) else None
+        for ln in refs if isinstance(refs, list) else []:
+            m = LINK.match(str(ln.get("ref") or "")) if isinstance(ln, dict) and ln.get("rel") == rel else None
+            if not m or m.group("kind") != kind:
+                continue
+            parts = m.group("rest").split("/")
+            if len(parts) != LINK_PARTS.get(kind, 0):
+                continue
+            own = [self.project, self.surface][:len(parts) - 1]
+            if all(x is None or x == p for x, p in zip(own, parts)):
+                out.append(parts[-1])
+        return out
+
+    def users_of(self, carrier):
+        """Пользователи продукта, к которым сводится носитель, — связь «соответствует» с `project:user`."""
+        return self.links(self.carriers.get(carrier), "project:user", "соответствует")
+
+    def object_of(self, item):
+        """Объект глоссария объекта оперирования — `<объект>` или `<объект>.<атрибут>` по связи «соответствует» с
+        `project:object`; связи нет — None."""
+        got = self.links(self.data_items.get(item), "project:object", "соответствует")
+        return got[0] if got else None
+
+    def capabilities_of(self, story):
+        """Возможности поверхности, которые воплощает история, — связь «воплощает» с `project:capability`."""
+        return self.links(self.stories.get(story), "project:capability", "воплощает")
+
+    def refusals(self, story):
+        """Отказы истории — ключи словаря состояний экрана."""
+        got = (self.stories.get(story) or {}).get("refusals")
+        return [x for x in got if isinstance(x, str)] if isinstance(got, list) else []
+
+    def places_of(self, group):
+        """Узлы навигации, где живёт группа блоков."""
+        return [pid for pid, p in self.places.items() if isinstance(p.get("groups"), list) and group in p["groups"]]
+
+    def zone_of(self, group):
+        """Зона группы блоков — зона первого узла навигации, где она живёт; узла нет — None."""
+        for pid in self.places_of(group):
+            z = self.places[pid].get("zone")
+            if isinstance(z, str):
+                return z
+        return None
 
 
 # ------------------------------------------------------------------ продуктовый слой
@@ -655,7 +780,7 @@ class Layer:
         self.folder = docpaths.layer(slug, "screens", surface, self.repo)
         self.product = Product(slug, surface, self.repo)
         self.design = Design(slug, self.repo)
-        self.interface = Interface(docpaths.layer(slug, "interface", surface, self.repo))
+        self.interface = Interface(docpaths.layer(slug, "interface", surface, self.repo), slug, surface)
 
     def rel(self, path):
         return docpaths.rel(path, self.repo)
@@ -712,7 +837,7 @@ def describe(lay):
             "records": {k: {s: r.status for s, r in getattr(lay, d).items()} for k, d in KIND_DIRS.items()},
             "map": lay.rel(lay.map_path) if lay.map is not None else None,
             "texts": len(lay.texts.rows) if lay.texts.exists else None,
-            "interface": {n: len(lay.interface.table(n)) for n in INTERFACE_FILES if lay.interface.exists(n)},
+            "interface": lay.interface.counts(),
             "product": {"objects": sorted(lay.product.objects), "actions": sorted(lay.product.actions),
                         "capabilities": sorted(lay.product.capabilities), "passports": sorted(lay.product.passports)},
             "design": {"extensions": sorted(lay.design.extensions),
@@ -745,9 +870,19 @@ def _selftest():
         d = describe(lay)
         check("слой кабинета: 5 экранов, 4 блока, каркас, свод и реестр", len(d["records"]["screen"]) == 5 and
               len(d["records"]["block"]) == 4 and d["map"] and d["texts"] and d["texts"] > 40)
-        check("interface и продукт: ситуации, зоны, объекты, действия, паспорта",
-              d["interface"].get("situation") == 5 and "request" in d["product"]["objects"] and
+        check("interface и продукт: истории, узлы навигации, сценарии, объекты, действия, паспорта",
+              d["interface"].get("stories") == 5 and d["interface"].get("places") == 4 and
+              d["interface"].get("scenarios") == 1 and "request" in d["product"]["objects"] and
               "schedule-visit" in d["product"]["passports"])
+        ia = lay.interface
+        check("interface: связи refs — носитель → пользователь, объект → объект глоссария, история → возможность",
+              ia.users_of("manager") == ["manager"] and ia.object_of("plan") == "plan" and
+              ia.capabilities_of("РИ-4") == ["mark-measured"] and ia.refusals("РИ-4") == ["error-action", "offline"])
+        check("interface: группа блоков → узел навигации → зона", ia.places_of("request-details") == ["request-view"]
+              and ia.zone_of("request-details") == "request-card" and ia.zone_of("no-such-group") is None)
+        alien = Interface(ia.folder, "other-project", "office")
+        check("interface: связь с чужим проектом не читается", alien.users_of("manager") == [] and
+              alien.object_of("request") is None)
         check("атрибуты объекта и постура", "visit-date" in lay.product.attributes("request") and
               any(u == "manager" for u, _, _ in lay.product.postures))
         check("frontmatter и блоки YAML тела", lay.screens["request-card"].fm["params"] == {"id": "request"} and

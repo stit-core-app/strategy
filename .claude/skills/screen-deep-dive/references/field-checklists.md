@@ -26,19 +26,22 @@
 Дальше `…/screens/` и `…/interface/` — это слои **текущей поверхности
 текущего проекта**:
 `docs/projects/<project-slug>/screens/<surface>/` и
-`docs/projects/<project-slug>/interface/<surface>/` соответственно. Все
-ссылки — в пределах одной поверхности.
+`docs/projects/<project-slug>/interface/<surface>/` соответственно; в
+interface — карты реализации историй (`story-map.yaml`, при другом
+масштабе историй — ещё `story-map.<имя>.yaml`; ряд `РИ-<N>` у них общий,
+записи ищутся по всем; дальше — карты поверхности) и архитектура
+`ia.yaml`. Все ссылки — в пределах одной поверхности.
 
 ---
 
 ## flow
 
 **Frontmatter**: `slug`, `name`, `description`, `desktop`, `mobile`,
-`transitions`, `who`, `assets`, `status`.
+`transitions`, `carriers`, `assets`, `status`.
 
 **Обязательные**: `slug`, `name`, `description`, `desktop` (непустой
 массив), `mobile` (непустой массив, обычно ≥2), `status`.
-**Опциональные**: `transitions`, `who`, `assets`.
+**Опциональные**: `transitions`, `carriers`, `assets`.
 
 **Тело**: yaml-дерева нет. Тело — markdown-прозa с пояснением, что
 именно объединяет flow.
@@ -46,14 +49,14 @@
 **Ссылается на**:
 - `desktop` / `mobile` → `…/screens/<surface>/screens/<slug>/` (screens);
 - `transitions[].{from,to}` → screens той же mobile-серии;
-- `who` → `…/interface/<surface>/who.md` (interface).
+- `carriers` → носители карт поверхности (`carriers[]`).
 **Кто ссылается**: `screen.mobile-of` (для screen, входящих в
 mobile-серию потока).
 
 **Anti-patterns**:
-- screen / shell / situation / route / state — не путать с flow;
-- шаги, ветвления и ошибки задачи — это сценарий (scenario) interface,
-  поток лишь раскладывает экраны задачи по вьюпортам;
+- screen / shell / рабочая история / route / state — не путать с flow;
+- шаги, ветвления и ошибки задачи — это сценарий `ia.yaml`, поток лишь
+  раскладывает экраны задачи по вьюпортам;
 - пустой `desktop` или пустой `mobile`;
 - один screen-slug в обоих списках (это разные viewport → должны быть
   разные screen);
@@ -79,9 +82,9 @@ mobile-серию потока).
 4. `transitions` (опц): для каждой пары `from→to` в mobile-серии
    собрать `{from, to, trigger}`. Триггер — действие словаря
    `action.md` (опции) или событие словами (Other).
-5. `who` (опц): мультивыбор из `…/interface/<surface>/who.md` + «нужен
-   новый» (Other → запустить
-   `interface-deep-dive <project-slug> <surface> who`).
+5. `carriers` (опц): мультивыбор носителей-людей карт поверхности
+   (`carriers[]`, по именам) + «нужен новый» (Other → запустить
+   `/interface-deep-dive <project-slug> <surface> carrier`).
 6. `assets` (опц): см. `assets-policy.md`.
 7. Anti-patterns раундом: «Это просто screen?» / «Это
    sidebar→drawer?» (бинарные опции + Other).
@@ -93,20 +96,22 @@ mobile-серию потока).
 ## screen
 
 **Frontmatter**: `slug`, `name`, `description`, `type`, `object`,
-`main-task`, `key-action`, `zone`, `shell`, `blocks`, `situations`,
-`who`, `route`, `params`, `access`, `url-state`, `indexed`, `viewport`,
-`entrypoint`, `transitions-to-screen`, `mobile-of`, `role`, `assets`,
-`status`.
+`main-task`, `key-action`, `zone`, `place`, `shell`, `blocks`,
+`stories`, `carriers`, `route`, `params`, `access`, `url-state`,
+`indexed`, `viewport`, `entrypoint`, `transitions-to-screen`,
+`mobile-of`, `role`, `assets`, `status`.
 
 **Обязательные**: `slug`, `name`, `description`, `type`, `object`,
-`main-task`, `key-action`, `zone`, `shell`, `blocks`, `situations`,
-`who`, `route`, `params`, `access`, `viewport`, `status`; `url-state` — у
-`list` и `master-detail`. `—` допустим по правилам формы: у `service` —
-`main-task`, `key-action`, `zone`; `object: —` — только с решением в
-разделе «Решения» `map.md`; `key-action: —` — у экрана только для
-чтения; `params: —` — у маршрута без параметров.
-**Опциональные**: `indexed` (по умолчанию `false`), `entrypoint`,
-`transitions-to-screen`, `mobile-of`, `role`, `assets`.
+`main-task`, `key-action`, `zone`, `shell`, `blocks`, `stories`,
+`carriers`, `route`, `params`, `access`, `viewport`, `status`;
+`url-state` — у `list` и `master-detail`. `—` допустим по правилам
+формы: у `service` — `main-task`, `key-action`, `zone`, `stories`;
+`object: —` — только с решением в разделе «Решения» `map.md`;
+`key-action: —` — у экрана только для чтения; `params: —` — у маршрута
+без параметров.
+**Опциональные**: `place` (`—` — экран вне узлов навигации), `indexed`
+(по умолчанию `false`), `entrypoint`, `transitions-to-screen`,
+`mobile-of`, `role`, `assets`.
 
 **Тело**: yaml `slot-fills` + `states`; необязательный раздел
 `## Доступность` — отступления экрана от конвенций поверхности.
@@ -121,9 +126,10 @@ mobile-серию потока).
   целиком» таблицы типов; `params` с объектом — `not-found`;
   `access: roles` — `no-permission`), по блокам (коллекция —
   `empty-first-run`, `partial-few`; поиск или фильтр — `empty-filtered`;
-  типы с ключом `screen_states` словаря компонентов), по ситуациям
-  (`refusals`), по возможности (`duration: background` —
-  `in-progress-background`), по решениям поверхности (работа без сети —
+  типы с ключом `screen_states` словаря компонентов), по историям
+  (`stories[].refusals` историй экрана), по возможности
+  (`duration: background` — `in-progress-background`), по решениям
+  поверхности (работа без сети —
   `offline`, живые данные — `stale`). Набор скилл показывает списком
   «ключ — почему обязателен»: его считает
   `states show <project-slug> <surface>` — утилита раздела `project`
@@ -138,10 +144,12 @@ mobile-серию потока).
 **Ссылается на**:
 - `shell` → `…/screens/<surface>/shells/<slug>/`;
 - `blocks` → `…/screens/<surface>/blocks/<slug>/`;
-- `situations` → `…/interface/<surface>/situation.md` (их `refusals` —
-  в обязательный набор);
-- `who` → `…/interface/<surface>/who.md`;
-- `zone` → `…/interface/<surface>/zone.md`;
+- `stories` → рабочие истории карт поверхности (`stories[]`, `РИ-<N>`;
+  их `refusals` — в обязательный набор, `frequency` — в уровень
+  действия);
+- `carriers` → носители карт поверхности (`carriers[]`);
+- `zone` → зоны `…/interface/<surface>/ia.yaml` (`zones[]`);
+- `place` → узлы навигации `ia.yaml` (`places[]`);
 - `object`, объектный тип в `params` → `object.md` проекта;
 - `main-task` → `capability/<surface>.md` той же поверхности;
 - `key-action`, атрибут `action=` в дереве, `trigger` перехода →
@@ -149,8 +157,9 @@ mobile-серию потока).
 - `transitions-to-screen[].to` → screens;
 - `mobile-of` → flow;
 - `block:<slug>` внутри `slot-fills`/`states` → screens-blocks;
-- `data:<slug>` внутри деревьев → `…/interface/<surface>/data-items.md`,
-  `data:<slug>.<атрибут>` — атрибут объекта `data-items.object`;
+- `data:<item>` внутри деревьев → объекты оперирования карт поверхности
+  (`data-items[]`), `data:<item>.<атрибут>` — атрибут объекта
+  глоссария, которому объект оперирования соответствует (`refs`);
 - `text:<key>` → строка `…/screens/<surface>/texts.md`;
 - `ui:<Тип>` → словарь компонентов или расширение проекта
   (`tree-notation.md`).
@@ -178,8 +187,12 @@ mobile-серию потока).
 - маршрут вне реестра `map.md`;
 - расхождение `screen.blocks` и реально использованных `block:` в
   `slot-fills`/`states`;
-- `screen.situations`, не покрывающий ситуации, чьи ux-substrates
-  есть на этом экране (через `block.ux-substrates`).
+- `stories`, не покрывающий истории блоков интерфейса экрана (`blocks` →
+  `ui-blocks` блока → `ui-blocks[].story`); носитель-машина в
+  `carriers`;
+- экран не в зоне своего узла (`place`), носитель вне названных
+  носителей узла, блок из группы другого узла (группа «отложено» —
+  не находка: её место решает экран).
 
 **Порядок копания** (порядок этапа «экраны» — `SKILL.md`, «Сводка
 состояния»):
@@ -189,15 +202,22 @@ mobile-серию потока).
    маршрут»), в описании опции — каркас и строка обязательных состояний
    типа. При четырёх и больше экранах поверхности скилл показывает,
    если типы все одинаковы: это признак шаблона вместо проектирования.
-3. `object`: опции — объекты `object.md` + `—` («экрана без объекта» —
-   решение: скилл спрашивает почему и пишет строку раздела «Решения»
-   `map.md`).
-4. `main-task`: опции — возможности `capability/<surface>.md` (у
-   `service` — `—`).
+3. `object`: опции — объекты `object.md` (первыми — те, которым
+   соответствуют объекты оперирования историй экрана, `data-items[].refs`)
+   + `—` («экрана без объекта» — решение: скилл спрашивает почему и пишет
+   строку раздела «Решения» `map.md`).
+4. `main-task`: опции — возможности `capability/<surface>.md` (первыми —
+   те, на которые истории экрана ссылаются связью «воплощает»,
+   `stories[].refs`; у `service` — `—`).
 5. `key-action`: опции — действия `action.md`, чьи `objects` включают
    объект экрана + `—` (экран только для чтения, `service`).
-6. `zone`: опции — зоны `…/interface/<surface>/zone.md` (у `service` —
-   `—`).
+6. `place` и `zone`: узел — опции: узлы навигации `ia.yaml` (`places[]`,
+   по именам; в описании опции — зона и группы узла) + «экран вне узлов»
+   (`—`: оверлей, служебный экран). Узел выбран — `zone` берётся из узла
+   (`places[].zone`) и показывается строкой для контроля; без узла —
+   опции зон `ia.yaml` (`zones[]`); у `service` — `—`. Узел подсказывает
+   и дальше: носителей (шаг 12), стартовый экран (шаг 15), переходы
+   (шаг 18).
 7. `shell`: опции = существующие shell-slug'и + «нужен новый»
    (Other → A в shell).
 8. `viewport`: три опции enum `desktop` / `mobile` / `any`.
@@ -205,27 +225,39 @@ mobile-серию потока).
    `modal:archive-confirm`); маршрут входит в закрытый реестр
    поверхности. `params` скилл выводит из `route` (`:id` → параметр, тип
    — объект глоссария) и показывает одной строкой для контроля.
-10. `access`: опции `public` / `authenticated` / `roles` (`roles` — роли
-    `who` этого экрана).
+10. `access`: опции `public` / `authenticated` / `roles` (`roles` —
+    только носители `carriers` этого экрана).
 11. `url-state`: мультивыбор `tab` / `page` / `filters` / `sort` /
     `view` / `panel` или `—`; у `list` и `master-detail` обязателен. В
     адресе нет несохранённого ввода и секретов.
-12. `who`: мультивыбор из `…/interface/<surface>/who.md` + «нужен новый»
-    (Other → запустить
-    `interface-deep-dive <project-slug> <surface> who`).
-13. `situations`: мультивыбор из `…/interface/<surface>/situation.md` +
-    «нужна новая» (Other → запустить
-    `interface-deep-dive <project-slug> <surface> situation`).
+12. `carriers`: мультивыбор носителей-людей карт поверхности
+    (`carriers[]`, по именам: роль, позиция, группа; у экрана с узлом —
+    носители узла `places[].carriers`) + «нужен новый» (Other →
+    запустить `/interface-deep-dive <project-slug> <surface> carrier`).
+    Носитель-машина в опции не идёт: экранов у машины нет.
+13. `stories`: после блоков (шаг 14) скилл выводит истории из них —
+    `blocks` → `ui-blocks` блока → `ui-blocks[].story` — и показывает
+    строкой для контроля. У истории, которая ведёт к экрану, блоки
+    интерфейса обязательны: история без них в `stories` не идёт, скилл
+    отправляет за ними — «запусти `/interface-deep-dive <project-slug>
+    <surface> РИ-<N>`» — и пишет вопрос в заметку экрана, у закрытого
+    экрана — `**blocker**`. Новая история — Other → запустить
+    `/interface-deep-dive <project-slug> <surface> story`.
 14. `blocks`: мультивыбор из существующих screens-blocks + «новый»
-    (Other → A в block). Должен включать всё, что появится в
+    (Other → A в block); у экрана с узлом — первыми блоки групп узла
+    (`places[].groups`). Должен включать всё, что появится в
     `slot-fills`/`states`.
-15. `indexed`, `entrypoint` (опц): опции `true` / `false`.
+15. `indexed`, `entrypoint` (опц): опции `true` / `false`; у экрана
+    стартового узла (`places[].entry: true`) — вопрос, стартовый ли он
+    для носителей узла.
 16. `mobile-of` (опц): если `viewport: mobile` — выбор flow, в
     который входит. Иначе `—`.
-17. `role` (опц): для участников flow — `master` / `detail` /
+17. `role` (опц): для экранов потока — `master` / `detail` /
     `filters` / Other.
 18. `transitions-to-screen` (опц): по переходу — `to` (опции
-    экранов), `trigger` (действие словаря — опции, событие — Other),
+    экранов; у экрана с узлом первыми — экраны узлов из его `to` и
+    узлов, у которых зона экрана во входящих, `from-zones`), `trigger`
+    (действие словаря — опции, событие — Other),
     `keeps` (опции — строки раздела «Переход» `map.md` + Other), `back`
     (как вернуться — Other, или опция `irreversible`).
 19. **Тело — `slot-fills`** (раунд за раундом, по одному слоту):
@@ -252,22 +284,25 @@ mobile-серию потока).
     обязательного набора?» — варианты ✅/❌ из формы.
 
 **После правки** — пересчитать `screen.blocks` (все `block:<slug>` из
-слотов и `states`); пересобрать строки экрана в своде `map.md`; у нового
-ключа `text:` — строка реестра `texts.md` черновиком (`assumed`).
+слотов и `states`) и истории их блоков интерфейса (`stories`); у экрана с
+узлом — сверить его с узлом (политика зеркал, SKILL.md); пересобрать
+строки экрана в своде `map.md`; у нового ключа `text:` — строка реестра
+`texts.md` черновиком (`assumed`).
 
 ---
 
 ## block
 
-**Frontmatter**: `slug`, `name`, `description`, `interface-block`,
-`ux-substrates`, `data`, `slots`, `source`, `form`, `collection`,
-`tiles`, `used-by-screens`, `assets`, `status`.
+**Frontmatter**: `slug`, `name`, `description`, `ui-group`,
+`ui-blocks`, `data`, `slots`, `source`, `form`, `collection`, `tiles`,
+`used-by-screens`, `assets`, `status`.
 
-**Обязательные**: `slug`, `name`, `description`, `interface-block`,
-`ux-substrates` (непустой), `status`; контракты — по составу дерева:
-`form` — у блока с субстратом `ввод` или `выбор`; `collection` — у блока
-с `ui:Table`, `ui:List`, `ui:TreeView` или повторяемой `ui:Card`;
-`tiles` — у блока с `ui:KpiTile`.
+**Обязательные**: `slug`, `name`, `description`, `ui-group`,
+`ui-blocks` (непустой), `status`; контракты — по составу блока: `form` —
+у блока с блоком интерфейса типа `ввод` или `выбор`, который меняет
+атрибуты объекта; `collection` — у блока с `ui:Table`, `ui:List`,
+`ui:TreeView` или повторяемой `ui:Card` (поиск, фильтры и сортировка —
+его инструменты, `form` им не нужен); `tiles` — у блока с `ui:KpiTile`.
 **Опциональные**: `data`, `slots`, `source` (по умолчанию `screen`),
 `used-by-screens`, `assets`.
 
@@ -279,19 +314,19 @@ mobile-серию потока).
 или `'не применимо: причина'`.
 
 **Ссылается на**:
-- `interface-block` → `…/interface/<surface>/block.md` (тот же slug,
-  ровно один);
-- `ux-substrates` → `…/interface/<surface>/ux-substrate.md` (зеркало
-  `interface/<surface>/block.md.ux-substrates`);
-- `data: { <param>: data:<slug> }` →
-  `…/interface/<surface>/data-items.md`;
+- `ui-group` → группа блоков карты поверхности (`ui-groups[]`, тот же
+  slug, ровно одна);
+- `ui-blocks` → блоки интерфейса карты поверхности (`ui-blocks[]`) —
+  зеркало состава группы `ui-groups[].blocks`;
+- `data: { <param>: data:<item> }` → объекты оперирования карт
+  поверхности (`data-items[]`);
 - `used-by-screens` → screens (зеркало; источник — реальные ссылки
   `block:<slug>` в screens);
 - `block:<slug>` внутри `tree` через `slots` → другие screens-
   blocks (если блок-контейнер);
-- `data:<slug>` внутри `tree`, `form.field`, `tiles.value` →
-  `…/interface/<surface>/data-items.md` (атрибут — через
-  `data-items.object`);
+- `data:<item>` внутри `tree`, `form.field`, `tiles.value` → объекты
+  оперирования карт поверхности (атрибут — у объекта глоссария, которому
+  объект оперирования соответствует, `data-items[].refs`);
 - `collection.filters`, `collection.sort` → атрибуты объекта
   (`object.md`, «Атрибуты»); `collection.bulk`, `tiles.action`, атрибут
   `action=` → `action.md`;
@@ -302,13 +337,14 @@ mobile-серию потока).
 
 **Anti-patterns**:
 - screen / shell / один компонент / data-слой / FSD-узел — не путать;
-- расхождение `ux-substrates` с зеркалом в `interface/<surface>/block.md`;
+- расхождение `ui-blocks` с составом группы (`ui-groups[].blocks` карты
+  поверхности);
 - дерево без `block-body`;
 - облик в дереве (цвет, тень, шрифт, пиксели, `variant`, `size`);
 - оси контекста приложения (тема, бренд, плотность, направление
   письма) как атрибуты узлов;
 - breakpoints в дереве;
-- один и тот же `data:<slug>` под разными именованными слотами;
+- один и тот же `data:<item>` под разными именованными входами `data`;
 - индикаторы и состояния в `tree` блока: у блока со своим источником —
   его раздел `states`, у остальных — `states` экрана;
 - форма без `form`, коллекция без `volume`, плитка без базы сравнения;
@@ -317,43 +353,50 @@ mobile-серию потока).
 
 **Порядок копания**:
 
-1. `name`, `description` (Other); `slug` — совпадает с interface-блоком.
-2. `interface-block`: опции = существующие interface-block-slug'и
-   (читать из `…/interface/<surface>/block.md`) + «нужен новый» (Other →
-   предложить запустить
-   `interface-deep-dive <project-slug> <surface> block:<slug>`).
-   **По канону slug в screens совпадает с slug в interface.**
-3. `ux-substrates`: автоматически предложить весь список
-   `ux-substrates` выбранного interface-block по умолчанию (для
-   зеркала). Аналитик может скорректировать; при несовпадении —
-   обработать через политику зеркал (см. SKILL.md).
-4. `data` (опц): мультивыбор data-items из interface + Other для
-   нового; формат `{ <param>: data:<slug> }`. Anti-pattern: один
-   data: под разными `<param>`.
+1. `name`, `description` (Other); `slug` — id группы блоков.
+2. `ui-group`: опции — группы блоков карт поверхности (`ui-groups[]`, по
+   именам, в описании опции — блоки интерфейса группы) + «нужна новая»
+   (Other → предложить запустить
+   `/interface-deep-dive <project-slug> <surface> ui-group`). **По
+   канону slug блока экранов совпадает с id группы.**
+3. `ui-blocks`: автоматически предложить весь состав выбранной группы
+   (`ui-groups[].blocks`) — зеркало. Аналитик может скорректировать; при
+   несовпадении — обработать через политику зеркал (см. SKILL.md).
+4. `data` (опц): мультивыбор объектов оперирования карт поверхности
+   (`data-items[]`; первыми — объекты оперирования среди источников
+   `from` блоков интерфейса группы) + Other для нового; формат
+   `{ <param>: data:<item> }`. Anti-pattern: один `data:` под разными
+   `<param>`.
 5. `slots` (опц): нужны ли именованные слоты под вложение `block:`
    (контейнер блок). Опции «нет» / «да» (Other → перечислить имена).
 6. `used-by-screens` (опц): зеркало; в режиме A заполняется по мере
    того, как screens начинают на него ссылаться. Скилл предлагает
    текущий список (выводимо из screens), аналитик подтверждает.
 7. **Тело — `tree`** (раунд за раундом, по областям):
-   - Начать с `block-body` (обязательная) — по узлу на каждый
-     объявленный субстрат: тип `ui:` из словаря по потребности
-     (`tree-notation.md`), раскладка — `layout:`-узлы, атрибуты — из
-     закрытого списка.
+   - Начать с `block-body` (обязательная) — по узлу на каждый блок
+     интерфейса из `ui-blocks`, по его типу: `инфо` — значение или
+     состояние, `список` — коллекция, `команда` — действие, `ввод` —
+     поле свободного ввода, `выбор` — выбор из вариантов; тип `ui:` из
+     словаря по потребности (`tree-notation.md`), раскладка —
+     `layout:`-узлы, атрибуты — из закрытого списка.
    - Затем `block-header` (опц): обычно `layout:row` с поиском
      (`ui:SearchInput`) и кнопками.
    - Затем `block-footer` (опц): обычно пагинация (`ui:Pagination`) /
      `layout:row` с действиями.
    - Затем `block-aside` (опц): для боковых дорожек блока.
-   - Проверка покрытия: каждый объявленный `ux-substrate` должен
-     быть представлен узлом дерева (по типу и назначению узла).
+   - Проверка покрытия: каждый блок интерфейса из `ui-blocks` должен
+     быть представлен узлом дерева (по своему типу и содержанию:
+     `name`, источник `from`).
 8. `source` (опц): опции `screen` / `own` — блок грузит данные сам,
    отдельно от экрана (плитка дашборда, панель с другим источником). При
    `own` — раздел `states` блока по набору из «Тела».
-9. **Контракты** — по составу дерева (форма `block.md`, канон слоя
+9. **Контракты** — по составу блока (форма `block.md`, канон слоя
    «Контракты блоков»):
-   - `form` — запись на поле: `field` (опции — атрибуты объекта через
-     `data:`), `control` (тип узла поля в дереве; выбор по числу
+   - `form` — у блока с блоком интерфейса типа `ввод` или `выбор`, который
+     меняет атрибуты объекта (поиск, фильтры и сортировка коллекции — в
+     `collection`), запись на поле: `field` (опции — атрибуты объекта
+     глоссария через `data:`; объект оперирования, который сам
+     соответствует атрибуту, — `data:<item>`), `control` (тип узла поля в дереве; выбор по числу
      вариантов и выборов — ux 04/06 §1), `required` (`—` / `true` /
      `false`), `format` (Other или `—`), `validation` (правило словами и
      момент проверки — Other; правило-инвариант домена — ссылкой на него,
@@ -377,13 +420,13 @@ mobile-серию потока).
      выводить»: скилл спрашивает, а не заполняет.
 10. `assets` (опц): см. `assets-policy.md`.
 11. Anti-patterns раундом.
-12. Тест-критерий: «Раскрытие одного interface-block в композицию
-    компонентов — не экран, не каркас, не один компонент?» —
+12. Тест-критерий: «Раскрытие одной группы блоков interface в
+    композицию компонентов — не экран, не каркас, не один компонент?» —
     варианты ✅/❌ из формы.
 
-**После правки `ux-substrates`** — сравнить с
-`…/interface/<surface>/block.md`; при расхождении — политика зеркал (см.
-SKILL.md).
+**После правки `ui-blocks`** — сравнить с составом группы
+(`ui-groups[].blocks` карты поверхности); при расхождении — политика
+зеркал (см. SKILL.md).
 
 ---
 
@@ -450,8 +493,9 @@ overlay и т.п.) с атрибутом `fills=$<slot>` на узле кажд�
    `layout:row` / `layout:layer`) и типов словаря. Навигация — узел
    основного каркаса: вариант (боковая панель, верхняя панель, нижняя
    панель вкладок) — по числу разделов, типу приложения и частоте
-   переключений (ux 02/02 §1.6); пункты — корневые зоны interface по
-   `order`. Узел помощи — один. Каждый узел, обёртывающий слот, получает
+   переключений (ux 02/02 §1.6); пункты — корневые зоны `ia.yaml` с
+   `order` и их дочерние с `order` (раздел «Навигация» `map.md`). Узел
+   помощи — один. Каждый узел, обёртывающий слот, получает
    `fills=$<slot>`; **слотовые узлы — пустые**.
 5. **`## Состояния приложения`** (основной каркас): строка на
    `service-unavailable`, `maintenance`, `session-expiry`,
@@ -475,12 +519,12 @@ Singleton папки поверхности `…/screens/<surface>/map.md`, фо
 **Frontmatter**: `surface`, `status`.
 
 **Разделы**: свод — `## Карта экранов`, `## Маршруты`, `## Навигация`
-(собирается из полей экранов, зон interface и дерева основного каркаса;
+(собирается из полей экранов, зон `ia.yaml` и дерева основного каркаса;
 руками по смыслу не авторится); решения поверхности — `## Переход`,
 `## События`, `## Конвенции`, `## Узкий экран`, `## Решения`.
 
 **Ссылается на**: экраны поверхности (свод), зоны
-`…/interface/<surface>/zone.md` и основной каркас (навигация),
+`…/interface/<surface>/ia.yaml` (`zones[]`) и основной каркас (навигация),
 `action.md` (строки «Событий»), vision (`MVP`, `Devices and
 accessibility`).
 **Кто ссылается**: `screen.transitions-to-screen[].keeps` (обещание
@@ -509,7 +553,8 @@ accessibility`).
 3. **Свод** — пересобрать после каждой правки экранов: строка «Карты
    экранов» и «Маршрутов» на экран, служебные экраны — своими строками,
    строка-запрет «маршрутов вне списка нет»; «Навигация» — уровни и
-   пункты из зон, видимость — из `who` и `access` экранов. Сборка свода
+   пункты из зон `ia.yaml` (`parent`, `order`), видимость — из
+   `carriers` и `access` экранов. Сборка свода
    — `screen_map build <project-slug> <surface>` (утилита раздела
    `project` скилла дизайна, пишет только генерируемые разделы;
    расхождения — `screen_map check`); когда окружения нет — по форме,

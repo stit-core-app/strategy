@@ -206,9 +206,8 @@ class Run:
         self.new_rows = {}                              # ключ → (роль, текст, действие)
         self.changes = []
         self.owner = []
-        zones = lay.interface.table("zone")
-        self.zone_parent = {z: r.value("parent-zone") for z, r in zones.items()}
-        self.iblocks = lay.interface.table("block")
+        self.zone_parent = {z: r.get("parent") if isinstance(r.get("parent"), str) else None
+                            for z, r in lay.interface.zones.items()}
 
     def change(self, rule, rec, ref, message):
         self.changes.append(Item(rule, rec.kind, ref, self.lay.rel(rec.path), message))
@@ -226,11 +225,13 @@ class Run:
         return z
 
     def place(self, rec):
+        """(раздел, экран) ключа текста: раздел — корневая зона записи; у блока зона — по его группе блоков: группа →
+        узел навигации `ia.yaml` → зона."""
         if rec.kind == "screen":
             zone = L.cell(str(rec.fm.get("zone") or ""))
         elif rec.kind == "block":
-            row = self.iblocks.get(rec.slug)
-            zone = row.value("zone") if row else None
+            group = L.cell(str(rec.fm.get("ui-group") or ""))
+            zone = self.lay.interface.zone_of(group) if group else None
         else:
             zone = None
         section = self.root_zone(zone) if zone else "app"

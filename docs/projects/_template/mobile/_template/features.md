@@ -1,13 +1,13 @@
 # features
 
 > Фича (feature) — законченное действие пользователя с результатом (войти, создать задачу,
-> удалить аккаунт, сменить тему). Источник — ситуация своей поверхности. Из записи код-репо
+> удалить аккаунт, сменить тему). Источник — рабочая история карты своей поверхности. Из записи код-репо
 > выводит презентер в `shared/…/feature/<group>/<Slug>Presenter.kt` (`shared: true`) и платформенные обёртки;
 > экраны фичи — записи `screens.md`. Фича не зависит от фичи — общее поднимается в сущности.
 
 ## Критерии feature
 
-1. **Есть ситуация-источник.** `situation` → `interface/<surface>/situation.md`.
+1. **Есть история-источник.** `story` → история `РИ-<N>` карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`).
 2. **Action-oriented.** Отвечает на «что делает пользователь и что меняется».
 3. **Опирается на экраны, сущности и операции API.** `screens` ⊆ `screens.key`; `entities` ⊆
    `entities.slug`; `api-ops` ⊆ операции `shared-api.md` (или `—` при локальной фиче).
@@ -28,10 +28,10 @@
 
 ## Тест-критерий
 
-«Пользователь совершает это как законченное действие с результатом, и оно восходит к
-ситуации?»
+«Пользователь совершает это как законченное действие с результатом, и оно восходит к рабочей
+истории?»
 
-- «**Удалить аккаунт**» (ситуация `leave-service`) → `delete-account` ✅
+- «**Удалить аккаунт**» (история `РИ-7` «Уход из сервиса») → `delete-account` ✅
 - «**Задача**» — вещь → entity ❌
 - «**Экран настроек**» — screen ❌
 
@@ -40,7 +40,7 @@
 - `slug` — идентификатор · `kebab-case` · обяз.
 - `name` — человекочитаемое имя действия · текст · обяз.
 - `description` — что делает пользователь и что меняется · текст · обяз.
-- `situation` — ситуация-источник · реф → `interface/<surface>/situation.md` · обяз.
+- `story` — история-источник · id `РИ-<N>` истории карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`) · обяз.
 - `screens` — экраны фичи · массив ссылок → `screens.key` (или `—`) · опц.
 - `entities` — задействованные сущности · массив ссылок → `entities` (или `—`) · опц.
 - `api-ops` — операции · массив (`GET /todos`, `POST /todos`) из `shared-api.md` (или `—`) · опц.
@@ -48,10 +48,10 @@
 - `platforms` — `all` \| `android` \| `ios` · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
-| slug | name | description | situation | screens | entities | api-ops | shared | platforms | status |
+| slug | name | description | story | screens | entities | api-ops | shared | platforms | status |
 |---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что делает и что меняется> | `<situation>` | [`<Key>`] \| — | [`<entity>`] \| — | [`<op>`] \| — | `true` \| `false` | `all` | `draft` \| `stable` |
+| `<slug>` | <имя> | <что делает и что меняется> | `РИ-<N>` | [`<Key>`] \| — | [`<entity>`] \| — | [`<op>`] \| — | `true` \| `false` | `all` | `draft` \| `stable` |
 
 > Пример: `toggle-todo` · «Отметить задачу» · «Переключает done, оптимистично обновляет список»
-> · `manage-todos` · `[TodoList, TodoDetail]` · `[todo]` · `[PATCH /todos/{id}]` · `true` ·
+> · `РИ-3` · `[TodoList, TodoDetail]` · `[todo]` · `[PATCH /todos/{id}]` · `true` ·
 > `all` · `draft`.

@@ -2527,8 +2527,6 @@ class Audit:
         srcs = [docpaths.project(self.slug, n, repo=self.root) for n in ("vision.md", "user.md", "surface.md",
                                                                          "object.md", "action.md")]
         srcs += [docpaths.layer(self.slug, "capability", s.slug, self.root) for s in self.surfaces if s.app]
-        srcs += [docpaths.layer(self.slug, "interface", s.slug, self.root) / "scenario.md" for s in self.surfaces
-                 if s.app]
         R = mod("ready")
         open_ = []
         for p in srcs:
@@ -2538,6 +2536,9 @@ class Audit:
             st = docpaths.status(p) or R.md_rows_status(p)
             if st not in (None, "stable"):
                 open_.append(f"{self.prel(p)} — {st}")
+        for s in self.surfaces:
+            if s.app:
+                open_ += self.hub_scenarios(L, s)
         if open_:
             hubs = "; ".join(f"/interface-deep-dive {self.slug} {s.slug}" for s in self.surfaces if s.app)
             self.add("R-MAT-010", "warning", None, "app-brief", "app-brief", ab,
@@ -2545,7 +2546,26 @@ class Audit:
                      f"источник закрывает слой проекта — /project-deep-dive {self.slug} (vision, user, surface, "
                      f"object, action, capability), сценарии хабов — {hubs}; поле ядра без источника — вопрос "
                      "questions[] со статусом assumed и долг в заметке пропусков: " + self.dd(what="app-brief"))
-        _ = L
+
+    def hub_scenarios(self, L, s):
+        """Сценарии хабов поверхности кабинета, которые не stable: у возможности `hub` (`capability/<surface>.md`) нет
+        сценария в `interface/<surface>/ia.yaml` (`scenarios[].capability`) или он в работе; нет `ia.yaml` — пункт."""
+        iface = L.Interface(docpaths.layer(self.slug, "interface", s.slug, self.root), self.slug, s.slug)
+        ia = iface.path("ia")
+        where = self.prel(ia)
+        if not ia.is_file():
+            return [f"{where} — нет"]
+        if ia in iface.errors:
+            return [f"{where} — {iface.errors[ia]}"]
+        out = []
+        caps = L.Product(self.slug, s.slug, self.root).capabilities
+        for cap in [c for c, r in caps.items() if L.cell(r.get("priority")) == "hub"]:
+            mine = {i: sc for i, sc in iface.scenarios.items() if sc.get("capability") == cap}
+            if not mine:
+                out.append(f"{where} — у хаба {cap} нет сценария")
+            out += [f"{where} — сценарий {i} хаба {cap}: {sc.get('status') or 'draft'}" for i, sc in mine.items()
+                    if sc.get("status") != "stable"]
+        return out
 
     def mat_second_input(self, s):
         if not self.env or not (self.dsurf(s.slug, "input") / "INPUT.md").is_file():

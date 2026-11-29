@@ -46,7 +46,7 @@ stories:
       out: [{item: velosiped, state: закреплён за арендатором}]
     goal:
       text: Чтобы доехать, куда нужно, без усталости
-      claim: {state: подтверждено, by: владелец проката, at: "2026-11-20"}
+      claim: {state: подтверждено, by: "business:stakeholder:vladelec-prokata", at: "2026-11-20"}
     frequency: weekly
     refusals: [error-load]
     status: stable
@@ -69,6 +69,7 @@ stories:
       text: Чтобы велосипед уехал только с тем, кто за него отвечает
       this-way: Без принятого залога велосипед может не вернуться
     frequency: weekly
+    refusals: [error-action]
     pair: РИ-1
     status: stable
   - id: РИ-3
@@ -85,6 +86,10 @@ stories:
     frequency: weekly
     refusals: []
     status: stable
+    refs:
+      - ref: "business:material:reglament-vydachi"
+        rel: источник
+        why: "Регламент, с. 2: «сдать велосипед можно в любую стойку сети»"
 
 realizations:
   - id: РИ-1.Р1

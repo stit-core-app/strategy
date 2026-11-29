@@ -227,8 +227,9 @@ Findings «false positive» → `audit-state/suppressions.md` (lens + segment
   аналитик. `stable → draft` аудит не понижает: сообщает error, понижает
   аналитик.
 - **Территория — внутри ajtbd.** Стыки с business, business-problem
-  (`segment-problem` → `business/business-problem`, `segment` → `subject`,
-  `value-mechanics` → `capability`) и проектами `docs/projects/<slug>/`
+  (`segment-problem` → `business/business-problem`, сегмент → субъект и
+  работа или трение → мотив Карты гипотез, `value-mechanics` →
+  `capability`) и проектами `docs/projects/<slug>/`
   сверяет `/cross-audit`. Луч `layer-mixup` ловит только **путаницу слоёв
   изнутри** (трение клиента, поданное как проблема бизнеса) и читает
   `business-problem.md` лишь для контраста, не как источник findings.

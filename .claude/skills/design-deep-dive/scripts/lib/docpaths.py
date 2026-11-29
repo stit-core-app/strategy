@@ -31,8 +31,8 @@
     ap.add_argument("--width", type=int)          # свои ключи утилиты
     call = docpaths.parse(ap)                     # call.command, call.slug, call.surf, call.repo, call.out, call.json …
 
-Пути к файлам слоёв — `site()`, `screens()`, `design()`, `layer()`, `facts()`, `voice()`; путь для сообщений и находок —
-`rel()`; статус файла по его форме — `status()`.
+Пути к файлам слоёв — `site()`, `screens()`, `interface()`, `design()`, `layer()`, `facts()`, `voice()`; путь для
+сообщений и находок — `rel()`; статус файла по его форме — `status()`.
 
 Диагностика: `python3 docpaths.py [<slug>] [--repo DIR] [--json]` — корень, проекты, поверхности и папки их слоёв,
 файлы уровня продукта со статусами; `python3 docpaths.py --selftest` — самопроверка на фикстуре `minimal` сборщика, без
@@ -65,6 +65,7 @@ SITE_FILES = {"brief": "site-brief.yaml", "meaning": "meaning.yaml", "site-map":
               "hierarchy": "hierarchy", "plans": "plans", "copy": "copy"}
 SCREENS_FILES = {"map": "map.md", "texts": "texts.md", "flows": "flows", "screens": "screens", "blocks": "blocks",
                  "shells": "shells", "assets": "assets"}
+INTERFACE_FILES = {"story-map": "story-map.yaml", "ia": "ia.yaml"}
 DESIGN_PRODUCT = {"brand": "brand.yaml", "tokens": "system.tokens.json", "tokens-css": "system.tokens.css",
                   "design-md": "DESIGN.md", "system": "system.yaml", "app-brief": "app-brief.yaml",
                   "visual-dna": "visual-dna.json", "artifacts": "ARTIFACTS.md", "ds-project": "_design-system/project",
@@ -309,6 +310,12 @@ def screens(slug, surface, *parts, repo=None):
     return _join(layer(slug, "screens", surface, repo), SCREENS_FILES, parts)
 
 
+def interface(slug, surface, *parts, repo=None):
+    """Слой interface: interface(slug, "web-app", "story-map") → …/interface/web-app/story-map.yaml (Карта реализации
+    историй), "ia" — ia.yaml (архитектура и сценарии); ключи — INTERFACE_FILES."""
+    return _join(layer(slug, "interface", surface, repo), INTERFACE_FILES, parts)
+
+
 def design(slug, *parts, surface=None, repo=None):
     """Слой дизайна: design(slug, "tokens") → …/design/system.tokens.json (ключи — DESIGN_PRODUCT);
     design(slug, "input", surface="promo") → …/design/promo/input/ (ключи — DESIGN_SURFACE)."""
@@ -363,8 +370,8 @@ def _scalar(v):
 
 def status(path):
     """Статус файла по его форме: у md — поле `status` frontmatter или строка `**status:** `…``; у YAML и JSON —
-    `status` верхнего уровня, иначе `project.status` (брифы), у copy deck — статус страниц, если он у всех один
-    (`copy_deck.pages[].status`). Нет файла или поля — None."""
+    `status` верхнего уровня, иначе `project.status` (брифы), `map.status` (паспорт Карты реализации историй), у copy
+    deck — статус страниц, если он у всех один (`copy_deck.pages[].status`). Нет файла или поля — None."""
     p = Path(path)
     if not p.is_file():
         return None
@@ -387,7 +394,7 @@ def status(path):
             import yaml
         except ImportError:
             m = re.search(r"^status:[ \t]*(.+)$", text, re.M) or \
-                re.search(r"^project:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+status:[ \t]*(.+)$", text, re.M)
+                re.search(r"^(?:project|map):[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+status:[ \t]*(.+)$", text, re.M)
             return _scalar(m.group(1)) if m else None
         try:
             data = yaml.safe_load(text)
@@ -397,9 +404,10 @@ def status(path):
         return None
     if isinstance(data.get("status"), str):
         return data["status"]
-    proj = data.get("project")
-    if isinstance(proj, dict) and isinstance(proj.get("status"), str):
-        return proj["status"]
+    for key in ("project", "map"):
+        head = data.get(key)
+        if isinstance(head, dict) and isinstance(head.get("status"), str):
+            return head["status"]
     deck = data.get("copy_deck")
     if isinstance(deck, dict):
         if isinstance(deck.get("status"), str):
@@ -579,6 +587,10 @@ def _selftest():
             check("site(): бриф и план лендинга на месте", site(slug, "promo", "brief", repo=r).is_file()
                   and site(slug, "promo", "plans", "home.yaml", repo=r).is_file())
             check("screens(): map.md кабинета", screens(slug, "cabinet", "map", repo=r).is_file())
+            check("interface(): Карта реализации историй и архитектура кабинета",
+                  interface(slug, "cabinet", "story-map", repo=r) ==
+                  project(slug, "interface", "cabinet", "story-map.yaml", repo=r)
+                  and interface(slug, "cabinet", "ia", repo=r).name == "ia.yaml")
             check("design(): пути продукта и поверхности",
                   design(slug, "tokens", repo=r) == project(slug, "design", "system.tokens.json", repo=r)
                   and design(slug, "input", surface="promo", repo=r) == project(slug, "design", "promo", "input", repo=r)
@@ -602,6 +614,10 @@ def _selftest():
                 deck.write_text("copy_deck:\n  pages:\n  - {page_id: a, status: approved}\n"
                                 "  - {page_id: b, status: approved}\n", encoding="utf-8")
                 check("status(): copy deck — общий статус страниц", status(deck) == "approved")
+                sim = Path(td, "story-map.yaml")
+                sim.write_text("sim: 1\nmap:\n  name: Кабинет\n  modality: как будет\n  status: stable\n",
+                               encoding="utf-8")
+                check("status(): Карта реализации историй — статус паспорта map.status", status(sim) == "stable")
                 check("корень без docs/projects — DocPathError", _raises(lambda: root(td)))
             check("rel(): путь от корня", rel(facts(slug, repo=r), r) == f"docs/projects/{slug}/facts.yaml")
             ap = parser("t", "проверка", surface="required", stages=("directions", "mockup"), accept=lambda s: s.design)

@@ -23,6 +23,12 @@
 `admin`, `desktop`, `embed` — interface и экраны. Углы `surface-*` читают
 тип и род вместе.
 
+Interface поверхности — Карта реализации историй `story-map.yaml` (и вторая
+карта другого масштаба `story-map.<имя>.yaml`, если она есть; ряд историй
+`РИ-<N>` у карт общий) и навигация со сценариями `ia.yaml` (канон —
+`docs/projects/_template/interface/README.md`). Где карточка называет
+`story-map.yaml`, угол читает все карты поверхности.
+
 Карточка угла:
 
 - **Source / Destination** — какие слои читать;
@@ -40,28 +46,29 @@
 
 | lens | source | destination | скоуп | основной вопрос |
 |---|---|---|---|---|
-| `factor-business` | `docs/swot/factor.md` | `docs/business/` (profile, competitor, current-metric) | ★ | каждый SWOT-фактор опирается на картину бизнеса? |
-| `currentmetric-metric` | `docs/business/current-metric.md` | `docs/hypothesis-map/metric.md` | ★ | baseline целевой метрики (`current`) взят из текущего KPI бизнеса? |
+| `factor-business` | `docs/swot/<analysis>/swot.yaml` (факторы, их `basis` и `refs`) | `docs/business/` (profile, competitor, current-metric, material, stakeholder) | ★ | каждый фактор анализа опирается на картину бизнеса — ссылкой или основанием? |
+| `currentmetric-metric` | `docs/business/current-metric.md` (паспорт: `value`, `unit`, `as-of`, `source`, `calc`) | `docs/hypothesis-map/<map>/map.yaml` (`metrics`: база `base`, `unit`, `passport.calc`, `refs` → `business:current-metric:<slug>`) | ★ | база метрики карты снята с текущего показателя бизнеса тем же расчётом — число, единица, дата, источник и расчёт паспорта строки? |
 | `addresses-problem-bizproblem` | `docs/projects/*/vision.md` (`addresses-problem`) | `docs/business/business-problem.md` | ★ | каждый ref проекта попадает в реальную проблему? есть ли проблема, в которую не бьёт ни один проект? (M:N, обе стороны) |
 | `segmentproblem-bizproblem` | `docs/ajtbd/segment-problem.md` | `docs/business/business-problem.md` | ★ | трение клиента доказывает проблему бизнеса? есть ли проблема бизнеса без единого трения-доказательства? |
-| `segment-subject` | `docs/ajtbd/segment.md` | `docs/hypothesis-map/subject.md` | ★ | субъект влияния вырастает из сегмента? есть ли позитивный субъект без сегмента (негативному не нужен)? |
+| `segment-subject` | `docs/ajtbd/` (segment, job, segment-problem) | `docs/hypothesis-map/*/map.yaml` (`subjects`: `refs` → `ajtbd:segment:<slug>`, мотивы → `ajtbd:job:` · `ajtbd:segment-problem:`) | ★ | сегменты и трения дошли до субъектов и мотивов карт? субъект-клиент вне сегментов — пропущенная связь или новый сегмент? |
 | `solution-business` | `docs/ajtbd/solution.md` | `docs/business/` (competitor, offering) | ★ | нанятое решение (`maps-to`) сходится с игроком рынка / собственным офером? |
 | `business-segment` | `docs/business/offering.md` (`for-segment`), `channel.md` (`serves-segment`) | `docs/ajtbd/segment.md` | ★ | межслойные ссылки оферов/каналов попадают в реальные сегменты и осмысленны? |
 | `prospective-consistency` | `docs/projects/*/vision.md` (`market-maturity`, `addresses-problem`) | `docs/ajtbd/segment.md`, `docs/business/business-problem.md` (`served`) | ★ | market-maturity продукта согласован с `served` адресуемых проблем и сегментов? проспективная сущность без адресующего проекта? |
 | `provenance-upstream` | `docs/business/{offering,current-metric,business-problem}.md`, `docs/ajtbd/segment.md` (`from-project`, `served`) | `docs/projects/*/vision.md` (`lifecycle`, `market-maturity`, `addresses-problem`) | ★ | `from-project` ведёт в существующий проект? контур market-maturity ↔ served ↔ from-project согласован и замкнут у stable-продуктов? |
-| `stakeholder-subject` | `docs/business/stakeholder.md` (`manifests-as`) | `docs/hypothesis-map/subject.md` | ★ | лицо-решатель и субъект — один человек (`manifests-as`)? властный блокер ≈ negative-субъект? |
-| `stakeholder-factor` | `docs/business/stakeholder.md` (`attitude`, `power`) | `docs/swot/factor.md` | ★ | властный champion/blocker отражён SWOT-фактором (человек-как-фактор)? |
-| `stakeholder-strategy` | `docs/business/stakeholder.md` (`strategic-stance`) | `docs/swot/bet.md`, `docs/hypothesis-map/goal.md` | ★ | ставка/цель не противоречит стойке властного лица? |
-| `xpm-business` | `docs/xpm/*/map.yaml` (`refs` карты, дорожек, участников и каналов — `business:*`; барьеры) | `docs/business/` (business-problem, offering, stakeholder, channel) | ★ | карта служит реальной проблеме и раскрывает услугу бизнеса, за ролями дорожек — кресла людей бизнеса, каналы актора — каналы бизнеса? барьер — кандидат в проблему? |
+| `stakeholder-subject` | `docs/business/stakeholder.md` (`deal-role`, `attitude`, `motivation`) | `docs/hypothesis-map/*/map.yaml` (`subjects`: `refs` → `business:stakeholder:<slug>`) | ★ | субъект и стейкхолдер, на которого он ссылается, — один портрет мотивов и одна роль в решении? негативный субъект — только с умыслом? |
+| `stakeholder-factor` | `docs/business/stakeholder.md` (`attitude`, `power`) | `docs/swot/<analysis>/swot.yaml` (факторы) | ★ | властный чемпион/противник отражён SWOT-фактором (человек-как-фактор)? |
+| `stakeholder-strategy` | `docs/business/stakeholder.md` (`strategic-stance`) | `docs/swot/<analysis>/swot.yaml` (ставки, `filter`), цели карт `docs/hypothesis-map/<карта>/map.yaml` (`goals`) | ★ | ставка/цель не противоречит стойке властного лица? |
+| `material-refs` | связи `refs` → `business:material:<slug>`: факторы `docs/swot/<analysis>/swot.yaml`, элементы `docs/hypothesis-map/<map>/map.yaml`, истории и формы реализации `docs/projects/*/interface/*/story-map.yaml` | `docs/business/material.md` (`kind`, `source`, `date`, `pointer`, `uri`) | ★ | основание находится: строка реестра есть, а место в `why` — по правилу указателя строки (страница, таймкод, цитата до ~10 слов)? |
+| `xpm-business` | `docs/xpm/*/map.yaml` (`refs` карты, дорожек, участников, каналов и узлов — `business:*`; барьеры) | `docs/business/` (business-problem, offering, stakeholder, channel, material) | ★ | карта служит реальной проблеме и раскрывает услугу бизнеса, за ролями дорожек — кресла людей бизнеса, каналы актора — каналы бизнеса, основания узлов находятся в материалах? барьер — кандидат в проблему? |
 | `xpm-ajtbd` | `docs/xpm/*/map.yaml` (`refs` дорожки актора и её ключевых точек — `ajtbd:*`; барьеры) | `docs/ajtbd/` (segment, job, segment-problem) | ★ | актор карты — сегмент по работам, его точки раскрывают работы, барьер — трение пары «решение + работа»? |
 | `xpm-hypothesis` | `docs/xpm/*/map.yaml` (`map.purpose`, `refs` карты и узлов — `hm:goal` · `hm:hypothesis`; идеи точек) | Карты гипотез `docs/hypothesis-map/<карта>/map.yaml` (цели, гипотезы и их `refs`) | ★ | карта служит своей цели, гипотезы стоят у точек, где сработают, вопросы обратно дошли? идея с замером эффекта — кандидат в гипотезу? |
 | `xpm-project` | продукт: связи `xpm:*` в `docs/projects/<slug>/` (возможности, interface поверхностей, домены) | карты `docs/xpm/*/map.yaml` (точки, этапы, дорожки, события, средства «строим») | ★ | связи продукта с картой резолвятся и по смыслу о том же? средство, которое предстоит построить, — возможность продукта? |
 | `projectmap-reciprocity` | `docs/projects/project-map.md` | каталоги `docs/projects/` + `integration.md` проектов | ★ | рёбра графа стыков осмысленны (оба проекта есть, нет самоссылки, нет дубля вместо duplex, via резолвится)? |
 | `service-placement` | `docs/projects/*/services/service.md` + `platform.md` (`provided-by: own`) | `docs/projects/infrastructure/{placement,runtime,server}.md` | ★ | каждый сервис/own-ресурс размещён хотя бы в prod-рантайм? размещение осмысленно (назначение/ёмкость сервера vs роль юнита)? |
 | `platform-shared` | `docs/projects/*/services/platform.md` (`provided-by: shared:<slug>`) | `docs/projects/infrastructure/shared-platform.md` + `placement.md` | ★ | каждая shared-потребность резолвится в общий ресурс? общий ресурс реально общий (≥1 потребитель) и размещён? технологии не противоречат (проект ждёт kafka — shared даёт nats)? |
-| `goal-vision` | `docs/hypothesis-map/goal.md`, `metric.md` (по проблемам проекта) | `docs/projects/<slug>/vision.md` | проект | цель/метрика закрываемой проблемы отражены в vision.Success (как таргет, не гарантия)? |
-| `subject-user` | `docs/hypothesis-map/subject.md` (по проблемам проекта) | `docs/projects/<slug>/user.md` | проект | субъект влияния соответствует user продукта? |
-| `segment-user` | `docs/ajtbd/segment.md` | `docs/projects/<slug>/user.md` | проект | сегмент рынка соотносится с user продукта (разные сущности, но связаны)? сегмент без пользователя / пользователь без сегмента? |
+| `goal-vision` | цели и метрики карт `docs/hypothesis-map/*/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/vision.md` (успех → `hm:metric:…` · `hm:goal:…`), `capability/<surface>.md` (`refs` на ветки карты) | проект | успех продукта целит в цель и метрику его проблем (ориентир, не гарантия)? есть ли за продуктом гипотезы карты? |
+| `subject-user` | субъекты карт `docs/hypothesis-map/*/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/user.md` (ссылки `hm:subject:…`) | проект | пользователь, который ссылается на субъекта, — та же роль с тем же портретом мотивов? субъект, чьё поведение меняет продукт, без пользователя? |
+| `segment-user` | `docs/ajtbd/segment.md` | `docs/projects/<slug>/user.md` (`## Связи`: `refs` → `ajtbd:segment:<slug>` «соответствует») | проект | ссылка пользователя на сегмент ведёт в живой сегмент и по смыслу о том же? сегмент без пользователя / пользователь без сегмента? |
 | `job-vision` | `docs/ajtbd/job.md` (`big`/`core`) | `docs/projects/<slug>/vision.md` (Success) | проект | успех продукта целит в Big/Core Job сегмента? |
 | `segmentproblem-vision` | `docs/ajtbd/segment-problem.md` | `docs/projects/<slug>/vision.md` (Problem) | проект | трение клиента отражено в vision.Problem продукта? |
 | `integration-crossproject` | `docs/projects/<slug>/integration.md` (`target: sibling-project` + `## Функции`) | `docs/projects/project-map.md` + `<sibling>/` (integration + обслуживающие use-case) + наш клиент `_shared/` + use-case `functions` | проект | стык согласован в обе стороны (integration ↔ project-map ↔ клиент+функции ↔ обслуживающий use-case соседа); наш `out` имеет callee у соседа? |
@@ -70,21 +77,21 @@
 | `promise-product` | `docs/projects/<slug>/site/<surface>/` поверхностей `web` рода `landing`, `site` (смысл, бриф, утверждённые тексты) | `docs/projects/<slug>/`: `vision.md`, `capability/<surface>.md` всех поверхностей, `boundary.md`, `user.md`, `market.md` | проект | страница обещает то, что продукт делает, и не подаёт цель гарантией? |
 | `surface-capability` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | у поверхности есть возможности? возможности — тем user, кого поверхность обслуживает? |
 | `mechanic-capability` | `docs/ajtbd/job-graph.md` (`value-mechanics`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | механика ценности из графа реализована capability поверхности? механика без capability? |
-| `bet-capability` | `docs/swot/bet.md`, `goal.md` (по проблемам проекта) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | ставка/цель реализуется хотя бы одной capability поверхности? |
-| `capability-hypothesis` | `docs/projects/<slug>/capability/<surface>.md` (`trace`: `hypothesis:<slug>`) | `docs/hypothesis-map/hypothesis.md` (по проблемам проекта) | проект×поверхность | ребро capability→гипотеза резолвится? гипотеза проблемы без реализующей capability? |
-| `capability-job` | `docs/projects/<slug>/capability/<surface>.md` (`trace`: `job:<slug>`) | `docs/ajtbd/job.md` | проект×поверхность | ребро capability→работа резолвится? Big/Core Job без прямо целящей capability? |
-| `user-who` | `docs/projects/<slug>/user.md` | `docs/projects/<slug>/interface/<surface>/who.md` | проект×поверхность | who поверхности сводимо к user? user поверхности несёт хотя бы одно who? |
-| `surface-zone` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/interface/<surface>/zone.md` | проект×поверхность | зоны поверхности образуют целостный UX для её user? |
-| `capability-situation` | `docs/projects/<slug>/capability/<surface>.md` | `docs/projects/<slug>/interface/<surface>/situation.md` | проект×поверхность | каждая capability поверхности реализуется ≥1 ситуацией той же поверхности? ситуация без capability-якоря? |
-| `situation-job` | `docs/projects/<slug>/interface/<surface>/situation.md` (`jobs`) | `docs/ajtbd/job.md` | проект×поверхность | ребро situation→работа резолвится? |
-| `situation-hypothesis` | `docs/projects/<slug>/interface/<surface>/situation.md` (`hypotheses`) | `docs/hypothesis-map/hypothesis.md` | проект×поверхность | ребро situation→гипотеза резолвится? |
+| `bet-capability` | `docs/swot/<analysis>/swot.yaml` (ставки), цели карт `docs/hypothesis-map/<карта>/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | ставка/цель реализуется хотя бы одной capability поверхности? |
+| `capability-hypothesis` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `hm:hypothesis:…` «источник» · `hm:task:…` «воплощает»; `metric` паспорта → `hm:metric:…`) | `docs/hypothesis-map/*/map.yaml` (гипотезы, задачи, метрики по проблемам проекта) | проект×поверхность | возможность опирается на живую ветку карты и целит в метрику её цели? задача воплощения без возможности? |
+| `capability-job` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `ajtbd:job:<slug>` «служит») | `docs/ajtbd/job.md` | проект×поверхность | ссылка возможности на работу ведёт в живую работу обслуживаемого сегмента? Big/Core Job без возможности, которая ей служит? |
+| `user-carrier` | `docs/projects/<slug>/user.md` | `docs/projects/<slug>/interface/<surface>/story-map.yaml` (`carriers`, связь «соответствует» с пользователем) | проект×поверхность | носитель-человек поверхности сводится к пользователю продукта? пользователь поверхности несёт хотя бы одного носителя? |
+| `surface-zone` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/interface/<surface>/ia.yaml` (`zones`) | проект×поверхность | зоны поверхности образуют целостный UX для её user? |
+| `capability-story` | `docs/projects/<slug>/capability/<surface>.md` | `docs/projects/<slug>/interface/<surface>/story-map.yaml` (связь «воплощает» историй и форм реализации) + `ia.yaml` (`scenarios`) | проект×поверхность | у stable-возможности поверхности есть история, которая её воплощает, у `hub` и `critical` — сценарий? история без связи с возможностью? |
+| `story-job` | `docs/projects/<slug>/interface/<surface>/story-map.yaml` (связь истории «служит» с работой) | `docs/ajtbd/job.md` | проект×поверхность | история служит той работе сегмента, которую называет связь, и её критерию успеха? |
+| `story-task` | `docs/projects/<slug>/interface/<surface>/story-map.yaml` (связи `hm:` по канону interface: история или форма «воплощает» задачу Карты гипотез, история «служит» цели) | `docs/hypothesis-map/<карта>/map.yaml` (задачи, гипотезы, цели — по проблемам проекта) | проект×поверхность | история или форма несёт из гипотезы то, что воплощает её задача, и связь ведёт в живой элемент карты? задача без воплощения на карте? |
 | `market-capability` | `docs/projects/<slug>/market.md` | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | конкуренты покрывают возможности поверхности? gap, где конкурент умеет, а мы нет (signal к новой capability)? |
 | `constraint-surface` | `docs/projects/<slug>/constraint.md` | `docs/projects/<slug>/surface.md` (строка `<surface>`), `integration.md` (поверхности) | проект×поверхность | constraint поверхности привязан к ней или её интеграции? |
 | `surface-service` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/services/service.md` (колонка `surfaces`) + паспорта (`Exposes`) | проект×поверхность | поверхность обслуживается ≥1 сервисом? bot-поверхность — ровно одним `type: bot`? сервис обслуживает поверхность, которой по смыслу не своя? |
 | `capability-domain` | `docs/projects/<slug>/capability/<surface>.md` | `docs/projects/<slug>/services/*/domains/` (если есть) | проект×поверхность | у каждой capability поверхности есть бизнес-код в domain? |
 | `integration-domain` | `docs/projects/<slug>/integration.md` (`## Провайдеры` ∋ `<surface>` + `## Функции`) | `docs/projects/<slug>/services/` (клиент `_shared/integrations/` + use-case `functions` + `fronted-by` gateway) | проект×поверхность | цепочка функции цела: бизнес-каталог ↔ клиент `_shared/` ↔ потребление в use-case? при `fronted-by` остальные ходят через `Exposes` gateway'я? |
 | `surface-screen` | `docs/projects/<slug>/surface.md` + `interface/<surface>/` | `docs/projects/<slug>/screens/<surface>/` (если есть) | проект×поверхность | UX поверхности доведён до композиции экранов той же поверхности? |
-| `surface-botflow` | `docs/projects/<slug>/surface.md` (строка `<surface>`, `type: bot`) + `interface/<surface>/` | `docs/projects/<slug>/telegram-bot-flow/<surface>/` (если есть) | проект×поверхность | UX bot-поверхности доведён до диалогов? зеркала окно↔блок сходятся? есть `/start`? |
+| `surface-botflow` | `docs/projects/<slug>/surface.md` (строка `<surface>`, `type: bot`) + `interface/<surface>/` | `docs/projects/<slug>/telegram-bot-flow/<surface>/` (если есть) | проект×поверхность | UX bot-поверхности доведён до диалогов? блоки окна сходятся с его группой блоков? есть `/start`? |
 | `botflow-domain` | `docs/projects/<slug>/telegram-bot-flow/<surface>/features/*/use-case.md` (`### Dependencies` — рефы `use-case:<ctx>.<Operation>`) + `notification.md` (`trigger`/`content`) | `docs/projects/<slug>/services/*/domains/` (use-cases, events + Payload; если есть) | проект×поверхность | зависимости bot use-case опираются на доменные use-case? триггеры уведомлений — на события, payload покрывает плейсхолдеры? доменное решение не утекло в `when`/`Steps`? |
 | `botflow-service` | `docs/projects/<slug>/telegram-bot-flow/<surface>/features/*/use-case.md` (рефы `use-case:<ctx>.<Operation>`) + `notification.md` (`trigger: event:<ctx>.<Event>`) | `docs/projects/<slug>/services/service.md` + паспорта сервисов-владельцев контекстов (`Exposes`, `Messaging`) | проект×поверхность | каждый контекст-зависимость бота имеет сервис-владелец и тот достижим боту? событие-триггер уведомления публикуется продюсером в `Messaging` (иначе бот его не получит)? бот заведён сервисом `type: bot`? |
 | `surface-mobile` | `docs/projects/<slug>/surface.md` (строка `<surface>`, `type: mobile`) + `interface/<surface>/` + `capability/<surface>.md` | `docs/projects/<slug>/mobile/<surface>/` (если есть) | проект×поверхность | UX мобильной поверхности доведён до карты приложения (экраны, фичи, входы, системные действия, виджеты, фон)? слой стоит на месте `screens/` и `fsd/`? ценность «вне приложения» из capability получила воплощение? |
@@ -92,49 +99,89 @@
 | `mobile-service` | `docs/projects/<slug>/mobile/<surface>/shared-api.md` (ресурсы, владелец, операции) + push-входы с `trigger: event:<ctx>.<Event>` | `docs/projects/<slug>/services/service.md` (колонка `surfaces`) + паспорта сервисов-владельцев (`Exposes`, `Messaging`, `Workers`) + `integration.md` проекта | проект×поверхность | владелец каждого ресурса существует и обслуживает поверхность? событие-триггер push публикуется в `Messaging`, и есть кому отправить уведомление (воркер + провайдер доставки в `integration`)? |
 | `mobile-web` | `docs/projects/<slug>/mobile/<surface>/entry-points.md` (`kind: deep-link`, `pattern`, `target`) | web-поверхности того же проекта: `fsd/<web-surface>/pages.md` (`path`) и/или `screens/<web-surface>/` (`screen.route`); у рода `site` — `site/<web-surface>/site-map.yaml` (`pages[].url`, `collections[].url_pattern`) | проект×поверхность | пути ссылок в приложение совпадают с путями web-поверхности (одна ссылка открывается и в вебе, и в приложении)? целевые экран и страница — об одном? |
 | `surface-design` | `docs/projects/<slug>/surface.md` (строка `<surface>`) + композиция `site/<surface>/` или `screens/<surface>/` | `docs/projects/<slug>/design/` (статус ДС) + `design/<surface>/` (приёмка `REVIEW.md`, `ready.yaml`) | проект×поверхность | у закрытой композиции есть принятый макет с совпавшим отпечатком? облик не спорит с назначением поверхности? |
-| `dataitems-crosssurface` | `docs/projects/<slug>/interface/*/data-items.md` (все поверхности) | (тот же набор) | проект (все поверхности) | один бизнес-датум на разных поверхностях под разными slug / с противоречивыми описаниями? (консистентность словаря) |
+| `dataitems-crosssurface` | `docs/projects/<slug>/interface/*/story-map.yaml` (`data-items`, все поверхности) | (тот же набор) | проект (все поверхности) | один бизнес-объект на разных поверхностях сводится к одному объекту глоссария и не расходится по смыслу? (консистентность словаря) |
 
 ## factor-business
 
-**Source:** `docs/swot/factor.md`.
+**Source:** `docs/swot/<analysis>/swot.yaml` — факторы четырёх областей с
+основаниями (`basis`) и ссылками (`refs`).
 **Destination:** `docs/business/` (`profile.md`, `competitor.md`,
-`current-metric.md`).
+`current-metric.md`, `material.md`, `stakeholder.md`).
 **Скоуп:** один раз (общие слои, без проекта).
 **Применим если:** оба слоя существуют.
 
 **Что искать:**
-- `warning`: SWOT-фактор, не опирающийся на картину бизнеса (сила/слабость
-  без подтверждения в profile; тренд/угроза без следа в competitor/рынке).
+- `warning`: фактор анализа, не опирающийся на картину бизнеса: нет ни
+  основания, ни ссылки на запись слоя бизнеса или трение AJTBD (сила или
+  слабость без подтверждения в profile и материалах; тренд или угроза без
+  следа в competitor и на рынке).
 - `hint`: заметный факт бизнеса (сильный конкурент, проседающий KPI), не
   отражённый ни в одном факторе.
 
 **Промпт-добавка:**
 ```
-factor (SWOT) должен опираться на реальную картину бизнеса. Для каждого
-фактора: подтверждается ли он в business.profile/competitor? Для заметных
-фактов бизнеса: есть ли соответствующий фактор? Сила/слабость — про
-устройство бизнеса; тренд/угроза — про рынок (ищи в competitor).
+Фактор анализа SWOT (docs/swot/<analysis>/swot.yaml) должен опираться на
+реальную картину бизнеса: основание в `basis` и ссылка в `refs` родом
+`источник` — business:material, business:competitor, business:current-metric,
+business:stakeholder или ajtbd:segment-problem. Для каждого фактора:
+подтверждается ли он картиной бизнеса? Для заметных фактов бизнеса: есть ли
+соответствующий фактор хоть в одном анализе? Сила и слабость — про
+устройство объекта анализа; тренд и угроза — про внешнюю среду (ищи в
+competitor и на рынке).
 ```
 
 ## currentmetric-metric
 
-**Source:** `docs/business/current-metric.md`.
-**Destination:** `docs/hypothesis-map/metric.md`.
+**Source:** `docs/business/current-metric.md` — паспорт факта: значение
+`value`, единица `unit`, дата `as-of` (у числа за период — последний день
+периода), срез `slice`, источник `source`, расчёт `calc`.
+**Destination:** карты `docs/hypothesis-map/*/map.yaml` — метрики
+(`metrics`): база `base` (значение, дата, источник), единица `unit`, расчёт
+в паспорте измерения (`passport.calc`) и связь с текущим показателем — её
+хранит метрика: `refs` → `business:current-metric:<slug>`, род «источник».
 **Скоуп:** один раз (общие слои, без проекта).
-**Применим если:** оба наполнены.
+**Применим если:** есть текущие метрики бизнеса и хотя бы одна карта.
 
 **Что искать:**
-- `warning`: целевая метрика, чей `current` (baseline) не соответствует ни
-  одному текущему KPI бизнеса (baseline выдуман, а не взят из данных).
-- `hint`: текущий KPI бизнеса, не ставший ни одной целевой метрикой
-  (возможный кандидат в цель).
+- `warning`: база основной метрики, которая ссылается на текущий
+  показатель, расходится с паспортом строки: другое число за тот же период
+  (`base.value` и `value`, когда `base.at` и `as-of` — один период), другая
+  единица (`unit`), другой источник (`base.source` и `source`) или другой
+  расчёт (`passport.calc` и `calc`: числитель, знаменатель, период, что
+  исключено): расчёт другой — это другая метрика или блокер на её базе.
+  Строка с датой позже базы ушла вперёд — число не сверяется, единица,
+  источник и расчёт сверяются.
+- `warning`: основная метрика без связи с текущим показателем, хотя в
+  `current-metric.md` есть показатель той же величины, — у двух слоёв два
+  числа об одном.
+- `hint`: база метрики, которой нет среди текущих показателей бизнеса, —
+  кандидат в `current-metric` (`/business-deep-dive`).
+- `hint`: текущий показатель бизнеса, который не стал базой ни одной
+  метрики карт, — возможный кандидат в метрику (`/hypothesis-map-deep-dive`).
+
+**Не повторяет:** адрес в пустоту — `hm.py check` (HM-S04); пояснение
+связи — луч `links` `/hypothesis-map-audit`.
 
 **Промпт-добавка:**
 ```
-baseline целевой метрики (metric.current) должен браться из реального
-текущего KPI бизнеса (business.current-metric), с датой и источником. Для
-каждой целевой метрики: есть ли соответствующий current-metric? Сходятся
-ли число, дата, источник?
+База метрики Карты гипотез (metrics[].base: value, at, source) — «сейчас»
+на момент постановки желаемого; единица — unit, расчёт — passport.calc.
+Когда база взята из текущего показателя бизнеса (current-metric), метрика
+ссылается на его строку сама: refs → business:current-metric:<slug>, род
+«источник». Строка current-metric несёт паспорт факта: value, unit, as-of
+(у числа за период — последний день периода), slice, source, calc.
+
+Для каждой основной метрики со ссылкой сверь базу с паспортом строки:
+unit — с unit, base.source — с source, passport.calc — с calc (числитель,
+знаменатель, период, что исключено), а base.value — с value, когда base.at
+и as-of — один период; строка с датой позже базы ушла вперёд, её число с
+базой не сверяй. Расходятся — warning (другой расчёт — другая метрика или
+блокер на её базе). Основная метрика без ссылки, когда в
+current-metric есть показатель той же величины, — warning. База, которой
+нет в current-metric, — hint (кандидат в текущие метрики). Текущий
+показатель, не ставший базой ни одной метрики, — hint. Сопоставляй по
+смыслу величины, не по slug; адрес в пустоту не ищи — его ловит hm.py
+check. В destination-refs — путь карты и номер метрики (М-1).
 ```
 
 ## addresses-problem-bizproblem
@@ -217,31 +264,53 @@ segment-problem — трение клиента с нанятым решение
 
 ## segment-subject
 
-**Source:** `docs/ajtbd/segment.md`.
-**Destination:** `docs/hypothesis-map/subject.md`.
-**Скоуп:** один раз (общие слои ajtbd ↔ business-problem, без проекта).
-**Применим если:** оба слоя наполнены.
+**Source:** `docs/ajtbd/` — сегменты (`segment.md`), работы (`job.md`),
+трения (`segment-problem.md`).
+**Destination:** карты `docs/hypothesis-map/*/map.yaml` — субъекты
+(`subjects`) и их мотивы. Связь хранит карта: у субъекта `refs` →
+`ajtbd:segment:<slug>`, у мотива — `ajtbd:job:<slug>` или
+`ajtbd:segment-problem:<slug>`, род «источник».
+**Скоуп:** один раз (общие слои, без проекта).
+**Применим если:** есть сегменты и хотя бы одна карта.
+
+Сегмент — кандидат в субъекты, а не обязательный источник: субъект сужает
+его до роли в ситуации решения, один сегмент даёт несколько субъектов, а
+сотрудник, партнёр, регулятор и негативный субъект сегментом рынка не
+бывают.
 
 **Что искать:**
-- `warning`: **позитивный** субъект влияния (`subject`, `kind: positive`),
-  не выводимый ни из одного сегмента (откуда он взялся — субъект без
-  сегмента). Негативный субъект (`kind: negative`) сегмента не требует.
-- `hint`: сегмент с высоким Score, не ставший ни одним субъектом влияния
-  (возможный кандидат, на чьё поведение целиться).
+- `hint`: сегмент с заметным Score, на который не ссылается ни один
+  субъект ни одной карты, — кандидат на роль, чьё поведение двигает
+  метрику.
+- `hint`: субъект — клиент рынка (не сотрудник, партнёр, регулятор и не
+  негативный) — без ссылки на сегмент: подходящий сегмент есть —
+  пропущенная связь; нет — кандидат в новый сегмент (`/segment-deep-dive`).
+- `hint`: мотив субъекта с сегментом без опоры в работах и трениях этого
+  сегмента — повод для `/job-graph-deep-dive` или `/jtbd-interview`;
+  сильное подтверждённое трение сегмента, на которое не опирается ни одна
+  боль его субъектов, — кандидат в мотив.
+
+**Не повторяет:** адрес в пустоту — `hm.py check` (HM-S04); источник, не
+подтверждённый в своём слое или о другой роли и ситуации, и пояснение
+связи — луч `links` `/hypothesis-map-audit`.
 
 **Промпт-добавка:**
 ```
-segment — группа клиентов по бандлу работ (слой ajtbd); subject — тот,
-чьё поведение двигает метрику бизнеса (business-problem). Субъект влияния
-обычно вырастает из сегмента.
+segment — группа клиентов по бандлу работ (слой ajtbd); субъект карты
+гипотез — роль, которая сама решает и меняет поведение, двигающее метрику.
+Субъект ссылается на сегмент сам (refs → ajtbd:segment:<slug>, источник),
+мотив — на подтверждённую работу или трение (ajtbd:job:<slug>,
+ajtbd:segment-problem:<slug>, источник). Сегмент не обязателен: сотрудник,
+партнёр, регулятор, негативный субъект (negative: true) сегмента не
+требуют, не флагуй их.
 
-Для каждого позитивного subject (kind: positive): из какого сегмента он
-выводится (бандл работ / who-context совпадает по смыслу)? Если ни из
-одного — warning (субъект без сегмента). Негативный субъект (kind:
-negative — конкурент, регулятор) сегмента не требует, не флагуем.
-
-Для сегмента с заметным Score, не ставшего ни одним субъектом — hint.
-Связь семантическая: сопоставляй по работам и контексту, не по slug.
+Смотри обратную сторону. Сегмент с заметным Score, на который не
+ссылается ни один субъект, — hint. Субъект-клиент без ссылки на сегмент —
+hint: есть подходящий сегмент — пропущенная связь, нет — кандидат в
+новый сегмент. Мотив субъекта с сегментом без опоры в его работах и
+трениях — hint; сильное подтверждённое трение сегмента без боли у его
+субъектов — hint. Сопоставляй по работам и контексту решения, не по slug.
+В destination-refs — путь карты и номер (С-1, Б-2).
 ```
 
 ## solution-business
@@ -316,87 +385,132 @@ served=prospective без оферов/каналов — не finding (разв
 
 ## goal-vision
 
-**Source:** `docs/hypothesis-map/goal.md`, `metric.md` (только строки,
-относящиеся к проблемам, которые закрывает проект).
-**Destination:** `docs/projects/<slug>/vision.md`.
+**Source:** цели и метрики карт `docs/hypothesis-map/*/map.yaml`,
+относящиеся к проблемам, которые закрывает проект: верхняя цель
+ссылается на проблему из `vision.addresses-problem` (`refs` →
+`business:business-problem:<slug>`), нижние цели и метрики — по цепочке.
+**Destination:** `docs/projects/<slug>/vision.md` (Problem, Success; строка
+успеха служит карте сама: метрика — адрес `hm:metric:<карта>/М-n`, цель
+карты, которую строка раскрывает, — `hm:goal:<карта>/Ц-n` в скобках после
+слов цели) и `docs/projects/<slug>/capability/*.md` (раздел `## Связи` —
+ссылки возможностей на гипотезы и задачи карт).
 **Скоуп:** по проекту.
 **Применим если:** оба слоя существуют; у проекта непустой
 `addresses-problem`.
 
 **Что искать:**
-- `error`: vision.Success не отражает ни одной целевой метрики проблем,
+- `error`: успех продукта не целит ни в одну метрику или цель проблем,
   которые проект закрывает (продукт не целит в свою задачу бизнеса).
-- `error`: метрика подана в vision как **гарантия** (нарушение юр-рамки —
-  метрика best-effort таргет).
-- `warning`: цель закрываемой проблемы (goal) без отражения в
+- `error`: метрика или потенциал гипотезы поданы в vision как
+  **гарантия** — нарушение юр-рамки: метрика — ориентир, не гарантия.
+- `error`: адрес `hm:` в vision ведёт в пустоту — нет карты или номера
+  (номер удалён или не выдавался).
+- `warning`: успех обещает двигать балансирующую метрику (`БМ`) — её
+  удерживают, а не двигают; или целит в метрику цели чужой проблемы.
+- `warning`: за продуктом нет гипотез — ни одна возможность ни одной
+  поверхности не ссылается на гипотезу или задачу карт: неясно, зачем
+  продукт строят.
+- `warning`: верхняя цель закрываемой проблемы без отражения в
   vision.Problem/Success.
 
 **Промпт-добавка:**
 ```
 vision проекта <slug> должен решать проблемы, которые он закрывает
-(см. список проблем проекта). Скоупь goal/metric к этим проблемам
-через колонку `business-problem` — не тащи цели чужих проблем.
+(см. список проблем проекта). Скоупь цели и метрики карт к этим
+проблемам: верхняя цель ссылается на проблему (refs →
+business:business-problem:<slug>), нижние цели (parent) и метрики (goal) —
+по цепочке; не тащи цели чужих проблем.
 
-Отражает ли vision.Success целевые метрики его проблем (metric.md,
-скоуп по колонке business-problem)? Метрика — best-effort таргет, не
-гарантия: если в vision она подана как обещание результата — error.
-Каждая цель (goal) закрываемой проблемы должна просматриваться в vision.
+Строка успеха в vision служит карте: метрика — hm:metric:<карта>/М-n, цель
+карты — hm:goal:<карта>/Ц-n в скобках после слов цели. Целит ли успех в
+метрики и цели его
+проблем? Нет — error. Метрика — ориентир, не гарантия: обещание результата
+в vision — error. Адрес hm: в пустоту — error. Балансирующая метрика (БМ)
+подана как двигаемая — warning. Каждая верхняя цель закрываемой проблемы
+должна просматриваться в vision — иначе warning.
+
+Продукт без гипотез: ни одна возможность (capability/*.md, раздел
+## Связи) не ссылается на гипотезу или задачу карт (hm:hypothesis,
+hm:task) — warning. В destination-refs — путь карты и номер (Ц-1, М-2).
 ```
 
 ## subject-user
 
-**Source:** `docs/hypothesis-map/subject.md` (только субъекты проблем,
-которые закрывает проект).
-**Destination:** `docs/projects/<slug>/user.md`.
+**Source:** субъекты карт `docs/hypothesis-map/*/map.yaml`, относящиеся к
+проблемам, которые закрывает проект, — по цепочке: `targets` субъекта →
+цель или метрика → верхняя цель с проблемой.
+**Destination:** `docs/projects/<slug>/user.md` — связь хранит
+пользователь: раздел `## Связи`, подраздел `### <slug>`, `refs` → адрес
+субъекта `hm:subject:<карта>/С-n`, род «соответствует».
 **Скоуп:** по проекту.
 **Применим если:** оба слоя существуют; у проекта непустой
 `addresses-problem`.
 
 **Что искать:**
-- `error`: субъект влияния (positive) проблемы, которую закрывает проект,
-  не ставший ни одним user продукта (на чьё поведение целимся — но
-  продукт не для него).
-- `warning`: мотивация субъекта (боли/желания) не отражена в
-  user.jobs/pains.
+- `error`: пользователь ссылается на субъекта, которого нет (нет карты
+  или номера).
+- `warning`: пользователь и субъект, на которого он ссылается, — по смыслу
+  разные роли, или мотивы субъекта (боли и желания) спорят с jobs/pains
+  пользователя: один портрет — два текста.
+- `hint`: субъект проблемы проекта, чьё поведение по смыслу меняет
+  продукт — на его гипотезу опирается возможность продукта, — без
+  пользователя, который на него ссылается. Субъект карты не обязан стать
+  пользователем: партнёр, регулятор и негативный субъект — обычно нет.
 
 **Промпт-добавка:**
 ```
-subject — тот, чьё поведение двигает метрику; user — адресат боли
-продукта <slug>. Скоупь субъекты к проблемам этого проекта (колонка
-`business-problem`).
+Субъект карты гипотез — роль, которая сама решает и меняет поведение,
+двигающее метрику; user — адресат продукта <slug>. Пользователь ссылается
+на субъекта сам, когда роль одна и та же: раздел ## Связи user.md, refs →
+hm:subject:<карта>/С-n, род «соответствует». Скоупь субъекты к проблемам
+этого проекта по цепочке
+targets → цель или метрика → верхняя цель с refs на проблему.
 
-Положительный субъект обычно становится user. Для каждого positive-
-субъекта закрываемой проблемы: есть ли соответствующий user в
-docs/projects/<slug>/user.md? Перенесена ли его мотивация в
-jobs/pains? Негативный субъект user не требует.
+Прямая сторона: ссылка пользователя на несуществующего субъекта — error;
+пользователь и его субъект — разные роли или спорящие портреты мотивов
+(боли и желания против jobs/pains) — warning. Обратная: субъект, на
+гипотезу которого опирается возможность продукта, без пользователя —
+hint. Негативный субъект (negative: true) пользователя не требует; субъект
+карты не обязан стать пользователем — не флагуй агрессивно. В
+source-refs — путь карты и номер субъекта (С-1).
 ```
 
 ## segment-user
 
 **Source:** `docs/ajtbd/segment.md`.
-**Destination:** `docs/projects/<slug>/user.md`.
+**Destination:** `docs/projects/<slug>/user.md` — связь хранит
+пользователь: раздел `## Связи`, подраздел `### <slug>`, `refs` →
+`ajtbd:segment:<slug>`, род «соответствует».
 **Скоуп:** по проекту.
 **Применим если:** оба слоя существуют.
 
 **Что искать:**
-- `hint`: сегмент рынка (`ajtbd/segment`) без соответствующего user в
-  этом проекте (продукт не обслуживает этот сегмент — намеренно или
-  пропуск? — «сегмент без пользователя»).
-- `hint`: user проекта, не сводимый ни к одному сегменту, ни к
-  субъекту (откуда он? — «пользователь без сегмента»).
+- `error`: пользователь ссылается на сегмент, которого нет в
+  `docs/ajtbd/segment.md`.
+- `warning`: пользователь ссылается на сегмент, а по смыслу к нему не
+  сводится — другие работы, контекст или критерии успеха.
+- `hint`: сегмент рынка (`ajtbd/segment`) без пользователя этого проекта,
+  который на него ссылается (продукт не обслуживает этот сегмент —
+  намеренно или пропуск? — «сегмент без пользователя»).
+- `hint`: пользователь проекта без связи с сегментом и субъектом Карты
+  гипотез (откуда он? — «пользователь без сегмента»).
 
 **Промпт-добавка:**
 ```
 segment — группа клиентов рынка по бандлу работ (слой ajtbd); user —
 пользователь продукта <slug>. Это разные сущности, но связанные: продукт
-часто делается для части сегментов рынка.
+часто делается для части сегментов рынка. Связь хранит пользователь:
+раздел ## Связи user.md, refs → ajtbd:segment:<slug>, род «соответствует».
 
-Сопоставляй по смыслу: бандл работ / who-context / критерии успеха
-сегмента ↔ jobs / pains / context пользователя.
+Прямая сторона: ссылка на несуществующий сегмент — error; сегмент, к
+которому пользователь по смыслу не сводится (бандл работ / who-context /
+критерии успеха сегмента против jobs / pains / context пользователя), —
+warning.
 
-Сегмент без user в этом проекте («сегмент без пользователя») и user без
-сегмента/субъекта («пользователь без сегмента») — hint, не error (один проект
-может намеренно сужать охват сегментов; их закрывает другой проект).
+Сегмент без пользователя в этом проекте («сегмент без пользователя») и
+пользователь без связи с сегментом и субъектом («пользователь без
+сегмента») — hint, не error (один проект может намеренно сужать охват
+сегментов; их закрывает другой проект).
 ```
 
 ## job-vision
@@ -495,15 +609,18 @@ value-mechanics — какие из 11 механик создания ценн�
 
 ## bet-capability
 
-**Source:** `docs/swot/bet.md`, `goal.md` (только ставки/цели
-проблем, которые закрывает проект).
+**Source:** ставки `docs/swot/<analysis>/swot.yaml`, цели карт
+`docs/hypothesis-map/<карта>/map.yaml` (только ставки/цели проблем, которые
+закрывает проект: ставки — анализов, рамка которых ссылается на эти
+проблемы; к возможности цель ведёт через гипотезы и задачи, на которые
+ссылаются `refs` возможностей в разделе `## Связи`).
 **Destination:** `docs/projects/<slug>/capability/<surface>.md`.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта непустой
 `addresses-problem` и есть поверхность `<surface>` с файлом возможностей.
 
 **Что искать:**
-- `warning`: ставка/цель (доведённая до карты) проблемы, которую
+- `warning`: ставка с решением «перенести» или цель проблемы, которую
   закрывает проект, не реализуемая ни одной capability ни на одной
   поверхности этого продукта (стратегия без продуктового воплощения).
 - `hint`: capability поверхности без связи с какой-либо ставкой/целью
@@ -513,7 +630,10 @@ value-mechanics — какие из 11 механик создания ценн�
 ```
 bet/goal — стратегический шаг; capability/<surface>.md — что поверхность
 <surface> продукта <slug> умеет. Скоупь ставки/цели к проблемам этого
-проекта (колонка `business-problem`).
+проекта (ставки — по рамке анализа, `analysis.refs`; цели карты гипотез —
+по цепочке от верхней цели с refs → business:business-problem:<slug>).
+Воплощение цели карты ищи через её гипотезы и задачи, на которые ссылаются
+refs возможностей (hm:hypothesis — источник, hm:task — воплощает).
 
 Ставку/цель проблемы могут реализовывать разные проекты и разные
 поверхности одного проекта — воплощение в capability ищи на этой
@@ -524,90 +644,125 @@ bet/goal — стратегический шаг; capability/<surface>.md — ч
 служит? Не служит ни одной — hint.
 ```
 
-## user-who
+## user-carrier
 
 **Source:** `docs/projects/<slug>/user.md` (корневой, кросс-поверхностный).
-**Destination:** `docs/projects/<slug>/interface/<surface>/who.md`.
+**Destination:** `docs/projects/<slug>/interface/<surface>/story-map.yaml`:
+носители (`carriers`) со связью `refs` → `project:user:<slug>/<user>` рода
+«соответствует», карточки Н историй (`stories[].carrier`).
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта есть поверхность
-`<surface>` с папкой интерфейса.
+`<surface>` с картой `interface/<surface>/story-map.yaml`.
 
 **Что искать:**
 
-- `error`: who **этой поверхности**, который не соответствует **ни одной**
-  user проекта (включая системных акторов в who.md — они допустимы как
-  «намеренное исключение», но всё равно должны иметь связь с интересами
-  какой-то user).
-- `warning`: user, которую `interface/<surface>/who.md` не несёт ни одной
-  ролью, хотя по jobs/context она явно работает через эту поверхность
-  (поверхность обслуживает user, а роли под него нет). Если user работает
-  через другую поверхность — это норма, не флагать.
-- `warning`: user, под которую who этой поверхности покрывает только
-  **часть** jobs-to-be-done. Если у user на этой поверхности 3 jobs, а who
-  участвует только в одном — намёк, что нужны ещё роли.
+- `error`: носитель-человек **этой поверхности** — роль, позиция или
+  группа, — который не сводится **ни к одному** пользователю проекта: ни
+  связью «соответствует», ни по смыслу. Носитель-машина пользователя не
+  требует: это часть системы, которой отдана операция.
+- `error`: пользователь, названный в `surface.user` поверхности
+  `<surface>`, к которому не сводится ни один носитель её карты
+  (поверхность объявлена для него, а шагов его деятельности на карте нет).
+- `warning`: связь носителя «соответствует» ведёт в пользователя, с которым
+  роль по смыслу не совпадает — другой интерес, другая работа, — и
+  пояснение `why` этого не держит.
+- `warning`: пользователь, который по jobs/context явно работает через эту
+  поверхность, но не назван в `surface.user`, и ни один носитель к нему не
+  сводится. Пользователь другой поверхности — норма, не флагать.
+- `warning`: пользователь, чьи jobs-to-be-done на этой поверхности
+  истории его носителей покрывают только **частью**: у пользователя на
+  поверхности три работы, а истории — об одной; намёк, что нужны ещё
+  истории или роли.
 
 **Промпт-добавка:**
 
 ```
-Сопоставь user (корневой файл проекта <slug>, кросс-поверхностный) и who
-поверхности <surface> (docs/projects/<slug>/interface/<surface>/who.md)
-семантически. User — это "кто адресат боли продукта" (один на весь
-проект). Who — "роль, выполняющая шаг бизнес-процесса на этой
-поверхности". Связь не структурная: одна user может развернуться в
-несколько who (например, user "медсестра партнёрской клиники" → who:
-nurse-partner, nurse-partner-senior), и в несколько поверхностей.
+Сопоставь user (корневой файл проекта <slug>, кросс-поверхностный) и
+носителей карты поверхности <surface>
+(docs/projects/<slug>/interface/<surface>/story-map.yaml → carriers)
+семантически. User — "кто адресат боли продукта" (один на весь проект).
+Носитель — роль, позиция в разделении труда или группа, которой отдан шаг
+деятельности на этой поверхности, либо машина — часть системы. Один user
+может развернуться в нескольких носителей (user "медсестра партнёрской
+клиники" → носители «медсестра приёма» и «старшая медсестра») и на
+нескольких поверхностях. Связь носителя с user — refs:
+{ref: project:user:<slug>/<user>, rel: соответствует, why}; форму адреса и
+существование user сверяет sim.py check, здесь — смысл: та ли роль и
+держит ли её пояснение why.
 
-User обслуживается этой поверхностью, если она названа в surface.user
-поверхности <surface> или по jobs/context работает через неё. Для такой
-user: несёт ли её хоть одно who этой поверхности? Если нет — warning
-(поверхность для user без роли). User, работающая только через другую
-поверхность, — не флаг: её несёт who той поверхности (свой агент).
+User обслуживается этой поверхностью, если он назван в surface.user
+поверхности <surface> или по jobs/context работает через неё. Назван в
+surface.user, а ни один носитель к нему не сводится — error; работает
+через поверхность, но не назван и без носителя — warning. User, работающий
+только через другую поверхность, — не флаг: его несёт носитель той
+поверхности (свой агент).
 
-Для каждого who этой поверхности: какой user он принадлежит? Нет ни одной
-— error. Системные акторы (scheduler, external-svc) — допустимо без user,
-но обоснуй системный интерес.
+Для каждого носителя-человека этой поверхности: к какому user он сводится
+связью или по смыслу? Ни к одному — error. Связь есть, но роль по смыслу о
+другом user — warning. Носитель-машина (kind: машина) user не требует, не
+флагуй его.
 
-Используй user.jobs / pains / context и who.description / соседние
-situation.action для сопоставления. В finding указывай project и surface.
+Используй user.jobs / pains / context, имя и вид носителя, его связи и
+карточки историй, где он действует (цель, ситуация, способ). В finding
+указывай project и surface.
 ```
 
-## capability-situation
+## capability-story
 
 **Source:** `docs/projects/<slug>/capability/<surface>.md`.
-**Destination:** `docs/projects/<slug>/interface/<surface>/situation.md`.
+**Destination:** `docs/projects/<slug>/interface/<surface>/story-map.yaml` —
+связи историй и форм реализации `refs` →
+`project:capability:<slug>/<surface>/<capability>` рода «воплощает», — и
+`interface/<surface>/ia.yaml` (сценарии `scenarios`, поле `capability`).
 **Скоуп:** по проекту × поверхность.
 **Применим если:** у проекта есть поверхность `<surface>` с файлом
-возможностей и папкой интерфейса.
+возможностей и картой `interface/<surface>/story-map.yaml`.
 
 **Что искать:**
 
-- `error`: capability `stable` этой поверхности, под которую в
-  `interface/<surface>/` **нет ни одной ситуации**, реализующей действие.
-  Capability — это «что продукт умеет», situation — конкретное UX-проявление
-  этого умения **на той же поверхности**.
-- `warning`: capability имеет одну-две ситуации, в то время как ожидается
-  больше (capability сложная, например «согласовать слот» — обычно
-  3-5 ситуаций).
-- `hint`: ситуация в `interface/<surface>/`, у которой нет ясной
-  capability-якоря в `capability/<surface>.md`. Возможно, нужна
-  capability, либо ситуация не нужна.
+- `error`: capability `stable` этой поверхности, которую **не воплощает ни
+  одна история** карты — ни связью «воплощает» у истории или её формы
+  реализации, ни по смыслу. Capability — «что продукт умеет», история —
+  шаг деятельности носителя, в котором это умение работает, **на той же
+  поверхности**.
+- `warning`: связь «воплощает» ведёт в capability, которую история по
+  смыслу не воплощает — её цель, способ и объекты о другом умении, — и
+  пояснение `why` этого не держит.
+- `warning`: capability воплощают одна-две истории, а по смыслу её ценность
+  требует больше шагов (capability сложная: «согласовать слот» — обычно
+  три-пять историй).
+- `warning`: сценарий capability `hub` или `critical` (`ia.yaml`,
+  `capability`) по цели и шагам не ведёт к её ценности: цель сценария —
+  о другом, шаги-истории не доходят до результата capability.
+- `hint`: история, у которой нет связи ни с одной capability поверхности и
+  ясного якоря по смыслу: возможно, нужна capability, либо история не
+  нужна. Шаг, который делают не в этом инструменте (история стоит на карте,
+  чтобы был понятен ход), якоря не требует.
 
 **Промпт-добавка:**
 
 ```
-Оба слоя — поверхности <surface> проекта <slug>:
-capability/<surface>.md и interface/<surface>/situation.md. Capability —
-устойчивое умение продукта на этой поверхности в языке user. Situation —
-конкретная UX-точка той же поверхности, где умение реализуется
-(кто/когда/что/ради чего/с какими данными). Поверхности изолированы:
-сопоставляй только в пределах <surface>.
+Оба слоя — поверхности <surface> проекта <slug>: capability/<surface>.md и
+карта interface/<surface>/story-map.yaml с архитектурой ia.yaml.
+Capability — устойчивое умение продукта на этой поверхности в языке user.
+Рабочая история — шаг деятельности: носитель в ситуации действует
+способом, превращая объекты оперирования, ради цели; под чертой — формы
+реализации. История или форма воплощает capability связью refs:
+{ref: project:capability:<slug>/<surface>/<capability>, rel: воплощает,
+why}; сценарий ia.yaml ведёт задачу одной capability (поле capability).
+Форму адреса и существование capability сверяет sim.py check, здесь —
+смысл. Поверхности изолированы: сопоставляй только в пределах <surface>.
 
-Для каждой capability этой поверхности: какие situation её реализуют?
-Сопоставь по смыслу действий и goal.
+Для каждой capability этой поверхности: какие истории её воплощают — по
+связям и по смыслу цели, способа и объектов? stable-capability без единой
+истории — error. Связь есть, а история по смыслу о другом умении —
+warning. У hub и critical сценарий есть, но его цель и шаги не ведут к
+ценности capability — warning (сценария нет вовсе — структурная находка
+/project-audit, не дублируй её).
 
-Для каждой situation: к какой capability той же поверхности она
-относится? Если ни к одной — hint (либо новая capability, либо ситуация
-не нужна). В finding указывай project и surface.
+Для каждой истории: к какой capability той же поверхности она относится?
+Ни к одной — hint (либо новая capability, либо история не нужна); шаг вне
+этого инструмента якоря не требует. В finding указывай project и surface.
 ```
 
 ## capability-domain
@@ -663,7 +818,9 @@ Source — capability/<surface>.md (умения поверхности <surface
 ## surface-zone
 
 **Source:** `docs/projects/<slug>/surface.md` (реестр, строка `<surface>`).
-**Destination:** `docs/projects/<slug>/interface/<surface>/zone.md`.
+**Destination:** `docs/projects/<slug>/interface/<surface>/ia.yaml` — зоны
+(`zones`: имя, родитель, порядок, объект глоссария) и узлы навигации
+(`places`).
 **Скоуп:** по проекту × поверхность.
 **Применим если:** у проекта есть поверхность `<surface>` с папкой
 интерфейса (`interface/<surface>/`). У `web` рода `landing` и `site`
@@ -673,28 +830,33 @@ interface нет — композиция у них слой страницы, �
 
 **Что искать:**
 
-- `error`: surface `stable`, у которой папка `interface/<surface>/`
-  существует, но `zone.md` **пуст** — поверхность без единой зоны (мёртвый
-  интерфейс).
+- `error`: surface `stable` маршрута приложения (`web` рода `app`,
+  `admin`, `desktop`, `embed`), у которой есть карта
+  `interface/<surface>/story-map.yaml`, а в `ia.yaml` **нет ни одной
+  зоны** — поверхность без навигации (мёртвый интерфейс). У мобильной
+  поверхности и бота зоны по желанию — их отсутствие не флагать.
 - `warning`: зоны поверхности по смыслу не покрывают её user или
   основной job-to-be-done (поверхность объявлена, но зоны не образуют
   целостного UX для того, кого она обслуживает).
-- `hint`: зона, чьё `description` по смыслу относится к другой поверхности
+- `hint`: зона, чьи имя и объект по смыслу относятся к другой поверхности
   (зона заведена «не в той» папке поверхности).
 
 **Промпт-добавка:**
 
 ```
 Source — строка <surface> реестра surface.md проекта <slug>;
-destination — docs/projects/<slug>/interface/<surface>/zone.md. Структурная
-привязка зон к поверхности уже даёт папка (за неё отвечает
-/interface-audit и /project-audit). Здесь — семантика: образуют ли зоны
-этой поверхности целостный UX для user, которого surface.user обслуживает.
+destination — docs/projects/<slug>/interface/<surface>/ia.yaml (zones —
+разделы навигации, places — узлы навигации, где живут группы блоков карты).
+Структурную привязку зон к поверхности уже даёт папка, циклы и глубину
+дерева — sim.py check (за них отвечают /interface-audit и
+/project-audit). Здесь — семантика: образуют ли зоны этой поверхности
+целостный UX для user, которого surface.user обслуживает.
 
-Surface существует и stable, но zone.md этой поверхности пуст — error.
-Зоны не покрывают user/основной job поверхности — warning. Зона, по
-description явно относящаяся к другой поверхности (заведена не в той
-папке), — hint. В finding указывай project и surface.
+Surface маршрута приложения существует и stable, карта есть, а зон в
+ia.yaml нет — error; у мобильной поверхности и бота зоны по желанию. Зоны
+не покрывают user/основной job поверхности — warning. Зона, по имени и
+объекту явно относящаяся к другой поверхности (заведена не в той папке), —
+hint. В finding указывай project и surface.
 ```
 
 ## surface-screen
@@ -712,28 +874,32 @@ description явно относящаяся к другой поверхност
 
 **Что искать:**
 
-- `error`: surface `stable` с наполненным `interface/<surface>/`, у которой
-  папка `screens/<surface>/` существует, но пуста (нет ни одного flow /
-  screen) — поверхность с UX, но без композиции экранов.
-- `warning`: ситуации/блоки `interface/<surface>/` без отражения в
-  `screens/<surface>/` (UX-точки поверхности не дошли до композиции экранов).
+- `error`: surface `stable` с наполненной картой `interface/<surface>/`, у
+  которой папка `screens/<surface>/` существует, но пуста (нет ни одного
+  flow / screen) — поверхность с UX, но без композиции экранов.
+- `warning`: истории и группы блоков карты `interface/<surface>/` без
+  отражения в `screens/<surface>/`: историю не называет ни один экран
+  (`stories`), группу блоков — ни один блок экрана (`ui-group`); шаги
+  поверхности не дошли до композиции экранов.
 - `hint`: screen / flow в `screens/<surface>/`, не привязанный по смыслу к
   поверхности (заведён не в той папке).
 
 **Промпт-добавка:**
 
 ```
-Source — строка <surface> реестра surface.md + UX той же поверхности
-docs/projects/<slug>/interface/<surface>/; destination —
-docs/projects/<slug>/screens/<surface>/ (композиция экранов и визуальные
-референсы assets/ той же поверхности). Поверхности изолированы — сопоставляй
-в пределах <surface>.
+Source — строка <surface> реестра surface.md + interface той же
+поверхности docs/projects/<slug>/interface/<surface>/ (карта
+story-map.yaml — истории, блоки и группы блоков; ia.yaml — зоны, узлы
+навигации, сценарии); destination — docs/projects/<slug>/screens/<surface>/
+(композиция экранов и визуальные референсы assets/ той же поверхности).
+Экран называет свои истории (stories), носителей (carriers) и, по желанию,
+узел навигации (place); блок экрана — свою группу блоков (ui-group).
+Поверхности изолированы — сопоставляй в пределах <surface>.
 
-Папка screens/<surface>/ существует, но пуста при наполненном
-interface/<surface>/ — error. Ключевые ситуации/блоки интерфейса
-поверхности без композиции в screens этой поверхности — warning. По
-смыслу — посмотри shell/flow/screen-описания. В finding указывай project и
-surface.
+Папка screens/<surface>/ существует, но пуста при наполненной карте
+interface/<surface>/ — error. Ключевые истории с блоками и группы блоков
+без композиции в screens этой поверхности — warning. По смыслу — посмотри
+shell/flow/screen-описания. В finding указывай project и surface.
 ```
 
 ## surface-botflow
@@ -749,39 +915,44 @@ surface.
 
 **Что искать:**
 
-- `error`: bot-поверхность `stable` с наполненным `interface/<surface>/`,
-  у которой папка `telegram-bot-flow/<surface>/` существует, но `features/`
-  пуста (нет ни одной фичи — ни диалога, ни окна, ни use-case'а бота) —
-  UX бота без композиции диалогов.
+- `error`: bot-поверхность `stable` с наполненной картой
+  `interface/<surface>/`, у которой папка `telegram-bot-flow/<surface>/`
+  существует, но `features/` пуста (нет ни одной фичи — ни диалога, ни
+  окна, ни use-case'а бота) — UX бота без композиции диалогов.
 - `error`: папка `telegram-bot-flow/<surface>/` у поверхности, чей `type`
   в реестре не `bot` (слой только для ботов; для web — `screens/`).
-- `warning`: блок (block) или ситуация interface bot-поверхности без
-  отражения ни в одном окне (window) какой-либо фичи — UX-точка не дошла
-  до диалогов.
+- `warning`: история или группа блоков карты bot-поверхности, которых не
+  называет ни одно окно (window) какой-либо фичи (`stories`, `ui-group`), —
+  шаг не дошёл до диалогов.
 - `warning`: реестр `command.md` без команды `/start` при наполненных
   фичах — у бота нет объявленного входа.
-- `warning`: зеркало разошлось — `window.ux-substrates` (мета-блок секции
-  окна в `features/<feature>/window.md`) не совпадает с `ux-substrates` его
-  `interface-block` в interface той же поверхности.
-- `hint`: фича/диалог/окно, не соотносимое по смыслу ни с одной зоной/блоком
-  interface поверхности (заведено не в той папке или UX-анализ отстал).
+- `warning`: блоки окна (`ui-blocks` мета-блока секции окна в
+  `features/<feature>/window.md`) расходятся с блоками его группы
+  (`ui-group` → `ui-groups[].blocks` карты той же поверхности).
+- `hint`: фича/диалог/окно, не соотносимое по смыслу ни с одной историей,
+  группой блоков или зоной interface поверхности (заведено не в той папке
+  или UX-анализ отстал).
 
 **Промпт-добавка:**
 
 ```
-Source — строка <surface> (type: bot) реестра surface.md + UX той же
-поверхности docs/projects/<slug>/interface/<surface>/; destination —
+Source — строка <surface> (type: bot) реестра surface.md + interface той
+же поверхности docs/projects/<slug>/interface/<surface>/ (карта
+story-map.yaml — истории, блоки и группы блоков; ia.yaml — зоны и узлы
+навигации, если они есть); destination —
 docs/projects/<slug>/telegram-bot-flow/<surface>/ (фичи в features/<feature>/:
 диалоги, окна, use-case'ы бота; плюс команды и уведомления реестрами корня
-той же поверхности). Поверхности изолированы — сопоставляй в пределах
-<surface>.
+той же поверхности). Окно называет свою группу блоков (ui-group), её блоки
+(ui-blocks), истории (stories) и носителей (carriers). Поверхности
+изолированы — сопоставляй в пределах <surface>.
 
-features/ пуста (ни одной фичи) при наполненном interface — error; папка у
-поверхности с type ≠ bot — error. Блок/ситуация interface без окна —
-warning; command.md без /start — warning; рассинхрон window.ux-substrates
-(секция окна в window.md) ↔ interface-block — warning. Смысловая рифма:
-зона (zone) ≈ фича/диалог (feature/dialog), блок (block) ≈ окно (window) —
-её разрывы флагай hint. В finding указывай project и surface.
+features/ пуста (ни одной фичи) при наполненной карте — error; папка у
+поверхности с type ≠ bot — error. История или группа блоков без окна —
+warning; command.md без /start — warning; блоки окна (ui-blocks в секции
+окна window.md) расходятся с блоками его группы (ui-groups[].blocks) —
+warning. Смысловая рифма: зона ≈ фича или диалог (feature/dialog), группа
+блоков (ui-group) ≈ окно (window) — её разрывы флагай hint. В finding
+указывай project и surface.
 ```
 
 ## botflow-domain
@@ -1075,68 +1246,91 @@ lifecycle: stable — несут ли связанные сущности нав
 
 ## stakeholder-subject
 
-**Source:** `docs/business/stakeholder.md` (`manifests-as`, `attitude`,
-`motivation`).
-**Destination:** `docs/hypothesis-map/subject.md`.
+**Source:** `docs/business/stakeholder.md` (`deal-role`, `power`,
+`attitude`, `motivation`, `win`).
+**Destination:** карты `docs/hypothesis-map/*/map.yaml` — субъекты. Связь
+хранит субъект: `refs` → `business:stakeholder:<slug>`, род
+«соответствует»; роль в B2B — `decision` (ЛПР или ЛВР), негативный —
+`negative`.
 **Скоуп:** один раз (business ↔ hypothesis-map).
-**Применим если:** оба наполнены.
+**Применим если:** есть стейкхолдеры и хотя бы одна карта.
 
 **Что искать:**
-- `error`: `stakeholder.manifests-as` с префиксом `subject:` указывает на
-  субъекта, которого нет в `subject.md`.
-- `warning`: лицо и его субъект (через `manifests-as`) несут **рассинхрон
-  мотиваций** — один человек, два разных портрета.
-- `hint`: властный внутренний `blocker`/`skeptic` стейкхолдер, по смыслу
-  противодействующий, не отражённый как `negative`-субъект там, где его
-  поведение двигает метрику (кандидат в `subject.kind: negative`).
+- `warning`: субъект и стейкхолдер, на которого он ссылается, несут
+  **рассинхрон мотивов** — боли и желания субъекта спорят с `motivation` и
+  `win` стейкхолдера: один человек, два портрета.
+- `warning`: роль в решении расходится — субъект записан ЛПР
+  (`decision: ЛПР`), а стейкхолдер в сделке только влияет (`ЛВР`,
+  `советник`), или наоборот.
+- `warning`: негативный субъект (`negative: true`) ссылается на
+  стейкхолдера, у которого видно только несогласие (`скептик`, `противник`)
+  без умысла уводить наших субъектов или нас: несогласие ещё не делает
+  негативным — это обычный субъект или вопрос заказчику до сессии.
+- `hint`: властный стейкхолдер (`power: высокая`), чьё решение по смыслу
+  меняет гипотеза карты (ЛПР, ЛВР, сотрудник со своим выбором), без
+  субъекта, который на него ссылается, — кандидат в субъект.
+- `hint`: властный `противник`, который по материалам **намеренно** уводит
+  наших субъектов или нас, не отражён негативным субъектом.
+
+**Не повторяет:** адрес в пустоту — `hm.py check` (HM-S04); исполнитель
+на месте субъекта и пояснение связи — лучи `subject-selfmotion` и `links`
+`/hypothesis-map-audit`.
 
 **Промпт-добавка:**
 ```
-stakeholder — человек-решатель внутри заказчика; subject — носитель
-поведения, двигающего метрику. Один человек может быть обоими (через
-stakeholder.manifests-as = subject:<slug>); властный внутренний блокер ≈
-negative-субъект.
+stakeholder — человек-решатель внутри заказчика; субъект карты гипотез —
+роль, которая сама решает и меняет поведение, двигающее метрику. Один
+человек бывает обоими: тогда субъект ссылается на стейкхолдера сам
+(refs → business:stakeholder:<slug>, род «соответствует») — один человек,
+один портрет мотивов.
 
-Прямая сторона: каждый manifests-as subject:<slug> резолвится в реальный
-subject? Нет — error. Согласованность мотиваций лица и субъекта — рассинхрон
-warning. Властный blocker/skeptic стейкхолдер без negative-субъекта там,
-где он двигает метрику, — hint. Это разные сущности, связь
-семантическая.
+Для каждого субъекта со ссылкой: спорят ли его мотивы (боли и желания) с
+motivation и win стейкхолдера — warning; расходится ли роль в решении
+(decision: ЛПР против deal-role ЛВР или советник, и наоборот) —
+warning. Негативный субъект (negative: true) — только с умыслом уводить
+наших субъектов или нас: стойка скептик или противник без умысла — warning
+(это обычный субъект или вопрос заказчику). Обратная сторона: властный
+стейкхолдер, чьё решение меняет гипотеза карты, без субъекта — hint;
+властный противник, который по материалам намеренно уводит наших
+субъектов, без негативного субъекта — hint. Это разные сущности, связь
+семантическая. В destination-refs — путь карты и номер субъекта (С-1).
 ```
 
 ## stakeholder-factor
 
 **Source:** `docs/business/stakeholder.md` (`attitude`, `power`).
-**Destination:** `docs/swot/factor.md`.
+**Destination:** `docs/swot/<analysis>/swot.yaml` — факторы анализов.
 **Скоуп:** один раз (business ↔ swot).
 **Применим если:** оба наполнены.
 
 **Что искать:**
-- `hint`: властный `champion` (`power: high`, `attitude: champion`), не
+- `hint`: властный `чемпион` (`power: высокая`, `attitude: чемпион`), не
   отражённый ни одним SWOT-фактором — сильный внутренний союзник как
   сила-фактор.
-- `hint`: властный `blocker`/`skeptic` (`power: high`), не отражённый ни
+- `hint`: властный `противник`/`скептик` (`power: высокая`), не отражённый ни
   одним фактором — внутреннее сопротивление как слабость/угроза-фактор.
 
 **Промпт-добавка:**
 ```
-Люди-решатели часто и есть внутренние факторы SWOT: властный champion —
-сила, властный blocker/skeptic — слабость/угроза. Для властных
-стейкхолдеров (power=high) с выраженной стойкой: отражён ли каждый
-соответствующим factor? Не отражён — hint (кандидат в фактор). Связь
-семантическая, не slug; это материал для аналитика, не error.
+Люди-решатели часто и есть внутренние факторы SWOT: властный чемпион —
+сила, властный противник/скептик — слабость/угроза. Для властных
+стейкхолдеров (power: высокая) с выраженной стойкой: отражён ли каждый
+фактором какого-либо анализа (ссылка business:stakeholder:<slug>)? Не
+отражён — hint (кандидат в фактор); это материал для аналитика, не error.
 ```
 
 ## stakeholder-strategy
 
 **Source:** `docs/business/stakeholder.md` (`strategic-stance`, `power`).
-**Destination:** `docs/swot/bet.md`, `docs/hypothesis-map/goal.md`.
+**Destination:** ставки `docs/swot/<analysis>/swot.yaml` (с их фильтром
+`filter`), цели карт `docs/hypothesis-map/<карта>/map.yaml` (`goals`: признаки
+успеха `text`, миссия — `kind: миссия`).
 **Скоуп:** один раз (business ↔ swot/hypothesis-map).
 **Применим если:** есть стейкхолдеры со `strategic-stance` и есть ставки/цели.
 
 **Что искать:**
-- `warning`: `bet`/`goal`, **противоречащий** стратегической стойке
-  властного стейкхолдера (`power: high`) — стратегия идёт против ключевого
+- `warning`: ставка анализа SWOT или цель карты гипотез, **противоречащие** стратегической стойке
+  властного стейкхолдера (`power: высокая`) — стратегия идёт против ключевого
   лица, которое будет её санкционировать/финансировать (стратегический риск:
   стратегия в вакууме от людей).
 - `hint`: властный стейкхолдер, чью стойку **не несёт ни одна** ставка/цель
@@ -1145,13 +1339,16 @@ warning. Властный blocker/skeptic стейкхолдер без negative
 
 **Промпт-добавка:**
 ```
-strategic-stance — куда властное лицо хочет/не хочет движения бизнеса; bet
-(SWOT) и goal (Карта гипотез) — стратегические шаги. Стратегия не должна
+strategic-stance — куда властное лицо хочет/не хочет движения бизнеса;
+ставка анализа SWOT (её фильтр `filter` — проверки с `ref:
+business:stakeholder:<slug>`, видение лидеров) и цель карты гипотез
+(goals[]: признаки успеха; миссия задаёт им направление) — стратегические
+шаги. Стратегия не должна
 противоречить стойке тех, кто её санкционирует/финансирует, иначе она
 мертва на старте.
 
 Для каждой ставки/цели: не бьёт ли она в стойку какого-либо властного
-(power: high) стейкхолдера (по смыслу — противоречит тому, что он
+(power: высокая) стейкхолдера (по смыслу — противоречит тому, что он
 поддержал бы)? Бьёт — warning (стратегия против ключевого лица).
 
 Обратно: властный стейкхолдер со strategic-stance, чью линию не несёт ни
@@ -1159,16 +1356,78 @@ strategic-stance — куда властное лицо хочет/не хоче
 противоречие со слабым лицом — не finding. Связь семантическая, не slug.
 ```
 
+## material-refs
+
+**Source:** связи с материалом заказчика — `refs` → `business:material:<slug>`,
+род «источник»: у факторов анализов `docs/swot/<analysis>/swot.yaml`; у
+элементов карт `docs/hypothesis-map/<map>/map.yaml` — основание базы метрики и
+формулировок; у историй и форм реализации
+`docs/projects/*/interface/*/story-map.yaml`.
+**Destination:** `docs/business/material.md` — реестр материалов: вид
+(`kind`), чей (`source`), когда (`date`), правило указателя (`pointer`:
+`страница` · `таймкод` · `цитата`), где лежит (`uri`).
+**Скоуп:** один раз (общие слои и interface всех проектов).
+**Применим если:** в `material.md` есть строки и хотя бы одна связь с
+материалом.
+
+Связь с материалом держит элемент метода: в `why`, кроме пояснения связи,
+— место по правилу указателя строки и, когда нужно, цитата до ~10 слов в
+кавычках (`docs/business/README.md § Кто читает слой`). Строку по адресу
+находят утилиты слоёв; угол проверяет, что по найденной строке находится и
+место. У узлов карт процесса-опыта ту же сверку ведёт угол `xpm-business`.
+
+**Что искать:**
+- `warning`: места в `why` нет — ни страницы, ни отметки времени, ни
+  цитаты: строка нашлась, а к основанию внутри материала не вернуться.
+- `warning`: место не по правилу указателя строки (`pointer`): отметка
+  времени у документа со страницами (`страница`), страница у записи
+  (`таймкод`), у веб-страницы или скриншота (`цитата`) — нет цитаты, по
+  которой место находят.
+- `warning`: цитата в `why` длиннее ~10 слов или пересказывает содержимое
+  материала: персональные данные и коммерческая тайна остаются в файле по
+  `uri`.
+
+**Не повторяет:** адрес в пустоту — `swot.py check` (SWOT-C13), `hm.py
+check` (HM-S04), `sim.py check` (SIM-L05); пояснения нет — SWOT-C06,
+HM-S07, SIM-L07; связи узлов карт процесса-опыта — угол `xpm-business`.
+
+**Промпт-добавка:**
+```
+Материал (docs/business/material.md) — реестр провенанса: по строке
+возвращаются к первоисточнику факта и находят в нём место. Строка несёт
+вид (kind), чей материал (source), дату (date), правило указателя
+(pointer: страница — номер страницы или слайда; таймкод — отметка времени
+записи или расшифровки; цитата — место находят по цитате до ~10 слов) и
+путь (uri). На материал родом «источник» ссылаются факторы SWOT
+(docs/swot/<analysis>/swot.yaml), элементы Карт гипотез
+(docs/hypothesis-map/<map>/map.yaml — база метрики, формулировки), истории
+и формы реализации КРИ
+(docs/projects/<slug>/interface/<surface>/story-map.yaml); в why — кроме
+пояснения связи — место по правилу указателя строки и, когда нужно,
+цитата до ~10 слов в кавычках.
+
+Для каждой связи refs → business:material:<slug>: найди строку по slug и
+сверь место в why с её pointer. Места нет — warning; место не по правилу
+(таймкод у документа со страницами, страница у записи, у веб-страницы или
+скриншота нет цитаты) — warning; цитата длиннее ~10 слов или пересказ
+содержимого материала — warning. Адрес в пустоту и пустой why не ищи — их
+ловят утилиты слоёв; узлы карт процесса-опыта не сверяй — их ведёт угол
+xpm-business. В source-refs — путь файла и id элемента (номер фактора
+СИ-1, номер элемента карты Г-2, история РИ-3 или форма РИ-3.Р1), в
+destination-refs — docs/business/material.md:<slug>.
+```
+
 ## xpm-business
 
 **Source:** карты `docs/xpm/*/map.yaml`: связи `refs` с бизнесом — у карты
 (`business:business-problem` · служит, `business:offering` · раскрывает), у
 дорожек и участников совместных точек (`business:stakeholder` ·
-соответствует), у каналов (`business:channel` · соответствует); назначение
+соответствует), у каналов (`business:channel` · соответствует), у узлов
+(`business:material` · источник — основание узла); назначение
 (`map.purpose`), дорожки (`kind`, `external`), каналы точек, барьеры
 (`nodes[].barriers`).
 **Destination:** `docs/business/` (`business-problem.md`, `offering.md`,
-`stakeholder.md`, `channel.md`).
+`stakeholder.md`, `channel.md`, `material.md`).
 **Скоуп:** один раз (общие слои xpm ↔ business, по всем картам).
 **Применим если:** есть хотя бы одна карта и слой бизнеса наполнен.
 
@@ -1179,7 +1438,10 @@ strategic-stance — куда властное лицо хочет/не хоче
 **Что искать:**
 - `error`: адрес `business:<вид>:<slug>` ведёт в строку, которой нет в
   файле вида (`business-problem.md`, `offering.md`, `stakeholder.md`,
-  `channel.md`) — опечатка slug или запись не заведена.
+  `channel.md`, `material.md`) — опечатка slug или запись не заведена.
+- `warning`: место в `why` связи с материалом не по его правилу указателя
+  (`pointer`): таймкод у документа со страницами, страница у записи; цитата
+  длиннее ~10 слов.
 - `warning`: связь и строка о разном — назначение карты (`map.purpose`) и
   её пояснение не о той проблеме, которой карта служит; услуга, которую
   карта раскрывает, — не тот процесс; роль дорожки и кресло человека за ней
@@ -1203,13 +1465,16 @@ strategic-stance — куда властное лицо хочет/не хоче
 business:business-problem (служит — карта собрана, чтобы снять проблему) и
 business:offering (раскрывает — процесс, которым бизнес отдаёт услугу); у
 дорожки и участника совместной точки business:stakeholder (соответствует —
-человек в кресле за ролью); у канала business:channel (соответствует).
+человек в кресле за ролью); у канала business:channel (соответствует); у
+узла business:material (источник — узел основан на материале: в why —
+место по правилу указателя материала и цитата до ~10 слов).
 
 Прямая сторона: каждый адрес business:<вид>:<slug> резолвится в строку
 docs/business/<вид>.md? Нет — error. Назначение карты и пояснение связи не о
 той проблеме, услуга не тот процесс, роль дорожки и кресло человека о
-разном, пояснение спорит со строкой — warning. Канал, по которому актор
-(lane.kind: actor) узнаёт о бизнесе, покупает или получает ценность, без
+разном, пояснение спорит со строкой, место в why не по правилу указателя
+материала или цитата длиннее ~10 слов — warning. Канал, по которому актор
+(lane.kind: актор) узнаёт о бизнесе, покупает или получает ценность, без
 строки в channel.md — warning; внутренние русла между служащими (рабочий
 чат, учётная система) каналами бизнеса не бывают — не флагай.
 
@@ -1244,7 +1509,7 @@ stakeholder.md, — hint (кандидат в стейкхолдера); бар�
 - `warning`: работа точки не про эту точку — работа «записаться к врачу» у
   точки «Оплата приёма»; трение барьера — о другой паре «решение + работа»;
   пояснение связи спорит с записью, в которую ведёт.
-- `hint`: барьер актора, подтверждённый исследованием (`basis: research`),
+- `hint`: барьер актора, подтверждённый исследованием (`basis: исследование`),
   по смыслу — трение с нанятым решением, которого нет в
   `segment-problem.md`, — кандидат в трение (барьер → трение сегмента).
 - `hint`: актор без связи с сегментом и ключевая точка актора без связи с
@@ -1252,7 +1517,7 @@ stakeholder.md, — hint (кандидат в стейкхолдера); бар�
 
 **Промпт-добавка:**
 ```
-Актор карты процесса (lane.kind: actor — тот, ради кого процесс, волен сойти
+Актор карты процесса (lane.kind: актор — тот, ради кого процесс, волен сойти
 с линий) — сегмент по работам: refs дорожки актора, ajtbd:segment
 (соответствует). Ключевые точки актора раскрывают его работы — ajtbd:job
 (раскрывает); барьер точки — трение пары «решение + работа» —
@@ -1265,7 +1530,7 @@ docs/ajtbd/<вид>.md? Нет — error. Бандл работ сегмента
 другой паре «решение + работа» (сверяй с solution.md), пояснение спорит с
 записью — warning.
 
-Обратная сторона: барьер актора с basis: research, по смыслу — трение с
+Обратная сторона: барьер актора с basis: исследование, по смыслу — трение с
 нанятым решением, которого нет в segment-problem.md, — hint (кандидат в
 трение); актор без связи с сегментом и точка актора без связи с работой там,
 где они узнаются по смыслу, — hint. Дорожки агентов (служащих процесса) с
@@ -1283,7 +1548,7 @@ hint. Связь семантическая. В source-refs — путь кар�
 **Destination:** карты Карты гипотез `docs/hypothesis-map/<карта>/map.yaml`:
 цели (`goals`), гипотезы (`hypotheses`), их `refs` — связь верхней цели с
 проблемой бизнеса, связь гипотезы с точкой процесса (`xpm:point:…`), заметки
-у гипотез.
+и решения у гипотез.
 **Скоуп:** один раз (общие слои xpm ↔ hypothesis-map, по всем картам).
 **Применим если:** есть хотя бы одна карта процесса и хотя бы одна Карта
 гипотез.
@@ -1296,21 +1561,27 @@ hint. Связь семантическая. В source-refs — путь кар�
 
 **Что искать:**
 - `error`: адрес `hm:goal:<карта>/Ц-<n>` или `hm:hypothesis:<карта>/Г-<n>`
-  ведёт в Карту гипотез, которой нет, или в номер, которого в ней нет.
+  ведёт в Карту гипотез, которой нет, или в номер, которого в ней нет; адрес
+  `xpm:point:…` гипотезы — в карту процесса или точку, которых нет.
 - `warning`: назначение карты (`map.purpose`) по смыслу расходится с целью,
   которой карта служит, или цель — о другой проблеме бизнеса, чем у карты
   (связь верхней цели с `business:business-problem` против связи карты).
 - `warning`: гипотеза у узла, чьё «если» по смыслу сработает в другом месте
   процесса; у карты `stable` гипотеза паспорта не стоит ни у одного узла —
   карта не показывает, где гипотеза сработает.
+- `warning`: гипотеза ссылается на точку как на источник (`xpm:point:…`), а её
+  «если» по смыслу не из этой точки — другой барьер, средство или участник.
 - `warning`: связь в обе стороны — гипотеза держит `xpm:point:…` · источник
   (она родилась из идеи точки), а точка держит ту же гипотезу родом
   «источник»: связь живёт у одной стороны — у точки она против потока.
-- `hint`: связь «возвращает», а у гипотезы нет заметки или новой версии с
-  этим вопросом — вопрос процесса не дошёл до Карты гипотез.
+- `hint`: связь «возвращает», а у гипотезы нет заметки, решения или новой
+  версии с этим вопросом — вопрос процесса не дошёл до Карты гипотез.
 - `hint`: идея точки с замером эффекта — понятно, что изменится и чем это
   измерить, — а ни одна гипотеза не ссылается на эту точку: кандидат в
   гипотезу (идея → гипотеза).
+
+**Не повторяет:** пояснение связи у гипотезы — луч `links`
+`/hypothesis-map-audit`.
 
 **Промпт-добавка:**
 ```
@@ -1321,20 +1592,23 @@ hint. Связь семантическая. В source-refs — путь кар�
 изменения, которого ждёт гипотеза). Гипотеза, родившаяся из идеи точки,
 держит связь сама: xpm:point:<карта>/<id> · источник в refs гипотезы.
 Карта гипотез — docs/hypothesis-map/<карта>/map.yaml: goals, hypotheses,
-их refs и notes.
+их refs, notes и decisions.
 
-Прямая сторона: адрес hm:… ведёт в карту и номер, которые есть? Нет — error.
-Назначение карты не о её цели или цель о другой проблеме бизнеса, чем у
-карты (refs верхней цели против refs карты), — warning. Гипотеза у узла, чьё
-«если» сработает в другом месте процесса, — warning; у карты stable гипотеза
-паспорта ни у одного узла — warning. Связь «источник» и у гипотезы на точку,
-и у точки на гипотезу — warning: связь живёт у одной стороны.
+Прямая сторона: адрес hm:… ведёт в карту и номер, которые есть? Нет — error;
+адрес xpm:point:… гипотезы в пустоту — тоже error. Назначение карты не о её
+цели или цель о другой проблеме бизнеса, чем у карты (refs верхней цели
+против refs карты), — warning. Гипотеза у узла, чьё «если» сработает в
+другом месте процесса, — warning; у карты stable гипотеза паспорта ни у
+одного узла — warning. Гипотеза, чьё «если» не из точки-источника, —
+warning. Связь «источник» и у гипотезы на точку, и у точки на гипотезу —
+warning: связь живёт у одной стороны.
 
-Обратная сторона: связь «возвращает» без заметки или новой версии у гипотезы
-— hint; идея точки, у которой понятно, что изменится и чем это измерить, а
-ни одна гипотеза на точку не ссылается, — hint (кандидат в гипотезу). Идея
-без замера эффекта — материал карты, не флагай. Связь семантическая. В
-source-refs — путь карты и id узла.
+Обратная сторона: связь «возвращает» без заметки, решения или новой версии
+у гипотезы — hint; идея точки, у которой понятно, что изменится и чем это
+измерить, а ни одна гипотеза на точку не ссылается, — hint (кандидат в
+гипотезу). Идея без замера эффекта — материал карты, не флагай. Связь
+семантическая. В source-refs — путь карты и id узла, в destination-refs —
+путь карты гипотез и номер (Ц-1, Г-2).
 ```
 
 ## xpm-project
@@ -1342,10 +1616,11 @@ source-refs — путь карты и id узла.
 **Source:** продукт — связи с картами процесса: адреса `xpm:map` ·
 `xpm:lane` · `xpm:stage` · `xpm:point` · `xpm:trigger` · `xpm:event`
 (`docs/xpm/README.md § Адреса карты`) в файлах проектов
-`docs/projects/<slug>/` — возможности (`capability/*.md`), interface
-поверхностей (`interface/*/`), домены сервисов (`services/*/domains/`).
+`docs/projects/<slug>/` — возможности (`capability/*.md`, раздел
+`## Связи`), interface поверхностей (`interface/*/`), домены сервисов
+(`services/*/domains/`).
 **Destination:** карты `docs/xpm/*/map.yaml`: точки, этапы, дорожки,
-события, средства точек со статусом `build`, каналы точек.
+события, средства точек со статусом `строим`, каналы точек.
 **Скоуп:** один раз, над всеми картами и проектами (M:N, обе стороны).
 **Применим если:** есть хотя бы одна карта и хотя бы один проект.
 
@@ -1360,7 +1635,7 @@ source-refs — путь карты и id узла.
   `xpm:point` на событие.
 - `warning`: сущность продукта и часть карты, на которую она ссылается, по
   смыслу о разном — другой участник, момент или изменение.
-- `warning`: средство со статусом `build` у карты, на которую ссылается
+- `warning`: средство со статусом `строим` у карты, на которую ссылается
   проект, а ни одна возможность проекта на эту точку не ссылается — процесс
   требует того, чего продукт не умеет. Средство, которое по смыслу делает не
   продукт (бланк, договор), — норма.
@@ -1377,12 +1652,12 @@ source-refs — путь карты и id узла.
 адресами xpm:<вид>:<карта>/<id> — xpm:map, xpm:lane, xpm:stage, xpm:point,
 xpm:trigger, xpm:event, где <карта> — папка docs/xpm/<карта>/, id — id
 части карты. Ищи такие адреса в docs/projects/<slug>/: возможности
-capability/*.md, interface поверхностей interface/*/, домены
+capability/*.md (раздел ## Связи), interface поверхностей interface/*/, домены
 services/*/domains/.
 
 Прямая сторона: адрес xpm:… на карту или часть, которых нет, или вид адреса
 не той части — error. Сущность продукта и часть карты по смыслу о разном —
-warning. Средство status: build на карте, на которую ссылается проект, без
+warning. Средство status: строим на карте, на которую ссылается проект, без
 возможности проекта, которая ссылается на эту точку, — warning; средство,
 которое по смыслу делает не продукт (бланк, договор), не флагай.
 
@@ -1401,117 +1676,225 @@ warning. Средство status: build на карте, на которую с�
 
 ## capability-hypothesis
 
-**Source:** `docs/projects/<slug>/capability/<surface>.md` (колонка
-`trace`, элементы `hypothesis:<slug>`).
-**Destination:** `docs/hypothesis-map/hypothesis.md` (по проблемам, которые
-закрывает проект).
+**Source:** `docs/projects/<slug>/capability/<surface>.md` — раздел
+`## Связи`, у возможности (`### <slug>`) связи вверх `refs`:
+`hm:hypothesis:<карта>/Г-n` — род «источник» (возможность выросла из
+принципа гипотезы до решения о воплощении), `hm:task:<карта>/З-n` — род
+«воплощает» (задача карты на воплощение, `work: воплощение`); поле `metric`
+паспорта (`## Паспорта`) — метрика карты, `hm:metric:<карта>/М-n` или
+`…/БМ-n`.
+**Destination:** карты `docs/hypothesis-map/*/map.yaml` — гипотезы (ресурс
+`resource`, проверка `verification`), задачи (`work`, `parked`), метрики —
+по проблемам, которые закрывает проект.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта непустой
 `addresses-problem` и есть поверхность `<surface>` с файлом возможностей.
 
 **Что искать:**
-- `error`: элемент `hypothesis:<slug>` в `capability.trace` (в
-  `capability/<surface>.md`) ссылается на гипотезу, которой нет в
-  `docs/hypothesis-map/` (ребро бьёт в несуществующую сущность).
-- `hint`: гипотеза проблемы, которую закрывает проект, не реализуемая ни
-  одной capability ни на одной поверхности продукта (стратегия без
-  продуктового воплощения — возможно, её несёт соседний проект).
+- `error`: адрес `hm:` возможности ведёт в пустоту — нет карты или номера
+  (номер удалён или не выдавался), или вид адреса не совпадает с номером.
+- `error`: возможность связана с гипотезой родом «проверяет» — гипотезу
+  проверяет задача карты с замером, выпуск функции её не подтверждает; у
+  гипотезы род — «источник», у задачи — «воплощает».
+- `warning`: возможность опирается на ветку, которую карта не ведёт:
+  гипотеза опровергнута (`verification: опровергнута`) или закрыта
+  (`resource: закрыта`), задача на парковке (`parked`), — продукт строит то,
+  от чего стратегия отказалась или на что не дала ресурса.
+- `warning`: возможность «воплощает» задачу, у которой тип работы не
+  воплощение (`work` — не `воплощение`, например задача проверки): решения
+  о воплощении на карте нет; или задачу воплощения гипотезы, проверка
+  которой не подтверждена (`verification` — не `подтверждена`).
+- `warning`: метрика возможности (`metric`) — не метрика цели, которой
+  служит её гипотеза (через «тогда» гипотезы — `effects`), или
+  балансирующая, поданная как двигаемая.
+- `hint`: задача воплощения (`work: воплощение`) или ветка с ресурсом
+  (`resource: выбрана`) проблемы проекта без возможности на этой
+  поверхности, которая на неё ссылается, — может нести другая поверхность
+  или соседний проект, не флагай агрессивно.
+
+**Не повторяет:** форму раздела `## Связи` и полноту записи возможности —
+`/project-audit`; пояснение связи у карты — луч `links`
+`/hypothesis-map-audit`.
 
 **Промпт-добавка:**
 ```
-capability.trace (колонка в capability/<surface>.md — возможностях
-поверхности <surface> проекта <slug>) — авторское ребро продукт → вверх;
-элементы hypothesis:<slug> — ребро в hypothesis-map: возможность реализует
-гипотезу (элементы job:<slug> — угол capability-job). Скоупь гипотезы к
-проблемам проекта (колонка `business-problem`).
+Возможность продукта (capability/<surface>.md поверхности <surface>
+проекта <slug>) держит связи вверх в разделе ## Связи, подраздел
+### <slug>, полем refs — {ref, rel, why, claim}
+(.claude/rules/method-layers.md §2): hm:hypothesis:<карта>/Г-n — род
+«источник», hm:task:<карта>/З-n — род «воплощает»; ajtbd:job:<slug> —
+угол capability-job; xpm:point:<карта>/<узел> — угол xpm-project. Поле
+metric паспорта (## Паспорта) — метрика карты, в которую целит возможность
+(hm:metric:<карта>/М-n, балансирующая — БМ-n). Гипотезу проверяет задача
+карты с замером, а
+выпуск функции её не подтверждает: рода «проверяет» у возможности нет.
 
-Прямая сторона: каждый hypothesis:<slug> из trace этой поверхности
-резолвится в реальную hypothesis? Нет — error. Обратная: гипотеза
-проблемы проекта без реализующей capability на этой поверхности — hint
-(может нести другая поверхность того же проекта или соседний проект; не
-флагай агрессивно).
-Связь семантическая. В finding указывай project и surface.
+Скоупь ветки к проблемам проекта: верхняя цель ссылается на проблему
+(business:business-problem:<slug>), метрики, гипотезы и задачи относятся
+к ней по цепочке (hypothesis-map-audit, § Раскладка по проблемам бизнеса).
+
+Прямая сторона: адрес hm: в пустоту или не того вида — error; род
+«проверяет» — error. Ветка, которую карта не ведёт (гипотеза опровергнута
+или закрыта, задача parked), — warning. «Воплощает» задачу не на воплощение
+(work — не воплощение) или задачу воплощения у неподтверждённой гипотезы
+(verification — не подтверждена) — warning. metric — не метрика цели гипотезы
+(через её effects) или балансирующая как двигаемая — warning.
+
+Обратная сторона: задача воплощения или ветка с ресурсом
+(resource: выбрана) проблемы проекта без возможности этой поверхности со
+ссылкой на неё — hint (может нести другая поверхность того же проекта или
+соседний проект; не флагай агрессивно). Связь семантическая. В finding
+указывай project и surface, в destination-refs — путь карты и номер
+(Г-2, З-3, М-1).
 ```
 
 ## capability-job
 
-**Source:** `docs/projects/<slug>/capability/<surface>.md` (колонка
-`trace`, элементы `job:<slug>`).
+**Source:** `docs/projects/<slug>/capability/<surface>.md` — раздел
+`## Связи`, у возможности (`### <slug>`) `refs` → `ajtbd:job:<slug>`, род
+«служит».
 **Destination:** `docs/ajtbd/job.md`.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта есть поверхность
 `<surface>` с файлом возможностей.
 
 **Что искать:**
-- `error`: элемент `job:<slug>` в `capability.trace` (в
-  `capability/<surface>.md`) ссылается на работу, которой нет в
-  `docs/ajtbd/job.md`.
-- `hint`: Core/Big Job обслуживаемого сегмента без capability ни на одной
-  поверхности, прямо в неё целящей (`job:<slug>` в `capability.trace`) —
-  дополняет `mechanic-capability` (там через механики ценности, здесь —
-  прямое ребро).
+- `error`: адрес `ajtbd:job:<slug>` возможности ведёт в работу, которой нет
+  в `docs/ajtbd/job.md`.
+- `warning`: возможность служит работе сегмента, которого продукт не
+  обслуживает (через пользователей проекта ↔ сегменты), или по смыслу
+  служит другой работе, чем та, на которую ссылается.
+- `hint`: Core/Big Job обслуживаемого сегмента без возможности ни на одной
+  поверхности, которая ей прямо служит, — дополняет `mechanic-capability`
+  (там через механики ценности, здесь — прямая связь).
 
 **Промпт-добавка:**
 ```
-capability.trace (колонка в capability/<surface>.md — возможностях
-поверхности <surface> проекта <slug>) — авторское ребро продукт → вверх;
-элементы job:<slug> — прямое ребро в ajtbd: возможность целит в работу
-сегмента (в дополнение к выводимому через job-graph.value-mechanics;
-элементы hypothesis:<slug> — угол capability-hypothesis).
+Возможность (capability/<surface>.md поверхности <surface> проекта <slug>)
+держит связи вверх в разделе ## Связи полем refs; ajtbd:job:<slug> с родом
+«служит» — прямая связь с работой сегмента (в дополнение к выводимой через
+job-graph.value-mechanics; hm:hypothesis и hm:task — угол
+capability-hypothesis).
 
-Прямая сторона: каждый job:<slug> из trace этой поверхности резолвится в
-реальный job? Нет — error. Обратная: Big/Core Job обслуживаемого
-сегмента без прямо целящей capability на этой поверхности — hint (может
-нести другая поверхность; не флагай агрессивно). Связь семантическая. В
-finding указывай project и surface.
+Прямая сторона: каждый ajtbd:job:<slug> этой поверхности ведёт в живую
+работу? Нет — error. Работа сегмента, которого продукт не обслуживает, или
+по смыслу другая работа — warning. Обратная: Big/Core Job обслуживаемого
+сегмента без возможности этой поверхности, которая ей служит, — hint
+(может нести другая поверхность; не флагай агрессивно). Связь
+семантическая. В finding указывай project и surface.
 ```
 
-## situation-job
+## story-job
 
-**Source:** `docs/projects/<slug>/interface/<surface>/situation.md` (поле
-`jobs`).
+**Source:** `docs/projects/<slug>/interface/<surface>/story-map.yaml` —
+связи историй `refs` → `ajtbd:job:<slug>` рода «служит».
 **Destination:** `docs/ajtbd/job.md`.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта есть поверхность
-`<surface>` с папкой интерфейса.
+`<surface>` с картой `interface/<surface>/story-map.yaml`.
 
 **Что искать:**
-- `error`: `situation.jobs` (в `interface/<surface>/situation.md`)
-  ссылается на работу, которой нет в `docs/ajtbd/job.md`.
-- `hint`: UX-ситуация поверхности, обслуживающая работу сегмента, без
-  проставленного `jobs` (связь полезна, но не обязательна).
+- `error`: связь истории ведёт в работу, которой нет в
+  `docs/ajtbd/job.md` (ссылка в пустоту; её ловит и `sim.py check`, когда
+  файл работ есть).
+- `warning`: история по смыслу служит другой работе или не держит её
+  критерий успеха, а пояснение `why` связи этого не объясняет.
+- `warning`: цель истории скопирована из работы сегмента: цель истории —
+  смысл шага для деятельности, работа — то, что нужно потребителю; одна в
+  другую не копируется.
+- `hint`: история поверхности, которая по смыслу служит работе
+  обслуживаемого сегмента, без связи «служит» (связь полезна, но не
+  обязательна).
 
 **Промпт-добавка:**
 ```
-situation.jobs (поле в interface/<surface>/situation.md поверхности
-<surface> проекта <slug>) — авторское ребро interface → ajtbd: UX-шаг
-обслуживает работу сегмента. Прямая сторона: каждый ref резолвится в
-реальный job? Нет — error. Мягкое ребро (опц.), прочерк — норма; не требуй
-его. В finding укажи project и surface.
+Связь истории с работой сегмента — refs у истории в
+interface/<surface>/story-map.yaml поверхности <surface> проекта <slug>:
+{ref: ajtbd:job:<slug>, rel: служит, why} — шаг деятельности служит
+работе сегмента и её критерию успеха. Прямая сторона: каждый адрес
+резолвится в реальный job? Нет — error. Связь есть, но история по цели,
+ситуации и способу служит другой работе, а why этого не держит, — warning;
+цель истории — копия формулировки работы — warning. Мягкая связь (опц.),
+её отсутствие — норма; не требуй её, историю без связи, которая явно
+служит работе обслуживаемого сегмента, отметь hint. В finding укажи
+project и surface.
 ```
 
-## situation-hypothesis
+## story-task
 
-**Source:** `docs/projects/<slug>/interface/<surface>/situation.md` (поле
-`hypotheses`).
-**Destination:** `docs/hypothesis-map/hypothesis.md`.
+**Source:** `docs/projects/<slug>/interface/<surface>/story-map.yaml` —
+связи `refs` с Картой гипотез адресами `hm:<вид>:<карта>/<номер>`:
+история или форма реализации воплощает задачу (`hm:task`, «воплощает»),
+история служит цели (`hm:goal`, «служит»), паспорт карты ссылается на
+ветку — цель, гипотезу или задачу («служит» · «источник» · «воплощает»),
+пробел, который возвращает работу вверх, — на гипотезу или цель
+(«возвращает»); поле и форма — канон interface
+(`docs/projects/_template/interface/README.md`).
+**Destination:** карты `docs/hypothesis-map/*/map.yaml` (цели, гипотезы,
+задачи, заметки и решения у гипотез) — по проблемам, которые закрывает
+проект.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта есть поверхность
-`<surface>` с папкой интерфейса.
+`<surface>` с картой `interface/<surface>/story-map.yaml`.
 
 **Что искать:**
-- `error`: `situation.hypotheses` (в `interface/<surface>/situation.md`)
-  ссылается на гипотезу, которой нет в `docs/hypothesis-map/`.
-- `hint`: UX-ситуация поверхности, которая по смыслу проверяет/обслуживает
-  гипотезу, без проставленного `hypotheses`.
+- `error`: адрес `hm:` карты ведёт в пустоту — нет карты или номера, или
+  вид адреса не совпадает с номером (`sim.py check` сверяет адрес Карты
+  гипотез только по форме и роду).
+- `error`: связь карты с Картой гипотез родом «проверяет» — у карты этого
+  рода нет: гипотезу проверяет задача Карты гипотез с замером, а история
+  или форма её воплощает.
+- `warning`: история или форма воплощает задачу, но не несёт из её
+  гипотезы того, что должна: механизм — в цель истории, задача — в форму
+  реализации, субъект — в ситуацию и объекты; носитель истории — не тот,
+  чьё поведение гипотеза двигает.
+- `warning`: история служит цели или воплощает задачу карты, а по смыслу —
+  о другом: другая роль, другой результат; задача, которую воплощает
+  история или форма, на парковке (`parked`) или её гипотеза опровергнута.
+- `warning`: форма реализации меняет механизм гипотезы задачи, а пробела
+  со связью «возвращает» в гипотезу на карте нет.
+- `warning`: целевая метрика гипотезы стоит в приёмке формы как условие
+  «сделано» — эффект подан требованием; выбор формы — не разрешение
+  бюджета.
+- `warning`: цель истории со связью «служит» — копия цели Карты гипотез, а
+  не смысл шага своими словами.
+- `hint`: пробел карты возвращает вопрос в гипотезу («возвращает»), а у
+  гипотезы нет ни заметки, ни решения — вопрос повис.
+- `hint`: история или форма, которая по смыслу воплощает задачу карты, без
+  связи с ней; задача гипотезы проблемы проекта, которую по смыслу
+  воплощает эта поверхность, без воплощения ни в одной истории и форме
+  карты (может нести другая поверхность того же проекта — не флагай
+  агрессивно).
 
 **Промпт-добавка:**
 ```
-situation.hypotheses (поле в interface/<surface>/situation.md поверхности
-<surface> проекта <slug>) — авторское ребро interface → hypothesis-map:
-UX-шаг проверяет/обслуживает гипотезу. Прямая сторона: каждый ref
-резолвится в реальную hypothesis? Нет — error. Мягкое ребро (опц.),
-прочерк — норма. В finding укажи project и surface.
+Карта interface/<surface>/story-map.yaml поверхности <surface> проекта
+<slug> держит связи с Картой гипотез сама — refs {ref, rel, why} с
+адресами hm:<вид>:<карта>/<номер> по канону interface: история или форма
+реализации воплощает задачу (hm:task, «воплощает»), история служит цели
+(hm:goal, «служит»), паспорт карты ссылается на ветку — цель, гипотезу
+или задачу («служит» · «источник» · «воплощает»), пробел возвращает
+вопрос в гипотезу или цель («возвращает»). Рода «проверяет» у карты нет:
+гипотезу проверяет задача Карты гипотез с замером, а история или форма её
+воплощает. Адрес Карты гипотез sim.py check сверяет только по форме и
+роду.
+
+Скоупь ветки к проблемам проекта: верхняя цель ссылается на проблему
+(business:business-problem:<slug>), гипотезы и задачи относятся к ней по
+цепочке (hypothesis-map-audit, § Раскладка по проблемам бизнеса).
+
+Прямая сторона: адрес в пустоту или не того вида — error; род
+«проверяет» — error. Что история и форма несут из гипотезы задачи:
+механизм — в цель истории, задача — в форму, субъект — в ситуацию и
+объекты; расходится, связь по смыслу о другом, задача на парковке или
+гипотеза опровергнута — warning. Форма меняет механизм гипотезы, а пробела
+«возвращает» нет — warning. Целевая метрика в приёмке формы — warning
+(«сделано» смешано со «сработало»). Цель истории, скопированная из цели
+Карты гипотез, — warning. Обратная сторона: «возвращает» без заметки или
+решения у гипотезы — hint; история или форма, которая по смыслу воплощает
+задачу карты, без связи и задача проблемы проекта без воплощения на карте
+— hint (может нести другая поверхность; не флагай агрессивно). В finding
+укажи project и surface, в destination-refs — путь карты и номер.
 ```
 
 ## surface-capability
@@ -1670,37 +2053,48 @@ null. Согласованность ребра с конкретной integrat
 
 ## dataitems-crosssurface
 
-**Source / Destination:** `docs/projects/<slug>/interface/<surface>/data-items.md`
-**всех** поверхностей проекта (один агент читает их все сразу).
+**Source / Destination:** объекты оперирования (`data-items`) карт
+`docs/projects/<slug>/interface/<surface>/story-map.yaml` **всех**
+поверхностей проекта (один агент читает их все сразу) и глоссарий
+`docs/projects/<slug>/object.md`.
 **Скоуп:** по проекту (один агент на проект, сразу по всем поверхностям).
-**Применим если:** у проекта ≥2 папки поверхностей с `data-items.md`.
+**Применим если:** у проекта ≥2 папки поверхностей с картой
+`story-map.yaml`.
 
-Реестр `data-items` **surface-локален** (правило «один датум — один slug»
-действует в пределах поверхности): один и тот же бизнес-датум на web и в
-боте — **намеренно** две записи в разных папках. Этот угол ищет не сам
-факт дубля (он ожидаем), а **смысловые расхождения** словаря данных между
+Объекты оперирования **surface-локальны** (один объект — один id в
+пределах поверхности): один и тот же бизнес-объект на web и в боте —
+**намеренно** две записи в разных картах, и называют его на языке
+носителя, поэтому имена могут расходиться. Понятие за ними одно — объект
+глоссария `object.md`, к которому объект сводится связью `refs` рода
+«соответствует». Этот угол ищет не сам факт двух записей (он ожидаем) и не
+разные имена, а **смысловые расхождения** словаря объектов между
 поверхностями.
 
 **Что искать:**
-- `hint`: один и тот же бизнес-датум в `data-items.md` разных поверхностей
-  под **разными slug** (словарь данных расходится между поверхностями —
-  стоит согласовать имена).
-- `hint`: один и тот же датум под одним slug, но с **рассогласованными
-  описаниями** на разных поверхностях (один датум — два разных смысла).
+- `hint`: один и тот же бизнес-объект на разных поверхностях сведён к
+  **разным объектам глоссария** или на одной поверхности связи
+  «соответствует» нет (понятие за объектом расходится между поверхностями).
+- `hint`: объекты разных поверхностей сведены к одному объекту глоссария,
+  но с **противоречивыми** природой (`nature`), первоисточником (`source`)
+  или описанием (один объект — два разных смысла).
 
 **Промпт-добавка:**
 ```
-Прочитай data-items.md всех папок поверхностей проекта <slug>
-(docs/projects/<slug>/interface/*/data-items.md). Реестр data-items
-surface-локален: один датум на разных поверхностях — это намеренно разные
-записи (web и бот воплощают его по-разному), и сам факт раздельных записей
-не флагай.
+Прочитай data-items всех карт поверхностей проекта <slug>
+(docs/projects/<slug>/interface/*/story-map.yaml) и глоссарий объектов
+docs/projects/<slug>/object.md. Объекты оперирования surface-локальны: один
+бизнес-объект на разных поверхностях — намеренно разные записи (web и бот
+воплощают его по-разному), имя у каждой — на языке её носителей; сам
+факт раздельных записей и разные имена не флагай. Связь с понятием —
+refs: {ref: project:object:<slug>/<объект>[.<атрибут>], rel: соответствует}.
 
-Ищи только смысловые расхождения словаря данных между поверхностями:
-- один бизнес-датум под разными slug на разных поверхностях — hint
-  (согласовать имена);
-- один slug с противоречивыми description на разных поверхностях — hint
-  (один датум — два смысла).
+Ищи только смысловые расхождения словаря объектов между поверхностями:
+- один бизнес-объект сведён к разным объектам глоссария, или на одной из
+  поверхностей у него нет связи «соответствует» — hint (свести к одному
+  понятию);
+- объекты, сведённые к одному объекту глоссария, с противоречивыми nature,
+  source или description на разных поверхностях — hint (один объект — два
+  смысла).
 
 Всё — hint (консистентность словаря, не ошибка). В finding ставь project =
 <slug>, surface не указывай (угол охватывает все поверхности сразу).
@@ -1835,46 +2229,50 @@ botflow-domain). В finding указывай project и surface.
 
 **Что искать:**
 
-- `error`: мобильная поверхность `stable` с наполненным
+- `error`: мобильная поверхность `stable` с наполненной картой
   `interface/<surface>/`, у которой папка `mobile/<surface>/` существует,
   но `screens.md` и `features.md` пусты — UX приложения без карты.
 - `error`: папка `mobile/<surface>/` у поверхности, чей `type` в реестре не
   `mobile`; папка `screens/<surface>/` или `fsd/<surface>/` у мобильной
   поверхности (её место занимает `mobile/`).
-- `warning`: ситуация или блок interface мобильной поверхности без носителя
-  в карте — ни экрана, ни фичи, ни системного действия, ни виджета, ни
-  фоновой задачи: UX-точка не дошла до приложения.
+- `warning`: история или группа блоков карты interface мобильной
+  поверхности без воплощения в карте приложения — ни экрана, ни фичи, ни
+  системного действия, ни виджета, ни фоновой задачи: шаг не дошёл до
+  приложения.
 - `warning`: возможность `capability/<surface>.md`, чья ценность по смыслу
   живёт **вне экранов** (узнать вовремя, напомнить, увидеть на лету, сделать
   не открывая приложение, продолжить без сети), а в карте нет
   соответствующего воплощения (точка входа `push`, фоновая задача, виджет,
   системное действие, офлайн-политика оболочки).
 - `hint`: экран, фича, виджет или фоновая задача, не соотносимые по смыслу
-  ни с одной зоной/блоком/ситуацией interface поверхности (заведено не в
-  той папке или UX-анализ отстал).
+  ни с одной историей, группой блоков, узлом навигации или зоной interface
+  поверхности (заведено не в той папке или UX-анализ отстал).
 
 **Промпт-добавка:**
 
 ```
-Source — строка <surface> (type: mobile) реестра surface.md + UX той же
-поверхности docs/projects/<slug>/interface/<surface>/ + возможности
+Source — строка <surface> (type: mobile) реестра surface.md + interface
+той же поверхности docs/projects/<slug>/interface/<surface>/ (карта
+story-map.yaml — истории, формы реализации, блоки и группы блоков; ia.yaml
+— зоны и узлы навигации, если они есть) + возможности
 capability/<surface>.md; destination — docs/projects/<slug>/mobile/<surface>/
 (карта приложения той же поверхности: entities, screens, flows, features,
 shell, entry-points, permissions, system-actions, widgets, background-tasks,
 shared-api, shared-lib). Поверхности изолированы — сопоставляй в пределах
 <surface>.
 
-Карта пуста (нет экранов и фич) при наполненном interface — error; папка
-mobile/ у поверхности с type ≠ mobile либо screens/ / fsd/ у мобильной —
-error. Ситуация/блок interface без носителя в карте — warning. Отдельно
-пройди возможности: ценность «вне экранов» (вовремя узнать, напомнить,
-увидеть на лету, сделать не открывая, работать без сети) должна иметь
-воплощение в entry-points / background-tasks / widgets / system-actions /
-shell#Offline — иначе warning. Смысловая рифма: зона ≈ группа экранов / таб,
-блок ≈ экран, ситуация ≈ фича, шаг системного участника ≈ фоновая задача —
-её разрывы флагай hint. Структуру слоя (битые рефы, enum'ы, зеркало
-widgets.actions) не проверяй — это mobile-audit. В finding указывай project
-и surface.
+Карта приложения пуста (нет экранов и фич) при наполненной карте interface
+— error; папка mobile/ у поверхности с type ≠ mobile либо screens/ / fsd/ у
+мобильной — error. История или группа блоков без воплощения в карте
+приложения — warning. Отдельно пройди возможности: ценность «вне экранов»
+(вовремя узнать, напомнить, увидеть на лету, сделать не открывая,
+работать без сети) должна иметь воплощение в entry-points /
+background-tasks / widgets / system-actions / shell#Offline — иначе
+warning; подсказку дают ситуации историй (when) и их формы реализации.
+Смысловая рифма: зона ≈ группа экранов / таб, узел навигации ≈ экран,
+история ≈ фича, история носителя-машины ≈ фоновая задача — её разрывы
+флагай hint. Структуру слоя (битые рефы, enum'ы, зеркало widgets.actions)
+не проверяй — это mobile-audit. В finding указывай project и surface.
 ```
 
 ## mobile-domain

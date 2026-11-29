@@ -1,7 +1,7 @@
 # Фикстура cabinet-fsd-defects — иллюстрация для самопроверки scripts/project/fsd.py и сухого прохода /fsd-audit:
 # чистая FSD-карта фикстуры cabinet-fsd и посев на каждое правило реестра .claude/skills/fsd-audit/references/rules.md
 # — правило и тяжесть в комментарии правки. Среди посевов — десять нарушений, которые код фронта развернул бы неверно
-# (M1–M10): путь и охрана страницы, экран, тип общего UI, ситуация и cross-feature, имя сценария, источник сущности,
+# (M1–M10): путь и охрана страницы, экран, тип общего UI, история и cross-feature, имя сценария, источник сущности,
 # зеркало виджета, путь src/, локаль без колонки текста. Посев даёт одну находку своего правила; следствия названы
 # рядом: подсказка R-COV-001 у экрана без страницы (M3) и предупреждение R-COV-002 у состояния error-load без сценария
 # (M6). Правила чтением — R-SEM-003 (имя rqn) и R-COV-004 (сценарии не называют план) — утилита не считает, их находит
@@ -11,9 +11,11 @@ example: true
 description: FSD-карта кабинета с посевом на каждое правило реестра /fsd-audit, среди них десять нарушений M1–M10
 project: otves-office
 extends: [cabinet-fsd]
+unmarked:   # Карта реализации историй — в форме схемы скилла interface-deep-dive
+  - files/interface/admin/story-map.yaml
 layers:
   # R-SURF-001 error — папка карты archive вне реестра; R-SURF-002 error — папка карты у лендинга promo;
-  # R-XSURF-001 error — ситуация approve-request живёт только у поверхности admin; R-SRC-008 warning — каркас
+  # R-XSURF-001 error — объект оперирования approval живёт только у поверхности admin; R-SRC-008 warning — каркас
   # service-shell экрана not-found без строки «Каркасов»
   - files: files
   - replace:
@@ -23,10 +25,10 @@ layers:
           to: "| `app` | `draft` |\n\
             | `promo` | Лендинг замера | Страница записи на бесплатный замер | `web` | `otves-nn.example` | — | `landing` | `draft` |\n\
             | `admin` | Админка студии | Согласование заявок и настройки студии | `admin` | `admin.otves-nn.example` | `` [`manager`] `` | — | `draft` |\n"
-      # R-SRC-005 error (сущность plan — stable): датум называет атрибут объекта, а не объект
-      interface/office/data-items.md:
-        - {find: "| План замеров текущего месяца и ход его выполнения | `plan` |",
-           to: "| План замеров текущего месяца и ход его выполнения | `plan.month` |"}
+      # R-SRC-005 error (сущность plan — stable): объект оперирования связан с атрибутом объекта, а не с объектом
+      interface/office/story-map.yaml:
+        - {find: "{ref: \"project:object:otves-office/plan\", rel: соответствует,",
+           to: "{ref: \"project:object:otves-office/plan.month\", rel: соответствует,"}
       # R-SRC-008 — экран not-found живёт в каркасе service-shell
       screens/office/screens/not-found/index.md:
         - {find: "shell: app-shell\n", to: "shell: service-shell\n"}
@@ -62,16 +64,16 @@ layers:
            to: "виден только менеджеру | — | — | — | [`plan-dashboard`] | `stable` |\n\
              | `request-details` | Карточка заявки | Данные заявки с назначением и отметкой замера | `request-details` | [`request`] | — | [`request-card`] | `stable` |\n"}
       fsd/office/features.md:
-        # M5, R-SRC-001 error: ситуации no-such-situation нет; R-REF-002 error: фича create-request в entities
-        - {find: "| `schedule-visit` | [`request`] |", to: "| `no-such-situation` | [`create-request`] |"}
-        # R-XSURF-001 — ситуация approve-request поверхности admin
-        - {find: "| `mark-measured` | [`request`] |", to: "| `approve-request` | [`request`] |"}
+        # M5, R-SRC-001 error: истории РИ-99 нет; R-REF-002 error: фича create-request в entities
+        - {find: "| `РИ-3` | [`request`] |", to: "| `РИ-99` | [`create-request`] |"}
+        # R-SRC-001 error: истории РИ-6 нет в своей карте — номер есть у admin, но у каждой поверхности свой ряд
+        - {find: "| `РИ-4` | [`request`] |", to: "| `РИ-6` | [`request`] |"}
         # R-SRC-006 error: функции add-request в паспорте сервиса requests нет
         - {find: "[`requests.create-request`]", to: "[`requests.add-request`]"}
         # R-MAT-002 hint: stable-страница request-new (rqn) ссылается на фичу-черновик
         - {find: "открыта её карточка | `stable` |", to: "открыта её карточка | `draft` |"}
       fsd/office/entities.md:
-        # M7, R-SRC-001 error: датума no-such-data-item нет
+        # M7, R-SRC-001 error: объекта оперирования no-such-data-item нет
         - {find: "| `requests/intake/Request` |", to: "| `no-such-data-item` |"}
         # R-REF-001 error: сущности client нет в entities
         - {find: "| — | [`request`] | `stable` |", to: "| — | [`request`, `client`] | `stable` |"}
@@ -81,6 +83,10 @@ layers:
         - {find: "`requests.get-request`] | — | `stable` |",
            to: "`requests.get-request`] | — | номер, клиент, адрес, телефон, дата замера, статус, замерщик | `stable` |"}
         - {find: "| [`request`, `client`] | `stable` |", to: "| [`request`, `client`] | месяц, план, проведено | `stable` |"}
+        # R-XSURF-001 error: источник сущности approval — объект оперирования, который есть только у поверхности admin
+        - {find: "| месяц, план, проведено | `stable` |\n",
+           to: "| месяц, план, проведено | `stable` |\n\
+             | `approval` | Согласование заявки | Решение руководителя по дорогой заявке | `approval` | — | — | — | `draft` |\n"}
       fsd/office/shared-ui.md:
         # M4, R-SRC-004 error: типа FormRow нет в словаре компонентов
         - {find: "| `Field` |", to: "| `FormRow` |"}

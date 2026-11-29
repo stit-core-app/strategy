@@ -1,0 +1,138 @@
+# Фикстура самопроверки swot.py: посев нарушений — на каждый машинный код хотя бы одно; сколько каких — expected.yaml.
+# Срок пересмотра здесь не посеять: даты у пересмотра нет, а событие из одних пробелов не в счёт (SWOT-S06); прошедший
+# срок ловит clean — SWOT-S07, когда «сегодня» самопроверки позже его даты (раздел overdue в expected.yaml).
+# Рядом с посевом — законные случаи, на которых правило молчать обязано (помечены «не находка»).
+swot: 1
+analysis:
+  title: Посев нарушений
+  object: Мастерская ремонта велосипедов
+  decision: Что взять в работу на сезон
+  # SWOT-S02: нет horizon и owner
+  participants:
+    - name: Гость
+      stakeholder: business:stakeholder:nobody        # SWOT-C13: нет строки
+  refs:
+    - ref: business:business-problem:nope             # SWOT-C13: нет строки; SWOT-C06: нет why
+      rel: служит
+  review:
+    signals: ["   "]                                  # SWOT-S06: ни даты, ни события — пробелы событием не считаются
+  status: draft
+
+strengths:
+  - id: СИ-1
+    text: Мастер чинит редкие узлы
+    basis: {kind: наблюдение, source: Журнал заказов}
+    refs:
+      - {ref: "business:material:nope", rel: источник, why: Нет такой строки}   # SWOT-C13: нет строки
+      - {ref: "business:nokind:x", rel: источник, why: Нет такого файла}       # SWOT-C13: нет файла вида
+      - {ref: "ajtbd:segment-problem:dolgo-zhdat-detal", rel: источник}        # SWOT-C06; не находка C13
+      - {ref: "xpm:point:clinic/4", rel: источник, why: Адрес метода}         # SWOT-C13 (схема): адрес чужого метода
+  - id: СЛ-3                                          # SWOT-C01: номер слабой стороны в сильных
+    text: Приёмка закрыта по воскресеньям
+    basis: {kind: наблюдение, source: Расписание}
+    note: Вне рамки решения                           # не находка C12: объяснение есть
+  - id: СИ-2
+    text: Склад рядом с мастерской
+    from: СИ-2                                        # SWOT-C03: выделена из самой себя
+    claim: {state: допущение, by: агент, at: "2026-03-01", origin: агент}    # SWOT-S05; SWOT-S04: нет основания
+  - id: СИ-1                                          # SWOT-C02: повтор номера
+    text: Дубль карточки
+    basis: {kind: наблюдение, source: Журнал заказов}
+
+weaknesses:
+  - id: СЛ-1
+    text: Детали ждут до двух недель
+    basis: {kind: наблюдение}                         # SWOT-S04: нет источника
+
+trends:
+  - id: Т-1
+    text: Велосипедистов в городе больше
+    basis: {kind: прогноз, source: Отчёт города, expect: Рост к осени}   # SWOT-S03: нет check
+  - id: Т-2                                           # SWOT-C12: без ставок и без объяснения
+    text: Фактор, на который ничто не опирается
+    basis: {kind: наблюдение, source: Отзывы клиентов}
+
+threats:
+  - id: У-1
+    text: Сетевой сервис рядом чинит за день
+    basis: {kind: наблюдение, source: Сайт сервиса}
+  - id: У1                                            # SWOT-C01 (схема): не номер карточки
+    text: Номер без дефиса
+    basis: {kind: наблюдение, source: Сайт сервиса}
+    note: Посев формы номера                          # не находка C12
+
+bets:
+  - id: СТ-1
+    action: Держать склад деталей
+    value: ремонт в тот же день
+    refs:
+      - {ref: СИ-1, rel: позволяет, why: Мастер умеет}
+      - {ref: СИ-1, rel: позволяет, why: Повтор пары}               # SWOT-C02: пара повторяется
+      - {ref: СИ-9, rel: позволяет, why: Нет такой карточки}         # SWOT-C04
+      - {ref: "swot:factor:nowhere/Т-1", rel: делает своевременным, why: Нет анализа}   # SWOT-C04
+      - {ref: "swot:factor:neighbor/Т-9", rel: делает своевременным, why: Нет карточки}  # SWOT-C04
+      - {ref: "swot:factor:neighbor/Т-2", rel: делает своевременным, why: Есть}         # не находка
+      - {ref: СТ-2, rel: позволяет, why: Номер ставки}               # SWOT-C04 (схема)
+      - {ref: Т-1, rel: помогает, why: Роль не из словаря}           # SWOT-C05 (схема)
+      - {ref: У-1, rel: требует защитить}                            # SWOT-C06: нет why
+    stage: готова
+    decision: {kind: перенести}                       # SWOT-C14: без фильтра; SWOT-C16
+
+  - id: СТ-2
+    action: Запись через бота
+    value: запись без звонка
+    refs:
+      - {ref: СИ-1, rel: позволяет, why: Есть мастер}
+    stage: готова                                     # SWOT-C07: нет внешней стороны
+    filter:
+      - {ref: "business:profile:mission", verdict: спорит, why: Спорит с миссией}  # SWOT-C14: спорит
+      - {ref: "business:profile:value-nope", verdict: совпадает}                   # SWOT-C13; SWOT-C06
+    decision: {kind: перенести}                       # SWOT-C16
+
+  - id: СТ-3
+    action: Брать предоплату
+    value: клиент не бросал велосипед
+    refs:
+      - {ref: У-1, rel: требует защитить, why: Брошенные велосипеды}
+    stage: кандидат                                   # SWOT-C09: одна сторона, пробел не назван
+    decision: {kind: перенести}                       # SWOT-C07: переносят кандидата; SWOT-C14; SWOT-C16
+
+  - id: СТ-4
+    action: Ставка без опор
+    value: что-то хорошее
+    stage: кандидат                                   # SWOT-C08: нет факторов
+    decision: {kind: отложить}                        # SWOT-C10: нет return-when и reason
+
+  - id: СТ-5
+    action: Отказ без причины
+    value: проверка правила
+    refs:
+      - {ref: СИ-1, rel: позволяет, why: Опора}
+      - {ref: Т-1, rel: делает своевременным, why: Опора}
+    stage: готова
+    decision: {kind: отказаться}                      # SWOT-C10: нет reason
+
+  - id: СТ-6
+    action: Ставка без решения
+    value: проверка правила
+    refs:
+      - {ref: СЛ-1, rel: ограничивает, why: Опора}
+      - {ref: У-1, rel: требует защитить, why: Опора}
+    stage: готова                                     # SWOT-C11: решения нет
+
+  - id: СИ-7                                          # SWOT-C01: номер сильной стороны у ставки
+    action: Ставка с чужим номером
+    value: проверка правила
+    refs:
+      - {ref: СИ-1, rel: позволяет, why: Опора}
+      - {ref: У-1, rel: требует защитить, why: Опора}
+    stage: готова
+    decision: {kind: отложить, reason: Проверка, return-when: Никогда}
+
+order-notes:
+  - area: strengths
+    ids: [СИ-1, Т-1]                                  # SWOT-C15: Т-1 — в трендах
+    text: Посев
+  - area: threats
+    ids: [У-1, У-5]                                   # SWOT-C15: У-5 нет
+    text: Посев

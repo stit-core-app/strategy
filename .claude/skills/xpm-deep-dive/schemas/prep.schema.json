@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stit.tech/schemas/xpm/prep.schema.json",
   "title": "Подготовка к сессии картирования (XPM)",
-  "description": "Файл state/xpm/<map>/prep.yaml: зачем карта, кто придёт, что спросить и куда копать. По нему скилл собирает PDF к звонку. Ключи — английские, тексты значений — по-русски.",
+  "description": "Файл state/xpm/<map>/prep.yaml: зачем карта, кто придёт, что спросить и куда копать. По нему скилл собирает PDF к звонку. Ключи — английские, тексты — по-русски; значения закрытых списков — по-русски, словами автора метода, латиницей — версия формата, id и значения, которые называют ключи и виды элементов карты (fills, hypotheses.kind) (.claude/rules/method-layers.md §1).",
   "type": "object",
   "required": ["xpm-prep", "map", "title", "participants", "blocks"],
   "additionalProperties": false,
   "properties": {
-    "xpm-prep": { "const": 2, "description": "Версия формата файла." },
+    "xpm-prep": { "const": 3, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/slug", "description": "Карта, под которую сессия: папка docs/xpm/<map>/." },
     "title": { "$ref": "#/$defs/text" },
     "session": {
@@ -16,7 +16,7 @@
       "properties": {
         "when": { "type": "string", "description": "Когда сессия — словами." },
         "duration": { "type": "integer", "minimum": 15, "description": "Длительность в минутах; удачная сессия — около 90." },
-        "format": { "enum": ["online", "offline"] },
+        "format": { "enum": ["очно", "удалённо"], "description": "Очно — в одной комнате, удалённо — по звонку." },
         "facilitator": { "type": "string", "description": "Ведущий: задаёт вопросы и держит ход." },
         "cartographer": { "type": "string", "description": "Картограф: фиксирует точки, линии и дорожки." }
       }
@@ -29,11 +29,11 @@
         "purpose": { "type": "string" },
         "lead": { "type": "string", "description": "Ведущий участник: чья дорожка наверху и чьи точки ставят первыми — потребитель, получатель главной ценности или тот, кто стартует процесс." },
         "detail": { "type": "string", "description": "Чей опыт картируем подробно, а чей — кратко, только стыками." },
-        "depth": { "enum": ["overview", "detailed"], "description": "Глубина: обзор или детальная проработка; от неё — состав людей и мерило полноты по вертикали." },
-        "modality": { "enum": ["as-is", "to-be", "hybrid"] },
+        "depth": { "enum": ["обзор", "детальная проработка"], "description": "Глубина: обзор или детальная проработка; от неё — состав людей и мерило полноты по вертикали." },
+        "modality": { "enum": ["как есть", "как будет", "гибрид"] },
         "position": { "type": "string" },
         "system": { "type": "string" },
-        "perspective": { "enum": ["hero-path", "value-conveyor", "time-cycle"] },
+        "perspective": { "enum": ["путь героя", "конвейер ценности", "временной цикл"] },
         "boundary": {
           "type": "object",
           "additionalProperties": false,
@@ -58,7 +58,7 @@
             "additionalProperties": false,
             "properties": {
               "text": { "$ref": "#/$defs/text" },
-              "source": { "$ref": "#/$defs/text", "description": "Откуда факт: файл слоя стратегии, материал клиента, ответ владельца." }
+              "source": { "$ref": "#/$defs/material", "description": "Материал, из которого факт: адрес строки docs/business/material.md — интервью, записи звонка или сессии, документа, страницы, снимка; ответ владельца на опросе — тоже материал, конспект опроса." }
             }
           }
         },
@@ -89,11 +89,11 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "type": "string" },
-          "stakeholder": { "$ref": "#/$defs/slug", "description": "Строка docs/business/stakeholder.md." },
+          "stakeholder": { "$ref": "#/$defs/stakeholder", "description": "Строка стейкхолдера, которую участник занимает: так подготовка знает, кто придёт. Это ссылка, а не смысловая связь: пояснения (why) и статуса (claim) у неё нет." },
           "role": { "$ref": "#/$defs/text", "description": "Роль в процессе." },
           "lane": { "$ref": "#/$defs/id", "description": "Дорожка карты, которую он представляет." },
           "area": { "$ref": "#/$defs/text", "description": "За какую часть процесса отвечает." },
-          "session_role": { "enum": ["beneficiary", "expert", "decider", "designer"], "description": "Роль на сессии: выгодополучатель, знающий, решающий, проектировщик." },
+          "session_role": { "enum": ["выгодополучатель", "эксперт", "решающий", "проектировщик"], "description": "Роль на сессии (книга, с. 108): выгодополучатель знает, какой результат нужен; эксперт — как устроено на деле; решающий решает, что менять; проектировщик будет проектировать по карте." },
           "ask": { "$ref": "#/$defs/texts" },
           "dig": { "$ref": "#/$defs/texts", "description": "Куда углубляться с ним." }
         }
@@ -138,7 +138,7 @@
                 "fills": {
                   "type": "array",
                   "items": { "enum": ["lanes", "points", "links", "in", "out", "channels", "actions", "barriers", "means", "events", "triggers", "stages", "zones"] },
-                  "description": "Какие части карты закрывает ответ."
+                  "description": "Какие части карты закрывает ответ — ключами файла карты, латиницей."
                 }
               }
             }
@@ -155,7 +155,7 @@
         "additionalProperties": false,
         "properties": {
           "text": { "$ref": "#/$defs/text" },
-          "kind": { "enum": ["point", "barrier", "lane", "channel", "link", "event"] },
+          "kind": { "enum": ["point", "barrier", "lane", "channel", "link", "event"], "description": "Что это на карте — вид элемента латиницей, как в ключах файла карты и адресах xpm:…" },
           "check": { "type": "string", "description": "Как проверить на сессии." }
         }
       }
@@ -168,6 +168,16 @@
     "text": { "type": "string", "minLength": 1 },
     "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "material": {
+      "type": "string",
+      "pattern": "^business:material:[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Адрес материала — business:material:<slug>, slug строки docs/business/material.md (.claude/rules/method-layers.md §1)."
+    },
+    "stakeholder": {
+      "type": "string",
+      "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Адрес строки стейкхолдера — business:stakeholder:<slug>, slug строки docs/business/stakeholder.md (.claude/rules/method-layers.md §1)."
+    },
     "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" }
   }
 }
