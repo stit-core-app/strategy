@@ -10,7 +10,7 @@ dataitems-runs: 0
 per-project-layers:
   xpm-app: { project: yes, interface: yes, domain: no, screen: no, botflow: no, mobile: no, site: no, design: yes }
 findings: { error: 1, warning: 5, hint: 9 }
-verdicts: { accepted: 0, needs-fix: 15, false-positive: 0, deferred: 0 }
+verdicts: { accepted: 2, needs-fix: 13, false-positive: 0, deferred: 0 }
 ---
 
 # Reasoning trace
@@ -86,11 +86,11 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
 - agent: constraint-surface · web
 - duration: 4m27s
 - findings: 1
-- verdicts: [needs-fix]
+- verdicts: [accepted]
 - details:
   - finding-1 (hint): кабинет хранит и выгружает имена и участки людей заказчика (`object.md:attendee`,
-    РИ-4.Р3), а ограничения о персональных данных нет → verdict: needs-fix — в фазе ограничений; применим ли
-    152-ФЗ, решает владелец
+    РИ-4.Р3), а ограничения о персональных данных нет → verdict: accepted — слово владельца: имена людей
+    заказчика хранить и передавать можно, запись — в vision `Constraints`
 
 ## Проект: xpm-app · поверхность agent-api (тройки)
 
@@ -103,11 +103,11 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
 - agent: constraint-surface · agent-api
 - duration: 4m44s
 - findings: 1
-- verdicts: [needs-fix]
+- verdicts: [accepted]
 - details:
   - finding-1 (hint): `read-map`, `write-map` и `make-export` отдают агенту имена людей заказчика из
     подготовки, а ограничения о персональных данных и их передаче агенту нет; долг фазы `constraint` их не
-    называет → verdict: needs-fix — в фазе ограничений; решение — за владельцем
+    называет → verdict: accepted — слово владельца: имена людей заказчика хранить и передавать агенту можно
 
 ## Пропущено
 
@@ -132,7 +132,6 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
    - возможности web — «Зафиксировать версию», «Сделать карту устойчивой», «Удалить карту» с паспортами
      (удалению — ответ владельца, когда карту удаляют); участник — в `export-map` и `prepare-meeting`;
      `live-sync` — карта и подготовка; `method-links` — связывание руками;
-   - фаза ограничений — персональные данные людей заказчика и их передача агенту.
 2. `/interface-deep-dive xpm-app web`:
    - носитель `proektirovshchik` — связь «соответствует» с новым пользователем;
    - сценарий `otkryt-kartu` — до показа (РИ-5, РИ-7), РИ-8 — в сценарий правки карты;
