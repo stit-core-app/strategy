@@ -15,7 +15,7 @@ product:
   viewport_primary: 1440x900
 design_system:
   artifact:
-    url: https://claude.ai/artifact/4WHvB7dHrTJ5VcEsBpxdmJ
+    url: https://claude.ai/artifact/Vddvt7nFSqjwEJkTAsUacn
     release: 1795558543-449b · 0.2.47
   knobs:
     theme: light

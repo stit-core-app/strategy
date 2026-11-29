@@ -32,8 +32,8 @@
 
 | артефакт | тип | адрес | релиз типа · контракт | последнее чтение | чей аккаунт |
 |---|---|---|---|---|---|
-| `design-system` | Design System | https://claude.ai/artifact/4WHvB7dHrTJ5VcEsBpxdmJ | 1795558543-449b · 0.2.47 | 2026-11-29 | аналитик-владелец · приложение Claude (десктоп), первый аккаунт |
-| `canvas:web` | Design | https://claude.ai/artifact/NouMncnCmH4BcZhN5HKixm | 1795728934-9a32 · 0.2.47 | 2026-11-29 | аналитик-владелец · приложение Claude (десктоп), второй аккаунт — из первого не виден |
+| `design-system` | Design System | https://claude.ai/artifact/Vddvt7nFSqjwEJkTAsUacn | 1795558543-449b · 0.2.47 | 2026-11-29 | аналитик-владелец · приложение Claude (десктоп), второй аккаунт; та же ДС — https://claude.ai/artifact/4WHvB7dHrTJ5VcEsBpxdmJ в первом |
+| `canvas:web` | Design | https://claude.ai/artifact/NouMncnCmH4BcZhN5HKixm | 1795728934-9a32 · 0.2.47 | 2026-11-29 | аналитик-владелец · приложение Claude (десктоп), второй аккаунт |
 
 ## Загрузки
 

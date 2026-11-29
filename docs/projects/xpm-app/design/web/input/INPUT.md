@@ -16,8 +16,8 @@ check:
   hint: 0
 files:
   ACCEPTANCE.md: sha256:6be45c4bf395a62e36d3e3c41b9ea805b89b19f286a978775dfd9df48320dc7e
-  brief.yaml: sha256:9ce00d78485b371434282a147a7d6b02b315f60c0f7b4f249b3bfb624cbe1804
-manifest: sha256:537684ee3d8032453011ca702a10b416b1e31cc4052ff9ed6d291e7498d743eb
+  brief.yaml: sha256:bb7b17bdd07db8f050bd7e3f2344b5bc583c6ed4430fad496721590b2556bffd
+manifest: sha256:5a5d535cb58800586cb9a5069f0025a0a2bcc2579177ae9016dcb5202c98d05c
 ---
 # Вход холста — `web` (web · app), этап `directions`
 
@@ -31,7 +31,7 @@ manifest: sha256:537684ee3d8032453011ca702a10b416b1e31cc4052ff9ed6d291e7498d743e
 
 | документ | путь | статус | отпечаток |
 |---|---|---|---|
-| artifacts | `docs/projects/xpm-app/design/ARTIFACTS.md` | — | `sha256:4a1577e718a87bc3cb93f046a81e7e3d5988a986d02116b34adcbc70be882509` |
+| artifacts | `docs/projects/xpm-app/design/ARTIFACTS.md` | — | `sha256:1887f81049edeed74d82b38726e32ddc8f51a0c2edb9698a85cca0a9f009ef91` |
 | app-brief | `docs/projects/xpm-app/design/app-brief.yaml` | proposed | `sha256:3967d790b63c4eade942706b7c49483f6f3cdee2ef4038ce70ba46673250acb6` |
 | brand | `docs/projects/xpm-app/design/brand.yaml` | draft | `sha256:3e91210fb2ff697d2d441ea3b5cde93bd686c6700d50b940c2b94af54a213e4b` |
 | tokens-css | `docs/projects/xpm-app/design/system.tokens.css` | — | `sha256:46f69be779d1d6de75af904755696dfdd50701a9d215f18cf38de11337a83cec` |
