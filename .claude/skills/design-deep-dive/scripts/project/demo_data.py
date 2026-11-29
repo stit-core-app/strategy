@@ -180,7 +180,7 @@ def _examples(raw):
 
 
 def _statuses(raw):
-    v = (raw or "").strip()
+    v = L.unmark(raw)
     if v.startswith("``") and v.endswith("``"):
         v = v[2:-2]
     out = []
@@ -197,7 +197,7 @@ def objects(lay):
     for slug, r in lay.product.objects.items():
         o = Obj(slug=slug, name=(r.get("name") or "").strip(), description=(r.get("description") or "").strip(),
                 purpose=(r.get("purpose") or "").strip(), examples=_examples(r.get("examples")),
-                statuses=_statuses(r.get("statuses")), aliases=_list(r.get("aliases")), status=r.value("status"),
+                statuses=_statuses(r.get("statuses")), aliases=L.terms(r.get("aliases")), status=r.value("status"),
                 line=r.line)
         for a, row in lay.product.attributes(slug).items():
             t, base, many, target = _type(row.get("type"))
@@ -803,6 +803,7 @@ def _selftest():
           _examples("З-1 — a, b; З-2 — c (демо)") == ["З-1 — a, b", "З-2 — c"] and _examples("—") == [])
     check("статусы и тип атрибута", _statuses("`` `new` — новая · `done` — готово ``") == [("new", "новая"),
                                                                                          ("done", "готово")]
+          and _statuses("`` `new` — новая · `done` — готово `` (допущение)") == [("new", "новая"), ("done", "готово")]
           and _type("`ref:plan[]`") == ("ref:plan[]", "ref", True, "plan") and _type("`enum`")[1] == "enum")
     kbpaths.use("tests")
     import fixture_project
@@ -896,8 +897,11 @@ def _selftest():
                            encoding="utf-8")
             obj = proj / "object.md"
             obj.write_text(obj.read_text(encoding="utf-8").replace(
-                "З-0412 — Сормово, двухкомнатная; З-0415 — Верхние Печёры, санузел (демо)", "—", 1), encoding="utf-8")
+                "З-0412 — Сормово, двухкомнатная; З-0415 — Верхние Печёры, санузел (демо)", "—", 1).replace(
+                "| лид, обращение |", "| лид, обращение (допущение) |", 1), encoding="utf-8")
             lay2 = L.Layer(fx.slug, "office", root)
+            check("синонимы: пометка статуса «(допущение)» в набор не попадает",
+                  objects(lay2)["request"].aliases == ["лид", "обращение"] and "(допущение)" in obj.read_text("utf-8"))
             items = gaps(lay2)
             vol = [f for f in items if f.rule == "R-MAT-011"]
             ex = [f for f in items if f.rule == "R-DEBT-002" and "examples" in f.ref]

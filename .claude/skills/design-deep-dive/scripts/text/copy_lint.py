@@ -41,6 +41,16 @@ action, object, group, context, status; жанр — interface); «-» — stdin
 «-ая,» (ux-6-4-10) не трогает: «улица Лесная, дом 3» — адрес, а не деепричастный оборот. Файл фактов — ключ --facts,
 у copy deck — его facts_ref.
 
+Устойчивые имена (спецификация §3.5). Слово внутри имени — не находка лексических правил (группа LEX и словари слов
+ux 07/06) и не синоним объекта, если совпадение лежит внутри имени целиком и короче его: «в Карте гипотез» — не
+синоним «карта», «форма реализации» — не канцелярит; то же слово вне имени — находка. Имена — из двух слов и больше, в
+любом падеже и числе: имена объектов и атрибутов object.md, имена, глаголы и прошедшие формы действий action.md (у
+реестра), термины голоса vocabulary.use (ключ --voice), методы стратегии (kb/text/06-anti-slop/method-names.yaml).
+Остальные правила и «не говорим» голоса (avoid) действуют и внутри имени. Запрет действия (banned) проверяется у
+строк, где это действие стоит в колонке action, — все слова строки; форму имени объекта глоссария любой длины он не
+ловит («Выгрузка» при запрете «выгрузить»), другие имена его не ослабляют. Что сняли имена — примечание прогона и ключ
+names отчёта: правило, имя, источник, сколько раз.
+
 Коды выхода: 0 — нет находок уровня error; 1 — есть error (ворота не пройдены); 2 — ошибка вызова, входа или словаря.
 Интерпретатор — $DDD_HOME/venv/bin/python (PyYAML, морфология pymorphy3); без pymorphy3 работают регулярные
 приближения с уровнем не выше warning, а проверка форм групп строк интерфейса пропускается с заметкой.
@@ -56,6 +66,8 @@ from __future__ import annotations
 import argparse
 import copy
 import fnmatch
+import functools
+import itertools
 import json
 import math
 import re
@@ -911,35 +923,46 @@ def is_registry(path: str, text: str, fmt: str = "") -> bool:
 
 
 def product_tables(registry_path: str, objects_path: str = "", actions_path: str = "") -> dict:
-    """Глоссарий объектов (object.md: name, aliases, statuses) и словарь действий (action.md: verb, past, banned,
-    objects) проекта. Без явных путей — файлы продукта рядом с реестром: docs/projects/<slug>/screens/<surface>/texts.md
-    → docs/projects/<slug>/object.md, action.md."""
+    """Глоссарий объектов (object.md: name, aliases) и словарь действий (action.md: verb, past, banned, objects)
+    проекта и их устойчивые имена names: [(имя, файл)] — имена объектов и атрибутов, имена действий, их глаголы и
+    прошедшие формы; object_names — имена объектов любой длины, для запрета действия. Пояснение через тире после имени —
+    не имя. Имена статусов и значений перечня в names не идут: это обычные слова («в работе»), а у представлений имён
+    нет. Без явных путей — файлы продукта рядом с реестром: docs/projects/<slug>/screens/<surface>/texts.md →
+    docs/projects/<slug>/object.md, action.md."""
     L = _layer()
     rp = Path(registry_path)
     project = rp.resolve().parents[2] if len(rp.resolve().parents) > 2 and rp.resolve().parents[1].name == "screens" else None
     op = Path(objects_path) if objects_path else (project / "object.md" if project else None)
     ap = Path(actions_path) if actions_path else (project / "action.md" if project else None)
-    out = {"objects": {}, "actions": {}, "objects_path": str(op) if op and op.is_file() else "",
+    out = {"objects": {}, "actions": {}, "names": [], "object_names": [],
+           "objects_path": str(op) if op and op.is_file() else "",
            "actions_path": str(ap) if ap and ap.is_file() else ""}
 
-    def words(cell):
-        v = L.cell(cell) or ""
-        return [x.strip().strip("«»\"") for x in re.split(r"[,;/]", v) if x.strip().strip("«»\"")]
-    if op and op.is_file():
-        tb = L.Md(op).table(("slug", "name"))
+    def rows(path, need):
+        tb = L.Md(path).table(need) if path and path.is_file() else None
         for r in tb.rows if tb else []:
-            slug = L.cell(r.get("slug"))
-            if slug and not L.is_empty(slug):
-                out["objects"][slug] = {"name": L.cell(r.get("name")) or "", "aliases": words(r.get("aliases")),
-                                        "line": r.line}
-    if ap and ap.is_file():
-        tb = L.Md(ap).table(("slug", "verb"))
-        for r in tb.rows if tb else []:
-            slug = L.cell(r.get("slug"))
-            if slug and not L.is_empty(slug):
-                out["actions"][slug] = {"verb": L.cell(r.get("verb")) or "", "past": L.cell(r.get("past")) or "",
-                                        "banned": words(r.get("banned")), "objects": L.refs(r.get("objects")),
-                                        "line": r.line}
+            if L.cell(r.get("slug")):
+                yield L.cell(r.get("slug")), r
+
+    def bare(text):
+        return re.split(r"\s+[—–]\s+", text)[0]
+
+    def named(path, *cells):
+        texts = [L.plain(c) for c in cells]
+        out["names"] += [(bare(x), path.name) for x in texts if x]
+        return texts
+
+    for slug, r in rows(op, ("slug", "name")):
+        name, = named(op, r.get("name"))
+        out["objects"][slug] = {"name": name, "aliases": L.terms(r.get("aliases")), "line": r.line}
+        if name:
+            out["object_names"].append((bare(name), op.name))
+    for _, r in rows(op, ("object", "slug", "type")):
+        named(op, r.get("name"))
+    for slug, r in rows(ap, ("slug", "verb")):
+        verb, past, _ = named(ap, r.get("verb"), r.get("past"), r.get("name"))
+        out["actions"][slug] = {"verb": verb, "past": past, "banned": L.terms(r.get("banned")),
+                                "objects": L.refs(r.get("objects")), "line": r.line}
     return out
 
 
@@ -1031,6 +1054,256 @@ def read_document(path: str, genre: str, vocab: dict, all_variants: bool = False
         for u in doc.units:
             u.lint_type = u.lint_type or lint_type_of(u.slot_type, vocab)
     return doc
+
+
+# --- устойчивые имена ------------------------------------------------------------------------------------------------
+# Слово внутри устойчивого имени — метода, объекта или атрибута продукта, действия, термина голоса — выбрал не автор
+# строки. Поэтому находка, которая спорит с выбором слова, внутри имени не находка: это лексические правила и синоним
+# объекта. Остальные правила спорят не со словом, и имя их не снимает: артефакты и данные — с правдой; формулировки
+# ошибок и вопросов, отказ, отрицания (ux §3.3–§3.6, §4.1) — со смыслом сообщения; грамматика, фигуры речи, набор и
+# длина — с формой. «Не говорим» голоса (voice-avoid-…) — запрет владельца: исключение к нему — поле unless. Запрет
+# действия (banned) спорит со словом о действии, а объект продукта называют его именем: форма имени объекта глоссария
+# любой длины — не синоним действия («Выгрузка» при запрете «выгрузить»); другие имена запрет не ослабляют.
+NAMES_PATH = ROOT / "06-anti-slop" / "method-names.yaml"
+LEXICAL_UX = {f"ux:07-06#{s}" for s in ("1", "2.1", "2.2", "3.1", "3.2", "3.7", "4.2")}   # разделы — словари слов
+
+
+def is_lexical(r: Rule) -> bool:
+    """Лексическое правило — запрет на слово или готовый оборот: группа LEX и словари слов ux 07/06."""
+    return r.group == "LEX" or r.marker_id in LEXICAL_UX
+
+
+# Окончания по падежам: единственное число — именительный, родительный, дательный, винительный, творительный,
+# предложный, — затем множественное. Варианты — через «|», «-» — форма без окончания; первая буква ключа — род.
+NOUN_ENDS = {"м": "- а у -|а ом е ы|а ов ам ы|а|ов ами ах",            # метод, ключ, список
+             "мь": "ь я ю ь|я ем е и ей ям и|ей ями ях",               # показатель, уровень
+             "мй": "й я ю й|я ем е|и и ев ям и|ев ями ях",             # случай, сценарий
+             "мп": "ь и и ь ем и и ей ям и ями ях",                    # путь
+             "жа": "а ы е у ой|ою е ы - ам ы|- ами ах",                # карта, точка, задача
+             "жя": "я и е|и ю ей|ею е|и и -|ь|й|ей ям и|-|ь|й|ей ями ях",   # история, неделя, статья
+             "жь": "ь и и ь ью и и ей ям и|ей ями ях",                 # роль, связь
+             "со": "о а у о ом е а|ы - ам а|ы ами ах",                 # окно; краткое причастие «перенесено»
+             "се": "е я ю е ем е я ей ям я|ей ями ях",                 # поле
+             "си": "е я ю е ем и я й ям я ями ях",                     # предположение
+             "сц": "е а у е ем е а - ам а ами ах",                     # хранилище
+             "см": "я ени ени я енем ени ена ен енам ена енами енах"}  # имя, время
+ADJ_ENDS = {False: {"м": "ый|ой ого ому ый|ой|ого ым ом", "с": "ое ого ому ое ым ом", "ж": "ая ой ой ую ой|ою ой",
+                    "мн": "ые ых ым ые|ых ыми ых"},                    # основа твёрдая: ключевой, рабочий
+            True: {"м": "ий его ему ий|его им ем", "с": "ее его ему ее им ем", "ж": "яя ей ей юю ей|ею ей",
+                   "мн": "ие их им ие|их ими их"}}                     # основа мягкая: последний
+ADJ_GENDER = {"ый": "м", "ий": "м", "ой": "м", "ая": "ж", "яя": "ж", "ое": "с", "ее": "с", "ые": "мн", "ие": "мн"}
+CONSONANTS = "бвгджзйклмнпрстфхцчшщ"
+# «-ий» и «-ие» бывают у прилагательных и у существительных (сценарий, решение). Прилагательное узнаётся по основе:
+# после к, г, х и шипящих — кроме наличия, противоречия и оружия, — после «н» — по списку мягких основ.
+SOFT_STEM = re.compile(r"(?:внутрен|внеш|верх|ниж|послед|сред|край|сосед|преж|нынеш|лиш|ран|позд|дав|зад|перед|даль|"
+                       r"ближ|домаш|(?:сегодня|вчера|завтра)ш|утрен|вечер|лет|зим|осен|весен|древ|искрен|сторон|"
+                       r"си)н$")
+NOUN_IE = re.compile(r"(?:[лр][еи]чи|оружи)е$")
+NOUN_OI = re.compile(r"^(?:(?:с|от|при|пере|раз|за|у|про)?бой|(?:на|за)?строй|(?:под)?слой|(?:по|рас)?крой|герой|"
+                     r"покой|застой|устой)$")
+PLURAL_NOUNS = {"данные"}      # форма прилагательного, но существительное: «данные клиента» — не «данный клиент»
+
+
+def _adjective(w: str) -> tuple[str, str, bool] | None:
+    """Прилагательное или причастие в именительном падеже → (род или «мн», основа, мягкая ли она)."""
+    end, stem = w[-2:], w[:-2]
+    if end not in ADJ_GENDER or len(stem) < 3 or stem[-1] not in CONSONANTS or w in PLURAL_NOUNS or NOUN_OI.search(w):
+        return None
+    if end in ("ий", "ие") and (NOUN_IE.search(w) or not (stem[-1] in "гкхжшчщ" or SOFT_STEM.search(stem))):
+        return None
+    return ADJ_GENDER[end], stem, end[0] in "ияе" and stem[-1] not in "гкхжшчщц"
+
+
+def _bare(stem: str) -> set:
+    """Основа без окончания, в том числе со вставной гласной: «карт», «точек», «настроек», «писем»."""
+    m = re.search(rf"(?:([йь])([кнлрцм])|([{CONSONANTS}])([кнлрц]))$", stem)
+    if not m or m[3] and m[3] == m[4]:
+        return {stem}
+    return {stem} | ({stem[:-2] + "е" + m[2]} if m[1] else {stem[:-1] + v + m[4] for v in "ео"})
+
+
+def _join(stem: str, ends: str) -> set:
+    """Формы основы с окончаниями ends по правилам письма: после г, к, х, шипящих и ц гласная окончания меняется."""
+    out = set()
+    for e in ends.split("|"):
+        if e in ("-", "ь"):
+            out |= {x + e.strip("-") for x in _bare(stem)}
+            continue
+        if stem[-1] in "гкхжшчщ" and e[0] == "ы":
+            e = "и" + e[1:]
+        if stem[-1] in "жшчщ":
+            e = {"ов": "ей", "я": "а", "ю": "у"}.get(e) or {"я": "а", "ю": "у"}.get(e[0], e[0]) + e[1:]
+        out.add(stem + e)
+        if stem[-1] in "жшчщц" and e[0] == "о":
+            out.add(stem + "е" + e[1:])
+        if stem[-1] == "ь" and e == "ей":
+            out.add(stem[:-1] + e)                  # статья — статей
+    return out
+
+
+def _noun_forms(stem: str, kind: str) -> list:
+    rows = [_join(stem, e) for e in NOUN_ENDS[kind].split()]
+    m = re.fullmatch(rf"(.*[{CONSONANTS}])(?:([ое])([кцлр])|е(н))", stem) if kind in ("м", "мь") else None
+    if m and (kind == "мь") == bool(m[4]):          # гласная выпадает: список — списка, владелец — владельца
+        short = [m[1] + (m[3] or m[4])] + ([m[1] + "ь" + m[3]] if m[2] == "е" else [])
+        for i, ends in enumerate(NOUN_ENDS[kind].split()):
+            full = "|".join(e for e in ends.split("|") if e not in ("-", "ь"))
+            for x in short if full else []:
+                rows[i] = rows[i] | _join(x, full)
+    return rows
+
+
+def _noun_kinds(w: str, g: str) -> list:
+    """Склонения, которым подходит именительный падеж слова: [(основа, вид)]; g — род прилагательного или «мн»."""
+    a, b, p = w[:-1], w[-1:], w[-2:-1]
+    if b in "ыи" or g == "мн":                      # множественное число — вместе с единственным
+        many = {"а": ["м", "со"], "я": ["си" if p == "и" else "се", "мь"], "ы": ["м", "жа"]}.get(b, [])
+        if b == "и":
+            many = (["м", "жа", "жь"] if p in "жшчщ" else ["м", "жа"] if p in "гкх" else
+                    ["мь", "жь", "жя"] if p in CONSONANTS else ["мй", "жя"])
+        return [(a, k) for k in many] if g in ("", "мн") else []
+    if b == "й":
+        kinds = ["мй"]
+    elif b in CONSONANTS:
+        return [(w, "м")] if g in ("", "м") else []
+    elif w in ("имя", "время", "путь"):
+        kinds = ["мп" if b == "ь" else "см"]
+    elif w.endswith("ия") and not g:
+        kinds = ["жя", "си"]                        # история — и множественное «условия»
+    else:
+        kinds = {"ь": ["мь", "жь"], "а": ["жа"], "я": ["жя"], "о": ["со"],
+                 "е": ["си" if p in "иь" else "сц" if p in "жшчщц" else "се"]}.get(b, [])
+    return [(a, k) for k in kinds if g in ("", k[0])]
+
+
+def _word_rows(w: str, g: str = "") -> list:
+    """Падежные формы слова: [(род, двенадцать множеств)] — по одному на склонение, которому подходит слово. Слово, у
+    которого окончание не русское или не склоняется («SWOT», «меню»), стоит во всех падежах в одной форме. У слова через
+    дефис склоняется последняя часть, а первая — вместе с ней или никак («веб-формы», «счёта-фактуры»)."""
+    first, dash, last = w.rpartition("-")
+    if dash:
+        front = [{first}.union(*(rows[i] for _, rows in _word_rows(first))) for i in range(12)]
+        return [(x, [{f"{a}-{b}" for a in front[i] for b in rows[i]} for i in range(12)])
+                for x, rows in _word_rows(last, g)]
+    if not re.search(r"[а-я]$", w) or w[-1] in "уюэ":
+        return [(x, [{w}] * 12) for x in (g if g in ("м", "ж", "с") else "мжс")]
+    sub = ("мн", w[:-2], False) if w in PLURAL_NOUNS else _adjective(w)
+    if sub and g in ("", sub[0]):
+        rows = _adjective_rows(sub[1:], "м" if sub[0] == "мн" else sub[0])
+        return [("м", [set()] * 6 + rows[6:])] if sub[0] == "мн" else [(sub[0], rows)]
+    return [(k[0], _noun_forms(s, k)) for s, k in _noun_kinds(w, g)] if len(w) > 2 else []
+
+
+def _adjective_rows(adj: tuple, g: str) -> list:
+    stem, soft = adj
+    return [_join(stem, e) for e in (ADJ_ENDS[soft][g] + " " + ADJ_ENDS[soft]["мн"]).split()]
+
+
+def _head_forms(ws: list) -> tuple[int, set]:
+    """Склоняемое начало имени: (сколько слов, варианты этих слов). Прилагательные согласованы с существительным —
+    «ключевой точкой», но не «ключевым точка»; при числительных 2–4 — «три ключевых предположения»."""
+    adjs = []
+    for w in ws[:-1]:
+        a = _adjective(w)
+        if not a or adjs and a[0] != adjs[0][0]:
+            break
+        adjs.append(a)
+    for n in range(len(adjs), 0, -1):
+        out = set()
+        for g, noun in _word_rows(ws[n], adjs[0][0]):
+            rows = [_adjective_rows(a[1:], g) for a in adjs[:n]]
+            pairs = [(i, i) for i in range(12)] + [(7, 1), (6, 1)][:2 if g == "ж" else 1]
+            out |= {x for i, k in pairs for x in itertools.product(*(r[i] for r in rows), noun[k])}
+        if out:
+            return n + 1, out
+    return 1, {(x,) for _, rows in _word_rows(ws[0]) for r in rows for x in r} | {(ws[0],)}
+
+
+@functools.lru_cache(maxsize=None)
+def name_re(name: str) -> re.Pattern:
+    """Имя в любом падеже и числе, без морфологии. Склоняются первое существительное и согласованные с ним
+    прилагательные перед ним, остальные слова стоят как в имени: «Карты гипотез» — имя, «карта гипотезы» — нет. «ё» и
+    «е» равны, регистр не важен, пробел — любой, дефис — обычный или неразрывный. Граница имени — граница слова, а
+    дефис слово не делит: «мини-карта гипотез» — не имя."""
+    parts = re.split(f"([{WORDCH}]+(?:-[{WORDCH}]+)*)", yo(re.sub("[‐‑]", "-", name)))
+    ws, seps = parts[1::2], parts[2:-1:2]
+    lead = 0
+    while lead + 2 < len(ws) and ws[lead].endswith("о") and _adjective(ws[lead + 1]):
+        lead += 1                                   # наречие перед прилагательным: «минимально значимый эффект»
+    solid = next((i for i in range(lead, len(seps)) if not seps[i].isspace()), len(seps)) + 1
+    n, heads = _head_forms(ws[lead:solid])
+
+    def word(w: str) -> str:
+        return re.escape(w).replace("е", "[её]").replace(r"\-", "[-‐‑]")
+
+    units = [word(w) for w in ws]
+    units[lead:lead + n] = ["(?:" + "|".join(r"\s+".join(map(word, x)) for x in sorted(heads)) + ")"]
+    gaps = seps[:lead] + seps[lead + n - 1:]
+    body = units[0] + "".join("".join(r"\s+" if x.isspace() else re.escape(x) for x in re.findall(r"\s+|\S", s)) + u
+                              for s, u in zip(gaps, units[1:]))
+    return re.compile(rf"(?<![{WORDCH}_])(?<![{WORDCH}_][-‐‑]){body}(?![{WORDCH}_])(?![-‐‑][{WORDCH}_])", re.I)
+
+
+def method_names() -> list:
+    """Имена методов стратегии — 06-anti-slop/method-names.yaml: [(имя, источник)]."""
+    data = load_yaml(NAMES_PATH) or {}
+    return [(str(x), NAMES_PATH.name) for m in data.get("methods") or [] for x in m.get("names") or []]
+
+
+class Names:
+    """Устойчивые имена прогона: где они стоят в тексте и какие совпадения сняли. Работает имя из двух слов и больше:
+    одно слово сделало бы источники имён списком исключений. Имя снимает совпадение, которое лежит внутри него целиком
+    и короче его: совпадение, равное всему имени, остаётся находкой. Запрет действия (banned) снимают только имена
+    объектов глоссария (objects) — любой длины, в том числе совпадение, равное имени: так объект и называют («Выгрузка»
+    при запрете «выгрузить»); имена атрибутов и действий, термины голоса и методы его не ослабляют."""
+
+    def __init__(self, items: list, objects: list = ()):
+        self.items = self._unique(x for x in items if sum(1 for w in words_of(x[0]) if LETTERS_RE.search(w)) > 1)
+        self.objects = self._unique(objects)
+        self.removed, self._spans = {}, {}
+
+    @staticmethod
+    def _unique(items) -> list:
+        """Имена без повторов: «ё» и «е», регистр — одно имя; из повторов остаётся первое."""
+        out, seen = [], set()
+        for text, source in items:
+            if yo(text) not in seen:
+                seen.add(yo(text))
+                out.append((text, source))
+        return out
+
+    def _cover(self, kind: str, rule_id: str, text: str, start: int, end: int, shorter: bool) -> bool:
+        """Совпадение start…end правила rule_id лежит в имени из списка kind (shorter — и короче имени); снятое идёт в
+        счёт для примечаний прогона — на самое длинное имя, из равных на первое по источникам: глоссарий, словарь
+        действий, голос, методы."""
+        items = self.objects if kind == "objects" else self.items
+        if (kind, text) not in self._spans:
+            self._spans[kind, text] = [(m.start(), m.end(), x) for x in items for m in name_re(x[0]).finditer(text)]
+        hits = [(b - a, x) for a, b, x in self._spans[kind, text]
+                if a <= start and end <= b and (end - start < b - a or not shorter)]
+        if hits:
+            k = (rule_id, *max(hits, key=lambda h: h[0])[1])
+            self.removed[k] = self.removed.get(k, 0) + 1
+        return bool(hits)
+
+    def cover(self, rule_id: str, text: str, start: int, end: int) -> bool:
+        """Совпадение лексического правила или синонима объекта снято устойчивым именем."""
+        return self._cover("names", rule_id, text, start, end, True)
+
+    def cover_object(self, rule_id: str, text: str, start: int, end: int) -> bool:
+        """Слово с корнем запрета действия — форма имени объекта глоссария: не синоним действия."""
+        return self._cover("objects", rule_id, text, start, end, False)
+
+    def report(self) -> list[dict]:
+        return [{"rule": r, "name": n, "source": s, "count": c} for (r, n, s), c in sorted(self.removed.items())]
+
+
+def names_note(report: list[dict]) -> str:
+    """Примечание прогона: какое правило какое имя сняло и сколько раз."""
+    return NAMES_NOTE + "; ".join(f"{x['rule']} — «{x['name']}» ({x['source']}) × {x['count']}" for x in report)
+
+
+NAMES_NOTE = "устойчивые имена сняли совпадения: "
 
 
 # --- находки --------------------------------------------------------------------------------------------------------
@@ -1177,7 +1450,7 @@ def fix_from_text(r: Rule, text: str, m: re.Match) -> tuple[str, dict]:
     return r.replacement, r.examples or {}
 
 
-def run_rules(doc: Document, rules: list[Rule], genre: str, lang: str, profile: dict,
+def run_rules(doc: Document, rules: list[Rule], genre: str, lang: str, profile: dict, names: Names,
               skip_ids: set | None = None) -> list[Finding]:
     out: list[Finding] = []
     doc_hits: dict = {}  # правила со scope: doc — копим находки по документу, решаем по min_count в конце
@@ -1212,6 +1485,8 @@ def run_rules(doc: Document, rules: list[Rule], genre: str, lang: str, profile: 
                     ss, se = sentence_of(u.text, m.start())
                     if r.unless_re.search(u.text[ss:se]):
                         continue
+                if is_lexical(r) and names.cover(r.id, u.text, m.start(), m.end()):
+                    continue          # слово внутри устойчивого имени
                 hits.append(m)
             if r.scope == "doc":
                 doc_hits.setdefault(r.id, (r, lvl, []))[2].extend((ui, u, m) for m in hits)
@@ -1780,15 +2055,18 @@ def match_brace(text: str, i: int) -> int:
     return -1
 
 
-ICU_KEY_RE = re.compile(r"\s*(?:offset:\s*\d+\s*)?(=\d+|zero|one|two|few|many|other)\s*\{")
+ICU_KEY_RE = re.compile(r"\s*(?:offset:\s*\d+\s*)?(=\d+|zero|one|two|few|many|other)\s*\{")   # plural, selectordinal
+ICU_SELECT_KEY_RE = re.compile(r"\s*(\w+)\s*\{")      # select: ключ — любой идентификатор (буквы, цифры, «_»)
 
 
-def icu_branches(rest: str) -> dict | None:
+def icu_branches(rest: str, typ: str) -> dict | None:
+    """Ветки аргумента plural, selectordinal или select: {ключ: текст}; не разбираются — None."""
+    key = ICU_SELECT_KEY_RE if typ == "select" else ICU_KEY_RE
     out, i = {}, 0
     while i < len(rest):
         if not rest[i:].strip():
             break
-        m = ICU_KEY_RE.match(rest, i)
+        m = key.match(rest, i)
         if not m:
             return None
         j = match_brace(rest, m.end() - 1)
@@ -1800,8 +2078,9 @@ def icu_branches(rest: str) -> dict | None:
 
 
 def icu_scan(text: str, lang: str = "ru") -> tuple[str, list, list]:
-    """Строка ICU (ux 07/05 §4.4) → (текст без подстановок: у plural и select — самая длинная ветка, «#» снят;
-    проблемы [(уровень, что)]; границы аргументов верхнего уровня)."""
+    """Строка ICU → (текст без подстановок: у plural, selectordinal и select — самая длинная ветка, «#» снят; проблемы
+    [(уровень, что)]; границы аргументов верхнего уровня). Ветка other обязательна у всех трёх. Ключи веток plural и
+    selectordinal — категории CLDR и «=N» (ux 07/05 §4.4), select — любые идентификаторы: род, тип объекта (§4.5)."""
     plain, issues, spans, i = [], [], [], 0
     while i < len(text):
         ch = text[i]
@@ -1815,7 +2094,7 @@ def icu_scan(text: str, lang: str = "ru") -> tuple[str, list, list]:
             parts = [x.strip() for x in text[i + 1:j].split(",", 2)]
             name, typ = parts[0], (parts[1] if len(parts) > 1 else "")
             if typ in ("plural", "select", "selectordinal"):
-                br = icu_branches(parts[2] if len(parts) > 2 else "")
+                br = icu_branches(parts[2] if len(parts) > 2 else "", typ)
                 if br is None:
                     issues.append(("error", f"{{{name}, {typ}}}: ветки не разбираются"))
                     br = {}
@@ -1878,14 +2157,19 @@ def action_roots(verb: str, past: str) -> set:
     return {r for r in roots if len(r) >= 3}
 
 
+def words_with_root(text: str, roots, longer: bool = False):
+    """Слова текста с одним из корней по порядку: (слово, начало, конец); longer — слово длиннее корня («перед» ≠
+    «передать»). Корень сравнивается с началом слова буква в букву: чередования в основе нет («выгруз» —
+    «выгружаем»)."""
+    for m in LETTERS_RE.finditer(text):
+        lw = yo(m.group(0))
+        if any(lw.startswith(r) and (len(lw) > len(r) if longer else True) for r in roots):
+            yield m.group(0), m.start(), m.end()
+
+
 def word_with_root(text: str, roots, longer: bool = False) -> str:
-    """Слово текста с одним из корней; longer — слово длиннее корня («перед» ≠ «передать»)."""
-    for w in LETTERS_RE.findall(text):
-        lw = yo(w)
-        for r in roots:
-            if lw.startswith(r) and (len(lw) > len(r) if longer else True):
-                return w
-    return ""
+    """Первое слово текста с одним из корней."""
+    return next((w for w, _, _ in words_with_root(text, roots, longer)), "")
 
 
 def alias_re(alias: str):
@@ -1988,7 +2272,8 @@ def _ui_finding(rb, rid, level, message, ui, u, doc, fragment="", extra="", star
     return f
 
 
-def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lang: str) -> tuple[list, dict]:
+def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lang: str,
+                     names: Names) -> tuple[list, dict]:
     """Межстрочные проверки ux 07/06 §7.3 для строк интерфейса: имя действия по потоку и синонимы действия (action.md),
     синонимы объекта (object.md, aliases), формы групп, дубли на экране, maxlen, длина по роли (ux 07/01 §12),
     форматы чисел и диапазонов, ICU, «ё» и «е», US и UK, уровень чтения. Заголовок против содержимого и стили пары
@@ -2001,38 +2286,43 @@ def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lan
     units = [(ui, u) for ui, u in enumerate(doc.units) if u.role != "user-content" and not ltype(u)]
     notes = []
 
-    # имя действия по потоку и запрещённые синонимы действия
+    # имя действия по потоку и запрещённые синонимы действия. Запреты действия проверяются только у строк, где оно
+    # стоит в колонке action: в строке без действия слово с корнем запрета называет другое действие или объект
+    # («Вернуть в работу» при запрете «вернуть» у отмены)
     cfg = an.get("ui_action_name") or {}
     acts = reg.get("actions") or {}
     if cfg.get("enabled") and acts:
         roots = {slug: action_roots(a["verb"], a["past"]) for slug, a in acts.items()}
         banned = {slug: [(b, {root_of(LETTERS_RE.findall(b)[0])}) for b in a["banned"] if LETTERS_RE.findall(b)]
                   for slug, a in acts.items()}
-        for ui, u in units:
-            plain = icu_scan(u.text, lang)[0]
-            if u.action and u.action in acts:
-                hit = next(((b, w) for b, rs in banned[u.action] for w in [word_with_root(plain, rs, True)] if w), None)
-                if hit:
-                    out.append(_ui_finding(rb, "an-ui-action-synonym", cfg.get("level_banned", "error"),
-                                           "Запрещённый синоним действия.", ui, u, doc, hit[1],
-                                           f"Действие `{u.action}` — «{acts[u.action]['verb']}» / «{acts[u.action]['past']}»; "
-                                           f"«{hit[1]}» — в списке запрещённых («{hit[0]}»)."))
-                elif roots[u.action] and not word_with_root(plain, roots[u.action]):
-                    out.append(_ui_finding(rb, "an-ui-action-name", an_level(cfg), "Имя действия по потоку.", ui, u, doc,
-                                           "", f"Строка действия `{u.action}` не называет его глаголом словаря: "
-                                               f"«{acts[u.action]['verb']}» / «{acts[u.action]['past']}» — у потока "
-                                               f"второе имя («{plain[:60]}»)."))
-            elif u.object:
-                for slug, a in acts.items():
-                    if u.object not in a["objects"]:
+
+        def banned_word(plain: str, slug: str):
+            """Первое слово строки с корнем запрета действия slug: (запрет, слово). Слова строки проверяются все: форма
+            имени объекта глоссария — не синоним действия, она идёт в примечания прогона."""
+            named = set()
+            for b, rs in banned[slug]:
+                for w, s, e in words_with_root(plain, rs, True):
+                    if (s, e) in named or names.cover_object("an-ui-action-synonym", plain, s, e):
+                        named.add((s, e))
                         continue
-                    hit = next(((b, w) for b, rs in banned[slug] for w in [word_with_root(plain, rs, True)] if w), None)
-                    if hit:
-                        out.append(_ui_finding(rb, "an-ui-action-synonym", cfg.get("level_banned", "error"),
-                                               "Запрещённый синоним действия.", ui, u, doc, hit[1],
-                                               f"Объект `{u.object}`: действие `{slug}` — «{a['verb']}»; «{hit[1]}» — "
-                                               f"в списке запрещённых («{hit[0]}»)."))
-                        break
+                    return b, w
+            return None
+
+        for ui, u in units:
+            if not (u.action and u.action in acts):
+                continue
+            plain = icu_scan(u.text, lang)[0]
+            hit = banned_word(plain, u.action)
+            if hit:
+                out.append(_ui_finding(rb, "an-ui-action-synonym", cfg.get("level_banned", "error"),
+                                       "Запрещённый синоним действия.", ui, u, doc, hit[1],
+                                       f"Действие `{u.action}` — «{acts[u.action]['verb']}» / «{acts[u.action]['past']}»; "
+                                       f"«{hit[1]}» — в списке запрещённых («{hit[0]}»)."))
+            elif roots[u.action] and not word_with_root(plain, roots[u.action]):
+                out.append(_ui_finding(rb, "an-ui-action-name", an_level(cfg), "Имя действия по потоку.", ui, u, doc,
+                                       "", f"Строка действия `{u.action}` не называет его глаголом словаря: "
+                                           f"«{acts[u.action]['verb']}» / «{acts[u.action]['past']}» — у потока "
+                                           f"второе имя («{plain[:60]}»)."))
     elif cfg.get("enabled"):
         notes.append("имя действия по потоку: словаря действий action.md нет — проверка пропущена")
 
@@ -2050,7 +2340,8 @@ def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lan
         for ui, u in units:
             low = yo(u.text)
             for slug, name, al, rx in pats:
-                m = rx.search(low)
+                m = next((x for x in rx.finditer(low)
+                          if not names.cover("an-ui-object-alias", u.text, x.start(), x.end())), None)
                 if m:
                     out.append(_ui_finding(rb, "an-ui-object-alias", an_level(cfg, "error"), "Синоним объекта.", ui, u,
                                            doc, u.text[m.start():m.end()],
@@ -2071,13 +2362,17 @@ def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lan
         for g, items in groups.items() if morph is not None else []:
             forms = [(ui, u, phrase_form(u.text, morph)) for ui, u in items]
             kinds = [k for _, _, k in forms if k]
-            if len(set(kinds)) < 2:
+            freq = {k: kinds.count(k) for k in dict.fromkeys(kinds)}       # формы по первому появлению в группе
+            if len(freq) < 2:
                 continue
-            major = max(set(kinds), key=kinds.count)
+            # большинство — по числу строк, при равенстве — форма первой строки: повторный прогон даёт те же находки
+            major = max(freq, key=freq.get)
+            why = (f"форм поровну, по первой строке группы — {major}" if list(freq.values()).count(freq[major]) > 1
+                   else f"у большинства строк — {major}")
             for ui, u, k in forms:
                 if k and k != major:
                     out.append(_ui_finding(rb, "an-ui-group-form", an_level(cfg), "Строки группы в разных формах.", ui,
-                                           u, doc, u.text[:40], f"Группа «{g}»: у большинства строк — {major}, здесь — {k}."))
+                                           u, doc, u.text[:40], f"Группа «{g}»: {why}, здесь — {k}."))
 
     # дубли на экране
     cfg = an.get("ui_duplicate") or {}
@@ -2186,7 +2481,7 @@ def run_ui_analyzers(doc: Document, rules: list[Rule], profile: dict, morph, lan
             for lvl, what in icu_scan(u.text, u.lang or lang)[1]:
                 level = an_level(cfg, "error") if lvl == "error" else "warning"
                 out.append(_ui_finding(rb, "an-ui-icu", level, "Строка ICU не по форме.", ui, u, doc, u.text[:40],
-                                       what + " (ux 07/05 §4.4)."))
+                                       what + " (ux 07/05 §4.4, §4.5)."))
 
     # «ё» и «е» в одном слове
     cfg = an.get("yo_mix") or {}
@@ -2529,7 +2824,8 @@ def lint_document(doc: Document, rules: list[Rule], profiles: dict, genre: str, 
                   page_audit: bool = False, voice: dict | None = None) -> dict:
     """Проверка документа. page_audit — текст целой страницы без copy deck: пороги замера сняты по слотам, поэтому
     находки анализаторов — не выше warning, а вердикт «переписать» — сигнал «проверить» (ворота — copy deck).
-    voice — профиль голоса: словарь «не говорим» и написания (правила), обращение («ты» или «вы»)."""
+    voice — профиль голоса: словарь «не говорим» и написания (правила), термины «говорим» (устойчивые имена),
+    обращение («ты» или «вы»)."""
     g = genre or doc.genre_hint or "landing"
     if g not in GENRES:
         raise UsageError(f"неизвестный жанр {g}; допустимо: {', '.join(GENRES)}")
@@ -2552,7 +2848,9 @@ def lint_document(doc: Document, rules: list[Rule], profiles: dict, genre: str, 
     morph = get_morph(morph_mode) if lang == "ru" else None
     if final:
         profile = merge_dict(profile, {"level_overrides": {"art-placeholder-marker": "error"}})
-    rule_findings = run_rules(doc, rules, g, lang, profile, MORPH_REPLACES if morph else None)
+    names = Names((doc.registry or {}).get("names", []) + (voice or {}).get("names", []) + method_names(),
+                  (doc.registry or {}).get("object_names", []))
+    rule_findings = run_rules(doc, rules, g, lang, profile, names, MORPH_REPLACES if morph else None)
     if morph:
         rule_findings = rule_findings + morph_findings(doc, rules, g, profile, morph)
     suppressed: list = []
@@ -2571,7 +2869,7 @@ def lint_document(doc: Document, rules: list[Rule], profiles: dict, genre: str, 
     rule_findings = [f for f in rule_findings if not allowed(f)]
     an_findings, metrics = run_analyzers(doc, rules, g, lang, profile, morph, rule_findings)
     if g == "interface":
-        ui_findings, ui_metrics = run_ui_analyzers(doc, rules, profile, morph, lang)
+        ui_findings, ui_metrics = run_ui_analyzers(doc, rules, profile, morph, lang, names)
         an_findings += ui_findings
         metrics.update(ui_metrics)
     an_findings = [f for f in an_findings if not allowed(f)]
@@ -2623,6 +2921,9 @@ def lint_document(doc: Document, rules: list[Rule], profiles: dict, genre: str, 
     notes.extend(metrics.pop("ui_notes", []))
     if suppressed:
         notes.append("подавлено lint_allow: " + "; ".join(suppressed))
+    if names.removed:
+        res["names"] = names.report()
+        notes.append(names_note(res["names"]))
     if notes:
         res["notes"] = notes
     return res
@@ -2630,9 +2931,10 @@ def lint_document(doc: Document, rules: list[Rule], profiles: dict, genre: str, 
 
 def load_voice(path: str = "", customer_words_path: str = "") -> dict:
     """Профиль голоса (voice.yaml): vocabulary.avoid — словарь бренда «не говорим» (правила words, входят в плотность
-    маркеров), vocabulary.spellings — единое написание, address.ru_form — обращение для проверки «ты» и «вы». Слова
-    клиента — customer_words из voc.yaml или meaning.yaml: повтор такого слова в соседних предложениях — приём, а не тик."""
-    out: dict = {"rules": [], "address_form": "", "customer_words": []}
+    маркеров), vocabulary.use — термины, их имена устойчивы, vocabulary.spellings — единое написание, address.ru_form —
+    обращение для проверки «ты» и «вы». Слова клиента — customer_words из voc.yaml или meaning.yaml: повтор такого
+    слова в соседних предложениях — приём, а не тик."""
+    out: dict = {"rules": [], "names": [], "address_form": "", "customer_words": []}
     if path:
         d = load_yaml(Path(path)) or {}
         name = Path(path).name
@@ -2662,6 +2964,8 @@ def load_voice(path: str = "", customer_words_path: str = "") -> dict:
             r.origin = name
             r.compile()
             out["rules"].append(r)
+        out["names"] = [(str(x["term"]).strip(), f"{name}#vocabulary.use") for x in voc.get("use") or []
+                        if isinstance(x, dict) and x.get("term")]
         out["address_form"] = {"vy": "vy", "ty": "ty"}.get(str((d.get("address") or {}).get("ru_form") or ""), "")
     if customer_words_path:
         found: list = []
@@ -3225,6 +3529,201 @@ def selftest() -> int:
           all(set(rb[i].genre_variants) <= set(SITE_GENRES) and rb[i].genre_variants for i in
               ("ux-5-2-01", "ux-5-2-02", "ux-3-2-01", "ux-3-2-04")) and not rb["ux-5-2-01"].for_genre("interface")
           is not rb["ux-5-2-01"])
+    # 12. устойчивые имена: глоссарий, словарь действий, голос, методы стратегии
+    def table(*rows) -> str:
+        return "\n".join("| " + " | ".join(r) + " |" for r in (rows[0], ["---"] * len(rows[0]), *rows[1:])) + "\n\n"
+
+    def registry(texts, objects=(), attrs=(), actions=(), voice=None, morph="auto") -> dict:
+        """Реестр и словари продукта во временной папке → отчёт линтера; строка — (роль, текст[, действие[, объект[,
+        группа]]])."""
+        with tempfile.TemporaryDirectory(prefix="ddd-copy-lint-names-") as td:
+            reg = Path(td) / "demo" / "screens" / "web" / "texts.md"
+            reg.parent.mkdir(parents=True)
+            reg.write_text(table(("key", "role", "text", "maxlen", "action", "object", "group", "context", "status"),
+                                 *((f"`s.list.t{i}.{t[0]}`", t[0], t[1], "—", *(t + ("—",) * 3)[2:5], "—", "—")
+                                   for i, t in enumerate(texts))), encoding="utf-8")
+            (reg.parents[2] / "object.md").write_text(
+                "## Объекты\n\n" + table(("slug", "name", "aliases"), *objects) + "## Атрибуты\n\n" +
+                table(("object", "slug", "name", "type"), *attrs), encoding="utf-8")
+            (reg.parents[2] / "action.md").write_text(
+                table(("slug", "name", "verb", "past", "banned", "objects"), *actions), encoding="utf-8")
+            return lint_document(read_document(str(reg), "", vocab), rules, profiles, "", "ru", "", None, morph,
+                                 voice=voice)
+
+    def spots(res, *rids):
+        return [(f["id"], f["fragment"]) for f in res["findings"] if f["id"] in rids]
+
+    glossary = [("`analysis`", "Анализ", "карта, матрица, SWOT (допущение)"),
+                ("`factor`", "Фактор", "пункт, тезис, стикер (допущение)"),
+                ("`point`", "Ключевая точка", "—"), ("`form`", "Форма реализации (допущение)", "—"),
+                ("`export`", "Выгрузка", "файл"), ("`note`", "Реализация", "—")]
+    attrs = [("`bet`", "`assumption`", "Ключевое предположение", "`text`"),
+             ("`bet`", "`closing`", "Закрытие встречи — когда и кем", "`text`")]
+    verbs = [("`pull`", "Перенос из файлов", "«Перенести из файлов» (допущение)", "«Перенесено из файлов»",
+              "импортировать (допущение)", "[`export`]"),
+             ("`close`", "Завершение", "Завершить", "Завершено", "закрыть (допущение)", "[`analysis`]")]
+    an = "an-ui-object-alias"
+    for morph in ("auto", "off"):
+        r = registry([("status", "в Карте гипотез"), ("section-title", "Цели Карты гипотез"),
+                      ("link", "Открыть в Карте гипотез"), ("caption", "Связанный SWOT-анализ"),
+                      ("hint", "Участники Связанного SWOT-анализа"), ("label", "Ключевое предположение"),
+                      ("hint", "Опишите ход ключевого предположения")], glossary, attrs, verbs, morph=morph)
+        check(f"имена методов и атрибута вместо синонимов и штампов: 0 находок (морфология {morph})",
+              not spots(r, an, "ux-1-06"), str(spots(r, an, "ux-1-06")))
+        check(f"снятые совпадения — в примечаниях: правило, имя, источник, сколько раз (морфология {morph})",
+              {"rule": "ux-1-06", "name": "Ключевое предположение", "source": "object.md", "count": 2} in
+              r.get("names", []) and any(
+                  n.startswith(NAMES_NOTE) and "ux-1-06 — «Ключевое предположение» (object.md) × 2" in n and
+                  f"{an} — «Карта гипотез» (method-names.yaml) × 3" in n and
+                  f"{an} — «Связанный SWOT-анализ» (method-names.yaml) × 2" in n for n in r.get("notes", [])),
+              str(r.get("notes")))
+    forms = ["Перенесите решение под черту формой реализации", "Формы реализации истории", "Добавьте ключевую точку",
+             "Ключевых точек пока нет", "Две ключевые точки рядом", "Три ключевых предположения"]
+    r = registry([("hint", x) for x in forms], glossary, attrs)
+    check("имена в других падежах и числах, с прилагательным и пометкой статуса в глоссарии",
+          not spots(r, "ux-2-1-07", "ux-1-06") and sum(x["count"] for x in r.get("names", [])) == 6,
+          str((spots(r, "ux-2-1-07", "ux-1-06"), r.get("names"))))
+    r = registry([("action", "Перенести из файлов", "`pull`"), ("toast", "Карта перенесена из файлов"),
+                  ("confirm-title", "Перенос из файлов"), ("empty", "Файлов пока нет")], glossary[4:5], (), verbs)
+    check("словарь действий: глагол, прошедшая форма и имя — имена; слово вне них ловится",
+          spots(r, an) == [(an, "Файлов")] and sum(x["count"] for x in r.get("names", [])) == 3,
+          str((spots(r, an), r.get("names"))))
+    r = registry([("hint", "Откройте карту"), ("hint", "Добавьте стикеры"), ("label", "Ключевое преимущество"),
+                  ("hint", "Реализовать план"), ("hint", "Сделать ключевым предположение аналитика")],
+                 glossary, attrs, verbs)
+    check("слово вне имени и несогласованная фраза — находки; синоним с пометкой «(допущение)» ловится",
+          sorted(spots(r, an, "ux-1-06", "ux-2-1-07")) == sorted([
+              (an, "карту"), (an, "стикеры"), ("ux-1-06", "Ключевое"), ("ux-2-1-07", "Реализовать"),
+              ("ux-1-06", "ключевым")]) and not r.get("names"), str(spots(r, an, "ux-1-06", "ux-2-1-07")))
+    r = registry([("hint", "В Карте гипотез откройте карту"), ("label", "Ключевое предположение, ключевой риск")],
+                 glossary, attrs)
+    check("имя и то же слово отдельно в одной строке — находка одна, на отдельном слове",
+          spots(r, an, "ux-1-06") == [("ux-1-06", "ключевой"), (an, "карту")], str(spots(r, an, "ux-1-06")))
+    r = registry([("label", "Форма реализации"), ("hint", "Новая карта гипотез"), ("label", "Реализация плана"),
+                  ("hint", "Обновите SWOT-анализ")],
+                 [("`task`", "Задача", "форма реализации"), ("`draft`", "Черновик", "новая карта"),
+                  ("`review`", "Разбор", "SWOT"), *glossary[3:]], [("`review`", "`kind`", "SWOT-анализ", "`text`")])
+    check("имя не снимает совпадение, которое равно ему или выходит за него; имя из одного слова, в том числе через "
+          "дефис, не снимает ничего",
+          spots(r, an, "ux-2-1-07") == [("ux-2-1-07", "Реализация"), (an, "Форма реализации"), (an, "Новая карта"),
+                                        (an, "SWOT")] and
+          [(x["rule"], x["name"], x["count"]) for x in r.get("names", [])] == [("ux-2-1-07", "Форма реализации", 1)],
+          str((spots(r, an, "ux-2-1-07"), r.get("names"))))
+    with tempfile.TemporaryDirectory() as td:
+        vpath = Path(td) / "voice.product.yaml"
+        vpath.write_text(yaml.safe_dump({"vocabulary": {
+            "use": [{"term": x} for x in ("форма реализации", "ключевое предположение", "ключевой", "бизнес-решение",
+                                          "Старт → финиш", "Более 100 компаний уже", "Путь без скидки")],
+            "avoid": [{"term": "предположени*", "reason": "запрет владельца"}]}}, allow_unicode=True), encoding="utf-8")
+        own = load_voice(str(vpath))
+    msg = "Перенесите его под черту формой реализации."
+    check("термин голоса vocabulary.use снимает канцелярит внутри себя; без голоса — находка",
+          not found(lt(msg, "interface", "inline-message", voice=own), "ux-2-1-07") and
+          found(lt(msg, "interface", "inline-message"), "ux-2-1-07", "warning"))
+    r = lt("Ключевой риск: бизнес-решение", "interface", "label", voice=own)
+    check("термин голоса из одного слова, в том числе через дефис, не снимает ничего",
+          found(r, "ux-1-06", "error") and found(r, "ux-1-11") and not r.get("names"))
+    r = lt("Ключевое предположение", "interface", "label", voice=own)
+    check("«не говорим» голоса действует и внутри имени", found(r, "voice-avoid-01") and not found(r, "ux-1-06"))
+    check("стрелка, число без источника и отказ со стыдом внутри имени — находки",
+          found(lt("Старт → финиш", "landing", slot_type="body", voice=own), "ru-pun-arrows-math") and
+          found(lt("Более 100 компаний уже", "interface", "body", voice=own), "ux-5-2-03", "error") and
+          found(lt("Путь без скидки", "interface", "action", voice=own), "ux-3-5-05", "error"))
+    r = registry([("action", "Закрытие встречи", "`close`"), ("label", "Закрытие встречи")], glossary, attrs, verbs)
+    check("запрет действия (banned) внутри имени атрибута — находка",
+          spots(r, "an-ui-action-synonym") == [("an-ui-action-synonym", "Закрытие")],
+          str(spots(r, "an-ui-action-synonym")))
+    sa = "an-ui-action-synonym"
+    maps = [("`map`", "Карта", "—"), ("`export`", "Выгрузка", "—")]
+    work = [("`commit`", "Фиксация версии", "Зафиксировать версию", "Версия зафиксирована",
+             "выгрузить, сохранить (допущение)", "[`map`]"),
+            ("`overwrite`", "Перезапись выгрузкой", "Перезаписать выгрузкой", "Файлы перезаписаны выгрузкой",
+             "затереть", "[`map`]"),
+            ("`edit`", "Изменение", "Изменить", "Изменено", "редактировать", "[`map`]"),
+            ("`undo`", "Отмена", "Отменить", "Отменено", "вернуть", "[`map`]"),
+            ("`reopen`", "Возврат в работу", "Вернуть в работу", "Возвращено в работу", "переоткрыть", "[`map`]"),
+            ("`run`", "Проведение сессии", "Провести", "Проведено", "начать", "[`map`]")]
+    r = registry([("banner", "Выгрузка цела, повторите", "`commit`"),
+                  ("inline-message", "Выгрузка готова, выгрузите ещё раз", "`commit`"),
+                  ("toast", "Выгрузка карты зафиксирована", "`commit`")], maps, (), work)
+    check("запрет действия: форма имени объекта глоссария, в том числе из одного слова, — не синоним, снятое — в "
+          "примечаниях; запрещённый глагол рядом с именем — находка",
+          spots(r, sa) == [(sa, "выгрузите")] and
+          {"rule": sa, "name": "Выгрузка", "source": "object.md", "count": 3} in r.get("names", []) and
+          any(f"{sa} — «Выгрузка» (object.md) × 3" in n for n in r.get("notes", [])),
+          str((spots(r, sa), r.get("names"))))
+    r = registry([("banner", "Выгрузка цела, повторите", "`commit`"), ("hint", "Выгрузите карту", "`commit`"),
+                  ("hint", "Перезаписать выгрузкой", "`commit`"), ("toast", "Правки сохранятся", "`commit`"),
+                  ("hint", "Редактирование карты", "`edit`"), ("banner", "Связь вернётся, повторите", "`undo`"),
+                  ("action", "Вернуть", "`undo`")], maps[:1], (), work)
+    check("запрет действия: без объекта в глоссарии, сам глагол, имя действия, видовая пара, отглагольное слово и "
+          "возвратная форма — находки",
+          spots(r, sa) == [(sa, "Выгрузка"), (sa, "Выгрузите"), (sa, "выгрузкой"), (sa, "сохранятся"),
+                           (sa, "Редактирование"), (sa, "вернётся"), (sa, "Вернуть")] and
+          not [x for x in r.get("names", []) if x["rule"] == sa], str((spots(r, sa), r.get("names"))))
+    r = registry([("action", "Вернуть в работу", "—", "`map`"), ("section-title", "Начало сессии", "—", "`map`")],
+                 maps, (), work)
+    check("запрет действия — только у строк этого действия: строка без действия с «Вернуть в работу» и «Начало "
+          "сессии» — без находки", not spots(r, sa), str(spots(r, sa)))
+    group = [("badge", x, "—", "—", "статусы") for x in ("Черновик", "Кандидат", "Открыть", "Удалить")]
+    runs = [registry(group), registry(group), registry(group[2:] + group[:2])]
+    if runs[0]["input"]["morphology"]:
+        got = [sorted(f["fragment"] for f in found(x, "an-ui-group-form")) for x in runs]
+        check("формы группы: при равенстве форм — форма первой строки группы; тот же реестр дважды и строки в обратном "
+              "порядке", got == [["Открыть", "Удалить"], ["Открыть", "Удалить"], ["Кандидат", "Черновик"]], str(got))
+        said = [f["message"] for x in runs for f in found(x, "an-ui-group-form")]
+        check("формы группы: при равенстве сообщение называет первую строку, а не большинство",
+              said and all("форм поровну, по первой строке группы" in x for x in said), str(said[:1]))
+    r = registry([("label", "Длинное имя из пяти слов")], [("`long`", "Длинное имя из пяти слов", "—")])
+    check("длина строки из одного имени — находка", spots(r, "an-ui-role-length"))
+    lex = {x.id for x in rules if is_lexical(x)}
+    check("лексические правила — LEX и словари слов ux; артефакты, данные, смысл, форма и голос — нет",
+          {"ru-lex-copula", "en-lex-intensifiers", "ux-1-06", "ux-2-1-07", "ux-3-1-01", "ux-3-2-02", "ux-3-7-01",
+           "ux-4-2-01"} <= lex and {x.group for x in rules if x.id in lex} == {"LEX", "UX"} and
+          {x.marker_id for x in rules if is_lexical(x) and x.group == "UX"} == LEXICAL_UX and
+          not [x.id for x in own["rules"] + rules if is_lexical(x) and (x.id.startswith("voice-") or
+                                                                        re.match(r"ux-(5|6|2-[34]|3-[3-6])-", x.id))])
+    known = [("Ключевое предположение",
+              "ключевого предположения; ключевыми предположениями; три ключевых предположения",
+              "ключевой предположения; ключевое, предположение; неключевое предположение"),
+             ("Ключевая точка", "Ключевую точку; ключевых точек; КЛЮЧЕВЫЕ ТОЧКИ", "ключевая точность; ключевым точка"),
+             ("Форма реализации", "формой реализации; форм реализации",
+              "формат реализации; формы реализаций; веб-форма реализации; форма реализации-прототипа"),
+             ("Карта гипотез", "в Карте гипотез; карт гипотез", "карта гипотезы; мини-карта гипотез; карта, гипотез"),
+             ("Карта процесса-опыта", "Картой процесса‑опыта", "карта процесса опыта; карта процесса"),
+             ("Связанный SWOT-анализ", "Связанного SWOT-анализа; связанными SWOT-анализами", "связанный анализ"),
+             ("Расчётный счёт", "расчетного счета", "расчётный счётчик"),
+             ("Цель действия", "целей действия", "в целом действия"),
+             ("Данные клиента", "данных клиента", "данного клиента; данные клиенту"),
+             ("Предположение агента", "предположений агента", "предположений агент"),
+             ("Уровень доступа", "уровня доступа", "уровни доступны"),
+             ("Основной путь", "основного пути", "основной путём"),
+             ("Настройка «Отчёт»", "настроек «Отчет»", "настроек отчёта")]
+    wrong = [(n, x, want) for n, yes, no in known for part, want in ((yes, True), (no, False))
+             for x in part.split("; ") if bool(name_re(n).search(x)) != want]
+    check("словоформы имени без морфологии: падежи, числа, «ё», регистр, дефис; похожие фразы — не имя", not wrong,
+          str(wrong))
+    methods = (load_yaml(NAMES_PATH) or {}).get("methods") or []
+    canon = _layer().Md(kbpaths.repo(".claude", "rules", "method-layers.md")).table(("метод", "слой", "приложение"))
+    layers = {m["code"]: kbpaths.repo(m["layer"]).read_text(encoding="utf-8") for m in methods}
+    check("имена методов — из таблицы приложений канона и канонов слоёв",
+          sorted(m["names"][0] for m in methods) == sorted(x.get("метод") for x in canon.rows) and
+          all(name_re(n).search(layers[m["code"]]) for m in methods for n in m["names"]), str(methods))
+    # 13. ICU: ключи веток select — любые идентификаторы, plural и selectordinal — категории и «=N»
+    sel = "{kind, select, map {%s} other {Запись}}"
+    icu_ok = [sel % "Карта", sel % "{n, plural, one {# карта} few {# карты} many {# карт} other {# карты}}",
+              "{gender, select, female {{name} пригласила} male {{name} пригласил} other {{name} приглашает}}",
+              "{n, plural, =0 {Карт нет} one {# карта} few {# карты} many {# карт} other {# карты}}"]
+    icu_bad = ["{kind, select, map {Карта} note {Заметка}}", "{kind, select, =1 {Карта} other {Запись}}",
+               "{n, plural, one {# карта} map {# карты} few {# карты} many {# карт} other {# карты}}",
+               "{n, selectordinal, map {#-я} other {#-я}}", sel % "{n, plural, map {#} other {#}}"]
+    r = registry([("status", x) for x in icu_ok + icu_bad])
+    got = [f["slot"]["key"].split(".")[2] for f in found(r, "an-ui-icu")]
+    check("ICU: select и plural внутри select — без находок; нет other, чужой ключ plural и «=1» у select — error",
+          got == [f"t{i}" for i in range(len(icu_ok), len(icu_ok + icu_bad))] and
+          len(found(r, "an-ui-icu", "error")) == len(icu_bad),
+          str([(f["slot"]["key"], f["message"]) for f in found(r, "an-ui-icu")]))
+    check("ICU: текст строки — самая длинная ветка select", icu_scan(sel % "Карта и её точки")[0] == "Карта и её точки")
     # коды выхода: 0 — нет error, 1 — есть error, 2 — ошибка вызова
     import contextlib
     import io
@@ -3270,9 +3769,12 @@ def main(argv=None) -> int:
     ap.add_argument("--component", default="", help="часть компонента: роль — из kb/common/components.yaml#text_roles "
                                                      "(Field.Error → error)")
     ap.add_argument("--format", default="", help="формат входа, если расширение не подходит: md|txt|html|yaml|texts")
-    ap.add_argument("--objects", default="", help="глоссарий объектов object.md (по умолчанию — рядом с реестром)")
-    ap.add_argument("--actions", default="", help="словарь действий action.md (по умолчанию — рядом с реестром)")
-    ap.add_argument("--voice", default="", help="профиль голоса voice.yaml: словарь «не говорим», написания, обращение")
+    ap.add_argument("--objects", default="", help="глоссарий объектов object.md: синонимы и устойчивые имена (по "
+                                                  "умолчанию — рядом с реестром)")
+    ap.add_argument("--actions", default="", help="словарь действий action.md: глаголы, запреты и устойчивые имена (по "
+                                                  "умолчанию — рядом с реестром)")
+    ap.add_argument("--voice", default="", help="профиль голоса voice.yaml: словарь «не говорим», термины «говорим» "
+                                                "(устойчивые имена), написания, обращение")
     ap.add_argument("--customer-words", default="", help="voc.yaml или meaning.yaml: слова клиента (customer_words)")
     ap.add_argument("--json", action="store_true", help="вывод JSON")
     ap.add_argument("--md", action="store_true", help="вывод Markdown")

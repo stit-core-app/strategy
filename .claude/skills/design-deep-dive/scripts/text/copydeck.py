@@ -2489,7 +2489,7 @@ def run_lint(deck, ctx, rep, final=False, all_variants=False, page_pass=True, pa
         no_fact = {r.id for r in _rules if getattr(r, 'requires_no_fact', False)}
     except Exception:  # noqa: BLE001
         doc_scope, no_fact = set(), set()
-    cache, per_path, notes, n_calls = {}, {}, [], 0
+    cache, per_path, notes, named, n_calls = {}, {}, [], {}, 0
     parity = {'meta_fact_ids': 0, 'rules': [], 'paths': []}   # что снял meta.fact_ids, а copy_lint.py на deck покажет
     for page in pages_of(deck):
         pid = str(page.get('page_id'))
@@ -2520,8 +2520,11 @@ def run_lint(deck, ctx, rep, final=False, all_variants=False, page_pass=True, pa
             if not res:
                 continue
             for n in res.get('notes') or []:
-                if n not in notes and not n.startswith('жанр не задан'):
+                if n not in notes and not n.startswith(('жанр не задан', C.NAMES_NOTE)):
                     notes.append(n)
+            for x in res.get('names') or []:  # снятое устойчивыми именами — одним счётом на copy deck
+                k = (x['rule'], x['name'], x['source'])
+                named[k] = named.get(k, 0) + x['count']
             # обход: у слота — свой lint_allow; у мета и OG-шаблона — lint_allow страницы, как в режиме copy deck линтера
             allow = _allow_list((page if u['kind'] in ('meta', 'og') else slot).get('lint_allow'))
             # lint_text не знает fact_ids слота: повторяем режим copy deck линтера — правила requires_no_fact и
@@ -2590,6 +2593,9 @@ def run_lint(deck, ctx, rep, final=False, all_variants=False, page_pass=True, pa
                               'dash_punct_per_100w': (m.get('prose') or {}).get('dash_punct_per_100w') if m.get('prose') else None,
                               'concreteness_per_100w': (m.get('prose') or {}).get('concreteness_per_100w') if m.get('prose') else None}
             per_path[pid + PAGE_PASS] = agg
+    if named:
+        notes.append(C.names_note([{'rule': r, 'name': n, 'source': s, 'count': c}
+                                   for (r, n, s), c in sorted(named.items())]))
     rep.tools['lint'] = {'tool': f'copy_lint {getattr(C, "VERSION", "?")} (lint_text)', 'calls': n_calls, 'texts': len(cache),
                          'rules_cache': bool(_CL.get('cache')), 'facts': facts_path or None, 'notes': notes}
     if parity['meta_fact_ids']:
@@ -5471,6 +5477,15 @@ def selftest():
             again = [sig(C.lint_text(t, genre=g, slot_type=st)) for t, g, st in texts]
             check('lint: кэш загрузки правил не меняет находок (6 текстов, RU и EN)', with_cache == without == again,
                   [i for i, (a, b) in enumerate(zip(with_cache, without)) if a != b])
+            d = _st_deck(); sl_ = d['copy_deck']['pages'][0]['sections'][0]['slots']
+            for k, t in enumerate(('Карта реализации историй по методу', 'Карты реализации историй собирает аналитик')):
+                sl_[k]['variants'][0]['text'] = t
+            rep_n = Report()
+            run_lint(deck_root(d), ctx, rep_n, page_pass=False)
+            named_notes = [n for n in rep_n.notes if C.NAMES_NOTE in n]
+            check('lint: снятое устойчивыми именами — одна заметка с общим счётом по слотам',
+                  len(named_notes) == 1 and 'ux-2-1-07 — «Карта реализации историй» (method-names.yaml) × 2' in named_notes[0]
+                  and not [f for f in rep_n.findings if f['rule'] == 'ux-2-1-07'], named_notes)
             rep_l3 = Report()
             run_lint(deck_root(_st_deck()), ctx, rep_l3, final=True, page_pass=True)
             check('lint: --final — [PLACEHOLDER] становится error', any(f['rule'] == 'art-placeholder-marker' and f['level'] == 'error' for f in rep_l3.findings))

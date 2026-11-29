@@ -39,6 +39,8 @@ DASH = ("—", "–", "-", "")
 FENCE_OPEN = re.compile(r"^```ya?ml\s*$")
 FENCE_ANY = re.compile(r"^```")
 PLACEHOLDER = re.compile(r"^<[^>]*>$")
+CLAIM_MARK = re.compile(r"\s*[_*]*\(\s*допущение\s*\)[_*]*", re.I)
+QUOTED = re.compile(r"[«\"]([^«»\"]*)[»\"]")
 
 
 def _yaml():
@@ -82,6 +84,27 @@ def refs(value):
         return [x.strip() for x in found if x.strip() and not is_empty(x)]
     v = v.strip("[] ")
     return [x.strip().strip("`") for x in v.split(",") if x.strip() and not is_empty(x.strip())]
+
+
+def unmark(value):
+    """Ячейка без пометки статуса «(допущение)»: пометка говорит о формулировке, а не входит в неё. Другие скобки
+    остаются."""
+    return CLAIM_MARK.sub("", value or "").strip()
+
+
+def plain(value):
+    """Слова ячейки с именем или формой глагола — без пометки статуса и кавычек вокруг: «Сверить» (допущение) →
+    Сверить; пусто → ''."""
+    v = cell(unmark(value)) or ""
+    m = QUOTED.fullmatch(v)
+    return m.group(1).strip() if m else v
+
+
+def terms(value):
+    """Запрещённые слова ячейки — синонимы объекта (`aliases`) и действия (`banned`): через запятую, «;» или «/», без
+    кавычек и пометки статуса. Разбор один у линтера текстов и входа холста."""
+    words = (x.strip().strip("«»\"").strip() for x in re.split(r"[,;/]", cell(unmark(value)) or ""))
+    return [x for x in words if x]
 
 
 def split_row(line):
@@ -855,6 +878,13 @@ def _selftest():
 
     check("ячейки: `` [`a`, `b`] ``, [a, b], «—»", refs("`` [`a`, `b`] ``") == ["a", "b"] and refs("[a, b]") ==
           ["a", "b"] and refs("—") == [] and cell("`x`") == "x" and cell("<slug>") is None)
+    check("пометка статуса: снята у последнего и любого слова списка, у имени и у «—»; другие скобки остаются",
+          terms("пункт, тезис, стикер (допущение)") == ["пункт", "тезис", "стикер"] and
+          terms("лид _(допущение)_; «обращение»") == ["лид", "обращение"] and terms("`—` (допущение)") == [] and
+          terms("КПО (карта процесса), схема (Допущение)") == ["КПО (карта процесса)", "схема"] and
+          unmark("дата (план)") == "дата (план)")
+    check("имя и форма глагола: без пометки статуса и кавычек вокруг", plain("«Сверить» (допущение)") == "Сверить" and
+          plain("Маркер «в Карте гипотез»") == "Маркер «в Карте гипотез»" and plain("—") == "")
     check("строка таблицы: | внутри кода не делит ячейку", split_row("| `a|b` | c |") == ["`a|b`", "c"])
     t = tables("## Раздел\n\n| k | v |\n|---|---|\n| `a` | 1 |\n")[0]
     check("таблица: колонки, строки, раздел", t.columns == ["k", "v"] and t.rows[0].value("k") == "a" and
