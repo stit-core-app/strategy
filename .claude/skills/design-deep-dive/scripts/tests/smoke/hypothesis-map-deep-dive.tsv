@@ -1,0 +1,7 @@
+path	kind	smoke	xfail
+../hypothesis-map-deep-dive/scripts/hm.py	utility	help; run: selftest	
+../hypothesis-map-deep-dive/scripts/install.sh	maint	compile; run: --dry-run	
+../hypothesis-map-deep-dive/scripts/requirements.txt	data	data	
+../hypothesis-map-deep-dive/scripts/README.md	data	data	
+../hypothesis-map-deep-dive/schemas/map.schema.json	data	data	
+../hypothesis-map-deep-dive/schemas/prep.schema.json	data	data	

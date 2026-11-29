@@ -1,0 +1,52 @@
+# Индекс вымышленного слоя fx для самопроверки context.py — то, что утилита метода передаёт проверке: адрес карты,
+# статус карты целиком и элементы с полями первого уровня, статусом закрытия (status) и записью-владельцем (owner).
+# Ключи — папка фикстуры и файл слоя, форма — как у вывода утилиты по файлам карт (sim.py index --json). Карта целиком
+# входит в элементы сама; запись дополнения слоя (ia) — у основной карты.
+clean:
+  map.yaml:
+    map: fx:map:demo
+    status: draft
+    elements:
+      fx:prep:demo: {fields: [goal, participants]}
+      fx:item:demo/1: {fields: [name, goal, status, claim, refs], status: draft}
+      fx:item:demo/2: {fields: [name, goal, status, claim, refs], status: draft}
+      fx:part:demo/1.a: {fields: [name, item], owner: fx:item:demo/1}
+seeded:
+  map.yaml:
+    map: fx:map:demo
+    status: draft
+    elements:
+      fx:prep:demo: {fields: [goal, participants]}
+      fx:item:demo/1: {fields: [name, goal, status, claim, refs], status: draft}
+      fx:item:demo/2: {fields: [name, goal, status, claim, refs], status: draft}
+      fx:item:demo/3: {fields: [name, goal, status, claim, refs], status: stable}
+      fx:part:demo/1.a: {fields: [name, item], owner: fx:item:demo/1}
+      fx:part:demo/3.a: {fields: [name, item], owner: fx:item:demo/3}
+      ia:zone:demo/start: {fields: [name, parent]}
+  second.yaml:
+    map: fx:map:demo/second
+    status: stable
+    elements:
+      fx:item:demo/21: {fields: [name, status], status: stable}
+broken:
+  map.yaml:
+    map: fx:map:demo
+    status: draft
+    elements:
+      fx:item:demo/1: {fields: [name, goal]}
+  second.yaml:
+    map: fx:map:demo/second
+    status: draft
+    elements: {}
+merge:
+  map.yaml:
+    map: fx:map:demo
+    status: draft
+    elements:
+      fx:item:demo/1: {fields: [name, goal, status]}
+      fx:item:demo/2: {fields: [name, goal, status]}
+  scope.yaml:              # как у sim.py index: links нет — ссылки карты дополняются из файла слоя
+    map: fx:map:scope
+    status: draft
+    elements:
+      fx:item:scope/1: {fields: [name, goal, status]}

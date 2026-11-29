@@ -1,6 +1,7 @@
 # Ожидаемые находки hm.py check: код → сколько находок, или код → {тяжесть: сколько}. selftest копирует фикстуры во
 # временную папку docs/hypothesis-map/ рядом со строками слоёв из layers, собирает map.md картам из build и сверяет
-# числа точно: лишняя или пропавшая находка — расхождение. Тяжесть сверяется с таблицей правил утилиты (RULES).
+# числа точно: лишняя или пропавшая находка — расхождение. Тяжесть сверяется с таблицей правил утилиты (RULES), у
+# кодов CTX-… — с реестром общей проверки method-context.
 
 today: "2026-11-29"          # дата сверки сроков (HM-R06) — фиксированная
 
@@ -8,6 +9,13 @@ layers:                      # строки слоёв стратегии во �
                              # {slug, колонка: значение}, когда правилу нужна колонка строки
   business/business-problem: [poteri-utrennego-potoka, dolgaya-ochered-na-vydache]
   business/current-metric: [vozvrat-gostey]
+  business/stakeholder:      # Владелец карты (HM-S08): право — колонкой rights; ячейка-заглушка <…> — строка-образец
+    - {slug: mariya-belova, rights: "[`вкладываем`, `владелец карты гипотез`]"}
+    - {slug: starshiy-barista, rights: "—"}
+    - {slug: kassir, name: "<имя/кресло>"}
+  business/profile:          # HM-S04: mission — образец шаблона с заглушкой; <уточнить> — черновик настоящей записи
+    - {slug: mission, text: "<зачем компания существует — словами владельцев>"}
+    - {slug: value-chestnost, text: "<уточнить>"}
   ajtbd/segment: [gost-po-puti-na-rabotu]
   projects/pekarni/capability/web: [zakazat-zaranee]
 
@@ -21,6 +29,7 @@ check:
     HM-S03: 1                # заметка о несуществующей Г-9
     HM-S04: 1                # адрес hm: своей карты
     HM-S05: 1                # З-1 после З-2
+    HM-S08: 1                # Владелец карты — стейкхолдер без права «владелец карты гипотез»
     HM-C01: 1                # у Ц-2 нет метрик
     HM-C02: 1                # число в тексте Ц-2
     HM-C03: 1                # Ц-1 без проблемы бизнеса
@@ -45,14 +54,15 @@ check:
     HM-R08: 1                # к Б-2 силы 1 — только Г-3 силы 3
     HM-F01: 1                # нет map.md
   broken:                    # не проходит схему; остальные правила работают по тому, что читается
-    HM-SCHEMA: 19            # kind, лишнее поле, поле claims, дата, граница у основной, «34,5», origin «факт», номер
-                             # балансирующей, deflects без negative, «C-1» латиницей, сила 5, номер мотива, субъекты у
-                             # прямой, адрес, род в карточке, change < 0, цель у субъектной, исполнение, ссылка
+    HM-SCHEMA: 20            # kind, адрес Владельца карты, лишнее поле, поле claims, дата, граница у основной, «34,5»,
+                             # origin «факт», номер балансирующей, deflects без negative, «C-1» латиницей, сила 5, номер
+                             # мотива, субъекты у прямой, адрес, род в карточке, change < 0, цель у субъектной,
+                             # исполнение, ссылка
     HM-S01: 5                # рамка и контекст
     HM-S03: 2                # уводит несуществующего С-2; субъект С-1 — номер записан латиницей
     HM-C03: 1
     HM-C05: 3                # М-2 — балансирующая без реакции и частоты
-    HM-C08: 1
+    HM-C08: 2                # у Г-2 нет субъектов и нет мотивов — по находке на поле
     HM-C09: 1
     HM-C12: {warning: 1}     # допущение у цели
     HM-C14: {info: 2}
@@ -229,6 +239,22 @@ cases:                       # подслучаи правил: правка ч�
   - name: блокер без действий и ответственного
     del: [blockers.0.actions, blockers.0.owner]
     expect: {HM-C13: 1}
+  - name: миссия — строка-образец шаблона профиля, а не запись
+    set: {goals.0.refs.1: {ref: "business:profile:mission", rel: служит, why: Цель работает на миссию сети пекарен}}
+    expect: {HM-S04: 1}
+  - name: ценность — черновик записи с заглушкой <уточнить>
+    set: {goals.0.refs.1: {ref: "business:profile:value-chestnost", rel: служит, why: Цель держит ценность сети}}
+    expect: {}
+  - name: Владельца карты нет среди стейкхолдеров
+    set: {map.owner_stakeholder: "business:stakeholder:net-takogo"}
+    expect: {HM-S08: 1}
+  - name: Владелец карты — строка-образец шаблона
+    set: {map.owner_stakeholder: "business:stakeholder:kassir"}
+    expect: {HM-S08: 1}
+  - name: версия гипотезы — рядом с номером
+    set: {hypotheses.0.version: 2}
+    expect: {}
+    md: ["#### Г-1 в2. "]
 
 md:                          # что должно быть в map.md чистой фикстуры
   - "## Паспорт"
@@ -249,7 +275,8 @@ md:                          # что должно быть в map.md чисто
   - "> **потому что** ему не нужно"
   - "> **тогда:** М-1 вверх на 5 п.п."
   - "БМ-1 удержит"
-  - "- **Состояние:** ресурс — выбрана · проверка — сбор данных · уверенность — слабый сигнал"
+  - "- **Состояние:**\n  - ресурс: выбрана\n  - проверка: сбор данных\n  - уверенность: слабый сигнал\n  - задачи:"
+  - "| Владелец карты | Мария Белова, управляющая сетью (`business:stakeholder:mariya-belova`) |"
   - "- **Карточка проверки:**"
   - "- **Решение в силе:** Р-1 — продолжить, к версии 1"
   - "- **Блокер:** БЛ-1"
@@ -262,6 +289,183 @@ md:                          # что должно быть в map.md чисто
   - "_(подтверждено — Мария Белова, 2026-10-05; предложил агент)_"
   - "([трекер](https://tracker.example.com/BAKE-12))"
   - "К следующей каденции — что сверить:"
+
+context:                     # общий контекст рядом с картой (канон слоёв методов §4) — общая проверка method-context.
+                             # Случай: копия base (по умолчанию clean) с правкой set, файлы общего контекста files
+                             # (вид → записи; {map} — имя карты случая, {at} — время записи), файлы рядом extra и
+                             # файлы ветки state карты state; expect — точные находки, delta — сдвиг от находок
+                             # base по кодам, hidden — сколько решённых человеком предупреждений и подсказок check
+                             # не показал
+  at: "2026-11-29T12:00:00+03:00"
+  cases:
+    - name: открытая ветка комментариев закрыть карту не мешает
+      set: {map.status: stable}
+      files:
+        comments:
+          - {id: 1, ref: "hm:goal:{map}/Ц-1", field: text, state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "Сверить признаки успеха с управляющей"}]}
+      expect: {}
+    - name: открытая метка не даёт закрыть карту
+      set: {map.status: stable}
+      files:
+        marks:
+          - {ref: "hm:hypothesis:{map}/Г-1", field: if, kind: перепроверить, by: аналитик, at: "{at}",
+             why: "Поправили цель — держится ли на ней принцип «если»"}
+      expect: {CTX-K04: 1}
+    - name: открытая метка у карты в работе
+      files:
+        marks:
+          - {ref: "hm:hypothesis:{map}/Г-1", field: if, kind: перепроверить, by: аналитик, at: "{at}",
+             why: "Поправили цель — держится ли на ней принцип «если»"}
+      expect: {}
+    - name: ветка и метка у элементов, которых нет в карте
+      files:
+        comments:
+          - {id: 1, ref: "hm:hypothesis:{map}/Г-9", state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "Куда делась гипотеза о самовывозе?"}]}
+        marks:
+          - {ref: "hm:task:{map}/З-9", kind: перепроверить, by: аналитик, at: "{at}",
+             why: "Поменялась гипотеза — проверяет ли её задача"}
+      expect: {CTX-R01: 2}
+    - name: поле не своего элемента
+      files:
+        comments:
+          - {id: 1, ref: "hm:task:{map}/З-1", field: goal, state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "К какой цели ведёт задача?"}]}
+      expect: {CTX-R02: 1}
+    - name: метка у Владельца карты по адресу и у записи, на которую карта не ссылается
+      files:
+        marks:
+          - {ref: "business:stakeholder:mariya-belova", kind: перепроверить, by: аналитик, at: "{at}",
+             why: "Сменилась управляющая — держится ли Владелец карты"}
+          - {ref: "business:stakeholder:kto-to-drugoy", kind: перепроверить, by: аналитик, at: "{at}",
+             why: "Сменился стейкхолдер — держится ли карта"}
+      expect: {CTX-R01: 1}
+    - name: ветка у подготовки к сессии из ветки state карты
+      state: {prep.yaml: "hm-prep: 1\nmap: {map}\ntitle: Подготовка к стратсессии\nparticipants: []\nblocks: []\n"}
+      files:
+        comments:
+          - {id: 1, ref: "hm:prep:{map}", field: blocks, state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "Добавить блок вопросов о кассе"}]}
+      expect: {}
+    - name: prep.yaml рядом с картой слоя — не её подготовка
+      extra: {prep.yaml: "hm-prep: 1\nmap: {map}\ntitle: Подготовка к стратсессии\nparticipants: []\nblocks: []\n"}
+      files:
+        comments:
+          - {id: 1, ref: "hm:prep:{map}", field: blocks, state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "Добавить блок вопросов о кассе"}]}
+      expect: {CTX-R01: 1}
+    - name: ветка у подготовки, которой нет
+      files:
+        comments:
+          - {id: 1, ref: "hm:prep:{map}", state: открыт,
+             posts: [{by: аналитик, at: "{at}", text: "Когда встреча?"}]}
+      expect: {CTX-R01: 1}
+    - name: файл общего контекста у подготовки, а не у карты
+      extra:
+        prep.yaml: "hm-prep: 1\nmap: {map}\ntitle: Подготовка к стратсессии\nparticipants: []\nblocks: []\n"
+        prep.comments.yaml: |
+          context: 1
+          map: hm:map:{map}
+          comments:
+            - id: 1
+              ref: hm:prep:{map}
+              state: открыт
+              posts:
+                - {by: аналитик, at: "{at}", text: "Кто придёт от кассы?"}
+      expect: {CTX-F01: 1}
+    - name: находка аудита у элемента карты и у элемента, которого нет
+      files:
+        findings:
+          - {ref: "hm:goal:{map}/Ц-1", field: text, audit: hypothesis-map-audit, lens: goal-shape, code: goal-shape,
+             severity: подсказка, title: Признак успеха не назван, risk: Успех понимают по-разному,
+             suggestion: Назвать признак словами управляющей, evidence: "map.yaml: Ц-1, text", at: "{at}",
+             state: открыта}
+          - {ref: "hm:goal:{map}/Ц-9", audit: hypothesis-map-audit, lens: goal-shape, code: goal-shape,
+             severity: подсказка, title: Цель без признаков, risk: Успех понимают по-разному,
+             suggestion: Назвать признаки, evidence: "map.yaml: Ц-9", at: "{at}", state: открыта}
+      expect: {CTX-R01: 1}
+    - name: решения человека по машинным находкам
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:goal:{map}/Ц-2", field: text, audit: hm.py, lens: check, code: HM-C02, severity: предупреждение,
+             title: Число в тексте цели, risk: Число прячет метрику, suggestion: Число — в метрику,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "«2» — номер смены выпечки, а не число результата"}}
+          - {ref: "hm:hypothesis:{map}/Г-2", field: if, audit: hm.py, lens: check, code: HM-C12, severity: подсказка,
+             title: Допущение в «если», risk: Предложение агента читают как решение, suggestion: Подтвердить,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Формулировку дала управляющая, статус не сняли"}}
+          - {ref: "hm:note:{map}/ЗМ-2", field: about, audit: hm.py, lens: check, code: HM-S03, severity: предупреждение,
+             title: "Заметка о гипотезе, которой нет", risk: Связь читают неверно, suggestion: Поправить номер,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезу удалят следующей правкой"}}
+      delta: {HM-C02: -1, HM-C12: -1, CTX-A02: 1}
+      hidden: 2
+    - name: решение о мотивах гипотезы не снимает находку о её субъектах
+      del: [hypotheses.0.subjects, hypotheses.0.motives]
+      files:
+        findings:
+          - {ref: "hm:hypothesis:{map}/Г-1", field: motives, audit: hm.py, lens: check, code: HM-C08,
+             severity: предупреждение, title: "У гипотезы нет мотивов", risk: Гипотезу не проверить,
+             suggestion: Назвать мотив, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Мотивы назовёт управляющая на следующей встрече"}}
+      delta: {HM-C08: -1}
+      hidden: 1
+    - name: решение у черновика не снимает ошибку закрытой карты
+      base: seeded
+      set: {map.status: stable, hypotheses.0.refs: [{ref: "hm:hypothesis:seeded/Г-1", rel: источник}]}
+      files:
+        findings:
+          - {ref: "hm:hypothesis:{map}/Г-1", field: refs, audit: hm.py, lens: check, code: HM-S07,
+             severity: предупреждение, title: "Связь без пояснения", risk: По связи не пройти цепочку причин,
+             suggestion: Дописать пояснение, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Пояснение допишем после сессии"}}
+      delta: {CTX-A02: 1}
+    - name: решение чужой утилиты не действует
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:goal:{map}/Ц-2", field: text, audit: xpm.py, lens: check, code: HM-C02, severity: предупреждение,
+             title: Число в тексте цели, risk: Число прячет метрику, suggestion: Число — в метрику,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "«2» — номер смены выпечки"}}
+      delta: {CTX-A03: 1}
+    - name: находки сквозного аудита у элементов карты — открытая и решённая
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-1", field: base, audit: cross-audit, lens: currentmetric-metric,
+             code: currentmetric-metric, severity: предупреждение, title: "База снята другим расчётом",
+             risk: "Шаг метрики считают не от той базы", suggestion: "Сверить расчёт с текущей метрикой бизнеса",
+             evidence: "map.yaml: М-1, base; current-metric.md: vozvrat-gostey", at: "{at}", state: открыта}
+          - {ref: "hm:goal:{map}/Ц-1", audit: cross-audit, lens: bizproblem-goal, code: bizproblem-goal,
+             severity: ошибка, title: "Цель не раскрывает проблему", risk: "Проблема повиснет",
+             suggestion: "Сверить признаки цели со строкой реестра", evidence: "map.yaml: Ц-1, refs",
+             at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Признаки цели и есть строка реестра — угол спутал слова"}}
+      expect: {}
+  merge:                     # прогон hypothesis-map-audit → context.merge_file по указателю hm.py index: две находки у
+                             # элементов карты (цель и строка реестра, на которую она ссылается), одна — только в отчёт
+    lenses: [goal-shape]
+    findings:
+      - {ref: "hm:goal:{map}/Ц-1", field: text, audit: hypothesis-map-audit, lens: goal-shape, code: goal-shape,
+         severity: подсказка, title: Признак успеха не назван, risk: Успех понимают по-разному,
+         suggestion: Назвать признак словами управляющей, evidence: "map.yaml: Ц-1, text", at: "{at}"}
+      - {ref: "business:business-problem:poteri-utrennego-potoka", audit: hypothesis-map-audit, lens: goal-shape,
+         code: goal-shape, severity: подсказка, title: Цель раскрывает проблему не целиком,
+         risk: Часть проблемы повиснет, suggestion: Сверить признаки цели со строкой реестра,
+         evidence: "map.yaml: Ц-1, refs", at: "{at}"}
+      - {ref: "hm:goal:{map}/Ц-9", audit: hypothesis-map-audit, lens: goal-shape, code: goal-shape,
+         severity: подсказка, title: Цель без признаков, risk: Успех понимают по-разному,
+         suggestion: Назвать признаки, evidence: "map.yaml: Ц-9", at: "{at}"}
+    added: 2
+    report: 1
+    held:                    # запись /cross-audit у элемента карты: прогон узкого аудита её не трогает
+      - {ref: "hm:metric:{map}/М-1", field: base, audit: cross-audit, lens: currentmetric-metric,
+         code: currentmetric-metric, severity: предупреждение, title: "База снята другим расчётом",
+         risk: "Шаг метрики считают не от той базы", suggestion: "Сверить расчёт с текущей метрикой бизнеса",
+         evidence: "map.yaml: М-1, base", at: "{at}", state: открыта}
 
 new:                         # hm.py new: заготовка и нижняя карта
   name: Запись в кофейню

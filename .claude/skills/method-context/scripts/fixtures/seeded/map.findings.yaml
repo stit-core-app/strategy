@@ -1,0 +1,99 @@
+context: 1
+map: fx:map:demo
+findings:
+  - ref: fx:item:demo/1
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: предупреждение
+    title: Цель — переход к следующему шагу
+    risk: Цель не держит способ действия
+    suggestion: Спросить владельца, ради чего человек делает шаг
+    evidence: "map.yaml: запись 1 — цель о приходе в клинику"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:demo/1      # ключ code + ref + field повторяется — CTX-A01
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: предупреждение
+    title: Цель — переход к следующему шагу
+    risk: Цель не держит способ действия
+    suggestion: Спросить владельца, ради чего человек делает шаг
+    evidence: "map.yaml: запись 1 — цель о приходе в клинику"
+    at: "2026-11-05T18:00:00+03:00"
+    state: править
+    decided: {by: аналитик студии, at: "2026-11-06T10:00:00+03:00"}
+  - ref: ajtbd:segment:mamy  # запись другого слоя, на которую карта не ссылается, — CTX-R01
+    audit: cross-audit
+    lens: fx-segment
+    code: fx-segment
+    severity: подсказка
+    title: Сегмент не назван на карте
+    risk: Неясно, чей это процесс
+    suggestion: Связать карту с сегментом или убрать находку
+    evidence: "map.yaml: связей с сегментами нет"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:demo/2      # решение «принята», а утилита даёт ошибку — CTX-A02 у помощника решений
+    field: goal
+    audit: fx.py
+    lens: check
+    code: FX-C01
+    severity: предупреждение
+    title: В цели есть число
+    risk: Число в цели прячет метрику
+    suggestion: Число — в метрику, в цели — признак успеха
+    evidence: "fx.py check: FX-C01 у записи 2"
+    at: "2026-11-05T18:05:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:05:00+03:00", why: "Сутки — часть ситуации, так задумано"}
+  - ref: fx:item:demo/1      # решение «ложная» по подсказке — помощник её снимает
+    audit: fx.py
+    lens: check
+    code: FX-C03
+    severity: подсказка
+    title: Имя записи длиннее трёх слов
+    risk: Имя не читается на холсте
+    suggestion: Сократить имя до трёх слов
+    evidence: "fx.py check: FX-C03 у записи 1"
+    at: "2026-11-05T18:05:00+03:00"
+    state: ложная
+    decided: {by: аналитик студии, at: "2026-11-06T10:10:00+03:00", why: "Имя — слова участника, эвристика ошиблась"}
+  - ref: fx:item:demo/1      # решение утилиты другого метода — CTX-A03
+    audit: xpm.py
+    lens: check
+    code: XPM-C01
+    severity: предупреждение
+    title: Имя точки не начинается с глагола
+    risk: Шаг не узнать по имени
+    suggestion: Начать имя с глагола
+    evidence: "xpm.py check: XPM-C01"
+    at: "2026-11-05T18:05:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:20:00+03:00", why: "Имя — слова участника"}
+  - ref: fx:item:demo/9      # решение по машинной находке у элемента, которого нет, — CTX-R01
+    audit: fx.py
+    lens: check
+    code: FX-C05
+    severity: подсказка
+    title: Запись без цели
+    risk: Шаг не держит способ
+    suggestion: Назвать цель
+    evidence: "fx.py check: FX-C05"
+    at: "2026-11-05T18:05:00+03:00"
+    state: ложная
+    decided: {by: аналитик студии, at: "2026-11-06T10:25:00+03:00", why: "Эвристика ошиблась"}
+  - ref: fx:item:other/7     # находка у записи соседней карты — её место в файлах той карты — CTX-R01
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: подсказка
+    title: Цель подробной карты не та
+    risk: Карты расходятся
+    suggestion: Сверить цели карт
+    evidence: "соседняя карта: запись 7"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта

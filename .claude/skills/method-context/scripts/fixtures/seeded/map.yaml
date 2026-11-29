@@ -1,0 +1,37 @@
+# Вымышленный слой fx для посева правил CTX-…: основная карта demo, рядом вторая карта second, дополнение слоя
+# ia.yaml и подготовка prep.yaml. Индекс — ../index.yaml, ожидаемые коды — ../expected.yaml.
+fx: 1
+map:
+  name: Демо-карта записи на приём
+  status: draft
+  refs:
+    - ref: business:business-problem:dolgaya-zapis
+      rel: служит
+      why: Карта показывает, где теряется запись на приём
+items:
+  - id: "1"
+    name: Запись на приём
+    goal: Пациент приходит к своему времени
+    status: draft
+  - id: "2"
+    name: Напоминание о визите
+    goal: Пациент не забывает о визите
+    status: draft
+    refs:
+      - ref: ajtbd:job:prijti-vovremya
+        rel: служит
+        why: Напоминание держит работу «прийти вовремя»
+      - ref: fx:item:other/7
+        rel: раскрывает
+        why: Напоминание подробно — на соседней карте того же метода
+  - id: "3"
+    name: Оплата
+    goal: Пациент знает цену до визита
+    status: stable
+parts:
+  - id: 1.a
+    item: "1"
+    name: Выбор времени
+  - id: 3.a
+    item: "3"
+    name: Способ оплаты

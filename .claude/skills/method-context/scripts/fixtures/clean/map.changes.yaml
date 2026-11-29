@@ -1,0 +1,116 @@
+# Журнал целиком: перенос из файлов, правка агента и её разбор, отклонённое добавление, перестановка, удаление,
+# неразобранная правка агента и столкновение. Записи 3 и 4 в карте нет: журнал говорит, куда они делись.
+context: 1
+map: fx:map:demo
+changes:
+  - n: 1
+    at: "2026-11-01T09:00:00+03:00"
+    by: аналитик студии
+    action: pull
+    items:
+      - ref: fx:item:demo/1
+        op: добавление
+        after: {id: "1", name: Запись, goal: Пациент приходит к своему времени, status: draft}
+      - ref: fx:item:demo/2
+        op: добавление
+        after: {id: "2", name: Напоминание о визите, goal: Пациент не забывает о визите, status: draft}
+      - ref: fx:item:demo/3
+        op: добавление
+        after: {id: "3", name: Оплата, goal: Пациент знает цену до визита, status: draft}
+  - n: 2
+    at: "2026-11-01T09:30:00+03:00"
+    by: агент
+    action: rename
+    items:
+      - ref: fx:item:demo/1
+        field: name
+        op: изменение
+        before: Запись
+        after: Запись на приём
+    state: подтверждено
+    decided:
+      by: аналитик студии
+      at: "2026-11-01T10:00:00+03:00"
+      n: 3
+  - n: 3
+    at: "2026-11-01T10:00:00+03:00"
+    by: аналитик студии
+    action: confirm
+    items:
+      - ref: fx:item:demo/1
+        field: claim
+        op: изменение
+        before: {state: допущение, by: агент, at: "2026-11-01", origin: агент}
+        after: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: агент}
+  - n: 4
+    at: "2026-11-01T11:00:00+03:00"
+    by: агент
+    action: add-item
+    items:
+      - ref: fx:item:demo/4
+        op: добавление
+        after: {id: "4", name: Повторная запись, status: draft}
+    state: отклонено
+    decided:
+      by: аналитик студии
+      at: "2026-11-01T11:20:00+03:00"
+      n: 5
+  - n: 5
+    at: "2026-11-01T11:20:00+03:00"
+    by: аналитик студии
+    action: reject
+    items:
+      - ref: fx:item:demo/4
+        op: удаление
+        before: {id: "4", name: Повторная запись, status: draft}
+  - n: 6
+    at: "2026-11-01T12:00:00+03:00"
+    by: аналитик студии
+    action: move-above
+    items:
+      - ref: fx:item:demo/2
+        op: перестановка
+        before: "1"
+        after: null
+  - n: 7
+    at: "2026-11-01T12:10:00+03:00"
+    by: аналитик студии
+    action: remove-item
+    items:
+      - ref: fx:item:demo/3
+        op: удаление
+        before: {id: "3", name: Оплата, goal: Пациент знает цену до визита, status: draft}
+  - n: 8
+    at: "2026-11-02T09:00:00+03:00"
+    by: агент
+    action: add-part
+    items:
+      - ref: fx:part:demo/1.a
+        op: добавление
+        after: {id: 1.a, item: "1", name: Выбор времени}
+    state: допущение
+  - n: 9
+    at: "2026-11-02T09:05:00+03:00"
+    by: аналитик студии
+    action: edit-goal
+    items:
+      - ref: fx:item:demo/2
+        field: goal
+        op: изменение
+        before: Пациент не забывает о визите
+        after: Пациент помнит о визите за сутки
+    state: столкновение
+  - n: 10
+    at: "2026-11-02T09:10:00+03:00"
+    by: агент
+    action: link
+    items:
+      - ref: fx:item:demo/2
+        field: refs
+        op: изменение
+        before: [{ref: ajtbd:job:prijti-vovremya, rel: служит, why: Напоминание держит работу, claim: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: слова}}]
+        after:
+          - {ref: business:business-problem:dolgaya-zapis, rel: служит, why: Напоминание держит запись,
+             claim: {state: допущение, by: агент, at: "2026-11-02", origin: агент}}
+          - {ref: ajtbd:job:prijti-vovremya, rel: служит, why: Напоминание держит работу, claim: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: слова}}
+    state: допущение

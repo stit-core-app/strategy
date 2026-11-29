@@ -1,0 +1,72 @@
+# Файл находок после прогона run-scope.json — cross-audit, луч fx-goal, вся карта. P обновлена; Q (другой аудит) и
+# G2 (решение утилиты) не тронуты — их ключи у находок прогона заняты, те ушли в taken; T — «ложная» у работы, на
+# которую карта ссылается, — на месте; S (соседняя карта) и U (сегмент без ссылки карты) — не элементы этой карты,
+# убраны; новая находка у работы — в конце; находка прогона у соседней карты — в neighbor, ей место в файлах той
+# карты; у сегмента — только в отчёт.
+context: 1
+map: fx:map:scope
+findings:
+- ref: fx:item:scope/1
+  field: goal
+  audit: cross-audit
+  lens: fx-goal
+  code: fx-goal
+  severity: предупреждение
+  title: Цель — переход к записи
+  risk: Цель не держит способ действия
+  suggestion: Спросить владельца, ради чего человек записывается
+  evidence: 'scope.yaml: запись 1 — цель о приходе'
+  at: '2026-11-12T18:00:00+03:00'
+  state: открыта
+- ref: fx:item:scope/1
+  audit: xpm-audit
+  lens: fx-other
+  code: fx-other
+  severity: подсказка
+  title: Находка другого аудита
+  risk: Её решает свой аудит
+  suggestion: Прогон cross-audit её не трогает
+  evidence: 'xpm-audit: луч fx-other'
+  at: '2026-11-05T18:00:00+03:00'
+  state: открыта
+- ref: fx:item:scope/1
+  field: goal
+  audit: fx.py
+  lens: check
+  code: FX-C09
+  severity: предупреждение
+  title: В цели есть число
+  risk: Число в цели прячет метрику
+  suggestion: Число — в метрику
+  evidence: 'fx.py check: FX-C09'
+  at: '2026-11-05T18:05:00+03:00'
+  state: править
+  decided:
+    by: аналитик студии
+    at: '2026-11-06T10:00:00+03:00'
+- ref: ajtbd:job:prijti-vovremya
+  audit: cross-audit
+  lens: fx-goal
+  code: fx-job
+  severity: подсказка
+  title: Работа шире карты
+  risk: Неясно, какую часть работы держит карта
+  suggestion: Уточнить пояснение связи
+  evidence: 'scope.yaml: связь с работой'
+  at: '2026-11-05T18:00:00+03:00'
+  state: ложная
+  decided:
+    by: аналитик студии
+    at: '2026-11-06T10:10:00+03:00'
+    why: Аудит сравнил не с той работой
+- ref: ajtbd:job:prijti-vovremya
+  audit: cross-audit
+  lens: fx-goal
+  code: fx-job-2
+  severity: подсказка
+  title: Работа без признака
+  risk: Готовность не проверить
+  suggestion: Назвать признак работы
+  evidence: 'scope.yaml: связь с работой'
+  at: '2026-11-12T18:00:00+03:00'
+  state: открыта

@@ -9,6 +9,7 @@ map:
   kind: бизнес
   status: draft
   owner: Мария Белова, управляющая сетью
+  owner_stakeholder: stakeholder:mariya-belova
 
 goals:
   - id: Ц-1

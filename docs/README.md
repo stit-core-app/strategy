@@ -85,7 +85,14 @@ FSD-карта, слой страницы сайта и лендинга, диа
   внутри сервиса-владельца (surface-агностичны) — вход
   `/domain-deep-dive <slug> <ctx>`.
 
-## Аудиты (только отчёт)
+## Аудиты
+
+Аудиты артефакты слоя не правят — их правит исполнитель слоя, — а дают
+отчёт. Находки у элементов карт и разборов методов и решения человека по
+ним `/interface-audit`, `/xpm-audit`, `/hypothesis-map-audit`,
+`/swot-audit` и `/cross-audit` кладут в файл находок рядом с картой или
+разбором (`<файл слоя>.findings.yaml`, `.claude/rules/method-layers.md`
+§4).
 
 - `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>`
   · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` ·
@@ -133,6 +140,7 @@ SWOT — `swot.py check`, у interface — `sim.py check`).
 | `hypothesis-map` верхняя цель `refs` → `business:profile:mission` (`служит`) | цель работает на миссию бизнеса — связь хранит Карта гипотез |
 | `hypothesis-map` метрика `refs` → `business:current-metric:<slug>` (`источник`) | база метрики (`base`: значение, дата, источник) — текущий показатель бизнеса тем же расчётом — связь хранит Карта гипотез |
 | `hypothesis-map` субъект `refs` → `ajtbd:segment:<slug>` (`источник`) · `business:stakeholder:<slug>` (`соответствует`) | субъект — сегмент, суженный до роли в ситуации решения; человек бизнеса в роли субъекта — один портрет мотивов — связь хранит Карта гипотез |
+| `hypothesis-map` паспорт `map.owner_stakeholder` → `business:stakeholder:<slug>` | Владелец карты — человек бизнеса с правом «владелец карты гипотез» (`rights`); поле-ссылка без рода и пояснения — его хранит Карта гипотез |
 | `hypothesis-map` мотив `refs` → `ajtbd:job:<slug>` · `ajtbd:segment-problem:<slug>` (`источник`) | боль или желание опираются на подтверждённую работу или трение сегмента — связь хранит Карта гипотез |
 | `ajtbd/segment-problem` → `business/business-problem` · `vision.Problem` | трение сегмента доказывает проблему бизнеса и проблему продукта |
 | `ajtbd/job` (Big / Core) → `vision.Success` | успех продукта целит в работу сегмента |

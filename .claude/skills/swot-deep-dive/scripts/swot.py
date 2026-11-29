@@ -1,28 +1,43 @@
 #!/usr/bin/env python3
-"""swot.py — утилита скилла swot-deep-dive: машинная проверка анализа LinkedSWOT, сборка его читаемого вида swot.md,
-заведение нового анализа, PDF подготовки к сессии и самопроверка.
+"""swot.py — утилита скилла swot-deep-dive: машинная проверка анализа LinkedSWOT и файлов общего контекста рядом с ним,
+сборка его читаемого вида swot.md, заведение нового анализа, адреса элементов анализа, PDF подготовки к сессии и
+самопроверка.
 
-Анализ — docs/swot/<analysis>/swot.yaml по схеме schemas/swot.schema.json скилла; рядом — swot.md, его собирает build.
-Подготовка к сессии — .claude/skills/entrypoint/state/swot/<analysis>/prep.yaml по схеме schemas/prep.schema.json.
+Анализ — docs/swot/<analysis>/swot.yaml по схеме schemas/swot.schema.json скилла; рядом — swot.md, его собирает build,
+и файлы общего контекста приложения lswot-app: swot.comments.yaml, swot.changes.yaml, swot.marks.yaml и
+swot.findings.yaml (.claude/rules/method-layers.md §4). Подготовка к сессии —
+.claude/skills/entrypoint/state/swot/<analysis>/prep.yaml по схеме schemas/prep.schema.json.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы анализов — данные, а не код.
   ~/.cache/swot-deep-dive/venv/bin/python -I .claude/skills/swot-deep-dive/scripts/swot.py <команда> …
 
   check [ANALYSIS…] [--json] [--today YYYY-MM-DD] [--repo PATH]
-                                             схема и машинные правила; без ANALYSIS — все docs/swot/*/swot.yaml;
-                                             --today — «сегодня» для срока пересмотра, по умолчанию текущая дата
+                                             схема, машинные правила и общая проверка файлов общего контекста; без
+                                             ANALYSIS — все docs/swot/*/swot.yaml; --today — «сегодня» для срока
+                                             пересмотра, по умолчанию текущая дата
   build [ANALYSIS…] [--repo PATH]            собрать swot.md рядом со swot.yaml; без ANALYSIS — все анализы
   new NAME [--object …] [--decision …] [--horizon …] [--owner …] [--repo PATH]
                                              завести docs/swot/<slug>/swot.yaml: рамка и пустые области
+  index [ANALYSIS…] [--json] [--repo PATH]   адреса элементов анализа по канону слоёв методов: анализ целиком и его
+                                             статус, факторы, ставки, подготовка; записи, на которые анализ ссылается
+  rules [--json]                             реестр машинных правил: код, тяжесть, тяжесть у закрытого анализа, что
+                                             проверяет — правила слоя и коды CTX-… общей проверки; другого списка
+                                             кодов нет
   prep-pdf ANALYSIS [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                              PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка доски;
                                              участникам — рассылка заранее: когда, зачем, кто, план, памятка
-  selftest, --selftest                       check, build и new на фикстурах scripts/fixtures/ и пример examples/clinic/
+  selftest, --selftest                       check, build, new, index и rules на фикстурах scripts/fixtures/ и
+                                             пример examples/clinic/; каждый код реестра должен найтись в фикстурах
 
 ANALYSIS — slug папки docs/swot/<slug>/, путь к папке анализа или к swot.yaml; у prep-pdf — slug папки
 state/swot/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень репозитория — --repo, иначе репозиторий,
 в котором лежит скилл. Соседние анализы — папки рядом с папкой анализа. Записи слоёв стратегии (docs/business/,
 docs/ajtbd/) и связи Карты гипотез (её карты в docs/hypothesis-map/) сверяются у анализов слоя docs/swot/.
+
+Файлы общего контекста проверяет общая проверка приложений методов ../../method-context/scripts/context.py по адресам
+анализа из index — коды CTX-…, их реестр — context.py rules. Предупреждения и сведения утилиты, которые человек решил в
+файле находок («принята» или «ложная»; audit: swot.py, lens: check), check не показывает и не считает, а называет их
+число строкой; решение на ошибке не действует — рядом с ней CTX-A02.
 
 Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, swot.yaml или prep.yaml
 не проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет анализа, нет PyYAML и
@@ -47,6 +62,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
+SKILLS = SKILL.parent
 REPO = SKILL.parents[2]
 SCHEMAS = SKILL / "schemas"
 PREP_ASSETS = HERE / "prep"
@@ -81,6 +97,9 @@ _reexec()
 import yaml  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 
+sys.path.insert(0, str(SKILLS / "method-context" / "scripts"))
+import context as ctx  # noqa: E402 — файлы общего контекста: одна проверка на четыре утилиты методов
+
 
 class UsageError(Exception):
     """Ошибка вызова или окружения — код выхода 2."""
@@ -88,47 +107,70 @@ class UsageError(Exception):
 
 # ------------------------------------------------------------------ правила и слова
 
-RULES = {   # код: (тяжесть, что проверяет)
-    "SWOT-S01": ("error", "swot.yaml читается как YAML и проходит схему swot.schema.json"),
-    "SWOT-S02": ("warning", "рамка: объект, решение, горизонт, кто решает, связь с проблемой бизнеса; у stable — "
-                            "ошибка, и владелец подтвердил анализ"),
-    "SWOT-S03": ("warning", "у прогноза есть ожидание (expect) и условие проверки (check)"),
-    "SWOT-S04": ("info", "у фактора есть основание с источником; у stable — предупреждение"),
-    "SWOT-S05": ("info", "допущения ждут подтверждения владельца; у stable — предупреждение"),
+CANON = "method-layers.md"      # .claude/rules/method-layers.md — канон слоёв методов в источниках правил
+# код: (тяжесть, что проверяет, источник) — единственный реестр машинных правил слоя, печатает его rules; источники
+# названы как в references/audit-rules.md: «книга, с. N», «БЗ: файл» — база знаний метода, правило слоя — его каноном
+RULES = {
+    "SWOT-S01": ("error", "swot.yaml читается как YAML и проходит схему swot.schema.json; ошибки схемы на номерах "
+                          "карточек, адресах и ролях связей идут кодами C01, C04, C05 и C13",
+                 "правило слоя: docs/swot/README.md"),
+    "SWOT-S02": ("warning", "рамка: объект, решение, горизонт, кто решает, связь с проблемой бизнеса — за каждое "
+                            "пустое поле; у закрытого анализа — ещё подтверждение владельца (analysis.claim)",
+                 "БЗ: process.md, шаг 1; БЗ: standard.md"),
+    "SWOT-S03": ("warning", "у прогноза есть ожидание (expect) и условие проверки (check)", "БЗ: factors.md"),
+    "SWOT-S04": ("info", "у фактора есть основание (basis) с источником (basis.source)", "БЗ: factors.md"),
+    "SWOT-S05": ("info", "формулировка со статусом «допущение» ждёт подтверждения владельца — находка на поле "
+                         "элемента: рамка, пересмотр, заметки о порядке, карточка, её связи, фильтр и решение",
+                 f"{CANON} §3; CLAUDE.md §3"),
     "SWOT-S06": ("info", "назван следующий пересмотр: дата (review.at) или события, по которым анализ пересматривают "
-                         "раньше срока (review.signals); у stable — ошибка"),
-    "SWOT-S07": ("warning", "срок пересмотра (review.at) не прошёл; «сегодня» — --today, по умолчанию текущая дата"),
+                         "раньше срока (review.signals)",
+                 "БЗ: standard.md, вопрос 10 готовности; references/review.md"),
+    "SWOT-S07": ("warning", "срок пересмотра (review.at) не прошёл; «сегодня» — --today, по умолчанию текущая дата",
+                 "БЗ: review-cycle.md; references/review.md"),
     "SWOT-C01": ("error", "номер карточки — по области: СИ- у сильных, СЛ- у слабых, Т- у трендов, У- у угроз, "
-                          "СТ- у ставок"),
-    "SWOT-C02": ("error", "номер не повторяется; пара «фактор — ставка» в связях ставки одна"),
-    "SWOT-C03": ("warning", "номер не переиспользуется: снятый номер не выдают снова; карточка не выделена из самой "
-                            "себя"),
-    "SWOT-C04": ("error", "связь ставки ведёт на фактор, который есть: номер этого анализа или адрес swot:factor: "
-                          "соседнего"),
-    "SWOT-C05": ("error", "роль связи — из словаря метода"),
-    "SWOT-C06": ("warning", "у связи есть пояснение why: у ставки, проверки фильтром, рамки и фактора; у stable — "
-                            "ошибка"),
-    "SWOT-C07": ("error", "у готовой ставки — хотя бы один внутренний и один внешний фактор; переносят только "
-                          "готовую"),
-    "SWOT-C08": ("error", "у ставки есть факторы"),
-    "SWOT-C09": ("warning", "у кандидата с одной стороной назван пробел (missing)"),
-    "SWOT-C10": ("error", "решение полно: отложить — с причиной и условием возврата, отказаться — с причиной"),
-    "SWOT-C11": ("info", "у ставки есть решение; у stable — ошибка"),
-    "SWOT-C12": ("warning", "у фактора без ставок есть объяснение в note"),
-    "SWOT-C13": ("error", "адрес записи слоя стратегии — по форме (у фактора — только business:<вид>:<slug> и "
-                          "ajtbd:<вид>:<slug>) и ведёт на строку, которая есть"),
-    "SWOT-C14": ("warning", "у переносимой ставки фильтр через ценности применён и не спорит"),
-    "SWOT-C15": ("error", "заметка о порядке называет карточки своей области, которые есть"),
-    "SWOT-C16": ("info", "перенесённую ставку раскрывает цель или гипотеза Карты гипотез (род источник); у stable — "
-                         "ошибка"),
-    "SWOT-C17": ("warning", "связи Карты гипотез ведут на номера анализа, которые есть"),
-    "SWOT-F01": ("warning", "swot.md собран из текущего swot.yaml и текущих связей снаружи"),
+                          "СТ- у ставок", "БЗ: standard.md"),
+    "SWOT-C02": ("error", "номер не повторяется; пара «фактор — ставка» в связях ставки одна", "БЗ: standard.md"),
+    "SWOT-C03": ("warning", "номер не переиспользуется: по истории git файла (до 200 версий) снятый номер не выдан "
+                            "карточке с другим текстом — эвристика по словам текста; карточка не выделена из самой "
+                            "себя (from)", f"БЗ: standard.md; {CANON} §1"),
+    "SWOT-C04": ("error", "связь ставки ведёт на фактор, который есть: номер этого анализа или адрес "
+                          "swot:factor:<анализ>/<номер> соседнего", "БЗ: standard.md"),
+    "SWOT-C05": ("error", "роль связи — из словаря метода: позволяет, ограничивает, делает своевременным, требует "
+                          "защитить", "БЗ: standard.md"),
+    "SWOT-C06": ("warning", "у связи есть пояснение why: у связи ставки, проверки фильтром, связи рамки с проблемой "
+                            "бизнеса и источника фактора", f"БЗ: standard.md; {CANON} §2"),
+    "SWOT-C07": ("error", "у готовой ставки — хотя бы одна внутренняя и одна внешняя опора; переносят только "
+                          "готовую", "БЗ: standard.md, bets.md"),
+    "SWOT-C08": ("error", "у ставки есть факторы", "БЗ: README.md, standard.md"),
+    "SWOT-C09": ("warning", "у кандидата с одной стороной назван пробел (missing)", "БЗ: standard.md, bets.md"),
+    "SWOT-C10": ("error", "решение полно: отложить — с причиной и условием возврата (return-when), отказаться — с "
+                          "причиной", "БЗ: bets.md, process.md"),
+    "SWOT-C11": ("info", "у ставки есть решение (decision.kind)", "книга, с. 239; БЗ: process.md"),
+    "SWOT-C12": ("warning", "у фактора без ставок есть объяснение в note; ставки соседних анализов по адресу "
+                            "считаются", "БЗ: standard.md, process.md"),
+    "SWOT-C13": ("error", "адрес записи слоя стратегии — по форме и ведёт на запись, которая есть: business:* и "
+                          "ajtbd:*, у профиля — строка раздела «Миссия, ценности и принципы»; строка-образец шаблона "
+                          "с заглушкой <…> — не запись, черновик с <уточнить> — запись; у источника фактора — только "
+                          "business:<вид>:<slug> и ajtbd:<вид>:<slug>; у анализа вне docs/swot/ — одно сведение "
+                          "(info) «не сверялись»", f"{CANON} §1–2; правило слоя: docs/swot/README.md"),
+    "SWOT-C14": ("warning", "у переносимой ставки фильтр через ценности применён и не «спорит»",
+                 "книга, с. 237, 241"),
+    "SWOT-C15": ("error", "заметка о порядке называет карточки своей области, которые есть", "БЗ: standard.md"),
+    "SWOT-C16": ("info", "перенесённую ставку раскрывает цель или гипотеза Карты гипотез родом «источник»",
+                 "БЗ: standard.md; книга, с. 238"),
+    "SWOT-C17": ("warning", "связи Карты гипотез ведут на номера анализа, которые есть", f"{CANON} §1"),
+    "SWOT-F01": ("warning", "swot.md собран из текущего swot.yaml и текущих связей снаружи",
+                 "правило слоя: docs/swot/README.md"),
 }
 # тяжесть у анализа stable — для правил, которые строже к закрытому анализу
 STABLE_SEVERITY = {"SWOT-S02": "error", "SWOT-S04": "warning", "SWOT-S05": "warning", "SWOT-S06": "error",
                    "SWOT-C06": "error", "SWOT-C11": "error", "SWOT-C16": "error"}
+CTX_RULES = {k: (r.severity, r.checks, f"{CANON} {r.canon}") for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
+ALL_RULES = {**RULES, **CTX_RULES}
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
+TOOL = "swot.py"            # audit решения человека по машинной находке в файле находок (method-layers.md §4)
+INDEX_WORD = {"map": "анализ целиком", "factor": "фактор", "bet": "ставка", "prep": "подготовка к сессии"}
 
 AREAS = ("strengths", "weaknesses", "trends", "threats")
 CARDS = AREAS + ("bets",)
@@ -169,8 +211,13 @@ FACTOR_ID = re.compile(r"^(СИ|СЛ|Т|У)-[1-9][0-9]*$")
 ADDR_FACTOR = re.compile(r"^swot:factor:([a-z0-9]+(?:-[a-z0-9]+)*)/((?:СИ|СЛ|Т|У)-[1-9][0-9]*)$")
 ADDR_SWOT = re.compile(r"^swot:(factor|bet):([a-z0-9]+(?:-[a-z0-9]+)*)/(\S+)$")
 ADDR_LAYER = re.compile(r"^(business|ajtbd):([a-z][a-z0-9-]*):([a-z0-9]+(?:-[a-z0-9]+)*)$")
-SAMPLE_CELL = re.compile(r"^<[^<>]+>$")                 # ячейка строки-образца шаблона: заглушка <что записать>
+# строка-образец шаблона слоя — хоть одна ячейка заглушка <что записать>, как у нетронутой строки mission профиля
+# бизнеса; ссылка в угловых скобках (<https://…>) — не заглушка, а <уточнить> — заглушка черновика настоящей записи
+# (docs/business/README.md § Форма ячеек): так же строки слоя читает hm.py
+SAMPLE_CELL = re.compile(r"^<[^<>]+>$")
 AUTOLINK = re.compile(r"^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>$")   # ссылка <https://…>
+DRAFT_MARK = "<уточнить>"
+CELL_BORDER = re.compile(r"(?<!\\)\|")                  # граница ячеек таблицы слоя: «|», но не «\|» внутри ячейки
 ISO_DAY = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 MD_HASH = re.compile(r"Хэш swot\.yaml: sha256:([0-9a-f]{64})")
 MD_EXT = re.compile(r"связи снаружи: sha256:([0-9a-f]{64})")
@@ -337,6 +384,26 @@ def validator(kind: str):
         Draft202012Validator.check_schema(schema)
         _VALIDATORS[kind] = Draft202012Validator(schema)
     return _VALIDATORS[kind]
+
+
+_FIELDS: dict[str, list[str]] = {}
+FIELD_DEF = {"map": "analysis", "factor": "factor", "bet": "bet"}
+
+
+def index_fields(kind: str) -> list[str]:
+    """Поля первого уровня элемента по схеме слоя — поле field записей общего контекста: у анализа целиком — поля
+    рамки (analysis) и заметки о порядке (order-notes), у фактора и ставки — ключи их схемы, у подготовки — ключи
+    корня prep.yaml."""
+    if kind not in _FIELDS:
+        if kind == "prep":
+            props = list(validator("prep").schema.get("properties", {}))
+        else:
+            defs = validator("swot").schema.get("$defs", {})
+            props = list(as_dict(as_dict(defs.get(FIELD_DEF[kind])).get("properties")))
+            if kind == "map":
+                props.append("order-notes")
+        _FIELDS[kind] = props
+    return _FIELDS[kind]
 
 
 def fmt_path(path) -> str:
@@ -559,45 +626,54 @@ class Analysis:
         return inner, outer
 
     def claims(self):
-        """Все статусы формулировок: (где словами, claim)."""
+        """Все статусы формулировок: (где словами, claim, номер карточки — у рамки и заметок None, поле первого уровня,
+        что в элементе словами)."""
         fr = self.frame
         if isinstance(fr.get("claim"), dict):
-            yield "рамка", fr["claim"]
+            yield "рамка", fr["claim"], None, "claim", "рамка"
         for r in as_list(fr.get("refs")):
             if isinstance(as_dict(r).get("claim"), dict):
-                yield f"рамка → {sid(r.get('ref'))}", r["claim"]
+                yield f"рамка → {sid(r.get('ref'))}", r["claim"], None, "refs", f"связь рамки с {sid(r.get('ref'))}"
         if isinstance(as_dict(fr.get("review")).get("claim"), dict):
-            yield "пересмотр", fr["review"]["claim"]
+            yield "пересмотр", fr["review"]["claim"], None, "review", "пересмотр"
         for a, c in self.factors():
             cid = sid(c.get("id")) or "?"
             if isinstance(c.get("claim"), dict):
-                yield cid, c["claim"]
+                yield cid, c["claim"], cid, "claim", "формулировка"
             for r in as_list(c.get("refs")):
                 if isinstance(as_dict(r).get("claim"), dict):
-                    yield f"{cid} → {sid(r.get('ref'))}", r["claim"]
+                    yield f"{cid} → {sid(r.get('ref'))}", r["claim"], cid, "refs", f"источник {sid(r.get('ref'))}"
         for b in self.bets:
             bid = sid(b.get("id")) or "?"
             if isinstance(b.get("claim"), dict):
-                yield bid, b["claim"]
+                yield bid, b["claim"], bid, "claim", "формулировка"
             for r in self.refs(b):
                 if isinstance(r.get("claim"), dict):
-                    yield f"{bid} → {sid(r.get('ref'))}", r["claim"]
+                    yield f"{bid} → {sid(r.get('ref'))}", r["claim"], bid, "refs", f"связь с {sid(r.get('ref'))}"
             for f in as_list(b.get("filter")):
                 if isinstance(as_dict(f).get("claim"), dict):
-                    yield f"{bid}, фильтр {sid(f.get('ref'))}", f["claim"]
+                    yield f"{bid}, фильтр {sid(f.get('ref'))}", f["claim"], bid, "filter", \
+                        f"проверка фильтром ({sid(f.get('ref'))})"
             if isinstance(as_dict(b.get("decision")).get("claim"), dict):
-                yield f"{bid}, решение", b["decision"]["claim"]
+                yield f"{bid}, решение", b["decision"]["claim"], bid, "decision", "решение"
         for n in self.notes:
             if isinstance(n.get("claim"), dict):
-                yield f"порядок: {AREA_WORD.get(n.get('area'), '?').lower()}", n["claim"]
+                area = AREA_WORD.get(n.get("area"), "?").lower()
+                yield f"порядок: {area}", n["claim"], None, "order-notes", f"заметка о порядке ({area})"
 
 
 # ------------------------------------------------------------------ окружение анализа: соседи, слои, Карта гипотез
 
+def is_sample_cell(cell: str) -> bool:
+    """Ячейка строки-образца шаблона: заглушка <что записать>; ссылка <https://…> и заглушка черновика <уточнить> —
+    не образец."""
+    return bool(SAMPLE_CELL.match(cell)) and not AUTOLINK.match(cell) and cell != DRAFT_MARK
+
+
 def table_slugs(path: Path) -> tuple[set[str], set[str]]:
     """Slug строк таблиц md, у которых первая колонка — slug: (записи, строки-образцы). Образец — строка шаблона, у
-    которой хоть одна ячейка — заглушка в <…>, как у нетронутой строки mission профиля; ссылка в угловых скобках
-    (<https://…>) заглушкой не считается."""
+    которой хоть одна ячейка — заглушка в <…>, как у нетронутой строки mission профиля (is_sample_cell); строка с
+    заглушкой черновика <уточнить> — запись; «\\|» внутри ячейки — не граница."""
     rows, samples, inside = set(), set(), False
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -608,14 +684,14 @@ def table_slugs(path: Path) -> tuple[set[str], set[str]]:
         if not s.startswith("|"):
             inside = False
             continue
-        cells = [c.strip().strip("`").strip() for c in s.strip("|").split("|")]
+        cells = [c.strip().strip("`").strip() for c in CELL_BORDER.split(s.removeprefix("|").removesuffix("|"))]
         first = cells[0]
         if first == "slug":
             inside = True
             continue
         if not inside or set(first) <= set("-: ") or not SLUG.match(first):
             continue
-        sample = any(SAMPLE_CELL.match(c) and not AUTOLINK.match(c) for c in cells)
+        sample = any(is_sample_cell(c) for c in cells)
         (samples if sample else rows).add(first)
     return rows, samples
 
@@ -724,6 +800,9 @@ class Finding:
     message: str
     item: str | None = None
     link: str | None = None
+    ref: str | None = None      # адрес элемента по канону слоёв методов (§1, §4) — ключ решения в файле находок
+    field: str | None = None    # поле первого уровня, когда находка о нём одном
+    file: str = "swot.yaml"     # swot.yaml или файл общего контекста, о котором находка общей проверки
 
 
 class Checker:
@@ -735,53 +814,164 @@ class Checker:
         self._seen = set()
         self.data, self.yaml_error = load_yaml(path)
         self.m = Analysis(self.data, self.slug)
-        self.ctx = Context(path, repo, self.slug)
-        self.arg = self.slug if self.ctx.in_layer else show(path, repo)
+        self.env = Context(path, repo, self.slug)
+        self.arg = self.slug if self.env.in_layer else show(path, repo)
         self.stable = self.m.frame.get("status") == "stable"
+        self.map_ref = f"swot:map:{self.slug}"
+        self.hidden = 0             # предупреждения и сведения, решённые человеком в файле находок
+        self._index = None
 
-    def add(self, code, message, item=None, link=None, severity=None):
+    def add(self, code, message, item=None, link=None, severity=None, field=None, ref=None):
+        """Находка правила: ref — адрес её элемента, по умолчанию — карточка item или анализ целиком."""
         key = (code, message, item, link)
         if key in self._seen:
             return
         self._seen.add(key)
         sev = severity or (STABLE_SEVERITY.get(code) if self.stable else None) or RULES[code][0]
-        self.items.append(Finding(self.slug, code, sev, message, item, link))
+        self.items.append(Finding(self.slug, code, sev, message, item, link, ref or self.ref_of(item), field,
+                                  self.path.name))
 
-    def sorted_items(self):
+    def addr(self, area: str, cid) -> str:
+        """Адрес карточки по её области: фактор — swot:factor:<analysis>/<id>, ставка — swot:bet:<analysis>/<id>."""
+        return f"swot:{'bet' if area == 'bets' else 'factor'}:{self.slug}/{cid}"
+
+    def ref_of(self, item) -> str:
+        """Адрес элемента находки: карточка этого анализа — фактор или ставка, иначе анализ целиком."""
+        area = self.m.area.get(item) if item is not None else None
+        return self.addr(area, item) if area else self.map_ref
+
+    def readable(self) -> bool:
+        return not self.yaml_error and isinstance(self.data, dict)
+
+    def sorted_items(self, items=None):
+        """Сначала тяжесть; внутри — находки анализа по месту карточки, за ними находки общей проверки в её порядке."""
         def key(f):
-            return SEV_ORDER[f.severity], self.m.pos.get(f.item, -1), f.code
-        return sorted(self.items, key=key)
+            own = f.file == self.path.name
+            return SEV_ORDER[f.severity], 0 if own else 1, self.m.pos.get(f.item, -1) if own else 0, \
+                f.code if own else ""
+        return sorted(self.items if items is None else items, key=key)
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
             self.add("SWOT-S01", f"swot.yaml {self.yaml_error} — поправьте синтаксис")
-            return self.sorted_items()
-        if not isinstance(self.data, dict):
+        elif not isinstance(self.data, dict):
             self.add("SWOT-S01", "swot.yaml пуст или не словарь — нужен анализ по схеме swot.schema.json "
                                  "(заготовка — swot.py new)")
-            return self.sorted_items()
-        self.schema()
-        for rule in (self.s02, self.s03_s04, self.s05, self.s06_s07, self.c01, self.c02, self.c03, self.c04, self.c06,
-                     self.c07_c09, self.c10_c11, self.c12, self.c13, self.c14, self.c15, self.c16_c17, self.f01):
-            rule()
-        return self.sorted_items()
+        else:
+            self.schema()
+            for rule in (self.s02, self.s03_s04, self.s05, self.s06_s07, self.c01, self.c02, self.c03, self.c04,
+                         self.c06, self.c07_c09, self.c10_c11, self.c12, self.c13, self.c14, self.c15, self.c16_c17,
+                         self.f01):
+                rule()
+        return self.with_context()
+
+    # --- общий контекст приложения (.claude/rules/method-layers.md §4)
+
+    def prep_path(self) -> Path:
+        """Подготовка к сессии анализа: у анализа слоя — ветка state, у примера и анализа вне docs/swot/ — рядом."""
+        return self.repo / STATE_SWOT / self.slug / "prep.yaml" if self.env.in_layer else self.path.parent / "prep.yaml"
+
+    def links(self) -> list[str]:
+        """Записи, на которые анализ ссылается, — значения ref файла и стейкхолдеры участников, — и ставки соседних
+        анализов, которые подтягивают его факторы адресом: правка фактора метит такую ставку, и метка лежит в файлах
+        этого анализа (docs/swot/README.md § Просмотр и правка)."""
+        out = set(ctx.refs_of(self.data))
+        for p in as_list(self.m.frame.get("participants")):
+            s = sid(as_dict(p).get("stakeholder"))
+            if s and ctx.ADDRESS.match(s):
+                out.add(s)
+        for uses in self.env.sibling_uses().values():
+            out.update(f"swot:bet:{s}/{b}" for s, b, _ in uses if b != "?")
+        return sorted(out)
+
+    def index(self) -> dict:
+        """Индекс адресов анализа для общей проверки файлов общего контекста — как у sim.py index: по файлу анализа —
+        адрес анализа, его статус закрытия и элементы {адрес: {kind, file, fields, status}}: анализ целиком (статус —
+        analysis.status), факторы и ставки (статуса закрытия у карточек нет: метку держит закрытие анализа) и
+        подготовка, когда она есть, — её ветки и правки идут в файлы анализа; links — записи, на которые анализ
+        ссылается, и ставки соседей, которые подтягивают его факторы. Файл не читается — индекс пуст."""
+        if self._index is not None:
+            return self._index
+        if not self.readable():
+            self._index = {}
+            return self._index
+        status = self.m.frame.get("status") if self.m.frame.get("status") in STATUS else "draft"
+        els = {self.map_ref: {"kind": "map", "file": self.path.name, "fields": index_fields("map"),
+                              "status": status}}
+        for a in CARDS:
+            kind = "bet" if a == "bets" else "factor"
+            for c in (self.m.bets if a == "bets" else self.m.areas[a]):
+                i = sid(c.get("id"))
+                if i is not None:
+                    els.setdefault(self.addr(a, i), {"kind": kind, "file": self.path.name,
+                                                     "fields": index_fields(kind)})
+        if self.prep_path().is_file():
+            els[f"swot:prep:{self.slug}"] = {"kind": "prep", "file": "prep.yaml", "fields": index_fields("prep")}
+        self._index = {self.path.name: {"map": self.map_ref, "status": status, "elements": els,
+                                        "links": self.links()}}
+        return self._index
+
+    def with_context(self) -> list[Finding]:
+        """Решения человека по машинным находкам и общая проверка файлов общего контекста рядом с анализом:
+        предупреждения и сведения, решённые «принята» или «ложная» в файле находок, не показываются и не считаются
+        (hidden — сколько), решение на ошибке — находка CTX-A02 рядом с ней; файлы общего контекста — схема и правила
+        CTX-… по индексу анализа; метки анализа в файлах соседних анализов — neighbor_marks."""
+        kept, extra = ctx.apply_decisions(self.items, self.path, TOOL)
+        self.hidden = len(self.items) - len(kept)
+        # файл не читается — известен только адрес анализа: его и сверяем, а элементы и поля не с чем
+        index = self.index() or {self.path.name: {"map": self.map_ref}}
+        found = ctx.check_folder(self.path.parent, index) + extra + self.neighbor_marks()
+        kept += [Finding(self.slug, f.code, f.severity, f.message, f.item, file=f.file) for f in found]
+        return self.sorted_items(kept)
+
+    def neighbor_marks(self) -> list:
+        """Открытые метки элементов закрытого анализа в файлах меток соседних анализов — CTX-K04. Правка фактора
+        соседа метит ставку этого анализа, которая подтягивает фактор адресом, а метка лежит в файлах соседа: закрывая
+        анализ, его метки ищут по адресу и там (docs/swot/README.md § Просмотр и правка). Общая проверка видит файлы
+        одной карты, поэтому эту часть той же нормы сверяет утилита слоя."""
+        if not self.stable or not self.index():
+            return []
+        own, out = set(self.index()[self.path.name]["elements"]), []
+        for p in sorted(self.env.root.glob("*/swot.marks.yaml")):
+            if p.parent.resolve() == self.path.parent.resolve():
+                continue
+            data, err = ctx.load_yaml(p)
+            if err or not isinstance(data, dict):
+                continue                                  # файл соседа называет его check
+            for mk in as_list(data.get("marks")):
+                ref, field = ctx.sstr(as_dict(mk).get("ref")), ctx.sstr(as_dict(mk).get("field"))
+                if ref not in own:
+                    continue
+                out.append(ctx.Finding(
+                    "CTX-K04", ctx.RULES["CTX-K04"].severity, f"../{p.parent.name}/{p.name}",
+                    f"анализ закрыт (stable), а в файле меток анализа «{p.parent.name}» на {ctx.el(ref, field)} "
+                    f"открытая метка «{ctx.sstr(mk.get('kind')) or '?'}» — открытая метка не даёт закрыть анализ, в "
+                    "чьих бы файлах она ни лежала: проверьте элемент и снимите метку или верните анализ в работу "
+                    "(draft)", f"метка {ref}" + (f" · {field}" if field else "")))
+        return out
 
     def schema(self):
         for path, msg, v, inst in schema_errors("swot", self.data):
             code = schema_code(path, v)
             if code == "SWOT-C01" and isinstance(inst, str) and CARD_ID.match(inst):
                 continue                                # номер другой области — его словами называет правило C01
-            item = link = None
+            item = link = ref = field = None
             if len(path) >= 2 and path[0] in CARDS and isinstance(path[1], int):
                 coll = as_list(self.data.get(path[0]))
                 if path[1] < len(coll):
                     item = sid(as_dict(coll[path[1]]).get("id"))
+                    ref = self.addr(path[0], item) if item is not None else None
+                    field = path[2] if len(path) >= 3 and isinstance(path[2], str) else None
                     if path[0] == "bets" and len(path) >= 4 and path[2] == "refs" and isinstance(path[3], int):
                         refs = as_list(as_dict(coll[path[1]]).get("refs"))
                         if path[3] < len(refs):
                             link = f"{item}→{sid(as_dict(refs[path[3]]).get('ref'))}"
+            elif len(path) >= 2 and path[0] == "analysis" and isinstance(path[1], str):
+                field = path[1]
+            elif path and path[0] == "order-notes":
+                field = "order-notes"
             where = f"{self.m.who(item)}, " if item and code != "SWOT-S01" else ""
-            self.add(code, f"{where}{fmt_path(path)}: {msg}", item=item, link=link)
+            self.add(code, f"{where}{fmt_path(path)}: {msg}", item=item, link=link, field=field, ref=ref)
 
     # --- рамка и основания
 
@@ -798,14 +988,15 @@ class Checker:
         )
         for key, label, fix in fields:
             if empty(fr.get(key)):
-                self.add("SWOT-S02", f"рамка: не записано поле «{label}» ({key}) — {fix}")
+                self.add("SWOT-S02", f"рамка: не записано поле «{label}» ({key}) — {fix}", field=key)
         if not [r for r in as_list(fr.get("refs")) if isinstance(r, dict)]:
             self.add("SWOT-S02", "рамка: анализ не связан с проблемой бизнеса (analysis.refs) — не видно, какой "
                                  "проблеме он служит: добавьте строку реестра проблем — business:business-problem:"
-                                 "<slug>, род «служит»")
+                                 "<slug>, род «служит»", field="refs")
         if self.stable and as_dict(fr.get("claim")).get("state") != "подтверждено":
             self.add("SWOT-S02", "анализ закрыт (stable), а владелец его не подтвердил — нет analysis.claim со state: "
-                                 "подтверждено: подтвердите анализ с владельцем или верните его в работу (draft)")
+                                 "подтверждено: подтвердите анализ с владельцем или верните его в работу (draft)",
+                     field="claim")
 
     def s03_s04(self):
         for a, c in self.m.factors():
@@ -813,27 +1004,32 @@ class Checker:
             basis = c.get("basis")
             if not isinstance(basis, dict):
                 self.add("SWOT-S04", f"{w}: нет основания (basis) — утверждение без опоры читают фактом: запишите "
-                                     "вид основания и источник, неизвестное — отдельным пунктом", item=cid)
+                                     "вид основания и источник, неизвестное — отдельным пунктом", item=cid,
+                         field="basis")
                 continue
             if empty(basis.get("source")):
                 self.add("SWOT-S04", f"{w}: у основания нет источника (basis.source) — его не проверить: назовите "
-                                     "материал, данные, чьи слова или чьё суждение", item=cid)
+                                     "материал, данные, чьи слова или чьё суждение", item=cid, field="basis")
             if basis.get("kind") == "прогноз":
                 miss = [label for key, label in (("expect", "ожидания (expect)"), ("check", "условия проверки (check)"))
                         if empty(basis.get(key))]
                 if miss:
                     self.add("SWOT-S03", f"{w}: прогноз без {' и '.join(miss)} — его не проверить и не сравнить с "
                                          "итогом: допишите, что ожидаем и к какому сроку и по каким данным станет "
-                                         "ясно, сбылся ли он", item=cid)
+                                         "ясно, сбылся ли он", item=cid, field="basis")
 
     def s05(self):
-        pending = [where for where, cl in self.m.claims() if as_dict(cl).get("state") == "допущение"]
-        if pending:
-            n = len(pending)
-            head = ", ".join(pending[:8]) + (f" и ещё {n - 8}" if n > 8 else "")
-            self.add("SWOT-S05", f"допущений, которые ждут подтверждения владельца, — {n}: {head}; пока владелец не "
-                                 "подтвердил формулировку, это черновик для разговора, а не факт анализа: подтвердите "
-                                 "с ним или уберите")
+        """Допущения — по полю элемента, как у XPM-L03 и HM-C12: ключ решения человека — code, ref и field, и решение
+        по одной сводной находке прятало бы вместе с ней и новые допущения анализа."""
+        pending = {}
+        for _, cl, item, field, what in self.m.claims():
+            if as_dict(cl).get("state") == "допущение":
+                pending.setdefault((item, field), []).append(what)
+        for (item, field), what in pending.items():
+            who = f"{self.m.who(item)}: " if item is not None else ""
+            self.add("SWOT-S05", f"{who}{', '.join(dict.fromkeys(what))} — статус «допущение»: пока владелец не "
+                                 "подтвердил формулировку, это черновик для разговора, а не факт анализа — подтвердите "
+                                 "с ним или уберите", item=item, field=field)
 
     def s06_s07(self):
         """Следующий пересмотр: назван ли он (S06) и не прошёл ли его срок (S07); форму полей сверяет схема."""
@@ -846,14 +1042,15 @@ class Checker:
                 "следующий пересмотр не назван (analysis.review)"
             self.add("SWOT-S06", f"рамка: {what} — среда меняется, а к факторам и ставкам никто не возвращается, и "
                                  "анализ стареет незаметно: запишите дату пересмотра в пределах горизонта (review.at) "
-                                 "или события, по которым анализ пересматривают раньше срока (review.signals)")
+                                 "или события, по которым анализ пересматривают раньше срока (review.signals)",
+                     field="review")
             return
         day = as_day(rv.get("at"))
         if day is not None and day < self.today:
             self.add("SWOT-S07", f"рамка: срок пересмотра {day.isoformat()} прошёл, сегодня "
                                  f"{self.today.isoformat()} — основания и решения по ставкам могли устареть, а их "
                                  f"читают текущими: пересмотрите анализ (/swot-deep-dive review {self.slug}) и "
-                                 "назначьте следующую дату")
+                                 "назначьте следующую дату", field="review")
 
     # --- номера
 
@@ -866,16 +1063,16 @@ class Checker:
                     continue
                 if a == "bets":
                     self.add("SWOT-C01", f"ставка с номером {AREA_GEN[own]} «{cid}» — у ставки номер СТ-: дайте ей "
-                                         "следующий свободный номер СТ-", item=cid)
+                                         "следующий свободный номер СТ-", item=cid, field="id")
                 elif own == "bets":
                     self.add("SWOT-C01", f"в {AREA_IN[a]} — карточка с номером ставки «{cid}»: своё действие — "
                                          f"ставка, её место в bets; если это {CARD_WORD[a]}, дайте ей следующий "
-                                         f"свободный номер {PREFIX[a]}-", item=cid)
+                                         f"свободный номер {PREFIX[a]}-", item=cid, field="id")
                 else:
                     self.add("SWOT-C01", f"карточка {cid} стоит в {AREA_IN[a]}, а номер — {AREA_GEN[own]}: номер "
                                          f"говорит об области — если карточка на месте, дайте ей следующий свободный "
                                          f"номер {PREFIX[a]}-; если ошиблись областью, перенесите её в {own}",
-                             item=cid)
+                             item=cid, field="id")
 
     def c02(self):
         ids = [sid(c.get("id")) for a in CARDS for c in (self.m.bets if a == "bets" else self.m.areas[a])]
@@ -883,7 +1080,7 @@ class Checker:
             if n > 1:
                 self.add("SWOT-C02", f"номер «{i}» повторяется {times(n)} — по номеру на карточку ссылаются ставки, "
                                      "Карта гипотез и приложение: дайте второй карточке следующий свободный номер "
-                                     "области", item=i)
+                                     "области", item=i, field="id")
         for b in self.m.bets:
             bid = sid(b.get("id"))
             seen = Counter()
@@ -895,22 +1092,24 @@ class Checker:
                 if n > 1:
                     self.add("SWOT-C02", f"{self.m.who(b)}: связь с {f} записана {times(n)} — пара «фактор — ставка» "
                                          "одна: оставьте одну связь, роль и пояснение соберите в ней", item=bid,
-                             link=f"{bid}→{f}")
+                             link=f"{bid}→{f}", field="refs")
 
     def c03(self):
         for a, c in self.m.factors():
             cid = sid(c.get("id"))
             if cid is not None and sid(c.get("from")) == cid:
                 self.add("SWOT-C03", f"{self.m.who(c)}: выделена из самой себя (from: {cid}) — у выделенной карточки "
-                                     "свой новый номер, а from — номер исходной: поправьте", item=cid)
+                                     "свой новый номер, а from — номер исходной: поправьте", item=cid,
+                         field="from")
         current = {}
         for cid, c in self.m.card.items():
             current[cid] = txt(c.get("action")) if self.m.area.get(cid) == "bets" else txt(c.get("text"))
         for cid, old, commit in reused_ids(git_history(self.path), current):
             self.add("SWOT-C03", f"номер {cid} уже был у другой карточки — «{short(old, 60)}» — и снят в коммите "
                                  f"{commit[:9]}: снаружи на номер ссылаются ставки и Карта гипотез, повторный номер "
-                                 "подменит смысл ссылок — дайте карточке следующий свободный номер области; если "
-                                 "вернулась та же карточка, находку отклоните", item=cid)
+                                 "подменит смысл ссылок — дайте карточке следующий свободный номер области; вернулась "
+                                 "та же карточка — решите находку «находка ложная» в кабинете или в /swot-audit",
+                     item=cid, field="id")
 
     # --- связи ставок
 
@@ -922,17 +1121,17 @@ class Checker:
                 link = f"{bid}→{sid(r.get('ref'))}"
                 if kind == "local" and not self.m.is_factor(fid):
                     self.add("SWOT-C04", f"{self.m.who(b)}: связь ведёт на {fid}, а такой карточки в анализе нет — "
-                                         "поправьте номер или уберите связь", item=bid, link=link)
+                                         "поправьте номер или уберите связь", item=bid, link=link, field="refs")
                 elif kind == "other":
-                    other = self.ctx.sibling(slug)
-                    p = self.ctx.root / slug / "swot.yaml"
+                    other = self.env.sibling(slug)
+                    p = self.env.root / slug / "swot.yaml"
                     if other is None:
                         self.add("SWOT-C04", f"{self.m.who(b)}: связь ведёт на фактор анализа «{slug}», а его рядом "
                                              f"нет — нет файла {show(p, self.repo)}: поправьте адрес", item=bid,
-                                 link=link)
+                                 link=link, field="refs")
                     elif not other.is_factor(fid):
                         self.add("SWOT-C04", f"{self.m.who(b)}: в анализе «{slug}» нет карточки {fid} — поправьте "
-                                             "адрес", item=bid, link=link)
+                                             "адрес", item=bid, link=link, field="refs")
 
     def c06(self):
         """Пояснение связи можно дописать после сессии: без него — предупреждение, у stable — ошибка."""
@@ -941,14 +1140,14 @@ class Checker:
             r = as_dict(r)
             if r and empty(r.get("why")):
                 self.add("SWOT-C06", f"рамка: у связи с {sid(r.get('ref'))} нет пояснения (why) — запишите, какую "
-                                     "часть проблемы готовит решение анализа")
+                                     "часть проблемы готовит решение анализа", field="refs")
         for a, c in self.m.factors():
             cid = sid(c.get("id"))
             for r in as_list(c.get("refs")):
                 r = as_dict(r)
                 if r and empty(r.get("why")):
                     self.add("SWOT-C06", f"{self.m.who(c)}: у источника {sid(r.get('ref'))} нет пояснения (why) — "
-                                         "запишите, что запись даёт основанию", item=cid)
+                                         "запишите, что запись даёт основанию", item=cid, field="refs")
         for b in self.m.bets:
             bid = sid(b.get("id"))
             for r in self.m.refs(b):
@@ -956,19 +1155,21 @@ class Checker:
                     self.add("SWOT-C06", f"{self.m.who(b)}: у связи с {sid(r.get('ref'))} нет пояснения (why) — "
                                          "роль, которую не объяснить, — связь «по близкой теме»: запишите, почему "
                                          "фактор держит ставку, или уберите связь", item=bid,
-                             link=f"{bid}→{sid(r.get('ref'))}")
+                             link=f"{bid}→{sid(r.get('ref'))}", field="refs")
             for f in as_list(b.get("filter")):
                 f = as_dict(f)
                 if f and empty(f.get("why")):
                     self.add("SWOT-C06", f"{self.m.who(b)}: у проверки фильтром ({sid(f.get('ref'))}) нет пояснения "
-                                         "(why) — вердикт без причины не оспорить: запишите, почему так", item=bid)
+                                         "(why) — вердикт без причины не оспорить: запишите, почему так", item=bid,
+                             field="filter")
 
     def c07_c09(self):
         for b in self.m.bets:
             bid, w = sid(b.get("id")), self.m.who(b)
             if not self.m.refs(b):
                 self.add("SWOT-C08", f"{w}: нет ни одного фактора (refs) — ставка без опоры выдумана: свяжите её с "
-                                     "факторами анализа и назовите роль каждого или уберите ставку", item=bid)
+                                     "факторами анализа и назовите роль каждого или уберите ставку", item=bid,
+                         field="refs")
                 continue
             inner, outer = self.m.sides(b)
             stage = b.get("stage")
@@ -985,7 +1186,7 @@ class Checker:
                 have, want = ("внутренней", "внешней опоры (тренда или угрозы)") if inner else \
                     ("внешней", "внутренней опоры (сильной или слабой стороны)")
                 self.add("SWOT-C09", f"{w} — кандидат только с {have} опорой, а пробел не назван: запишите в missing, "
-                                     f"чего не хватает: {want}, данных или эксперта", item=bid)
+                                     f"чего не хватает: {want}, данных или эксперта", item=bid, field="missing")
 
     def c10_c11(self):
         for b in self.m.bets:
@@ -993,19 +1194,20 @@ class Checker:
             d = b.get("decision")
             if not isinstance(d, dict) or not d.get("kind"):
                 self.add("SWOT-C11", f"{w}: решения нет — по каждой ставке решают: перенести в Карту гипотез, "
-                                     "исследовать, отложить с условием возврата или отказаться", item=bid)
+                                     "исследовать, отложить с условием возврата или отказаться", item=bid,
+                         field="decision")
                 continue
             kind = d.get("kind")
             if kind == "отложить" and empty(d.get("return-when")):
                 self.add("SWOT-C10", f"{w}: отложена без условия возврата (return-when) — к ставке никто не вернётся: "
-                                     "запишите событие, данные или срок", item=bid)
+                                     "запишите событие, данные или срок", item=bid, field="decision")
             if kind in ("отложить", "отказаться") and empty(d.get("reason")):
                 word = "отложена" if kind == "отложить" else "от неё отказались"
                 self.add("SWOT-C10", f"{w}: {word} без причины (decision.reason) — решение не перепроверить при "
-                                     "пересмотре: запишите причину", item=bid)
+                                     "пересмотре: запишите причину", item=bid, field="decision")
 
     def c12(self):
-        outside = self.ctx.sibling_uses()
+        outside = self.env.sibling_uses()
         for a, c in self.m.factors():
             cid = sid(c.get("id"))
             if cid is None or self.m.uses.get(cid) or outside.get(cid) or txt(c.get("note")):
@@ -1016,13 +1218,13 @@ class Checker:
                      item=cid)
 
     def c13(self):
-        if not self.ctx.in_layer:
+        if not self.env.in_layer:
             self.add("SWOT-C13", "анализ лежит вне docs/swot/ — ссылки на записи слоёв стратегии и связи Карты "
                                  "гипотез не сверялись", severity="info")
             return
         fr = self.m.frame
 
-        def check(where, ref, item=None):
+        def check(where, ref, item=None, field="refs"):
             ref = sid(ref)
             if not ref:
                 return
@@ -1031,10 +1233,11 @@ class Checker:
                 return                                   # адрес не по форме называет схема; «—» у фильтра — не адрес
             layer, kind, slug = m.groups()
             path = self.repo / "docs" / layer / f"{kind}.md"
-            table = self.ctx.rows(layer, kind)
+            table = self.env.rows(layer, kind)
             if table is None:
                 self.add("SWOT-C13", f"{where}: адрес {ref} ведёт в файл {show(path, self.repo)}, которого нет — "
-                                     f"поправьте вид в адресе или заведите запись в слое {layer}", item=item)
+                                     f"поправьте вид в адресе или заведите запись в слое {layer}", item=item,
+                         field=field)
                 return
             rows, samples = table
             if slug in rows:
@@ -1042,21 +1245,21 @@ class Checker:
             if slug in samples:
                 self.add("SWOT-C13", f"{where}: в {show(path, self.repo)} строка «{slug}» — образец шаблона с "
                                      "заглушками <…>, а не запись: ссылка опирается на пустое место — заполните "
-                                     "строку в её слое или поправьте адрес", item=item)
+                                     "строку в её слое или поправьте адрес", item=item, field=field)
             else:
                 self.add("SWOT-C13", f"{where}: в {show(path, self.repo)} нет строки «{slug}» — поправьте адрес или "
-                                     "заведите строку в её слое", item=item)
+                                     "заведите строку в её слое", item=item, field=field)
 
         for r in as_list(fr.get("refs")):
             check("рамка", as_dict(r).get("ref"))
         for p in as_list(fr.get("participants")):
-            check(f"участник «{txt(as_dict(p).get('name'))}»", as_dict(p).get("stakeholder"))
+            check(f"участник «{txt(as_dict(p).get('name'))}»", as_dict(p).get("stakeholder"), field="participants")
         for a, c in self.m.factors():
             for r in as_list(c.get("refs")):
                 check(self.m.who(c), as_dict(r).get("ref"), sid(c.get("id")))
         for b in self.m.bets:
             for f in as_list(b.get("filter")):
-                check(f"{self.m.who(b)}, фильтр", as_dict(f).get("ref"), sid(b.get("id")))
+                check(f"{self.m.who(b)}, фильтр", as_dict(f).get("ref"), sid(b.get("id")), "filter")
 
     def c14(self):
         for b in self.m.bets:
@@ -1067,12 +1270,13 @@ class Checker:
             if not checks:
                 self.add("SWOT-C14", f"{w}: ставку переносят в Карту гипотез без фильтра через ценности — сверьте её "
                                      "с миссией, ценностями и принципами профиля бизнеса и с видением властных "
-                                     "стейкхолдеров; миссии нет — проверка с ref «—» и вопросом владельцу", item=bid)
+                                     "стейкхолдеров; миссии нет — проверка с ref «—» и вопросом владельцу", item=bid,
+                         field="filter")
             for f in checks:
                 if f.get("verdict") == "спорит":
                     self.add("SWOT-C14", f"{w} спорит с {sid(f.get('ref'))}, а её переносят — решите с владельцем: "
                                          "отказаться, переформулировать ставку или записать в причине решения, почему "
-                                         "переносим", item=bid)
+                                         "переносим", item=bid, field="filter")
 
     def c15(self):
         for n in self.m.notes:
@@ -1085,12 +1289,13 @@ class Checker:
                 if self.m.area.get(i) != area:
                     where = f"она в {AREA_IN[self.m.area[i]]}" if i in self.m.area else "такой карточки в анализе нет"
                     self.add("SWOT-C15", f"заметка о порядке ({AREA_WORD[area].lower()}) называет {i}, а {where} — "
-                                         "поправьте номера заметки", item=i if i in self.m.area else None)
+                                         "поправьте номера заметки", item=i if i in self.m.area else None,
+                             ref=self.map_ref, field="order-notes")
 
     def c16_c17(self):
-        if not self.ctx.in_layer:
+        if not self.env.in_layer:
             return
-        links = self.ctx.hm()
+        links = self.env.hm()
         for x in links:
             target, kind = x["target"], x["kind"]
             ok = (kind == "bet" and self.m.area.get(target) == "bets") or \
@@ -1124,7 +1329,7 @@ class Checker:
                                  f"пересоберите — swot.py build {self.arg}")
         elif mh.group(1) != digest(self.data):
             self.add("SWOT-F01", f"swot.md собран из другой версии swot.yaml — пересоберите: swot.py build {self.arg}")
-        elif mx.group(1) != digest(self.ctx.external()):
+        elif mx.group(1) != digest(self.env.external()):
             self.add("SWOT-F01", "после сборки изменились связи снаружи — ставки соседних анализов или Карта гипотез: "
                                  f"маркеры в swot.md устарели — пересоберите: swot.py build {self.arg}")
 
@@ -1203,17 +1408,26 @@ def reused_ids(history: list[tuple[str, dict]], current: dict[str, str]) -> list
 
 
 def check_analysis(path: Path, repo: Path, today: datetime.date | None = None) -> list[Finding]:
-    return Checker(path, repo, today).run()
+    return check_analysis_full(path, repo, today)[0]
 
 
-def print_findings(path: Path, repo: Path, items: list[Finding], name: str = ""):
+def check_analysis_full(path: Path, repo: Path, today: datetime.date | None = None) -> tuple[list[Finding], int]:
+    """Находки анализа и число предупреждений и сведений, которые человек решил в файле находок."""
+    c = Checker(path, repo, today)
+    return c.run(), c.hidden
+
+
+def print_findings(path: Path, repo: Path, items: list[Finding], name: str = "", hidden: int = 0):
     print(f"{name or path.parent.name} — {show(path, repo)}")
     if not items:
         print("  находок нет")
     for f in items:
-        print(f"  {SEV_WORD[f.severity]:<14}  {f.message} ({f.code})")
+        where = "" if f.file == path.name else f"{f.file} · "
+        print(f"  {SEV_WORD[f.severity]:<14}  {where}{f.message} ({f.code})")
     c = Counter(f.severity for f in items)
     print(f"  итог: ошибок {c['error']} · предупреждений {c['warning']} · к сведению {c['info']}")
+    if hidden:
+        print(f"  решены человеком в файле находок и не показаны: {hidden}")
 
 
 def cmd_check(paths: list[Path], repo: Path, as_json: bool, today: datetime.date | None = None) -> int:
@@ -1227,11 +1441,11 @@ def cmd_check(paths: list[Path], repo: Path, as_json: bool, today: datetime.date
         return EXIT_OK
     found = []
     for p in paths:
-        items = check_analysis(p, repo, today)
+        items, hidden = check_analysis_full(p, repo, today)
         found += items
         if not as_json:
             title = txt(as_dict(as_dict(load_yaml(p)[0]).get("analysis")).get("title"))
-            print_findings(p, repo, items, f"Анализ «{title}» ({p.parent.name})" if title else "")
+            print_findings(p, repo, items, f"Анализ «{title}» ({p.parent.name})" if title else "", hidden)
     if as_json:
         print(json.dumps([asdict(f) for f in found], ensure_ascii=False, indent=1))
     elif len(paths) > 1:
@@ -1239,6 +1453,51 @@ def cmd_check(paths: list[Path], repo: Path, as_json: bool, today: datetime.date
         print(f"всего анализов {len(paths)}: ошибок {c['error']} · предупреждений {c['warning']} · "
               f"к сведению {c['info']}")
     return EXIT_FINDINGS if any(f.severity == "error" for f in found) else EXIT_OK
+
+
+def cmd_index(paths: list[Path], repo: Path, as_json: bool) -> int:
+    """Адреса элементов анализов — те, на которые указывают записи общего контекста приложения."""
+    checkers = [Checker(p, repo) for p in paths]
+    out = {c.arg: c.index() for c in checkers}
+    if as_json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return EXIT_OK
+    if not paths:
+        print(f"анализов нет: в {show(repo / DOCS_SWOT, repo)}/ нет */swot.yaml")
+    for c in checkers:
+        idx = out[c.arg]
+        if not idx:
+            print(f"Анализ {c.arg}: swot.yaml не читается — адресов нет: сначала swot.py check {c.arg}")
+            continue
+        title = txt(c.m.frame.get("title"))
+        print(f"Адреса анализа «{title}» ({c.arg})" if title else f"Адреса анализа {c.arg}")
+        for file, part in idx.items():
+            stem = file.removesuffix(".yaml")
+            print(f"  {file} — {part['map']} ({STATUS[part['status']]}): записи общего контекста этих элементов — в "
+                  f"{stem}.{{comments,changes,marks,findings}}.yaml")
+            for ref, e in part["elements"].items():
+                tail = f" · {STATUS[e['status']]}" if "status" in e else ""
+                print(f"    {ref} — {INDEX_WORD.get(e['kind'], e['kind'])}{tail}")
+            if part["links"]:
+                print(f"  записи, на которые анализ ссылается, и ставки соседей на его факторы: "
+                      f"{', '.join(part['links'])}")
+    return EXIT_OK
+
+
+def cmd_rules(as_json: bool) -> int:
+    """Реестр машинных правил: правила слоя (тяжесть у закрытого анализа — STABLE_SEVERITY) и коды CTX-… общей
+    проверки, которые check отдаёт через method-context."""
+    rows = [(k, sev, STABLE_SEVERITY.get(k), text, src) for k, (sev, text, src) in RULES.items()]
+    rows += [(k, sev, None, text, src) for k, (sev, text, src) in CTX_RULES.items()]
+    if as_json:
+        print(json.dumps([{"code": k, "severity": sev, "stable_severity": st, "rule": text, "source": src}
+                          for k, sev, st, text, src in rows], ensure_ascii=False, indent=1))
+        return EXIT_OK
+    print("| код | тяжесть | что проверяет | источник |")
+    print("|---|---|---|---|")
+    for k, sev, st, text, src in rows:
+        print(f"| {k} | {sev}{' → ' + st + ' у закрытого анализа' if st else ''} | {text} | {src} |")
+    return EXIT_OK
 
 
 # ------------------------------------------------------------------ build
@@ -1275,7 +1534,7 @@ def review_words(fr: dict) -> str:
     return f"Следующий пересмотр: {line}" + (f" ({cw})" if cw else "")
 
 
-def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
+def render_md(m: Analysis, env: Context, h: str, hx: str) -> str:
     fr = m.frame
     L = [f"<!-- Производный файл: собирает swot.py build из swot.yaml — правится swot.yaml или приложение lswot-app, "
          f"не этот файл. Хэш swot.yaml: sha256:{h}; связи снаружи: sha256:{hx} -->", ""]
@@ -1290,8 +1549,8 @@ def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
     L += ["", f"Сильных сторон {n['strengths']} · слабых {n['weaknesses']} · трендов {n['trends']} · угроз "
               f"{n['threats']} · ставок {len(m.bets)}: готовых {ready}, кандидатов {len(m.bets) - ready} · с решением "
               f"{decided} из {len(m.bets)}", "", review_words(fr), ""]
-    outside = ctx.sibling_uses()
-    hm = ctx.hm()
+    outside = env.sibling_uses()
+    hm = env.hm()
 
     # рамка
     people = []
@@ -1363,7 +1622,7 @@ def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
         parts = [f"внутренние: {', '.join(inner) or '—'}", f"внешние: {', '.join(outer) or '—'}",
                  txt(b.get("stage")) or "стадия не записана",
                  as_dict(b.get("decision")).get("kind") or "решения нет"]
-        if ctx.in_layer and hm_of(bid, "источник"):
+        if env.in_layer and hm_of(bid, "источник"):
             parts.append("в Карте гипотез")
         L.append(f"{k}. **{bid}** {md_cell(m.bet_line(b))} · {' · '.join(parts)}")
     L.append("")
@@ -1427,7 +1686,7 @@ def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
         d = as_dict(b.get("decision"))
         state = [txt(b.get("stage")) or "стадия не записана", f"решение: {d.get('kind') or 'нет'}",
                  f"фильтр: {verdict(b)}"]
-        if ctx.in_layer:
+        if env.in_layer:
             src = hm_of(bid, "источник")
             if src or d.get("kind") == "перенести":
                 state.append(f"в Карте гипотез: {'; '.join(src) if src else 'связи пока нет'}")
@@ -1441,7 +1700,7 @@ def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
                 if kind == "local":
                     what = m.label(fid) if fid in m.card else f"{fid} (нет в анализе)"
                 elif kind == "other":
-                    other = ctx.sibling(slug)
+                    other = env.sibling(slug)
                     what = f"{fid} анализа `{slug}`" + (f" «{short(txt(other.card[fid].get('text')), 48)}»"
                                                          if other and fid in other.card else "")
                 else:
@@ -1528,13 +1787,13 @@ def render_md(m: Analysis, ctx: Context, h: str, hx: str) -> str:
                 if any(sid(as_dict(f).get("ref")) == "—" for f in as_list(b.get("filter")))]
     if novalues:
         gaps.append(f"- **Фильтр без опоры на миссию и ценности:** {', '.join(novalues)} — вопрос владельцу")
-    if ctx.in_layer:
+    if env.in_layer:
         sources = {x["target"] for x in hm if x["kind"] == "bet" and x["rel"] == "источник"}
         lost = [sid(b.get("id")) or "?" for b in m.bets
                 if as_dict(b.get("decision")).get("kind") == "перенести" and sid(b.get("id")) not in sources]
         if lost:
             gaps.append(f"- **Решено перенести, а Карта гипотез на ставку не ссылается:** {', '.join(lost)}")
-    pending = [where for where, cl in m.claims() if as_dict(cl).get("state") == "допущение"]
+    pending = [where for where, cl, *_ in m.claims() if as_dict(cl).get("state") == "допущение"]
     if pending:
         gaps.append(f"- **Ждут подтверждения владельца:** {', '.join(pending)}")
     L += ["## Пробелы", ""] + (gaps or ["Пробелов нет."]) + [""]
@@ -1578,8 +1837,8 @@ def build_one(path: Path, repo: Path) -> int:
             print(f"  … и ещё {len(errs) - 20}")
         return EXIT_FINDINGS
     slug = path.parent.name
-    ctx = Context(path, repo, slug)
-    md = render_md(Analysis(data, slug), ctx, digest(data), digest(ctx.external()))
+    env = Context(path, repo, slug)
+    md = render_md(Analysis(data, slug), env, digest(data), digest(env.external()))
     target = path.parent / "swot.md"
     old = target.read_text(encoding="utf-8") if target.is_file() else None
     if old == md:
@@ -2327,6 +2586,201 @@ def layer_table(kind: str, slugs: list[str]) -> str:
     return head + "| slug | text |\n|---|---|\n" + rows + "\n"
 
 
+def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, problems: list, compare, severities, quiet,
+                  dump):
+    """Самопроверка общего контекста на временной копии фикстур: адреса анализа и записи, на которые он ссылается;
+    подготовка в ветке state; открытые метки держат закрытие анализа — и метка его ставки в файле соседа, — а ветки не
+    мешают; решения человека по машинным находкам; записи не на своём месте; вывод check и index; слияние находок
+    прогона аудита по индексу анализа. Каждый случай возвращает файлы как были."""
+    at = "2026-03-09T12:00:00+03:00"
+    clean = fx / "clean" / "swot.yaml"
+
+    # адреса: анализ целиком, карточки и их поля; ссылки — записи слоёв, стейкхолдеры, фактор соседа, ставки соседей
+    idx = Checker(clean, root, today).index().get("swot.yaml", {})
+    els = as_dict(idx.get("elements"))
+    need = {"swot:map:clean", "swot:factor:clean/СИ-1", "swot:factor:clean/У-1", "swot:bet:clean/СТ-4"}
+    if not need <= set(els) or idx.get("status") != "draft" or "swot:prep:clean" in els:
+        problems.append(f"index clean: ждём {sorted(need)} в работе (draft) и без подготовки — {sorted(els)[:6]} …")
+    if "order-notes" not in as_dict(els.get("swot:map:clean")).get("fields", []) or \
+            "basis" not in as_dict(els.get("swot:factor:clean/СИ-1")).get("fields", []) or \
+            "decision" not in as_dict(els.get("swot:bet:clean/СТ-4")).get("fields", []):
+        problems.append("index clean: у анализа целиком нет поля order-notes, у фактора — basis, у ставки — decision")
+    if not {"swot:factor:neighbor/Т-2", "business:stakeholder:vladelets", "business:profile:mission"} <= \
+            set(as_list(idx.get("links"))):
+        problems.append(f"index clean: в links нет фактора соседа, стейкхолдера участника или записи профиля — "
+                        f"{as_list(idx.get('links'))}")
+    nb = Checker(fx / "neighbor" / "swot.yaml", root, today).index().get("swot.yaml", {})
+    if "swot:bet:clean/СТ-1" not in as_list(nb.get("links")):
+        problems.append("index neighbor: в links нет ставки СТ-1 анализа clean, которая подтягивает его тренд Т-2")
+    ex = Checker(EXAMPLES / "clinic" / "swot.yaml", REPO, today).index().get("swot.yaml", {})
+    if "swot:prep:clinic" not in as_dict(ex.get("elements")):
+        problems.append("index примера clinic: нет подготовки swot:prep:clinic — prep.yaml рядом с анализом")
+
+    # подготовка в ветке state: ветка у неё — на своём месте; подготовки нет — ветке не к чему относиться
+    com = fx / "clean" / "swot.comments.yaml"
+    keep = com.read_text(encoding="utf-8")
+    d = yaml.safe_load(keep)
+    d["comments"].append({"id": 5, "ref": "swot:prep:clean", "field": "waves", "state": "открыт",
+                          "posts": [{"by": "аналитик студии", "at": at, "text": "План волн уложится в два часа?"}]})
+    dump(com, d)
+    prep = root / STATE_SWOT / "clean" / "prep.yaml"
+    prep.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(EXAMPLES / "clinic" / "prep.yaml", prep)
+    compare("ветка у подготовки в ветке state", check_analysis(clean, root, today), {})
+    prep.unlink()
+    compare("ветка у подготовки, которой нет", check_analysis(clean, root, today), {"CTX-R01": 1})
+    com.write_text(keep, encoding="utf-8")
+
+    # закрытый анализ: открытые метки — свои и метка его ставки в файле соседа — не дают закрыть, ветки не мешают
+    keep = clean.read_text(encoding="utf-8")
+    d = yaml.safe_load(keep)
+    d["analysis"]["status"] = "stable"
+    dump(clean, d)
+    items = check_analysis(clean, root, today)
+    compare("clean со status: stable и метками", items, want.get("stable"))
+    severities("clean со status: stable и метками", items, True)
+    if not any(f.code == "CTX-K04" and f.file == "../neighbor/swot.marks.yaml" for f in items):
+        problems.append("clean со status: stable: нет CTX-K04 о метке ставки СТ-1 в файле меток neighbor")
+
+    # swot.yaml не читается — одна находка о нём: записи рядом не с чем сверять, ложных находок об адресах нет
+    clean.write_text("swot: 1\nanalysis: [\n", encoding="utf-8")
+    compare("clean, который не читается, с файлами контекста", check_analysis(clean, root, today), {"SWOT-S01": 1})
+    clean.write_text(keep, encoding="utf-8")
+
+    # решения человека по машинным находкам и записи не на своём месте — на копии посева
+    cs = fx / "ctx-seeded"
+    shutil.copytree(fx / "seeded", cs)
+    layer = cs / "swot.yaml"
+    before = check_analysis(layer, root, today)
+
+    def pick(code, sev, other=None):
+        return next((f for f in before if f.code == code and f.severity == sev and f.ref and f is not other), None)
+
+    warn, info, err = pick("SWOT-C12", "warning"), pick("SWOT-S04", "info"), pick("SWOT-C08", "error")
+    alien = pick("SWOT-C12", "warning", warn)
+    if None in (warn, info, err, alien):
+        problems.append("общий контекст: в посеве нет двух SWOT-C12, SWOT-S04 и SWOT-C08 с адресом элемента")
+    else:
+        def decided(f, state, audit=TOOL):
+            return {"ref": f.ref, **({"field": f.field} if f.field else {}), "audit": audit, "lens": "check",
+                    "code": f.code, "severity": ctx.SEV_WORD["warning" if f.severity == "error" else f.severity],
+                    "title": short(f.message), "risk": "—", "suggestion": "—", "evidence": "—", "at": at,
+                    "state": state, "decided": {"by": "аналитик студии", "at": at, "why": "Так задумано"}}
+
+        lens = {"ref": "swot:factor:neighbor/Т-9", "audit": "swot-audit", "lens": "basis", "code": "SWOT-M04",
+                "severity": "подсказка", "title": "Тренд соседа без основания", "risk": "—", "suggestion": "—",
+                "evidence": "—", "at": at, "state": "открыта"}
+        head = {"context": 1, "map": "swot:map:ctx-seeded"}
+        dump(cs / "swot.findings.yaml", {**head, "findings": [
+            decided(warn, "принята"), decided(info, "ложная"), decided(err, "принята"),
+            decided(alien, "принята", "hm.py"), lens]})
+        dump(cs / "swot.comments.yaml", {**head, "comments": [
+            {"id": 1, "ref": "swot:factor:ctx-seeded/СИ-99", "state": "открыт",
+             "posts": [{"by": "аналитик студии", "at": at, "text": "Где карточка о складе деталей?"}]}]})
+        dump(cs / "swot.marks.yaml", {**head, "marks": [
+            {"ref": "swot:bet:ctx-seeded/СТ-1", "field": "goal", "kind": "перепроверить",
+             "why": "Поправили фактор — проверить ставку", "by": "аналитик студии", "at": at}]})
+        items, hidden = check_analysis_full(layer, root, today)
+        exp = Counter(f.code for f in before)
+        exp.subtract({warn.code: 1, info.code: 1})
+        exp.update({"CTX-A02": 1, "CTX-A03": 1, "CTX-R01": 2, "CTX-R02": 1})
+        compare("общий контекст: решения и записи не на своём месте", items, +exp)
+        severities("общий контекст: решения и записи не на своём месте", items, False)
+        if hidden != 2:
+            problems.append(f"общий контекст: решённых и не показанных {hidden}, а ждём 2 — SWOT-C12 и SWOT-S04")
+        rc, out = quiet(main, ["check", str(layer), "--repo", str(root), "--json", "--today", today.isoformat()])
+        try:
+            rows = json.loads(out)
+        except ValueError:
+            rows = []
+        if rc != EXIT_FINDINGS or not rows or not all({"ref", "field", "file"} <= set(r) for r in rows) or \
+                not any(r.get("code") == "CTX-R01" and r.get("file") == "swot.comments.yaml" for r in rows):
+            problems.append(f"check --json: код {rc}; ждём 1, у находок ref, field и file, ветку CTX-R01 в "
+                            "swot.comments.yaml")
+        rc, out = quiet(main, ["check", str(layer), "--repo", str(root), "--today", today.isoformat()])
+        if "решены человеком в файле находок и не показаны: 2" not in out or "swot.marks.yaml · " not in out:
+            problems.append("check: нет строки о решённых находках или имени файла у находки общей проверки")
+        rc, out = quiet(main, ["index", str(cs), "--repo", str(root), "--json"])
+        try:
+            got = Counter(f.code for f in ctx.check_folder(cs, json.loads(out)))
+        except ValueError:
+            got = None
+        mine = Counter(f.code for f in items if f.code.startswith("CTX-") and f.code != "CTX-A02")
+        if rc != EXIT_OK or got != mine:
+            problems.append(f"index --json: context.py по этому индексу — {dict(got or {})}, а check — {dict(mine)}")
+    shutil.rmtree(cs)
+
+    # слияние находок прогона /swot-audit с файлом находок по индексу анализа (context.py merge)
+    fl = fx / "clean" / "swot.findings.yaml"
+    keep = fl.read_text(encoding="utf-8")
+
+    def run_finding(ref, **extra):
+        return {"ref": ref, **extra, "audit": "swot-audit", "lens": "basis", "code": "SWOT-M04",
+                "severity": "подсказка", "title": "Основание держит не всё утверждение",
+                "risk": "Догадку читают фактом", "suggestion": "Спросить, кто и где это знает",
+                "evidence": "swot.yaml: basis", "at": at}
+
+    try:
+        res = ctx.merge_file(fl, [run_finding("swot:factor:clean/СИ-1", field="basis"),
+                                  run_finding("swot:factor:neighbor/Т-2"), run_finding("ajtbd:job:nikto")],
+                             {"audit": "swot-audit", "lenses": ["basis"]}, index=Checker(clean, root, today).index(),
+                             write=True)
+        sizes = tuple(len(getattr(res, k)) for k in ("added", "updated", "removed", "neighbor", "report", "taken"))
+        if sizes != (1, 0, 1, 1, 1, 0):
+            problems.append(f"слияние прогона: добавлено, обновлено, убрано, соседу, в отчёт, занято — {sizes}, ждём "
+                            "(1, 0, 1, 1, 1, 0)")
+        compare("clean после слияния прогона", check_analysis(clean, root, today), {})
+    except ctx.MergeError as e:
+        problems.append(f"слияние прогона: {e}")
+    fl.write_text(keep, encoding="utf-8")
+
+    # тот же путь командами, как у /swot-audit: вывод index --json по одному анализу — на вход context.py merge;
+    # находка о карточке, которой нет (СИ-99), в файл не идёт — только если индекс прочитан
+    ix, rn = root / "index.json", root / "run.json"
+    rc, out = quiet(main, ["index", str(clean.parent), "--repo", str(root), "--json"])
+    ix.write_text(out, encoding="utf-8")
+    rn.write_text(json.dumps({"audit": "swot-audit", "lenses": ["basis"],
+                              "findings": [run_finding("swot:factor:clean/СИ-1", field="basis"),
+                                           run_finding("swot:factor:clean/СИ-99", field="basis")]},
+                             ensure_ascii=False), encoding="utf-8")
+    rm, _ = quiet(ctx.main, ["merge", str(fl), "--run", str(rn), "--index", str(ix), "--write"])
+    got = sorted(r.get("ref") for r in as_list(as_dict(yaml.safe_load(fl.read_text(encoding="utf-8"))).get("findings"))
+                 if r.get("at") == at and r.get("code") == "SWOT-M04" and r.get("field") == "basis")
+    if (rc, rm) != (EXIT_OK, EXIT_OK) or got != ["swot:factor:clean/СИ-1"]:
+        problems.append(f"index --json → context.py merge --write: коды {rc} и {rm}, записи прогона — {got}, ждём 0, "
+                        "0 и одну запись о СИ-1: СИ-99 в анализе нет")
+    compare("clean после merge по выводу index --json", check_analysis(clean, root, today), {})
+    fl.write_text(keep, encoding="utf-8")
+    ix.unlink()
+    rn.unlink()
+
+    # допущения — по полю элемента: решение по одному не прячет остальные
+    cs = fx / "ctx-claims"
+    cs.mkdir()
+    layer = cs / "swot.yaml"
+    d = yaml.safe_load(clean.read_text(encoding="utf-8"))
+    guess = {"state": "допущение", "by": "агент", "at": "2026-03-01", "origin": "агент"}
+    factor, bet = d["strengths"][0], next(b for b in d["bets"] if len(as_list(b.get("refs"))) > 1)
+    factor["claim"] = dict(guess)
+    for r in bet["refs"][:2]:
+        r["claim"] = dict(guess)
+    dump(layer, d)
+    one = (f"swot:factor:ctx-claims/{factor['id']}", "claim")
+    two = (f"swot:bet:ctx-claims/{bet['id']}", "refs")
+    found = [f for f in check_analysis(layer, root, today) if f.code == "SWOT-S05"]
+    if Counter((f.ref, f.field) for f in found) != Counter([one, two]):
+        problems.append(f"SWOT-S05: ждём по находке на {one} и {two} — {[(f.ref, f.field) for f in found]}")
+    dump(cs / "swot.findings.yaml", {"context": 1, "map": "swot:map:ctx-claims", "findings": [
+        {"ref": one[0], "field": one[1], "audit": TOOL, "lens": "check", "code": "SWOT-S05", "severity": "подсказка",
+         "title": "Формулировка ждёт владельца", "risk": "—", "suggestion": "—", "evidence": "—", "at": at,
+         "state": "принята", "decided": {"by": "аналитик студии", "at": at, "why": "Владелец в отпуске"}}]})
+    items, hidden = check_analysis_full(layer, root, today)
+    left = [(f.ref, f.field) for f in items if f.code == "SWOT-S05"]
+    if left != [two] or hidden != 1:
+        problems.append(f"SWOT-S05 после решения по {one}: ждём {[two]} и одну скрытую — {left}, скрыто {hidden}")
+    shutil.rmtree(cs)
+
+
 def _git_quiet(args: list[str], cwd: Path) -> bool:
     r = _git(["-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "-c", "commit.gpgsign=false",
               "-c", "core.hooksPath=/dev/null", "-c", "init.defaultBranch=main", *args], cwd)
@@ -2336,7 +2790,7 @@ def _git_quiet(args: list[str], cwd: Path) -> bool:
 def selftest() -> int:
     import contextlib
     import io
-    problems = []
+    problems, seen = [], set()
     expected = yaml.safe_load((FIXTURES / "expected.yaml").read_text(encoding="utf-8"))
     # «сегодня» самопроверки и «сегодня» после срока пересмотра — из expected.yaml: итог не зависит от календаря
     today = as_day(expected.get("today"))
@@ -2352,10 +2806,16 @@ def selftest() -> int:
         for code in sorted(set(got) | set(want)):
             if got[code] != want[code]:
                 problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
+        problems.extend(f"{label}: код {code} вне реестра правил и общей проверки" for code in got
+                        if code not in ALL_RULES)
+        seen.update(got)
 
     def severities(label, items, stable):
         for f in items:
-            base = (STABLE_SEVERITY.get(f.code) if stable else None) or RULES[f.code][0]
+            if f.code in ctx.RULES:                      # коды CTX-… — у реестра общей проверки
+                base = ctx.RULES[f.code].severity
+            else:
+                base = (STABLE_SEVERITY.get(f.code) if stable else None) or RULES[f.code][0]
             if f.severity != base and not (f.code == "SWOT-C13" and f.severity == "info"):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
@@ -2475,6 +2935,9 @@ def selftest() -> int:
             severities(f"{name} с профилем из шаблона", items, False)
             if not any(f.code == "SWOT-C13" and "«mission» — образец шаблона" in f.message for f in items):
                 problems.append(f"{name} с профилем из шаблона: нет находки SWOT-C13 о строке-образце «mission»")
+            if any(f.code == "SWOT-C13" and "principle-bez-navyazyvaniya" in f.message for f in items):
+                problems.append(f"{name} с профилем из шаблона: принцип с текстом <уточнить> принят за образец — это "
+                                "черновик настоящей записи, ссылка на него проходит SWOT-C13")
         prof.write_text(keep, encoding="utf-8")
 
         # закрытый анализ: строже рамка, пояснения связей, решения и Карта гипотез
@@ -2489,6 +2952,9 @@ def selftest() -> int:
             compare(f"{name} со status: stable", items, want)
             severities(f"{name} со status: stable", items, True)
             shutil.rmtree(dst.parent)
+
+        # общий контекст (.claude/rules/method-layers.md §4): адреса анализа, ветки, метки и находки рядом с ним
+        context_cases(fx, root, today, as_dict(expected.get("context")), problems, compare, severities, quiet, dump)
 
         # переиспользование номера по истории git (C03)
         if shutil.which("git"):
@@ -2543,6 +3009,12 @@ def selftest() -> int:
             compare("новый анализ с рамкой", check_analysis(full, repo2, today), {"SWOT-S02": 1, "SWOT-S06": 1})
         if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
             problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
+
+    # ячейка строки-образца — заглушка <…>; ссылка <https://…> и заглушка черновика <уточнить> — не образец, как у hm.py
+    for cell, want in (("<источник>", True), ("<уточнить>", False), ("<https://example.invalid/x>", False),
+                       ("Клиент платит за ремонт", False)):
+        if is_sample_cell(cell) != want:
+            problems.append(f"is_sample_cell({cell!r}) — ждём {want}")
 
     # строки карточки доски: каждая — в своей ширине, длинное слово переносится, лишнее — многоточием
     for text, widths in (("Мастера держат в голове расписание всех мастерских сети и принимают заказ за один звонок",
@@ -2609,6 +3081,24 @@ def selftest() -> int:
         for w in warn:
             problems.append(f"подготовка {name}: {w}")
 
+    # реестр: каждое правило слоя посеяно в фикстурах, rules печатает все коды — свои и общей проверки
+    lost = sorted(set(RULES) - seen)
+    if lost:
+        problems.append(f"правила без посева в фикстурах: {', '.join(lost)}")
+    rc, out = quiet(cmd_rules, False)
+    if rc != EXIT_OK or any(f"| {k} |" not in out for k in ALL_RULES):
+        problems.append("rules: в таблице не все коды реестра")
+    rc, out = quiet(main, ["rules", "--json"])
+    try:
+        rows = json.loads(out)
+    except ValueError:
+        rows = []
+    if rc != EXIT_OK or [r.get("code") for r in rows] != list(ALL_RULES) or \
+            {r["code"]: r.get("stable_severity") for r in rows if r.get("stable_severity")} != STABLE_SEVERITY:
+        problems.append("rules --json: не те коды, их порядок или тяжесть у закрытого анализа")
+    if nosrc := [r.get("code") for r in rows if not txt(r.get("source"))]:
+        problems.append(f"rules --json: правила без источника: {', '.join(nosrc)}")
+
     if problems:
         print(f"расхождений: {len(problems)}")
         for line in problems:
@@ -2651,10 +3141,11 @@ def parser() -> argparse.ArgumentParser:
     common.add_argument("--repo", metavar="PATH",
                         help="корень репозитория стратегии (по умолчанию — тот, где лежит скилл)")
     sub = ap.add_subparsers(dest="cmd", metavar="команда")
-    p = sub.add_parser("check", parents=[common], help="схема и машинные правила анализа")
+    p = sub.add_parser("check", parents=[common],
+                       help="схема и машинные правила анализа, общая проверка файлов общего контекста")
     p.add_argument("analyses", nargs="*", metavar="ANALYSIS")
     p.add_argument("--json", action="store_true",
-                   help="находки списком JSON: analysis, code, severity, message, item, link")
+                   help="находки списком JSON: analysis, code, severity, message, item, link, ref, field, file")
     p.add_argument("--today", metavar="YYYY-MM-DD",
                    help="«сегодня» для срока пересмотра (SWOT-S07); по умолчанию — текущая дата")
     p = sub.add_parser("build", parents=[common], help="собрать swot.md из swot.yaml")
@@ -2664,6 +3155,12 @@ def parser() -> argparse.ArgumentParser:
     for key, word in (("object", "объект анализа"), ("decision", "какое решение готовит анализ"),
                       ("horizon", "горизонт"), ("owner", "кто принимает решение")):
         p.add_argument(f"--{key}", metavar="ТЕКСТ", help=f"{word} — словами владельца")
+    p = sub.add_parser("index", parents=[common], help="адреса элементов анализа для общего контекста приложения")
+    p.add_argument("analyses", nargs="*", metavar="ANALYSIS")
+    p.add_argument("--json", action="store_true",
+                   help="по анализу — {<файл анализа>: {map, status, elements, links}}, как у sim.py index --json")
+    p = sub.add_parser("rules", help="реестр машинных правил: правила слоя и коды CTX-… общей проверки")
+    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
     p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
     p.add_argument("analysis", metavar="ANALYSIS")
     p.add_argument("--for", dest="audience", choices=AUDIENCES, default="facilitator",
@@ -2684,6 +3181,8 @@ def main(argv=None) -> int:
         if not a.cmd:
             ap.print_help()
             return EXIT_USAGE
+        if a.cmd == "rules":
+            return cmd_rules(a.json)
         repo = Path(a.repo).resolve() if getattr(a, "repo", None) else REPO
         if not repo.is_dir():
             raise UsageError(f"--repo {a.repo}: папки нет")
@@ -2696,6 +3195,8 @@ def main(argv=None) -> int:
             return cmd_check(resolve_analyses(a.analyses, repo), repo, a.json, today)
         if a.cmd == "build":
             return cmd_build(resolve_analyses(a.analyses, repo), repo)
+        if a.cmd == "index":
+            return cmd_index(resolve_analyses(a.analyses, repo), repo, a.json)
         if a.cmd == "new":
             frame = {k: getattr(a, k) for k in ("object", "decision", "horizon", "owner") if getattr(a, k)}
             return cmd_new(a.name, frame, repo)

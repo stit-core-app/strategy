@@ -1,0 +1,9 @@
+context: 1
+map: fx:map:gone
+changes:                     # карты рядом нет — CTX-F01
+  - n: 1
+    at: "2026-11-01T09:00:00+03:00"
+    by: аналитик студии
+    action: pull
+    items:
+      - {ref: fx:item:gone/1, op: добавление, after: {id: "1"}}

@@ -1,0 +1,41 @@
+context: 1
+map: demo                    # не адрес карты
+changes:
+  - n: "3"                   # номер строкой
+    at: "2026-11-01T09:00:00+03:00"
+    by: аналитик студии
+    action: Move Below       # не slug действия
+    items:
+      - {ref: fx:item:demo/1, op: правка}   # op не из списка
+  - n: 4
+    at: "2026-11-01T09:10:00+03:00"
+    by: агент
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/1, op: перестановка, before: {id: "2"}, after: null}   # у перестановки before — id
+      - {ref: fx:item:demo/1, op: перестановка, before: "", after: null}         # id соседа — не пустой
+    state: подтверждено      # нет decided
+  - n: 5
+    at: "2026-11-01T09:20:00+03:00"
+    by: агент
+    action: edit-goal
+    items: []                # правка без элементов
+    state: допущение
+    decided: {by: аналитик студии, at: "2026-11-01T09:30:00+03:00"}   # decided у неразобранной
+    note: лишнее поле
+  - n: 6
+    at: "2026-11-01T09:40:00+03:00"
+    by: агент
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/1, op: добавление, before: Прийти, after: Прийти вовремя}   # у добавления before нет
+      - {ref: fx:item:demo/1, op: удаление}                                         # у удаления есть before
+      - {ref: fx:item:demo/1, field: goal, op: изменение, after: Прийти вовремя}    # у изменения — оба
+    state: отклонено
+    decided: {by: аналитик студии, at: "2026-11-01T09:50:00+03:00"}                 # нет n
+marks:                       # второй список в корне
+  - ref: fx:item:demo/1
+    kind: перепроверить
+    why: Проверить
+    by: агент
+    at: "2026-11-01T09:00:00+03:00"

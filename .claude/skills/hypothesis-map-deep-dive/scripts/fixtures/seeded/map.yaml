@@ -9,6 +9,7 @@ map:
   kind: организационный
   status: draft
   owner: Мария Белова, управляющая сетью
+  owner_stakeholder: business:stakeholder:starshiy-barista   # в строке нет права «владелец карты гипотез»
   contour:
     decides: Стратегия сети из пяти пекарен; цель и ресурс утверждает управляющая
     horizon: До конца марта 2027 года

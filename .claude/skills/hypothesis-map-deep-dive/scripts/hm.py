@@ -2,15 +2,20 @@
 """hm.py — утилита скилла hypothesis-map-deep-dive: машинная проверка Карты гипотез, сборка её читаемого вида map.md,
 заготовка новой карты, выдача номера элемента, PDF подготовки к стратсессии и самопроверка.
 
-Карта — docs/hypothesis-map/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build.
+Карта — docs/hypothesis-map/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build,
+и файлы общего контекста приложения — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
+(.claude/rules/method-layers.md §4): их проверяет общий модуль ../../method-context/scripts/context.py, коды CTX-….
 Подготовка к стратсессии — .claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml по схеме
 schemas/prep.schema.json. Коды правил, тяжесть и «чем грозит» — references/audit-rules.md.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/hypothesis-map-deep-dive/venv/bin/python -I .claude/skills/hypothesis-map-deep-dive/scripts/hm.py <команда> …
 
-  check [MAP…] [--all] [--json] [--today ДАТА]  схема и машинные правила; без MAP или с --all — все карты
-                                                docs/hypothesis-map/*/map.yaml и реестр проблем бизнеса (HM-S06)
+  check [MAP…] [--all] [--json] [--today ДАТА]  схема, машинные правила и файлы общего контекста рядом с картой; без
+                                                MAP или с --all — все карты docs/hypothesis-map/*/map.yaml и реестр
+                                                проблем бизнеса (HM-S06)
+  index [MAP…] [--json]                         адреса элементов карты для общего контекста приложения
+  rules [--json]                                реестр правил check: HM-… и общей проверки CTX-… с тяжестью
   build [MAP…]                                  собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--kind КОНТУР] [--goal ТЕКСТ] [--parent КАРТА/НОМЕР]
                                                 завести docs/hypothesis-map/<slug>/map.yaml и собрать map.md
@@ -21,10 +26,11 @@ schemas/prep.schema.json. Коды правил, тяжесть и «чем гр
   selftest                                      фикстуры scripts/fixtures/ и пример examples/clinic/ на дате из
                                                 fixtures/expected.yaml
 
-MAP — slug папки docs/hypothesis-map/<slug>/, путь к папке карты или к map.yaml; у prep-pdf — slug папки
-state/hypothesis-map/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень репозитория — --repo, иначе
-репозиторий, в котором лежит скилл. Соседние карты (map.parent, адреса hm:) — папки рядом с папкой карты. Дата сверки
-сроков (HM-R06) — --today, иначе сегодняшняя.
+MAP — slug папки docs/hypothesis-map/<slug>/, путь к папке карты, к map.yaml или к файлу общего контекста рядом с ним;
+у prep-pdf — slug папки state/hypothesis-map/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень
+репозитория — --repo, иначе репозиторий, в котором лежит скилл. Соседние карты (map.parent, адреса hm:) — папки рядом с
+папкой карты. Дата сверки сроков (HM-R06) — --today, иначе сегодняшняя. Предупреждения и подсказки, которые человек
+решил в файле находок карты («принята», «ложная»; audit: hm.py, lens: check), check не показывает и не считает.
 
 Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, map.yaml или prep.yaml не
 проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
@@ -59,6 +65,8 @@ FIXTURES = HERE / "fixtures"
 EXAMPLES = SKILL / "examples"
 DOCS_HM = Path("docs") / "hypothesis-map"
 DOCS = Path("docs")
+REGISTRY = DOCS / "business" / "business-problem.md"        # реестр проблем бизнеса (HM-S06)
+MAP_FILE = "map.yaml"
 STATE_HM = Path(".claude") / "skills" / "entrypoint" / "state" / "hypothesis-map"
 SKILL_OUT = Path(".claude") / "skills" / "hypothesis-map-deep-dive" / "out"
 HM_HOME = Path(os.environ.get("HM_HOME") or (Path.home() / ".cache" / "hypothesis-map-deep-dive"))
@@ -86,6 +94,12 @@ _reexec()
 import yaml  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 
+SKILLS = SKILL.parent                                    # .claude/skills
+sys.path.insert(0, str(SKILLS / "method-context" / "scripts"))
+import context as ctx  # noqa: E402 — файлы общего контекста: одна проверка на четыре утилиты методов
+
+TOOL = "hm.py"                  # audit решения человека по машинной находке в файле находок карты
+
 
 class UsageError(Exception):
     """Ошибка вызова или окружения — код выхода 2."""
@@ -96,7 +110,7 @@ class UsageError(Exception):
 @dataclass(frozen=True)
 class Rule:
     severity: str       # тяжесть по умолчанию
-    other: tuple        # другая тяжесть там, где правило её называет
+    other: tuple        # другая тяжесть в случаях, которые правило называет
     checks: str         # что проверяет — коротко
     threat: str         # чем грозит
     fix: str            # как исправить, если находка не говорит точнее
@@ -120,7 +134,8 @@ RULES = {
                    "цепочку не собрать и не нарисовать, связь читают неверно",
                    "поправьте номер или заведите элемент"),
     "HM-S04": Rule("warning", (), "адреса refs: своя карта, вид адреса hm:, соседняя карта и её элемент, строка слоя "
-                                  "стратегии и возможность продукта, род «возвращает» вне карточки проверки",
+                                  "стратегии — запись, а не образец шаблона, — и возможность продукта, род "
+                                  "«возвращает» вне карточки проверки",
                    "связь между методами рвётся молча — обратную сторону не найдут ни аудит, ни приложения",
                    "поправьте адрес по строке слоя или номеру"),
     "HM-S05": Rule("warning", (), "списки — по номерам; ряд замеров — по датам, без повтора даты в срезе",
@@ -131,16 +146,23 @@ RULES = {
                    "проблема повисла — её не раскрыли в признаки успеха и метрики",
                    "цель под проблему на подходящей карте или решение не браться за неё в этом горизонте — в реестре, "
                    "колонкой deferred"),
-    "HM-S07": Rule("warning", ("error",), "у связи refs есть пояснение why; у stable — error",
+    "HM-S07": Rule("warning", (), "у связи refs есть пояснение why",
                    "связь без пояснения не говорит, почему сущности связаны, — по ней не пройти цепочку причин",
                    "допишите why: почему связаны, что что дополняет, откуда идёт; на сессии связь ставят сразу, "
                    "пояснение — после"),
+    "HM-S08": Rule("warning", (), "адрес Владельца карты (owner_stakeholder) ведёт в строку "
+                                  "docs/business/stakeholder.md с правом «владелец карты гипотез» в колонке rights",
+                   "Владелец карты без права распоряжаться ресурсом контура: каденции и решения по веткам не "
+                   "держатся — ресурсом распорядится кто-то другой",
+                   "право — со слов заказчика: запишите его в строку стейкхолдера (/business-deep-dive) или поставьте "
+                   "адрес того, у кого оно есть"),
     "HM-C01": Rule("warning", (), "у цели есть метрики, у миссии — нет",
                    "цель без метрики нечем мерить — успех понимают по-разному",
                    "метрики, которые прямо мерят цель"),
     "HM-C02": Rule("warning", (), "в тексте цели нет числа (эвристика)",
                    "число в цели прячет метрику и путает результат со средством",
-                   "число — в метрику, в цели — признак успеха; ошибку эвристики отклоняют в аудите"),
+                   "число — в метрику, в цели — признак успеха; ошибку эвристики решают «ложная» в файле находок "
+                   "карты"),
     "HM-C03": Rule("warning", (), "верхняя цель ссылается на строку реестра проблем бизнеса",
                    "неясно, какую проблему бизнеса решает ветка, и аудит не разложит карту по проблемам",
                    "ссылка на проблему: ref business:business-problem:<slug>, род «служит», в пояснении — какие "
@@ -176,15 +198,14 @@ RULES = {
     "HM-C11": Rule("warning", (), "нет дублей целей, метрик, мотивов одного субъекта, гипотез и задач",
                    "дубль делит связи и ресурс на два элемента, вклад считают дважды",
                    "слейте в один номер, связи — к нему"),
-    "HM-C12": Rule("info", ("warning",), "допущения в элементах, полях и пояснениях связей; у stable, у цели и "
-                                         "метрики и при числе — warning",
+    "HM-C12": Rule("info", ("warning",), "допущения в элементах, полях и пояснениях связей; у цели и метрики и при "
+                                         "числе — warning",
                    "предложение агента читают как решение владельца",
                    "спросите владельца: подтвердить (state: подтверждено, кем и когда) или отклонить"),
     "HM-C13": Rule("warning", (), "у блокера есть действия, ответственный и срок",
                    "блокер становится складом неизвестного — его никто не снимет",
                    "что сделать, кто отвечает, к какому сроку"),
-    "HM-C14": Rule("info", ("warning",), "у субъекта и гипотезы есть сила, у гипотезы — стоимость проверки; у stable "
-                                         "— warning",
+    "HM-C14": Rule("info", (), "у субъекта и гипотезы есть сила, у гипотезы — стоимость проверки",
                    "без ярлыков не видно приоритетных веток и «низко висящих фруктов» — ресурс делят по чину",
                    "силу и стоимость — способом, договорённым до сессии (prep.yaml → prioritization)"),
     "HM-R01": Rule("warning", (), "у задачи есть гипотеза, иначе — парковка, обязательство или поддержание с "
@@ -222,9 +243,11 @@ RULES = {
                    "читатель без приложения видит старую карту",
                    "пересоберите map.md; руками его не правят"),
 }
+STABLE_SEVERITY = {"HM-S07": "error", "HM-C12": "warning", "HM-C14": "warning"}   # тяжесть у карты stable
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 CODE_ORDER = {code: k for k, code in enumerate(RULES)}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
+CTX_SEVERITY = {code: r.severity for code, r in ctx.RULES.items()}   # CTX-… — реестр общей проверки (context.py rules)
 
 # ------------------------------------------------------------------ слова
 
@@ -324,7 +347,14 @@ HM_EL = re.compile(r"^hm:([a-z]+):([a-z0-9]+(?:-[a-z0-9]+)*)/(\S+)$")
 PROJECT_ADDR = re.compile(r"^project:capability:([a-z0-9]+(?:-[a-z0-9]+)*)/([a-z0-9]+(?:-[a-z0-9]+)*)/"
                           r"([a-z0-9]+(?:-[a-z0-9]+)*)$")
 LAYER_ADDR = re.compile(r"^(business|ajtbd):([a-z][a-z0-9-]*):([a-z0-9]+(?:-[a-z0-9]+)*)$")
+STAKEHOLDER_ADDR = re.compile(r"^business:stakeholder:([a-z0-9]+(?:-[a-z0-9]+)*)$")
 CELL_BORDER = re.compile(r"(?<!\\)\|")                  # граница ячеек таблицы слоя: «|», но не «\|» внутри ячейки
+# строка-образец шаблона слоя — хоть одна ячейка заглушка <что записать>, как у нетронутой строки mission профиля
+# бизнеса; ссылка в угловых скобках (<https://…>) — не заглушка, а <уточнить> — заглушка черновика настоящей записи
+SAMPLE_CELL = re.compile(r"^<[^<>]+>$")
+AUTOLINK = re.compile(r"^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>$")
+DRAFT_MARK = "<уточнить>"
+OWNER_RIGHT = "владелец карты гипотез"                  # право в колонке rights docs/business/stakeholder.md
 ADDRESS_FIX = ("адрес метода — <код>:<вид>:<карта>/<id>: hm:<вид>:<карта>/<номер> (буквы номера — кириллица), "
                "xpm:<вид>:<id>, sim:<вид>:<id>, swot:bet:… или swot:factor:…; запись слоя стратегии — "
                "business:<вид>:<slug>, ajtbd:<вид>:<slug>, project:capability:<проект>/<поверхность>/<slug>")
@@ -501,14 +531,22 @@ def show(p: Path, repo: Path | None = None) -> str:
     return str(p)
 
 
-def layer_rows(path: Path) -> list[dict]:
-    """Строки таблиц слоя стратегии, у которых первая колонка — slug: колонка → ячейка без бэктиков по краям.
-    Заготовка `<slug>` не в счёт; slug повторился — в счёт первая строка; «\\|» внутри ячейки — не граница."""
-    out, seen, head = [], set(), None
+def is_sample_cell(cell: str) -> bool:
+    """Ячейка строки-образца шаблона: заглушка <что записать>; ссылка <https://…> и заглушка черновика <уточнить> —
+    не образец."""
+    return bool(SAMPLE_CELL.match(cell)) and not AUTOLINK.match(cell) and cell != DRAFT_MARK
+
+
+def layer_table(path: Path) -> tuple[list[dict], set]:
+    """Строки таблиц слоя стратегии, у которых первая колонка — slug, и slug строк-образцов шаблона среди них:
+    (строки — колонка → ячейка без бэктиков по краям, образцы). Заготовка `<slug>` не в счёт; slug повторился — в счёт
+    первая строка; «\\|» внутри ячейки — не граница. Образец — строка шаблона, у которой хоть одна ячейка — заглушка
+    <…>, как у нетронутой строки mission профиля бизнеса: записью она не считается."""
+    out, samples, seen, head = [], set(), set(), None
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError):
-        return out
+        return out, samples
     for line in lines:
         s = line.strip()
         if not s.startswith("|"):
@@ -525,12 +563,22 @@ def layer_rows(path: Path) -> list[dict]:
                 row = {k: c.strip("`").strip() for k, c in zip(head, cells)}
                 row["slug"] = v
                 out.append(row)
-    return out
+                if any(is_sample_cell(c) for c in row.values()):
+                    samples.add(v)
+    return out, samples
 
 
-def layer_slugs(path: Path) -> list[str]:
-    """Slug строк таблиц слоя стратегии: таблицы, у которых первая колонка — slug; заготовка `<slug>` не в счёт."""
-    return [r["slug"] for r in layer_rows(path)]
+def layer_rows(path: Path) -> list[dict]:
+    """Строки таблиц слоя стратегии, у которых первая колонка — slug (`layer_table`), с образцами шаблона."""
+    return layer_table(path)[0]
+
+
+def rights_of(cell) -> set:
+    """Права строки стейкхолдера (колонка rights): значения в бэктиках — [`вкладываем`, `владелец карты гипотез`] —
+    или через запятую; «—» — прав нет. Слова — без регистра и знаков (norm)."""
+    s = txt(cell)
+    vals = re.findall(r"`([^`]+)`", s) or re.split(r"[,;]", s.strip("[] "))
+    return {norm(v) for v in vals if norm(v)}
 
 
 def deferred_decision(value) -> bool:
@@ -871,113 +919,116 @@ class Model:
         return out
 
     def claims(self):
-        """→ [(номер или None, о чём словами, claim, 'element' | 'field' | 'ref', поле)] в порядке файла."""
+        """→ [(номер или None, о чём словами, claim, 'element' | 'field' | 'ref', поле claims, поле элемента)] в
+        порядке файла. Поле элемента — ключ первого уровня, о котором статус (поле field записей общего контекста):
+        у статуса элемента целиком — None, у пояснения связи — refs, у связи карточки проверки — check."""
         out = []
         p = self.passport
         for f, c in as_dict(p.get("claims")).items():
-            out.append((None, f"поле «{FIELD_WORD.get(f, f)}» ({f})", c, "field", f))
+            out.append((None, f"поле «{FIELD_WORD.get(f, f)}» ({f})", c, "field", f, f))
         for r in as_list(p.get("refs")):
             if isinstance(r, dict) and "claim" in r:
-                out.append((None, f"пояснение связи с {txt(r.get('ref'))}", r["claim"], "ref", None))
+                out.append((None, f"пояснение связи с {txt(r.get('ref'))}", r["claim"], "ref", None, "refs"))
         for e in self.all:
             i = sid(e.get("id"))
             if "claim" in e:
-                out.append((i, "формулировка", e["claim"], "element", None))
+                out.append((i, "формулировка", e["claim"], "element", None, None))
             for f, c in as_dict(e.get("claims")).items():
-                out.append((i, f"поле «{FIELD_WORD.get(f, f)}» ({f})", c, "field", f))
-            rs = as_list(e.get("refs"))
+                out.append((i, f"поле «{FIELD_WORD.get(f, f)}» ({f})", c, "field", f, f))
+            rs = [("refs", r) for r in as_list(e.get("refs"))]
             if e in self.hypotheses:
-                rs = rs + as_list(as_dict(e.get("check")).get("refs"))
-            for r in rs:
+                rs += [("check", r) for r in as_list(as_dict(e.get("check")).get("refs"))]
+            for key, r in rs:
                 if isinstance(r, dict) and "claim" in r:
-                    out.append((i, f"пояснение связи с {txt(r.get('ref'))}", r["claim"], "ref", None))
+                    out.append((i, f"пояснение связи с {txt(r.get('ref'))}", r["claim"], "ref", None, key))
         return out
 
     def text_fields(self):
-        """→ [(номер или None, поле словами, текст, искать ли слова-маркеры)] — тексты для HM-C10.
-        Слова «уточнить» и «предположение» законны в причине и действиях блокера и в тексте задачи."""
+        """→ [(номер или None, поле словами, текст, искать ли слова-маркеры, поле элемента)] — тексты для HM-C10; поле
+        элемента — ключ первого уровня схемы, в котором текст. Слова «уточнить» и «предположение» законны в причине и
+        действиях блокера и в тексте задачи."""
         out = []
 
-        def put(i, label, val, words=True):
+        def put(i, label, val, key, words=True):
             if isinstance(val, list):
                 for v in val:
                     if isinstance(v, str):
-                        out.append((i, label, v, words))
+                        out.append((i, label, v, words, key))
             elif isinstance(val, str):
-                out.append((i, label, val, words))
+                out.append((i, label, val, words, key))
 
-        def refs(i, rs):
+        def refs(i, rs, key="refs"):
             for r in as_list(rs):
-                put(i, f"пояснение связи с {txt(as_dict(r).get('ref'))}", as_dict(r).get("why"))
+                put(i, f"пояснение связи с {txt(as_dict(r).get('ref'))}", as_dict(r).get("why"), key)
 
         p = self.passport
         c = as_dict(p.get("contour"))
         for key, label in (("name", "название"), ("owner", "Владелец"), ("context", "контекст"), ("authors", "авторы")):
-            put(None, label, p.get(key))
+            put(None, label, p.get(key), key)
         for key in ("decides", "horizon", "resource", "boundary"):
-            put(None, f"рамка ({key})", c.get(key))
-        put(None, "пояснение каденции", as_dict(p.get("cadence")).get("note"))
+            put(None, f"рамка ({key})", c.get(key), "contour")
+        put(None, "пояснение каденции", as_dict(p.get("cadence")).get("note"), "cadence")
         refs(None, p.get("refs"))
         for g in self.goals:
             i = sid(g.get("id"))
-            put(i, "имя", g.get("name"))
-            put(i, "текст", g.get("text"))
+            put(i, "имя", g.get("name"), "name")
+            put(i, "текст", g.get("text"), "text")
             refs(i, g.get("refs"))
         for x in self.metrics:
             i = sid(x.get("id"))
             for key, label in (("name", "имя"), ("unit", "единица"), ("basis", "основание")):
-                put(i, label, x.get(key))
-            put(i, "источник базы", as_dict(x.get("base")).get("source"))
+                put(i, label, x.get(key), key)
+            put(i, "источник базы", as_dict(x.get("base")).get("source"), "base")
             for key, val in as_dict(x.get("passport")).items():
-                put(i, f"паспорт ({key})", val)
+                put(i, f"паспорт ({key})", val, "passport")
             for key in ("warn", "breach", "stop"):
-                put(i, f"реакция ({key})", as_dict(x.get("reaction")).get(key))
+                put(i, f"реакция ({key})", as_dict(x.get("reaction")).get(key), "reaction")
             for o in as_list(x.get("observations")):
                 for key in ("source", "segment", "quality"):
-                    put(i, f"замер ({key})", as_dict(o).get(key))
+                    put(i, f"замер ({key})", as_dict(o).get(key), "observations")
             refs(i, x.get("refs"))
         for s in self.subjects:
             i = sid(s.get("id"))
-            put(i, "имя", s.get("name"))
-            put(i, "ситуация", s.get("situation"))
+            put(i, "имя", s.get("name"), "name")
+            put(i, "ситуация", s.get("situation"), "situation")
             refs(i, s.get("refs"))
             for mo in as_list(s.get("motives")):
                 j = sid(as_dict(mo).get("id"))
-                put(j, "текст", as_dict(mo).get("text"))
+                put(j, "текст", as_dict(mo).get("text"), "text")
                 refs(j, as_dict(mo).get("refs"))
         for h in self.hypotheses:
             i = sid(h.get("id"))
             for key, label in (("name", "имя"), ("if", "«если»"), ("then", "«то»"), ("because", "«потому что»"),
                                ("downside", "негативный эффект"), ("apply_cost", "цена применения"),
                                ("conclusion", "вывод")):
-                put(i, label, h.get(key))
+                put(i, label, h.get(key), key)
             for e in as_list(h.get("effects")):
                 for key, label in (("reach", "охват"), ("period", "период"), ("basis", "основание")):
-                    put(i, f"«тогда» ({label})", as_dict(e).get(key))
+                    put(i, f"«тогда» ({label})", as_dict(e).get(key), "effects")
             ch = as_dict(h.get("check"))
             for key in ("base", "min_effect", "window", "exposure", "criterion", "alternatives", "budget", "owner",
                         "result"):
-                put(i, f"карточка проверки ({key})", ch.get(key))
-            refs(i, ch.get("refs"))
+                put(i, f"карточка проверки ({key})", ch.get(key), "check")
+            refs(i, ch.get("refs"), "check")
             refs(i, h.get("refs"))
         for t in self.tasks:
             i = sid(t.get("id"))
-            put(i, "текст", t.get("text"), words=False)
+            put(i, "текст", t.get("text"), "text", words=False)
             for key, label in (("basis", "основание"), ("executor", "исполнитель"), ("spend", "расход")):
-                put(i, label, t.get(key))
+                put(i, label, t.get(key), key)
             refs(i, t.get("refs"))
         for b in self.blockers:
             i = sid(b.get("id"))
-            put(i, "причина", b.get("reason"), words=False)
-            put(i, "действия", b.get("actions"), words=False)
-            put(i, "ответственный", b.get("owner"))
+            put(i, "причина", b.get("reason"), "reason", words=False)
+            put(i, "действия", b.get("actions"), "actions", words=False)
+            put(i, "ответственный", b.get("owner"), "owner")
         for n in self.notes:
-            put(sid(n.get("id")), "текст", n.get("text"))
+            put(sid(n.get("id")), "текст", n.get("text"), "text")
         for g in self.groups:
-            put(sid(g.get("id")), "имя", g.get("name"))
+            put(sid(g.get("id")), "имя", g.get("name"), "name")
         for x in self.decisions:
-            put(sid(x.get("id")), "основание", x.get("basis"))
-            put(sid(x.get("id")), "кто решил", x.get("by"))
+            put(sid(x.get("id")), "основание", x.get("basis"), "basis")
+            put(sid(x.get("id")), "кто решил", x.get("by"), "by")
         return out
 
 
@@ -1023,13 +1074,40 @@ class Finding:
     what: str
     threat: str
     fix: str
+    ref: str | None = None      # адрес элемента по канону слоёв методов (§1, §4) — ключ решения в файле находок
+    field: str | None = None    # поле первого уровня по ключу схемы, когда находка о нём одном
+    file: str = MAP_FILE        # файл находки: карта, файл общего контекста рядом с ней, реестр проблем бизнеса
+    item: str | None = None     # запись файла общего контекста: «ветка 3», «правка 5», «метка …», «находка …»
 
 
-def make_finding(slug, code, what, element=None, fix=None, threat=None, severity=None) -> Finding:
+def make_finding(slug, code, what, element=None, fix=None, threat=None, severity=None, ref=None, field=None,
+                 file=MAP_FILE) -> Finding:
     rule = RULES[code]
     threat, fix = threat or rule.threat, fix or rule.fix
     return Finding(slug, code, severity or rule.severity, element, f"{what} — {threat}; исправить: {fix}", what,
-                   threat, fix)
+                   threat, fix, ref, field, file)
+
+
+def ctx_finding(slug, f) -> Finding:
+    """Находка общей проверки файлов общего контекста (context.Finding) в форме находок утилиты: что нарушено, чем
+    грозит и как исправить — одной строкой модуля в message и what, файл и запись — в file и item."""
+    return Finding(slug, f.code, f.severity, None, f.message, f.message, "", "", file=f.file, item=f.item)
+
+
+_FIELDS = {}
+
+
+def schema_fields(kind: str) -> list[str]:
+    """Поля первого уровня элемента по схеме слоя (поле field записей общего контекста): у карты целиком — поля
+    паспорта, у подготовки — ключи корня prep.yaml, у элемента — свойства его определения в map.schema.json."""
+    if kind not in _FIELDS:
+        if kind == "prep":
+            props = validator("prep").schema.get("properties", {})
+        else:
+            props = validator("map").schema.get("$defs", {}).get("passport" if kind == "map" else kind, {})\
+                .get("properties", {})
+        _FIELDS[kind] = list(props)
+    return _FIELDS[kind]
 
 
 class Checker:
@@ -1042,16 +1120,95 @@ class Checker:
         self.m = Model(self.data)
         self.under = (repo / DOCS_HM / self.slug / "map.yaml").resolve() == path.resolve()
         self.arg = self.slug if self.under else show(path.parent, repo)      # как назвать карту в подсказках
+        self.map_ref = f"hm:map:{self.slug}" if SLUG.match(self.slug) else None   # адрес карты (method-layers §1)
         self._siblings, self._layers = {}, {}
 
     # --- служебное
 
-    def add(self, code, what, element=None, fix=None, threat=None, severity=None):
+    def add(self, code, what, element=None, fix=None, threat=None, severity=None, field=None, whole=True):
+        """Находка правила. element — номер элемента, None — карта целиком (паспорт); field — поле первого уровня по
+        ключу схемы, когда находка о нём одном; whole=False — находка без элемента и не о карте целиком (запись
+        без номера): адреса у неё нет."""
         key = (code, what, element)
         if key in self._seen:
             return
         self._seen.add(key)
-        self.items.append(make_finding(self.slug, code, what, element, fix, threat, severity))
+        ref = self.ref_of(element) if element is not None or whole else None
+        self.items.append(make_finding(self.slug, code, what, element, fix, threat, severity, ref,
+                                       field if ref else None))
+
+    def ref_of(self, element) -> str | None:
+        """Адрес элемента находки (канон слоёв методов §1, §4): карта целиком — hm:map:<карта>, элемент —
+        hm:<вид>:<карта>/<номер>; номер не по форме или имя карты не slug — адреса нет."""
+        if self.map_ref is None:
+            return None
+        if element is None:
+            return self.map_ref
+        p = parse_id(element)
+        return f"hm:{ADDR_OF_PREFIX[p[0]]}:{self.slug}/{element}" if p else None
+
+    def prep_path(self) -> Path | None:
+        """Подготовка к сессии этой карты: prep.yaml ветки state карты, у примера и карты вне docs/hypothesis-map/ —
+        рядом с картой."""
+        p = self.repo / STATE_HM / self.slug / "prep.yaml" if self.under else self.path.parent / "prep.yaml"
+        return p if p.is_file() else None
+
+    def severity(self, code) -> str:
+        """Тяжесть правила у этой карты: у закрытой (stable) часть правил строже — STABLE_SEVERITY."""
+        stable = self.m.passport.get("status") == "stable"
+        return (STABLE_SEVERITY.get(code) if stable else None) or RULES[code].severity
+
+    def links(self) -> list[str]:
+        """Записи, на которые карта ссылается (links индекса общего контекста): адреса refs, адрес Владельца карты,
+        верхняя карта и её элемент из map.parent."""
+        m, out = self.m, set()
+        for _, _, r in m.refs():
+            out.add(txt(r.get("ref")))
+        out.add(txt(m.passport.get("owner_stakeholder")))
+        par = as_dict(m.passport.get("parent"))
+        pmap, pel = sid(par.get("map")), sid(par.get("element"))
+        if pmap and SLUG.match(pmap):
+            out.add(f"hm:map:{pmap}")
+            p = parse_id(pel)
+            if p:
+                out.add(f"hm:{ADDR_OF_PREFIX[p[0]]}:{pmap}/{pel}")
+        return sorted(a for a in out if ctx.ADDRESS.match(a))
+
+    def index(self) -> dict:
+        """Указатель адресов карты для общей проверки файлов общего контекста (канон слоёв методов §4):
+        {map.yaml: {map, status, elements, links}}. Статус закрытия — у карты целиком: у элементов Карты гипотез его
+        нет, поэтому открытая метка мешает закрыть только карту. У элемента — вид и поля первого уровня по схеме;
+        подготовка (hm:prep:<карта>) — у карты, её ветки и правки идут в файлы карты. Без карты или без имени карты
+        (имя папки не slug) указатель пуст."""
+        if self.map_ref is None or not isinstance(self.data, dict):
+            return {}
+        m = self.m
+        status = m.passport.get("status") if m.passport.get("status") in STATUS else "draft"
+        els = {self.map_ref: {"kind": "map", "fields": schema_fields("map"), "status": status}}
+        for e in m.all:
+            i = sid(e.get("id"))
+            p = parse_id(i)
+            if p:
+                kind = ADDR_OF_PREFIX[p[0]]
+                els.setdefault(f"hm:{kind}:{self.slug}/{i}", {"kind": kind, "fields": schema_fields(kind)})
+        if self.prep_path():
+            els[f"hm:prep:{self.slug}"] = {"kind": "prep", "fields": schema_fields("prep")}
+        return {self.path.name: {"map": self.map_ref, "status": status, "elements": els, "links": self.links()}}
+
+    def order_key(self, f: Finding):
+        """Порядок вывода: тяжесть, находки карты впереди находок файлов общего контекста, элементы — по файлу."""
+        return (SEV_ORDER[f.severity], f.file != self.path.name, self.m.order.get(f.element, -1),
+                CODE_ORDER.get(f.code, 99))
+
+    def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
+        """Решения человека по машинным находкам и общая проверка файлов общего контекста рядом с картой (канон слоёв
+        методов §4): предупреждения и подсказки, решённые «принята» или «ложная» в файле находок карты (audit: hm.py,
+        lens: check), не показываются и не считаются; решение на ошибке не действует — рядом с ней CTX-A02.
+        → (находки, сколько решённых не показано)."""
+        kept, extra = ctx.apply_decisions(items, self.path, TOOL)
+        hidden = len(items) - len(kept)
+        kept += [ctx_finding(self.slug, f) for f in ctx.check_folder(self.path.parent, self.index() or None) + extra]
+        return sorted(kept, key=self.order_key), hidden
 
     def sibling(self, slug) -> Path:
         return self.path.parent.parent / slug
@@ -1067,15 +1224,15 @@ class Checker:
                 self._siblings[slug] = set(Model(data).el)
         return self._siblings[slug]
 
-    def layer(self, f: Path) -> set:
+    def layer(self, f: Path) -> tuple[dict, set]:
+        """Строки файла слоя стратегии: ({slug: строка}, slug строк-образцов шаблона)."""
         if f not in self._layers:
-            self._layers[f] = set(layer_slugs(f))
+            rows, samples = layer_table(f)
+            self._layers[f] = ({r["slug"]: r for r in rows}, samples)
         return self._layers[f]
 
     def sorted_items(self):
-        def key(f):
-            return SEV_ORDER[f.severity], self.m.order.get(f.element, -1), CODE_ORDER.get(f.code, 99)
-        return sorted(self.items, key=key)
+        return sorted(self.items, key=self.order_key)
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
@@ -1086,8 +1243,8 @@ class Checker:
                      fix="нужна карта по схеме map.schema.json — заготовка: hm.py new «название карты»")
             return self.sorted_items()
         self.schema()
-        for rule in (self.s01, self.s02, self.s03, self.s04, self.s05, self.c01, self.c02, self.c03, self.c04,
-                     self.c05, self.c06, self.c07, self.c08, self.c09, self.c10, self.c11, self.c12, self.c13,
+        for rule in (self.s01, self.s02, self.s03, self.s04, self.s05, self.s08, self.c01, self.c02, self.c03,
+                     self.c04, self.c05, self.c06, self.c07, self.c08, self.c09, self.c10, self.c11, self.c12, self.c13,
                      self.c14, self.r01, self.r02, self.r03, self.r04, self.r05, self.r06, self.r07, self.r08,
                      self.f01):
             rule()
@@ -1105,11 +1262,21 @@ class Checker:
                 return sid(x.get("id"))
         return None
 
+    @staticmethod
+    def field_at(path, el):
+        """Поле первого уровня элемента по пути ошибки схемы: у мотива — ключ после его номера в списке, у паспорта —
+        ключ после map; запись списка без номера или ключ корня файла — без поля."""
+        if el is None:
+            return path[1] if path[:1] == ["map"] and len(path) > 1 and isinstance(path[1], str) else None
+        k = 4 if (parse_id(el) or ("",))[0] in ("Б", "Ж") else 2
+        return path[k] if len(path) > k and isinstance(path[k], str) else None
+
     def schema(self):
         for path, (what, fix) in schema_errors("map", self.data):
             el = self.element_at(path)
             where = f"{self.m.who(el)}, поле {fmt_path(path)}" if el and parse_id(el) else fmt_path(path)
-            self.add("HM-SCHEMA", f"{where}: {what}", element=el, fix=fix)
+            self.add("HM-SCHEMA", f"{where}: {what}", element=el, fix=fix, field=self.field_at(path, el),
+                     whole=path[:1] == ["map"])
 
     # --- S: паспорт, номера, ссылки, порядок
 
@@ -1134,17 +1301,18 @@ class Checker:
         )
         for key, label, val, threat, fix in fields:
             if empty(val):
-                self.add("HM-S01", f"паспорт: не заполнено поле «{label}» ({key})", threat=threat, fix=fix)
+                self.add("HM-S01", f"паспорт: не заполнено поле «{label}» ({key})", threat=threat, fix=fix,
+                         field=key.split(".")[0])
         if any(h.get("resource") in ("выбрана", "приостановлена") for h in self.m.hypotheses):
             cad = as_dict(p.get("cadence"))
             threat = "у веток есть ресурс, а сверки с реальностью не назначено — карта не живёт после сессии"
             if cad.get("rhythm") not in RHYTHM:
                 self.add("HM-S01", "паспорт: не задан ритм каденции (cadence.rhythm)", threat=threat,
                          fix="ритм — по циклу деятельности: обычно квартал, личная карта — месяц, быстрая динамика — "
-                             "неделя")
+                             "неделя", field="cadence")
             if not txt(cad.get("next")):
                 self.add("HM-S01", "паспорт: не назначена следующая каденция (cadence.next)", threat=threat,
-                         fix="дата следующей сверки — решение Владельца карты")
+                         fix="дата следующей сверки — решение Владельца карты", field="cadence")
 
     def s02(self):
         m = self.m
@@ -1153,7 +1321,7 @@ class Checker:
             if c > 1:
                 self.add("HM-S02", f"номер {i} повторяется в карте {c} {plural(c, 'раз', 'раза', 'раз')}", element=i,
                          fix=f"второму элементу — следующий номер вида (hm.py next {self.arg} …), связи — к нужному "
-                             "номеру")
+                             "номеру", field="id")
         top = {}
         for i in cnt:
             p = parse_id(i)
@@ -1177,7 +1345,9 @@ class Checker:
         def check(owner, field, ref):
             if ref is None or ref in m.el or not parse_id(ref):
                 return
-            self.add("HM-S03", f"{m.who(owner)}: {field} ведёт на {ref} — такого элемента в карте нет", element=owner)
+            key = re.search(r"\(([a-z_]+)", field)           # поле связи — в скобках: «эффект «тогда» (effects.metric)»
+            self.add("HM-S03", f"{m.who(owner)}: {field} ведёт на {ref} — такого элемента в карте нет", element=owner,
+                     field=key.group(1) if key else None)
 
         for x in m.metrics:
             i = sid(x.get("id"))
@@ -1210,7 +1380,7 @@ class Checker:
                     self.add("HM-S03", f"{m.who(i)}: мотив {r} — мотив {('субъекта ' + holder) if holder else '?'}, а "
                                        f"не её субъектов ({', '.join(subs) or 'субъектов нет'})", element=i,
                              fix="опирайтесь на мотивы своих субъектов: добавьте субъекта в subjects или поправьте "
-                                 "мотив")
+                                 "мотив", field="motives")
         for t in m.tasks:
             i = sid(t.get("id"))
             for r in ids(t.get("hypotheses")):
@@ -1231,7 +1401,7 @@ class Checker:
                     kinds.append(GROUP_KIND.get(p[0]))
             if len(kinds) > 1:
                 self.add("HM-S03", f"{m.who(i)}: в группе элементы разных видов — {', '.join(kinds)}", element=i,
-                         fix="группа — набор одного вида: разделите её по видам")
+                         fix="группа — набор одного вида: разделите её по видам", field="members")
         # цикл целей по parent
         parent = {sid(g.get("id")): sid(g.get("parent")) for g in m.goals if sid(g.get("id"))}
         reported = set()
@@ -1245,23 +1415,26 @@ class Checker:
                 if frozenset(cyc) not in reported:
                     reported.add(frozenset(cyc))
                     self.add("HM-S03", f"цели {' → '.join(cyc + [cur])}: цикл по parent", element=cyc[0],
-                             fix="ближняя цель ссылается на дальнюю или миссию, а не наоборот: разорвите цикл")
+                             fix="ближняя цель ссылается на дальнюю или миссию, а не наоборот: разорвите цикл",
+                             field="parent")
         # родитель нижней карты
         par = as_dict(m.passport.get("parent"))
         pmap, pel = sid(par.get("map")), sid(par.get("element"))
         if pmap and SLUG.match(pmap):
             if pmap == self.slug:
                 self.add("HM-S03", "паспорт: карта названа родителем самой себе (map.parent.map)",
-                         fix="родитель — задача или гипотеза верхней карты, другой папки docs/hypothesis-map/")
+                         fix="родитель — задача или гипотеза верхней карты, другой папки docs/hypothesis-map/",
+                         field="parent")
                 return
             other = self.sibling_ids(pmap)
             if other is None:
                 self.add("HM-S03", f"паспорт: верхней карты {pmap} нет — нет файла "
                                    f"{show(self.sibling(pmap) / 'map.yaml', self.repo)}",
-                         fix="поправьте map.parent.map или заведите верхнюю карту (hm.py new)")
+                         fix="поправьте map.parent.map или заведите верхнюю карту (hm.py new)", field="parent")
             elif pel and parse_id(pel) and pel not in other:
                 self.add("HM-S03", f"паспорт: в верхней карте {pmap} нет {pel} — родителя этой карты (map.parent)",
-                         fix="родитель — задача или гипотеза верхней карты: поправьте map.parent.element")
+                         fix="родитель — задача или гипотеза верхней карты: поправьте map.parent.element",
+                         field="parent")
 
     def s04(self):
         m = self.m
@@ -1271,13 +1444,14 @@ class Checker:
             if not txt(r.get("why")):
                 stable = m.passport.get("status") == "stable"
                 self.add("HM-S07", f"{whom}: у связи с {addr or '?'} нет пояснения (why)", element=owner,
-                         severity="error" if stable else "warning",
-                         threat=RULES["HM-S07"].threat + (", а карта уже закрыта (stable)" if stable else ""))
+                         severity=self.severity("HM-S07"),
+                         threat=RULES["HM-S07"].threat + (", а карта уже закрыта (stable)" if stable else ""),
+                         field=where)
             if rel == "возвращает" and where != "check":
                 self.add("HM-S04", f"{whom}: связь с {addr} родом «возвращает» — вне карточки проверки",
                          element=owner,
                          fix="возврат итога — в check.refs гипотезы; у элемента — другой род: источник, раскрывает, "
-                             "соответствует, служит, проверяет, воплощает")
+                             "соответствует, служит, проверяет, воплощает", field=where)
             mm, me = HM_MAP.match(addr), HM_EL.match(addr)
             if mm or me:
                 slug = mm.group(1) if mm else me.group(2)
@@ -1285,22 +1459,22 @@ class Checker:
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в эту же карту — внутренняя связь записана "
                                        "ссылкой", element=owner,
                              fix="связь внутри карты — полем нижнего элемента (goal, targets, subjects, motives, "
-                                 "effects, hypotheses), а не refs")
+                                 "effects, hypotheses), а не refs", field=where)
                     continue
                 if me:
                     p = parse_id(me.group(3))
                     if p and p[0] not in ADDR_KIND.get(me.group(1), ()):
                         self.add("HM-S04", f"{whom}: в адресе {addr} вид «{me.group(1)}» не совпадает с номером "
                                            f"{me.group(3)}", element=owner,
-                                 fix=f"вид — по буквам номера: у {p[0]}-… это «{ADDR_OF_PREFIX[p[0]]}»")
+                                 fix=f"вид — по буквам номера: у {p[0]}-… это «{ADDR_OF_PREFIX[p[0]]}»", field=where)
                         continue
                 other = self.sibling_ids(slug)
                 if other is None:
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в карту {slug}, которой нет", element=owner,
-                             fix="поправьте slug карты в адресе или заведите карту")
+                             fix="поправьте slug карты в адресе или заведите карту", field=where)
                 elif me and parse_id(me.group(3)) and me.group(3) not in other:
                     self.add("HM-S04", f"{whom}: в карте {slug} нет {me.group(3)} — адрес {addr} ведёт в пустоту",
-                             element=owner, fix="поправьте номер в адресе")
+                             element=owner, fix="поправьте номер в адресе", field=where)
                 continue
             ml = LAYER_ADDR.match(addr)
             if ml and self.under:
@@ -1313,11 +1487,10 @@ class Checker:
                     self.add("HM-S04", f"{whom}: в адресе {addr} вид «{kind}» — в слое docs/{layer}/ нет файла "
                                        f"{kind}.md", element=owner,
                              fix="вид — имя файла слоя: business-problem, current-metric, stakeholder, segment, job, "
-                                 "segment-problem")
-                elif slug not in self.layer(f):
-                    self.add("HM-S04", f"{whom}: строки {slug} нет в docs/{layer}/{kind}.md — адрес {addr} ведёт в "
-                                       "пустоту", element=owner,
-                             fix="поправьте slug по строке слоя или заведите строку его исполнителем")
+                                 "segment-problem", field=where)
+                else:
+                    self.row_finding("HM-S04", whom, addr, f, f"docs/{layer}/{kind}.md", slug, owner, where,
+                                     "поправьте slug по строке слоя или заведите строку его исполнителем")
                 continue
             mp = PROJECT_ADDR.match(addr)
             if mp and self.under and (self.repo / DOCS / "projects").is_dir():
@@ -1326,15 +1499,53 @@ class Checker:
                 f = folder / "capability" / f"{surface}.md"
                 if not folder.is_dir():
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в проект {project}, которого нет в docs/projects/",
-                             element=owner, fix="поправьте slug проекта в адресе или заведите проект (/project-deep-dive)")
+                             element=owner, field=where,
+                             fix="поправьте slug проекта в адресе или заведите проект (/project-deep-dive)")
                 elif not f.is_file():
                     self.add("HM-S04", f"{whom}: у проекта {project} нет возможностей поверхности {surface} — нет файла "
                                        f"docs/projects/{project}/capability/{surface}.md", element=owner,
-                             fix="поверхность — из реестра surface.md проекта: поправьте адрес")
-                elif slug not in self.layer(f):
-                    self.add("HM-S04", f"{whom}: возможности {slug} нет в docs/projects/{project}/capability/"
-                                       f"{surface}.md — адрес {addr} ведёт в пустоту", element=owner,
-                             fix="поправьте slug по строке возможности или заведите её исполнителем продукта")
+                             fix="поверхность — из реестра surface.md проекта: поправьте адрес", field=where)
+                else:
+                    self.row_finding("HM-S04", whom, addr, f, f"docs/projects/{project}/capability/{surface}.md",
+                                     slug, owner, where,
+                                     "поправьте slug по строке возможности или заведите её исполнителем продукта")
+
+    def row_finding(self, code, whom, addr, f, rel, slug, owner, field, fix) -> dict | None:
+        """Адрес ведёт в строку файла слоя: строки нет или это образец шаблона — находка code; → строка-запись или
+        None."""
+        rows, samples = self.layer(f)
+        if slug in samples:
+            self.add(code, f"{whom}: строка {slug} в {rel} — образец шаблона с заглушками <…>, а не запись: адрес "
+                           f"{addr} опирается на пустое место", element=owner,
+                     fix="заполните строку в её слое — его исполнителем — или поправьте адрес", field=field)
+        elif slug not in rows:
+            self.add(code, f"{whom}: строки {slug} нет в {rel} — адрес {addr} ведёт в пустоту", element=owner, fix=fix,
+                     field=field)
+        else:
+            return rows[slug]
+        return None
+
+    def s08(self):
+        """Владелец карты по адресу (map.owner_stakeholder) — строка стейкхолдера с правом «владелец карты гипотез».
+        Карта вне docs/hypothesis-map/ и слой бизнеса без папки — сверки нет; форму адреса называет схема."""
+        addr = txt(self.m.passport.get("owner_stakeholder"))
+        mt = STAKEHOLDER_ADDR.match(addr)
+        folder = self.repo / DOCS / "business"
+        if not mt or not self.under or not folder.is_dir():
+            return
+        f, rel = folder / "stakeholder.md", "docs/business/stakeholder.md"
+        if not f.is_file():
+            self.add("HM-S08", f"паспорт: адрес Владельца карты {addr} — в слое docs/business/ нет файла "
+                               "stakeholder.md", fix="заведите строку стейкхолдера (/business-deep-dive) или уберите "
+                                                     "адрес", field="owner_stakeholder")
+            return
+        row = self.row_finding("HM-S08", "паспорт: Владелец карты", addr, f, rel, mt.group(1), None,
+                               "owner_stakeholder", "поправьте адрес по строке стейкхолдера или заведите строку "
+                                                    "(/business-deep-dive)")
+        if row is not None and "rights" in row and norm(OWNER_RIGHT) not in rights_of(row["rights"]):
+            have = row["rights"] or "—"
+            self.add("HM-S08", f"паспорт: у Владельца карты {addr} в колонке rights {rel} нет права "
+                               f"«{OWNER_RIGHT}» (там: {have})", field="owner_stakeholder")
 
     def s05(self):
         m = self.m
@@ -1365,12 +1576,12 @@ class Checker:
                     continue
                 if prev and at < prev:
                     self.add("HM-S05", f"{m.who(i)}: ряд замеров не по датам — {at} стоит после {prev}", element=i,
-                             fix="замеры — по датам, новый — в конец")
+                             fix="замеры — по датам, новый — в конец", field="observations")
                 seg = txt(o.get("segment"))
                 if (at, seg) in seen:
                     self.add("HM-S05", f"{m.who(i)}: два замера на {at}" + (f" в срезе «{seg}»" if seg else ""),
                              element=i, threat="два значения на одну дату — конфликт данных",
-                             fix="оставьте замер с источником, второй уберите")
+                             fix="оставьте замер с источником, второй уберите", field="observations")
                 seen.add((at, seg))
                 prev = max(prev, at) if prev else at
 
@@ -1396,7 +1607,8 @@ class Checker:
             mt = NUMBER_IN_TEXT.search(txt(g.get("text")))
             if mt:
                 i = sid(g.get("id"))
-                self.add("HM-C02", f"{m.who(i)}: в тексте цели число («{mt.group(0).strip()}»)", element=i)
+                self.add("HM-C02", f"{m.who(i)}: в тексте цели число («{mt.group(0).strip()}»)", element=i,
+                         field="text")
 
     def c03(self):
         m = self.m
@@ -1413,7 +1625,7 @@ class Checker:
             if any(txt(as_dict(r).get("ref")).startswith("business:business-problem:") for r in as_list(g.get("refs"))):
                 continue
             i = sid(g.get("id"))
-            self.add("HM-C03", f"{m.who(i)}: верхняя цель не ссылается на проблему бизнеса", element=i)
+            self.add("HM-C03", f"{m.who(i)}: верхняя цель не ссылается на проблему бизнеса", element=i, field="refs")
 
     def c04(self):
         m = self.m
@@ -1424,7 +1636,7 @@ class Checker:
             w = m.who(i)
             base = as_dict(x.get("base"))
             if not base and not m.blockers_on.get(i):
-                self.add("HM-C04", f"{w}: нет базы (base) и нет блокера на ней", element=i)
+                self.add("HM-C04", f"{w}: нет базы (base) и нет блокера на ней", element=i, field="base")
             for key, label, threat, fix in (
                     ("target", "желаемого", "неясно, куда двигаем и когда шаг сделан",
                      "желаемое значение — ориентир с основанием (basis)"),
@@ -1435,18 +1647,18 @@ class Checker:
                     ("relation", "отношения", "неясно, итог это или ранний сигнал итога",
                      "отношение: запаздывающая — итог, опережающая — ранний сигнал названного итога")):
                 if x.get(key) is None or (isinstance(x.get(key), str) and not txt(x.get(key))):
-                    self.add("HM-C04", f"{w}: нет {label} ({key})", element=i, threat=threat, fix=fix)
+                    self.add("HM-C04", f"{w}: нет {label} ({key})", element=i, threat=threat, fix=fix, field=key)
             b, t, d = base.get("value"), x.get("target"), x.get("direction")
             if is_num(b) and is_num(t) and ((d == "вверх" and t <= b) or (d == "вниз" and t >= b)):
                 self.add("HM-C04", f"{w}: желаемое {fmt_num(t)} против направления «{DIRECTION[d]}» от базы "
                                    f"{fmt_num(b)}", element=i, threat="шаг читают наоборот",
-                         fix="поправьте желаемое или направление")
+                         fix="поправьте желаемое или направление", field="target")
             if x.get("relation") == "опережающая":
                 leads = ids(x.get("leads"))
                 if not leads:
                     self.add("HM-C04", f"{w}: опережающая без итога (leads)", element=i,
                              threat="опережающая без итога — сигнал ни о чём",
-                             fix="в leads — итоговую метрику, о которой она сигналит")
+                             fix="в leads — итоговую метрику, о которой она сигналит", field="leads")
                 for r in leads:
                     lm = as_dict(m.el.get(r))
                     if not lm:
@@ -1455,7 +1667,7 @@ class Checker:
                             sid(lm.get("goal")) != sid(x.get("goal")):
                         self.add("HM-C04", f"{w}: опережает {r}, а это не запаздывающая основная метрика той же цели",
                                  element=i, threat="сигнал о чужом итоге — связь читают неверно",
-                                 fix="в leads — запаздывающую основную метрику той же цели")
+                                 fix="в leads — запаздывающую основную метрику той же цели", field="leads")
 
     def c05(self):
         m = self.m
@@ -1467,16 +1679,16 @@ class Checker:
             bound, react = as_dict(x.get("bound")), as_dict(x.get("reaction"))
             if not bound and not m.blockers_on.get(i):
                 self.add("HM-C05", f"{w}: нет границы (bound) и нет блокера на ней", element=i,
-                         fix="граница — оператор и порог: «≤ 140 звонков»; неизвестна — блокер и замер")
+                         fix="граница — оператор и порог: «≤ 140 звонков»; неизвестна — блокер и замер", field="bound")
             if not txt(react.get("breach")):
                 self.add("HM-C05", f"{w}: не сказано, что делаем при нарушении границы (reaction.breach)", element=i,
-                         fix="реакция при нарушении: какие ветки на паузу, что чиним")
+                         fix="реакция при нарушении: какие ветки на паузу, что чиним", field="reaction")
             if not txt(react.get("stop")):
                 self.add("HM-C05", f"{w}: не названо, кто вправе остановить ветку (reaction.stop)", element=i,
-                         fix="кто вправе остановить ветку — роль и имя")
+                         fix="кто вправе остановить ветку — роль и имя", field="reaction")
             if not txt(as_dict(x.get("passport")).get("frequency")):
                 self.add("HM-C05", f"{w}: нет частоты замера (passport.frequency)", element=i,
-                         threat="нарушение границы заметят поздно", fix="как часто снимают число")
+                         threat="нарушение границы заметят поздно", fix="как часто снимают число", field="passport")
             wa, op, lim = react.get("warn_at"), bound.get("op"), bound.get("value")
             if is_num(wa) and is_num(lim) and op in ("<=", "<", ">=", ">"):
                 safe = wa < lim if op in ("<=", "<") else wa > lim
@@ -1484,7 +1696,8 @@ class Checker:
                     self.add("HM-C05", f"{w}: порог предупреждения {fmt_num(wa)} не с безопасной стороны границы "
                                        f"{OPS[op]} {fmt_num(lim)}", element=i,
                              threat="предупреждение придёт, когда граница уже нарушена",
-                             fix=f"порог — до границы: {'ниже' if op in ('<=', '<') else 'выше'} {fmt_num(lim)}")
+                             fix=f"порог — до границы: {'ниже' if op in ('<=', '<') else 'выше'} {fmt_num(lim)}",
+                             field="reaction")
 
     def c06(self):
         m = self.m
@@ -1495,12 +1708,13 @@ class Checker:
             if unit in BINARY_UNITS or BINARY_NAME.search(name):
                 self.add("HM-C06", f"{m.who(i)}: бинарная метрика — "
                                    f"{'единица «' + txt(x.get('unit')) + '»' if unit in BINARY_UNITS else 'имя'}",
-                         element=i)
+                         element=i, field="unit" if unit in BINARY_UNITS else "name")
             elif not personal and (SCALE_10.search(unit) or SCALE_10.search(name)):
                 self.add("HM-C06", f"{m.who(i)}: шкала 1–10 на карте {KIND_GEN.get(m.passport.get('kind'), '')} "
                                    "контура",
                          element=i, threat="оценка по шкале — мнение, а не замер результата",
-                         fix="субъективная шкала — только в личной и семейной карте; здесь — объективный замер")
+                         fix="субъективная шкала — только в личной и семейной карте; здесь — объективный замер",
+                         field="unit" if SCALE_10.search(unit) else "name")
 
     def c07(self):
         m = self.m
@@ -1509,35 +1723,40 @@ class Checker:
             w = m.who(i)
             if not [mo for mo in as_list(s.get("motives")) if isinstance(mo, dict)]:
                 self.add("HM-C07", f"{w}: нет мотивов", element=i,
-                         fix="боли и желания глазами субъекта — почему он сам сменит поведение, по мотиву на пункт")
+                         fix="боли и желания глазами субъекта — почему он сам сменит поведение, по мотиву на пункт",
+                         field="motives")
             if not ids(s.get("targets")):
                 self.add("HM-C07", f"{w}: не сказано, на что влияет его поведение (targets)", element=i,
-                         threat="субъект висит без влияния на цель", fix="цели или метрики, которые двигает его поведение")
+                         threat="субъект висит без влияния на цель", field="targets",
+                         fix="цели или метрики, которые двигает его поведение")
             if s.get("negative") is True and not txt(s.get("situation")):
                 self.add("HM-C07", f"{w}: у негативного субъекта нет ситуации — что он делает против нас",
                          element=i, threat="негативного не отличить от несогласного",
-                         fix="ситуация: что он делает, чтобы увести наших субъектов или нас")
+                         fix="ситуация: что он делает, чтобы увести наших субъектов или нас", field="situation")
 
     def c08(self):
         m = self.m
         for h in m.hypotheses:
             i = sid(h.get("id"))
             w = m.who(i)
-            gaps = [word for key, word in (("if", "«если»"), ("then", "«то»"), ("because", "«потому что»"))
+            gaps = [(key, word) for key, word in (("if", "«если»"), ("then", "«то»"), ("because", "«потому что»"))
                     if not txt(h.get(key))]
             if not [e for e in as_list(h.get("effects")) if isinstance(e, dict)]:
-                gaps.append("«тогда» (effects)")
+                gaps.append(("effects", "«тогда» (effects)"))
             if gaps:
-                self.add("HM-C08", f"{w}: пусто {', '.join(gaps)}", element=i,
-                         fix="все четыре части; пустое «если» — приём сборки, но с ним гипотеза не готова")
+                self.add("HM-C08", f"{w}: пусто {', '.join(word for _, word in gaps)}", element=i,
+                         fix="все четыре части; пустое «если» — приём сборки, но с ним гипотеза не готова",
+                         field=gaps[0][0] if len(gaps) == 1 else None)
             if h.get("form") == "через субъекта":
-                miss = [word for key, word in (("subjects", "субъектов"), ("motives", "мотивов")) if not ids(h.get(key))]
-                if miss:
-                    self.add("HM-C08", f"{w}: у гипотезы через субъекта нет {' и '.join(miss)}", element=i,
-                             fix="субъект, чьё поведение меняется, и мотив, на который опирается «потому что»")
+                for key, word, fix in (
+                        ("subjects", "субъектов", "субъект, чьё поведение меняется"),
+                        ("motives", "мотивов", "мотив субъекта, на который опирается «потому что»")):
+                    if not ids(h.get(key)):
+                        self.add("HM-C08", f"{w}: у гипотезы через субъекта нет {word}", element=i, fix=fix,
+                                 field=key)
             if h.get("form") == "прямая" and not sid(h.get("goal")):
                 self.add("HM-C08", f"{w}: у прямой гипотезы нет цели (goal)", element=i,
-                         fix="цель, в которую бьёт прямая гипотеза")
+                         fix="цель, в которую бьёт прямая гипотеза", field="goal")
 
     def c09(self):
         m = self.m
@@ -1551,7 +1770,7 @@ class Checker:
                 if c > 1:
                     self.add("HM-C09", f"{w}: эффект на {mid} записан {c} {plural(c, 'раз', 'раза', 'раз')}",
                              element=i, threat="вклад в метрику считают дважды",
-                             fix="один эффект на метрику: направление, величина, охват, период")
+                             fix="один эффект на метрику: направление, величина, охват, период", field="effects")
             for e in known:
                 mid = sid(e.get("metric"))
                 x = as_dict(m.el.get(mid))
@@ -1559,40 +1778,44 @@ class Checker:
                 if goals and sid(x.get("goal")) not in goals:
                     self.add("HM-C09", f"{w}: эффект на {mid} — метрику не её цели "
                                        f"({', '.join(goals)})", element=i,
-                             fix="эффект — на метрику цели, которую двигают субъекты гипотезы (у прямой — её goal)")
+                             fix="эффект — на метрику цели, которую двигают субъекты гипотезы (у прямой — её goal)",
+                             field="effects")
                 if x.get("role") == "балансирующая" and d in ("вверх", "вниз"):
                     self.add("HM-C09", f"{w}: эффект на балансирующую {mid} — «{EFFECT_DIR[d]}», а не удержание",
                              element=i, threat="гипотеза против балансирующей — брак",
                              fix="на балансирующую — только удержание (direction: удержание); сдвиг границы — "
-                                 "решение Владельца")
+                                 "решение Владельца", field="effects")
                 if x.get("role") == "основная" and ((x.get("direction") == "вверх" and d == "вниз") or
                                                     (x.get("direction") == "вниз" and d == "вверх")):
                     self.add("HM-C09", f"{w}: эффект на {mid} «{EFFECT_DIR[d]}» против направления метрики "
                                        f"«{DIRECTION[x['direction']]}»", element=i,
-                             threat="гипотеза уводит цель назад", fix="поправьте направление эффекта или гипотезу")
+                             threat="гипотеза уводит цель назад", fix="поправьте направление эффекта или гипотезу",
+                             field="effects")
                 if is_num(e.get("change")) and not txt(e.get("basis")):
                     self.add("HM-C09", f"{w}: у числа эффекта на {mid} нет основания (basis)", element=i,
                              threat="число без основания — выдумка или безопасное занижение",
-                             fix="основание числа — расчёт, данные, пилот; нет его — только направление")
+                             fix="основание числа — расчёт, данные, пилот; нет его — только направление",
+                             field="effects")
             if known and not any(as_dict(m.el.get(sid(e.get("metric")))).get("role") == "основная" for e in known):
                 self.add("HM-C09", f"{w}: нет эффекта ни на одну основную метрику — только удержание", element=i,
                          threat="гипотеза ничего не двигает к цели",
-                         fix="«тогда» — сдвиг основной метрики своей цели и удержание балансирующих")
+                         fix="«тогда» — сдвиг основной метрики своей цели и удержание балансирующих",
+                         field="effects")
 
     def c10(self):
         m = self.m
-        for i, label, text, words in m.text_fields():
+        for i, label, text, words, key in m.text_fields():
             mk = find_marker(text, words)
             if mk:
                 whom = m.who(i) if i else "паспорт"
                 what = (f"{whom}: поле «{label}» — заглушка «{mk}»" if text.strip() == mk else
                         f"{whom}: в поле «{label}» маркер неизвестности «{mk}»")
-                self.add("HM-C10", what, element=i)
+                self.add("HM-C10", what, element=i, field=key)
 
     def c11(self):
         m = self.m
 
-        def dups(items, key, word):
+        def dups(items, key, word, field=None):
             groups = {}
             for x in items:
                 k = key(x)
@@ -1600,21 +1823,21 @@ class Checker:
                     groups.setdefault(k, []).append(sid(x.get("id")) or "?")
             for nums in groups.values():
                 if len(nums) > 1:
-                    self.add("HM-C11", f"{word} {', '.join(nums)}: одинаковый текст", element=nums[1])
+                    self.add("HM-C11", f"{word} {', '.join(nums)}: одинаковый текст", element=nums[1], field=field)
 
-        dups(m.goals, lambda g: norm(g.get("text")), "цели")
-        dups(m.metrics, lambda x: norm(x.get("name")), "метрики")
+        dups(m.goals, lambda g: norm(g.get("text")), "цели", "text")
+        dups(m.metrics, lambda x: norm(x.get("name")), "метрики", "name")
         for s in m.subjects:
             dups([mo for mo in as_list(s.get("motives")) if isinstance(mo, dict)], lambda mo: norm(mo.get("text")),
-                 f"мотивы субъекта {sid(s.get('id'))}")
+                 f"мотивы субъекта {sid(s.get('id'))}", "text")
         dups(m.hypotheses, lambda h: (norm(h.get("if")), norm(h.get("then"))) if norm(h.get("then")) else None,
              "гипотезы (по «если» и «то»)")
-        dups(m.tasks, lambda t: norm(t.get("text")), "задачи")
+        dups(m.tasks, lambda t: norm(t.get("text")), "задачи", "text")
 
     def c12(self):
         m = self.m
         stable = m.passport.get("status") == "stable"
-        for owner, what, c, holder, field in m.claims():
+        for owner, what, c, holder, field, key in m.claims():
             c = as_dict(c)
             if c.get("state") != "допущение":
                 continue
@@ -1633,30 +1856,32 @@ class Checker:
             by = ", ".join(x for x in (txt(c.get("by")), txt(c.get("at"))) if x)
             whom = m.who(owner) if owner else "паспорт"
             self.add("HM-C12", f"{whom}: {what} — допущение" + (f" ({by})" if by else ""), element=owner,
-                     threat=threat, fix=fix, severity="warning" if (stable or gm or number) else "info")
+                     threat=threat, fix=fix, severity="warning" if gm or number else self.severity("HM-C12"), field=key)
 
     def c13(self):
         m = self.m
         for b in m.blockers:
             i = sid(b.get("id"))
-            miss = [word for key, word in (("actions", "действий"), ("owner", "ответственного"), ("deadline", "срока"))
-                    if empty(b.get(key))]
+            miss = [(key, word) for key, word in (("actions", "действий"), ("owner", "ответственного"),
+                                                  ("deadline", "срока")) if empty(b.get(key))]
             if miss:
-                self.add("HM-C13", f"{m.who(i)}: нет {', '.join(miss)}", element=i)
+                self.add("HM-C13", f"{m.who(i)}: нет {', '.join(word for _, word in miss)}", element=i,
+                         field=miss[0][0] if len(miss) == 1 else None)
 
     def c14(self):
         m = self.m
-        sev = "warning" if m.passport.get("status") == "stable" else "info"
+        sev = self.severity("HM-C14")
         for s in m.subjects:
             if not is_int(s.get("weight")):
                 i = sid(s.get("id"))
-                self.add("HM-C14", f"{m.who(i)}: нет силы (weight)", element=i, severity=sev)
+                self.add("HM-C14", f"{m.who(i)}: нет силы (weight)", element=i, severity=sev, field="weight")
         for h in m.hypotheses:
-            miss = [word for key, word in (("weight", "силы (weight)"), ("cost", "стоимости проверки (cost)"))
+            miss = [(key, word) for key, word in (("weight", "силы (weight)"), ("cost", "стоимости проверки (cost)"))
                     if not is_int(h.get(key))]
             if miss:
                 i = sid(h.get("id"))
-                self.add("HM-C14", f"{m.who(i)}: нет {' и '.join(miss)}", element=i, severity=sev)
+                self.add("HM-C14", f"{m.who(i)}: нет {' и '.join(word for _, word in miss)}", element=i,
+                         severity=sev, field=miss[0][0] if len(miss) == 1 else None)
 
     # --- R: реализация
 
@@ -1669,24 +1894,27 @@ class Checker:
             if work in ("проверка", "воплощение") and not hyps:
                 self.add("HM-R01", f"{w}: {WORK[work]} без гипотезы", element=i,
                          fix="гипотеза, которую задача проверяет или воплощает; ветки нет — тип работы по делу и "
-                             "парковка")
+                             "парковка", field="hypotheses")
             elif not hyps and not parked:
                 if work in ("обязательство", "поддержание"):
                     if not txt(t.get("basis")):
                         self.add("HM-R01", f"{w}: {WORK[work]} без основания (basis)", element=i,
-                                 fix="основание: закон, договор, безопасность или способ, который поддерживаем")
+                                 fix="основание: закон, договор, безопасность или способ, который поддерживаем",
+                                 field="basis")
                 elif work == "исследование":
                     if not sid(t.get("blocker")):
                         self.add("HM-R01", f"{w}: исследование без блокера (blocker)", element=i,
-                                 fix="блокер, который снимает исследование")
+                                 fix="блокер, который снимает исследование", field="blocker")
                 else:
                     self.add("HM-R01", f"{w}: задача без ветки не на парковке — {WORK.get(work, work)}", element=i,
-                             fix="найдите ветку и гипотезу, иначе — парковка без ресурса (parked: true) с основанием")
+                             fix="найдите ветку и гипотезу, иначе — парковка без ресурса (parked: true) с основанием",
+                             field="hypotheses")
             if parked and (hyps or t.get("execution") == "в работе"):
                 why = "с гипотезой" if hyps else "в работе"
                 self.add("HM-R01", f"{w}: задача на парковке — {why}", element=i,
                          threat="ресурс уходит на работу без ветки, а ветку с парковки не видно",
-                         fix="ветка есть — снимите с парковки; нет — уберите гипотезу и остановите работу")
+                         fix="ветка есть — снимите с парковки; нет — уберите гипотезу и остановите работу",
+                         field="parked")
 
     def r02(self):
         m = self.m
@@ -1698,10 +1926,12 @@ class Checker:
                 h = as_dict(m.el.get(hid))
                 if h and h.get("resource") != "выбрана":
                     self.add("HM-R02", f"{m.who(i)}: в работе, а у {m.who(hid, 1)} ресурс — "
-                                       f"{RESOURCE.get(h.get('resource') or 'кандидат', '?')}", element=i)
+                                       f"{RESOURCE.get(h.get('resource') or 'кандидат', '?')}", element=i,
+                             field="execution")
             if not txt(t.get("executor")):
                 self.add("HM-R02", f"{m.who(i)}: в работе без исполнителя (executor)", element=i,
-                         threat="неясно, кто делает и с кого спросить", fix="исполнитель — роль или имя")
+                         threat="неясно, кто делает и с кого спросить", fix="исполнитель — роль или имя",
+                         field="executor")
         for h in m.hypotheses:
             hid = sid(h.get("id"))
             if h.get("resource") == "выбрана":
@@ -1709,7 +1939,8 @@ class Checker:
                 if not open_:
                     self.add("HM-R02", f"{m.who(hid)}: ресурс выбран, а открытых задач нет", element=hid,
                              severity="info", threat="ресурс выделен, а действий нет",
-                             fix="задачи проверки или воплощения — или решение о ресурсе на каденции")
+                             fix="задачи проверки или воплощения — или решение о ресурсе на каденции",
+                             field="resource")
         for t in m.tasks:
             if t.get("work") != "воплощение":
                 continue
@@ -1720,7 +1951,8 @@ class Checker:
                     ver = h.get("verification") or "не спроектирована"
                     self.add("HM-R02", f"{m.who(i)}: воплощает {hid}, а её проверка — {VERIFICATION.get(ver, '?')}",
                              element=i, severity="info", threat="воплощают непроверенное",
-                             fix="сначала проверка, потом воплощение — или запишите, почему воплощают сразу")
+                             fix="сначала проверка, потом воплощение — или запишите, почему воплощают сразу",
+                             field="work")
 
     def r03(self):
         m = self.m
@@ -1734,10 +1966,11 @@ class Checker:
                     if not txt(ch.get(key))]
             if miss:
                 why = "ресурс выбран" if h.get("resource") == "выбрана" else "идёт сбор данных"
-                self.add("HM-R03", f"{m.who(i)}: {why}, а в карточке проверки нет {', '.join(miss)}", element=i)
+                self.add("HM-R03", f"{m.who(i)}: {why}, а в карточке проверки нет {', '.join(miss)}", element=i,
+                         field="check")
             if h.get("verification") == "сбор данных" and not txt(ch.get("start")):
                 self.add("HM-R03", f"{m.who(i)}: идёт сбор данных, а старт проверки не записан (check.start)",
-                         element=i, fix="дата старта: с неё критерий не правят")
+                         element=i, fix="дата старта: с неё критерий не правят", field="check")
 
     def r04(self):
         m = self.m
@@ -1745,22 +1978,25 @@ class Checker:
             i = sid(h.get("id"))
             v, ch = h.get("verification") or "не спроектирована", as_dict(h.get("check"))
             if v in ("подтверждена", "опровергнута", "неразличимо"):
-                miss = [word for ok, word in ((txt(h.get("conclusion")), "вывода (conclusion)"),
-                                              (txt(ch.get("result")), "результата (check.result)"),
-                                              (txt(ch.get("at")), "даты итога (check.at)"),
-                                              (h.get("confidence") in CONFIDENCE, "уверенности (confidence)"))
-                        if not ok]
+                miss = [(key, word) for ok, key, word in (
+                    (txt(h.get("conclusion")), "conclusion", "вывода (conclusion)"),
+                    (txt(ch.get("result")), "check", "результата (check.result)"),
+                    (txt(ch.get("at")), "check", "даты итога (check.at)"),
+                    (h.get("confidence") in CONFIDENCE, "confidence", "уверенности (confidence)")) if not ok]
                 if miss:
-                    self.add("HM-R04", f"{m.who(i)}: итог «{VERIFICATION[v]}» без {', '.join(miss)}", element=i)
+                    keys = {key for key, _ in miss}
+                    self.add("HM-R04", f"{m.who(i)}: итог «{VERIFICATION[v]}» без {', '.join(w for _, w in miss)}",
+                             element=i, field=keys.pop() if len(keys) == 1 else None)
             if v == "не спроектирована" and h.get("confidence") in ("слабый сигнал", "несколько свидетельств",
                                                                     "воспроизведена"):
                 self.add("HM-R04", f"{m.who(i)}: уверенность «{CONFIDENCE[h['confidence']]}», а проверка не "
                                    "спроектирована", element=i, threat="догадку выдают за знание",
-                         fix="уверенность растёт только от проверки: «не проверена» — или спроектируйте проверку")
+                         fix="уверенность растёт только от проверки: «не проверена» — или спроектируйте проверку",
+                         field="confidence")
             if v in ("не спроектирована", "сбор данных") and as_list(ch.get("refs")):
                 self.add("HM-R04", f"{m.who(i)}: возврат в анализ (check.refs) без итога проверки", element=i,
                          threat="возврат в анализ без итога — догадка",
-                         fix="возвращают итог: сначала результат и вывод, потом связь «возвращает»")
+                         fix="возвращают итог: сначала результат и вывод, потом связь «возвращает»", field="check")
 
     def r05(self):
         m = self.m
@@ -1780,16 +2016,19 @@ class Checker:
                 if what in need and res != need[what]:
                     self.add("HM-R05", f"{m.who(di)}: «{DECISION_WHAT[what]}» по {hid}, а ресурс ветки — "
                                        f"«{RESOURCE.get(res, res)}»", element=di,
-                             fix=f"ресурс — по решению: при «{DECISION_WHAT[what]}» — «{RESOURCE[need[what]]}»")
+                             fix=f"ресурс — по решению: при «{DECISION_WHAT[what]}» — «{RESOURCE[need[what]]}»",
+                             field="what")
                 v, hv = d.get("version"), h.get("version") if is_int(h.get("version")) else 1
                 if is_int(v) and v > hv:
                     self.add("HM-R05", f"{m.who(di)}: версия решения {v} больше версии гипотезы {hv}", element=di,
-                             fix="решение — к версии, которая есть: поправьте версию решения или гипотезы")
+                             fix="решение — к версии, которая есть: поправьте версию решения или гипотезы",
+                             field="version")
         for h in m.hypotheses:
             hid, res = sid(h.get("id")), h.get("resource")
             if res in ("выбрана", "приостановлена", "закрыта") and not m.decisions_on.get(hid):
                 self.add("HM-R05", f"{m.who(hid)}: ресурс «{RESOURCE[res]}» без решения", element=hid,
-                         severity="info", fix="решение каденции: что, кто, когда и на каких данных")
+                         severity="info", fix="решение каденции: что, кто, когда и на каких данных",
+                         field="resource")
 
     def r06(self):
         m = self.m
@@ -1810,27 +2049,31 @@ class Checker:
                 lim = f"{OPS.get(bound.get('op'), '?')} {with_unit(bound.get('value'), x.get('unit'))}"
                 if zone == "breach":
                     self.add("HM-R06", f"{head} — за границей {lim}", element=i, severity="warning",
-                             fix=f"реакция при нарушении по паспорту: {txt(react.get('breach')) or 'не записана'}")
+                             fix=f"реакция при нарушении по паспорту: {txt(react.get('breach')) or 'не записана'}",
+                             field="observations")
                 elif zone == "warn":
                     self.add("HM-R06", f"{head} — в зоне предупреждения: порог {fmt_num(react.get('warn_at'))}, "
                                        f"граница {lim}", element=i, severity="info",
-                             fix=f"реакция у порога по паспорту: {txt(react.get('warn')) or 'не записана'}")
+                             fix=f"реакция у порога по паспорту: {txt(react.get('warn')) or 'не записана'}",
+                             field="observations")
         cad = as_dict(m.passport.get("cadence"))
         nxt, last = cad.get("next"), cad.get("last")
         if is_date(nxt) and nxt < self.today:
             self.add("HM-R06", f"паспорт: следующая каденция {nxt} прошла (дата сверки {self.today})",
                      severity="warning",
                      fix="проведите каденцию и запишите её в cadence.last, следующую — в cadence.next; перенос — "
-                         "решение Владельца")
+                         "решение Владельца", field="cadence")
         if is_date(nxt) and is_date(last) and last > nxt:
             self.add("HM-R06", f"паспорт: последняя каденция {last} позже следующей {nxt}", severity="warning",
-                     threat="неясно, когда сверка была и когда будет", fix="назначьте следующую после последней")
+                     threat="неясно, когда сверка была и когда будет", fix="назначьте следующую после последней",
+                     field="cadence")
         for b in m.blockers:
             dl = b.get("deadline")
             if is_date(dl) and dl < self.today:
                 i = sid(b.get("id"))
                 self.add("HM-R06", f"{m.who(i)}: срок {dl} прошёл (дата сверки {self.today})", element=i,
-                         severity="info", fix="блокер — снять или переназначить: ответственный и новый срок")
+                         severity="info", fix="блокер — снять или переназначить: ответственный и новый срок",
+                         field="deadline")
 
     def r07(self):
         m = self.m
@@ -1884,14 +2127,21 @@ class Checker:
             self.add("HM-F01", "map.md собран из другой версии map.yaml", fix=f"пересоберите — {cmd}")
 
 
+def check_map_full(path: Path, repo: Path, today: str) -> tuple[list[Finding], int]:
+    """Находки карты с общей проверкой файлов общего контекста рядом с ней и число предупреждений и подсказок, которые
+    человек решил в файле находок."""
+    c = Checker(path, repo, today)
+    return c.with_context(c.run())
+
+
 def check_map(path: Path, repo: Path, today: str) -> list[Finding]:
-    return Checker(path, repo, today).run()
+    return check_map_full(path, repo, today)[0]
 
 
 def registry_findings(maps: list[Path], repo: Path):
     """HM-S06 при прогоне всех карт: строки реестра проблем без цели и без решения не браться (`deferred`).
     Реестра нет — None."""
-    f = repo / DOCS / "business" / "business-problem.md"
+    f = repo / REGISTRY
     if not f.is_file():
         return None
     used = set()
@@ -1903,18 +2153,23 @@ def registry_findings(maps: list[Path], repo: Path):
                 if ml and ml.group(1) == "business" and ml.group(2) == "business-problem":
                     used.add(ml.group(3))
     return [make_finding(None, "HM-S06", f"проблема бизнеса {r['slug']}: ни одна цель ни одной карты на неё не "
-                                         "ссылается, и решения не браться (deferred) в строке нет", element=r["slug"])
+                                         "ссылается, и решения не браться (deferred) в строке нет", element=r["slug"],
+                         file=REGISTRY.name)
             for r in layer_rows(f) if r["slug"] not in used and not deferred_decision(r.get("deferred"))]
 
 
-def print_findings(title: str, items: list[Finding]):
+def print_findings(title: str, items: list[Finding], hidden: int = 0, file: str = MAP_FILE):
+    """Находки раздела словами; file — файл из заголовка раздела: у находки другого файла имя файла — впереди."""
     print(title)
     if not items:
         print("  находок нет")
     for f in items:
-        print(f"  • {f.message} ({f.code}, {SEV_WORD[f.severity]})")
+        where = f"{f.file} · " if f.file != file else ""
+        print(f"  • {where}{f.message} ({f.code}, {SEV_WORD[f.severity]})")
     c = Counter(f.severity for f in items)
     print(f"  итог: ошибок {c['error']} · предупреждений {c['warning']} · к сведению {c['info']}")
+    if hidden:
+        print(f"  решены человеком в файле находок и не показаны: {hidden}")
 
 
 def cmd_check(maps: list[Path], repo: Path, as_json: bool, today: str, all_mode: bool) -> int:
@@ -1929,25 +2184,95 @@ def cmd_check(maps: list[Path], repo: Path, as_json: bool, today: str, all_mode:
         return EXIT_OK
     found = []
     for p in maps:
-        items = check_map(p, repo, today)
+        items, hidden = check_map_full(p, repo, today)
         found += items
         if not as_json:
             name = txt(as_dict(as_dict(load_yaml(p)[0]).get("map")).get("name"))
             head = f"Карта «{name}» ({p.parent.name})" if name else p.parent.name
-            print_findings(f"{head} — {show(p, repo)} · дата сверки {today}", items)
+            print_findings(f"{head} — {show(p, repo)} · дата сверки {today}", items, hidden)
     if all_mode:
         reg = registry_findings(maps, repo)
         if reg is not None:
             found += reg
             if not as_json:
-                print_findings(f"Реестр проблем бизнеса — {show(repo / DOCS / 'business' / 'business-problem.md', repo)}",
-                               reg)
+                print_findings(f"Реестр проблем бизнеса — {show(repo / REGISTRY, repo)}", reg, file=REGISTRY.name)
     if as_json:
         print(json.dumps([asdict(f) for f in found], ensure_ascii=False, indent=1))
     elif len(maps) > 1 or all_mode:
         c = Counter(f.severity for f in found)
         print(f"всего карт {len(maps)}: ошибок {c['error']} · предупреждений {c['warning']} · к сведению {c['info']}")
     return EXIT_FINDINGS if any(f.severity == "error" for f in found) else EXIT_OK
+
+
+INDEX_WORD = {"map": "карта целиком", "prep": "подготовка к сессии", "goal": "цель", "metric": "метрика",
+              "subject": "субъект", "motive": "мотив", "hypothesis": "гипотеза", "task": "задача", "blocker": "блокер",
+              "note": "заметка", "decision": "решение", "group": "группа"}
+
+
+def indexes(maps: list[Path], repo: Path) -> dict:
+    """Указатели адресов карт по папкам: {<карта>: {map.yaml: {map, status, elements, links}}}; имя папки уже занято —
+    её путь. Указатель одной карты в этой форме берут общая проверка и слияние находок аудита (context.py check,
+    merge --index)."""
+    out = {}
+    for p in maps:
+        key = p.parent.name if p.parent.name not in out else show(p.parent, repo)
+        out[key] = Checker(p, repo, date.today().isoformat()).index()
+    return out
+
+
+def registry() -> list[dict]:
+    """Реестр правил check: свои HM-… и общей проверки файлов общего контекста CTX-… (method-context). Тяжесть — по
+    правилу; other — другая в случаях, которые правило называет, stable_severity — у карты stable."""
+    out = [{"code": k, "severity": r.severity, "other": list(r.other), "stable_severity": STABLE_SEVERITY.get(k),
+            "rule": r.checks, "threat": r.threat, "fix": r.fix, "source": TOOL} for k, r in RULES.items()]
+    out += [{"code": k, "severity": r.severity, "other": [], "stable_severity": None, "rule": r.checks,
+             "threat": "", "fix": "", "source": "method-context", "canon": r.canon} for k, r in ctx.RULES.items()]
+    return out
+
+
+def rule_row(r: dict) -> str:
+    """Строка правила в таблице: код, тяжесть — «info, warning → warning у карты stable», — что проверяет."""
+    stable = f" → {r['stable_severity']} у карты stable" if r["stable_severity"] else ""
+    tail = " — общая проверка файлов общего контекста (method-context)" if r["source"] != TOOL else ""
+    return f"| {r['code']} | {', '.join([r['severity'], *r['other']])}{stable} | {r['rule']}{tail} |"
+
+
+def cmd_rules(as_json: bool) -> int:
+    rows = registry()
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+        return EXIT_OK
+    print("| код | тяжесть | что проверяет |")
+    print("|---|---|---|")
+    for r in rows:
+        print(rule_row(r))
+    return EXIT_OK
+
+
+def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
+    if not maps:
+        msg = f"карт нет: в {show(repo / DOCS_HM, repo)}/ нет */map.yaml"
+        print("{}" if as_json else msg)
+        if as_json:
+            print(msg, file=sys.stderr)
+        return EXIT_OK
+    out = indexes(maps, repo)
+    if as_json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return EXIT_OK
+    for label, idx in out.items():
+        if not idx:
+            print(f"Карта {label}: адресов нет — map.yaml не читается или имя папки карты не slug")
+            continue
+        for file, part in idx.items():
+            print(f"Адреса карты {label} — {part['map']} ({STATUS[part['status']]}): записи общего контекста её "
+                  f"элементов — в {file.removesuffix('.yaml')}.{{comments,changes,marks,findings}}.yaml")
+            for ref, e in part["elements"].items():
+                tail = f" · {STATUS[e['status']]} — открытая метка не даёт её закрыть" if "status" in e else ""
+                print(f"  {ref} — {INDEX_WORD.get(e['kind'], e['kind'])}{tail}")
+            if part["links"]:
+                print(f"  ссылки карты: {', '.join(part['links'])}")
+    return EXIT_OK
 
 
 # ------------------------------------------------------------------ build
@@ -2048,7 +2373,7 @@ def lead_bold(text: str, word: str) -> str:
 
 def exec_words(tasks) -> str:
     c = Counter(t.get("execution") or "не начато" for t in tasks)
-    return " · ".join(f"{k} {c[k]}" for k in EXECUTION if c[k]) or "задач нет"
+    return ", ".join(f"{k} {c[k]}" for k in EXECUTION if c[k]) or "задач нет"
 
 
 def hyp_list(m: Model, hs) -> str:
@@ -2222,7 +2547,8 @@ def subject_md(m: Model, s: dict) -> list[str]:
 def hypothesis_md(m: Model, h: dict) -> list[str]:
     i = sid(h.get("id")) or "?"
     title = txt(h.get("name")) or short(h.get("then") or h.get("if"), 60) or i
-    L = [f"#### {i}. {title}{field_claim(h, 'name')}", ""]
+    version = f" в{h['version']}" if is_int(h.get("version")) and h["version"] > 1 else ""   # рядом с номером, без «·»
+    L = [f"#### {i}{version}. {title}{field_claim(h, 'name')}", ""]
     tags = [FORM.get(h.get("form"), "?") + field_claim(h, "form")]
     if h.get("form") == "прямая":
         if sid(h.get("goal")):
@@ -2236,21 +2562,20 @@ def hypothesis_md(m: Model, h: dict) -> list[str]:
         tags.append(f"сила {h['weight']}")
     if is_int(h.get("cost")):
         tags.append(f"стоимость проверки {h['cost']}")
-    if is_int(h.get("version")) and h["version"] > 1:
-        tags.append(f"версия {h['version']}")
     L += [" · ".join(tags) + claim_note(h.get("claim")), ""]
     for key, word in (("if", "если"), ("then", "то"), ("because", "потому что")):
         L += [f"> {lead_bold(h.get(key), word)}{field_claim(h, key)}" if txt(h.get(key)) else f"> _«{word}» не записано_",
               ">"]
     effects = [effect_words(m, e) for e in as_list(h.get("effects")) if isinstance(e, dict)]
     L += [f"> **тогда:** {'; '.join(effects) if effects else '_не записано_'}{field_claim(h, 'effects')}", ""]
+    # строка состояний — пары «поле: слово» столбиком, как в нотации (notation.md § 8)
     res, ver = h.get("resource") or "кандидат", h.get("verification") or "не спроектирована"
-    st = [f"ресурс — {RESOURCE.get(res, res)}", f"проверка — {VERIFICATION.get(ver, ver)}"]
+    st = [f"ресурс: {RESOURCE.get(res, res)}", f"проверка: {VERIFICATION.get(ver, ver)}"]
     if h.get("confidence") in CONFIDENCE:
-        st.append(f"уверенность — {CONFIDENCE[h['confidence']]}")
+        st.append(f"уверенность: {CONFIDENCE[h['confidence']]}")
     ts = m.tasks_of.get(i, [])
-    st.append(f"задачи: {exec_words(ts)}" if ts else "задач нет")
-    L.append(f"- **Состояние:** {' · '.join(st)}")
+    st.append(f"задачи: {exec_words(ts) if ts else 'нет'}")
+    L += ["- **Состояние:**"] + [f"  - {x}" for x in st]
     if txt(h.get("downside")):
         L.append(f"- **Негативный эффект:** {txt(h.get('downside'))}{field_claim(h, 'downside')}")
     if txt(h.get("apply_cost")):
@@ -2347,10 +2672,12 @@ def render_md(m: Model, slug: str, h: str) -> str:
         parent = f"{word} {pel or '?'} карты `{sid(par.get('map'))}`" + (f" — {txt(par.get('why'))}"
                                                                           if txt(par.get("why")) else "")
     contour_claim = field_claim(p, "contour")
+    owner, owner_at = txt(p.get("owner")), txt(p.get("owner_stakeholder"))
     rows = [("Карта", txt(p.get("name"))),
             ("Контур", p["kind"] if p.get("kind") in KIND else ""),
             ("Статус", f"{STATUS[p['status']]} (`{p['status']}`)" if p.get("status") in STATUS else ""),
-            ("Владелец карты", txt(p.get("owner"))),
+            ("Владелец карты", f"{owner} (`{owner_at}`)" if owner and owner_at else owner or
+             (f"`{owner_at}`" if owner_at else "")),
             ("Чья стратегия и кто решает", txt(c.get("decides")) + (contour_claim if txt(c.get("decides")) else "")),
             ("Горизонт", txt(c.get("horizon"))), ("Ресурс", txt(c.get("resource"))),
             ("Граница", txt(c.get("boundary"))), ("Родитель", parent), ("Каденция", cadence),
@@ -2593,6 +2920,8 @@ def new_map_text(name: str, kind: str, goal: str | None, parent: tuple | None) -
          f"  kind: {kind}",
          "  status: draft",
          "  # owner: Владелец карты — роль и имя: бюджет, целостность, каденции, запросы на изменение",
+         "  # owner_stakeholder: business:stakeholder:<slug> — его строка в docs/business/stakeholder.md, с правом "
+         "«владелец карты гипотез»",
          "  # contour:",
          "  #   decides: чья стратегия и кто решает о цели и ресурсе",
          "  #   horizon: на какой срок цель и прогноз",
@@ -3424,6 +3753,17 @@ def _patch(data, set_=None, del_=None):
     return data
 
 
+def _fill(x, name: str, at: str):
+    """Значения случая общего контекста из expected.yaml: {map} — имя карты случая, {at} — время записи."""
+    if isinstance(x, str):
+        return x.replace("{map}", name).replace("{at}", at)
+    if isinstance(x, list):
+        return [_fill(v, name, at) for v in x]
+    if isinstance(x, dict):
+        return {k: _fill(v, name, at) for k, v in x.items()}
+    return x
+
+
 def _write_layers(root: Path, layers: dict):
     """Строки слоёв стратегии во временном репозитории: файл слоя → строки — slug или {slug, колонка: значение}.
     Колонки сверх slug, name и status встают между name и status; значения нет — «—»."""
@@ -3444,7 +3784,7 @@ def _write_layers(root: Path, layers: dict):
 
 
 def selftest() -> int:
-    problems = []
+    problems, seen = [], set()
     expected = yaml_load((FIXTURES / "expected.yaml").read_text(encoding="utf-8"))
     today = str(expected.get("today"))
     if not is_date(today):
@@ -3456,6 +3796,7 @@ def selftest() -> int:
         for f in items:
             got[f.code] += 1
             got_sev[(f.code, f.severity)] += 1
+            seen.add(f.code)
         want = as_dict(want)
         codes = set(got) | set(want)
         if only:
@@ -3471,12 +3812,25 @@ def selftest() -> int:
                 problems.append(f"{label}: {code} — ждём {w}, нашлось {got[code]}")
         for f in items:
             rule = RULES.get(f.code)
+            if f.code in CTX_SEVERITY:                    # общая проверка: тяжесть — по реестру модуля
+                if f.severity != CTX_SEVERITY[f.code]:
+                    problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по реестру общей проверки — "
+                                    f"{CTX_SEVERITY[f.code]}")
+                continue
             if rule is None:
                 problems.append(f"{label}: код {f.code} — не из таблицы правил")
-            elif f.severity != rule.severity and f.severity not in rule.other:
+            elif f.severity not in (rule.severity, *rule.other, STABLE_SEVERITY.get(f.code)):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {rule.severity}")
             if "None" in f.message or "{" in f.message:
                 problems.append(f"{label}: {f.code} — сообщение собрано с пропуском: {f.message}")
+            if f.map is not None and f.ref is None and (f.element is None or parse_id(f.element)) and \
+                    f.code != "HM-SCHEMA":
+                problems.append(f"{label}: {f.code} без адреса элемента (ref): {f.message}")
+            if f.field is not None and f.ref is not None:
+                kind = "map" if f.element is None else ADDR_OF_PREFIX.get((parse_id(f.element) or ("",))[0])
+                if kind and f.field not in schema_fields(kind):
+                    problems.append(f"{label}: {f.code} — поле «{f.field}» не из полей первого уровня {kind}: "
+                                    f"{f.message}")
 
     def yaml_dump(d) -> str:
         return yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=120)
@@ -3496,12 +3850,12 @@ def selftest() -> int:
         compare("все карты: реестр проблем", registry_findings(maps, root) or [], expected.get("all"))
 
         # подслучаи реестра проблем: свои строки business-problem вместо строк из layers → HM-S06 прогона всех карт
-        registry = "business/business-problem"
+        reg_file = "business/business-problem"
         for case in as_list(expected.get("registry")):
             case = as_dict(case)
-            _write_layers(root, {registry: case.get("rows")})
+            _write_layers(root, {reg_file: case.get("rows")})
             compare(f"реестр «{case.get('name')}»", registry_findings(maps, root) or [], case.get("expect"))
-        _write_layers(root, {registry: as_dict(expected.get("layers")).get(registry)})
+        _write_layers(root, {reg_file: as_dict(expected.get("layers")).get(reg_file)})
 
         # подслучаи правил: правка фикстуры → точные находки
         for k, case in enumerate(as_list(expected.get("cases")), 1):
@@ -3519,6 +3873,82 @@ def selftest() -> int:
             _quiet(build_one, folder / "map.yaml", root)
             compare(f"случай «{case.get('name')}»", check_map(folder / "map.yaml", root, today), case.get("expect"),
                     case.get("only"))
+            md = (folder / "map.md").read_text(encoding="utf-8") if (folder / "map.md").is_file() else ""
+            problems += [f"случай «{case.get('name')}»: в map.md нет «{needle}»" for needle in as_list(case.get("md"))
+                         if needle not in md]
+            shutil.rmtree(folder)
+
+        # общий контекст рядом с картой (канон слоёв методов §4): общая проверка method-context по адресам карты и
+        # решения человека по машинным находкам; случаи — expected.yaml → context
+        cx = as_dict(expected.get("context"))
+        at = str(cx.get("at"))
+        for k, case in enumerate(as_list(cx.get("cases")), 1):
+            case = as_dict(case)
+            label = f"общий контекст «{case.get('name')}»"
+            folder = fx / f"ctx-{k}"
+            shutil.copytree(fx / (case.get("base") or "clean"), folder)
+            if case.get("set") or case.get("del"):
+                d = yaml_load((folder / "map.yaml").read_text(encoding="utf-8"))
+                _patch(d, case.get("set"), case.get("del"))
+                (folder / "map.yaml").write_text(yaml_dump(d), encoding="utf-8")
+            _quiet(build_one, folder / "map.yaml", root)
+            base = Counter(f.code for f in check_map(folder / "map.yaml", root, today))
+            for kind, records in as_dict(case.get("files")).items():
+                doc = _fill({"context": 1, "map": f"hm:map:{folder.name}", kind: records}, folder.name, at)
+                (folder / f"map.{kind}.yaml").write_text(yaml_dump(doc), encoding="utf-8")
+            for name, text in as_dict(case.get("extra")).items():   # файлы рядом с картой
+                (folder / name).write_text(_fill(text, folder.name, at), encoding="utf-8")
+            for name, text in as_dict(case.get("state")).items():   # файлы ветки state карты: подготовка к сессии
+                branch = root / STATE_HM / folder.name
+                branch.mkdir(parents=True, exist_ok=True)
+                (branch / name).write_text(_fill(text, folder.name, at), encoding="utf-8")
+            items, hidden = check_map_full(folder / "map.yaml", root, today)
+            if "delta" in case:                              # находки базы и сдвиг по кодам
+                want = Counter(base)
+                want.update({c: int(v) for c, v in as_dict(case.get("delta")).items()})
+                compare(label, items, {c: n for c, n in want.items() if n})
+            else:
+                compare(label, items, case.get("expect"), case.get("only"))
+            if hidden != int(case.get("hidden", 0)):
+                problems.append(f"{label}: решённых человеком и не показанных {hidden}, ждём {case.get('hidden', 0)}")
+            shutil.rmtree(folder)
+
+        # слияние находок прогона hypothesis-map-audit с файлом находок карты по указателю hm.py (context.merge_file):
+        # новая — в конец со state: открыта, прогон без неё убирает свои открытые; записи других аудитов — находки
+        # /cross-audit у элементов карты (held) — прогон не трогает, и файл с ними остаётся; проверка после слияния
+        # чистая
+        mg = as_dict(cx.get("merge"))
+        bounds = {"audit": "hypothesis-map-audit", "lenses": as_list(mg.get("lenses"))}
+        for held in ([], as_list(mg.get("held"))):
+            label = "слияние находок аудита" + (" рядом с находками /cross-audit" if held else "")
+            folder = fx / "ctx-merge"
+            shutil.copytree(fx / "clean", folder)
+            path = folder / "map.findings.yaml"
+            kept = _fill(held, folder.name, at)
+            if kept:
+                path.write_text(yaml_dump({"context": 1, "map": f"hm:map:{folder.name}", "findings": kept}),
+                                encoding="utf-8")
+            idx = Checker(folder / "map.yaml", root, today).index()
+            run = _fill(as_list(mg.get("findings")), folder.name, at)
+            try:
+                res = ctx.merge_file(path, run, bounds, index=idx, write=True)
+                if (len(res.added), len(res.report), len(res.neighbor)) != (int(mg.get("added", 0)),
+                                                                             int(mg.get("report", 0)),
+                                                                             int(mg.get("neighbor", 0))):
+                    problems.append(f"{label}: добавлено {len(res.added)}, только в отчёт {len(res.report)}, "
+                                    f"соседней карте {len(res.neighbor)} — ждём {mg.get('added', 0)}, "
+                                    f"{mg.get('report', 0)} и {mg.get('neighbor', 0)}")
+                got = [f.code for f in check_map(folder / "map.yaml", root, today)]
+                if got:
+                    problems.append(f"{label}: после слияния находки проверки {got}")
+                res = ctx.merge_file(path, [], bounds, index=idx, write=True)
+                left = as_list(as_dict(ctx.read_doc(path)).get("findings")) if path.exists() else []
+                if len(res.removed) != int(mg.get("added", 0)) or left != kept:
+                    problems.append(f"{label}: прогон без находок убрал {len(res.removed)}, в файле осталось "
+                                    f"{len(left)} — ждём {mg.get('added', 0)} и только записи других аудитов "
+                                    f"({len(kept)})")
+            except ctx.MergeError as e:
+                problems.append(f"{label}: {e}")
             shutil.rmtree(folder)
 
         # map.md после правки map.yaml — F01
@@ -3629,6 +4059,14 @@ def selftest() -> int:
             problems.append(f"пример {name}: нет {show(path)}")
             continue
         compare(f"пример {name}", check_map(path, REPO, today), want)
+        part = as_dict(Checker(path, REPO, today).index().get("map.yaml"))
+        els = as_dict(part.get("elements"))
+        owner_at = txt(as_dict(as_dict(load_yaml(path)[0]).get("map")).get("owner_stakeholder"))
+        if part.get("map") != f"hm:map:{name}" or f"hm:prep:{name}" not in els or \
+                "text" not in as_list(as_dict(els.get(f"hm:motive:{name}/Б-1")).get("fields")) or \
+                (owner_at and owner_at not in as_list(part.get("links"))):
+            problems.append(f"пример {name}: указатель адресов (hm.py index) — без карты, подготовки рядом, полей "
+                            "мотива или адреса Владельца карты среди ссылок")
         data, _ = load_yaml(path)
         md_path = path.parent / "map.md"
         if not md_path.is_file() or md_path.read_text(encoding="utf-8") != render_md(Model(data), name,
@@ -3656,6 +4094,26 @@ def selftest() -> int:
                 if needle in docs.get(aud, ""):
                     problems.append(f"HTML {aud} примера {name}: лишнее «{needle}»")
 
+    # реестр правил: каждый код check — в выводе rules и в правилах проверки, таблица README утилиты — слово в слово с
+    # rules (обратные кавычки README не в счёт); каждое своё правило — в фикстурах и случаях самопроверки
+    rc, out = _quiet(cmd_rules, False)
+    problems += [f"rules: в таблице нет {code}" for code in [*RULES, *ctx.RULES] if f"| {code} |" not in out]
+    docs = {"references/audit-rules.md": (SKILL / "references" / "audit-rules.md").read_text(encoding="utf-8"),
+            "scripts/README.md": (HERE / "README.md").read_text(encoding="utf-8")}
+    readme = docs["scripts/README.md"].replace("`", "")
+    for r in registry():
+        if r["source"] != TOOL:
+            continue
+        if f"**{r['code']}**" not in docs["references/audit-rules.md"]:
+            problems.append(f"references/audit-rules.md: нет правила {r['code']}")
+        if rule_row(r).replace("`", "") not in readme:
+            problems.append(f"scripts/README.md: строка правила {r['code']} расходится с rules — {rule_row(r)}")
+    problems += [f"references/audit-rules.md: нет кода общей проверки {code}" for code in ctx.RULES
+                 if f"| {code} |" not in docs["references/audit-rules.md"]]
+    lost = sorted(set(RULES) - seen)
+    if lost:
+        problems.append(f"правила без находки в фикстурах и случаях самопроверки: {', '.join(lost)}")
+
     if problems:
         print(f"расхождений: {len(problems)}")
         for line in problems:
@@ -3675,6 +4133,8 @@ def resolve_maps(args: list[str], repo: Path) -> list[Path]:
     for a in args:
         found = None
         for c in (Path(a), repo / a):
+            if c.is_file() and ctx.is_context_file(c):           # map.marks.yaml и соседи — это карта рядом
+                c = c.parent / ctx.layer_name(c.name, ctx.context_kind(c.name))
             if c.is_file():
                 found = c.resolve()
                 break
@@ -3699,8 +4159,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("maps", nargs="*", metavar="MAP")
     p.add_argument("--all", action="store_true", help="все карты docs/hypothesis-map/ и реестр проблем бизнеса (HM-S06)")
     p.add_argument("--json", action="store_true",
-                   help="находки списком JSON: map, code, severity, element, message, what, threat, fix")
+                   help="находки списком JSON: map, code, severity, element, message, what, threat, fix, ref, field, "
+                        "file, item")
     p.add_argument("--today", metavar="ДАТА", help="дата сверки сроков YYYY-MM-DD (по умолчанию — сегодня)")
+    p = sub.add_parser("index", parents=[common], help="адреса элементов карты для общего контекста приложения")
+    p.add_argument("maps", nargs="*", metavar="MAP")
+    p.add_argument("--json", action="store_true", help="указатель JSON {карта: {map.yaml: {map, status, elements, "
+                                                       "links}}} — для context.py check и merge --index")
     p = sub.add_parser("build", parents=[common], help="собрать map.md из map.yaml")
     p.add_argument("maps", nargs="*", metavar="MAP")
     p = sub.add_parser("new", parents=[common], help="завести docs/hypothesis-map/<slug>/map.yaml")
@@ -3718,6 +4183,9 @@ def parser() -> argparse.ArgumentParser:
                    help="кому: ведущему (по умолчанию — всё и лист «Карта сейчас») или участникам (рассылка заранее)")
     p.add_argument("--out", metavar="PATH", help="куда положить PDF")
     p.add_argument("--html", action="store_true", help="сохранить рядом с PDF и HTML, из которого он напечатан")
+    p = sub.add_parser("rules", help="реестр правил check: HM-… и общей проверки CTX-…")
+    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, other, rule, threat, fix, "
+                                                       "source")
     sub.add_parser("selftest", help="самопроверка на фикстурах и примере")
     return ap
 
@@ -3739,6 +4207,8 @@ def main(argv=None) -> int:
             all_mode = a.all or not a.maps
             maps = resolve_maps([] if a.all else a.maps, repo)
             return cmd_check(maps, repo, a.json, today, all_mode)
+        if a.cmd == "index":
+            return cmd_index(resolve_maps(a.maps, repo), repo, a.json)
         if a.cmd == "build":
             return cmd_build(resolve_maps(a.maps, repo), repo)
         if a.cmd == "new":
@@ -3747,6 +4217,8 @@ def main(argv=None) -> int:
             return cmd_next(a.map, a.kind, repo)
         if a.cmd == "prep-pdf":
             return cmd_prep_pdf(a.map, a.out, a.html, repo, a.audience)
+        if a.cmd == "rules":
+            return cmd_rules(a.json)
         if a.cmd == "selftest":
             return selftest()
     except UsageError as e:

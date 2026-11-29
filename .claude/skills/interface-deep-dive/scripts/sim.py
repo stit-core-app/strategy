@@ -21,6 +21,8 @@ schemas/prep.schema.json; у примера и у папки вне docs/project
   prep-pdf ПОДГОТОВКА [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                          PDF из prep.yaml (headless Chromium): ведущему — всё и лист «Карта сейчас»;
                                          участникам — рассылка заранее; --html — и HTML рядом
+  index [ПУТЬ…] [--json] [--repo PATH]   адреса элементов папки по канону слоёв методов: файл карты, адрес, статус
+                                         закрытия и запись, закрытию которой мешает метка элемента
   rules [--json]                         реестр машинных правил: код, тяжесть, что проверяет
   selftest                               check, build, new, migrate и HTML подготовки на фикстурах scripts/fixtures/
                                          и на примерах examples/; PDF не печатает
@@ -76,7 +78,8 @@ STATE_PROJECTS = Path(".claude") / "skills" / "entrypoint" / "state" / "projects
 SKILL_OUT = Path(".claude") / "skills" / "interface-deep-dive" / "out"
 TEMPLATE = DOCS_PROJECTS / "_template" / "interface" / "_template"
 MAP_FILE, IA_FILE, MD_FILE, PREP_FILE = "story-map.yaml", "ia.yaml", "story-map.md", "prep.yaml"
-SECONDARY = re.compile(r"^story-map\.([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml$")
+# имена comments, changes, marks, findings заняты файлами общего контекста основной карты (method-layers.md §4)
+SECONDARY = re.compile(r"^story-map\.(?!(?:comments|changes|marks|findings)\.yaml$)([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml$")
 IF_HOME = Path(os.environ.get("INTERFACE_HOME") or (Path.home() / ".cache" / "interface-deep-dive"))
 VENV_PY = IF_HOME / "venv" / "bin" / "python"
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
@@ -101,6 +104,9 @@ def _reexec():
 _reexec()
 import yaml  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
+
+sys.path.insert(0, str(SKILLS / "method-context" / "scripts"))
+import context as ctx  # noqa: E402 — файлы общего контекста: одна проверка на четыре утилиты методов
 
 
 class UsageError(Exception):
@@ -208,6 +214,8 @@ RULES = {   # код: (тяжесть, тяжесть у закрытой зап
                                   "разработчик"),
     "PREP-T01": ("warning", None, "сессия — до полутора часов, план длиннее часа — с перерывом"),
 }
+CTX_RULES = {k: (r.severity, None, r.checks) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
+ALL_RULES = {**RULES, **CTX_RULES}
 SEV_ORDER = {"error": 0, "warning": 1, "hint": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "hint": "подсказка"}
 
@@ -251,6 +259,12 @@ EXPERTISE = {"novice": "новичок", "intermediate": "уверенный", "
 REVERSIBILITY = {"undo": "отмена действия", "soft-delete": "мягкое удаление", "confirm": "подтверждение",
                  "irreversible": "необратимо"}
 COLLS = ("stages", "carriers", "stories", "realizations", "data-items", "schemes", "ui-blocks", "ui-groups", "gaps")
+KIND = {"stages": "stage", "carriers": "carrier", "stories": "story", "realizations": "realization",   # вид в адресе
+        "data-items": "data-item", "schemes": "scheme", "ui-blocks": "ui-block", "ui-groups": "ui-group", "gaps": "gap"}
+IA_KIND = {"zones": "zone", "places": "place", "scenarios": "scenario"}
+SCHEMA_DEF = {"map": "passport", "stage": "stage", "carrier": "carrier", "story": "story", "realization": "realization",
+              "data-item": "dataItem", "scheme": "scheme", "ui-block": "uiBlock", "ui-group": "uiGroup", "gap": "gap",
+              "zone": "zone", "place": "place", "scenario": "scenario"}
 COLL_WORD = {"stages": "этап", "carriers": "носитель", "stories": "история", "realizations": "форма реализации",
              "data-items": "объект", "schemes": "схема", "ui-blocks": "блок", "ui-groups": "группа", "gaps": "пробел"}
 ZONE_DUMPS = {"разное", "прочее", "другое", "ещё", "еще", "more", "hub", "insights", "workspace"}
@@ -426,6 +440,24 @@ def validator(kind: str):
         Draft202012Validator.check_schema(schema)
         _VALIDATORS[kind] = Draft202012Validator(schema)
     return _VALIDATORS[kind]
+
+
+_FIELDS = {}
+
+
+def schema_fields(kind: str) -> list[str]:
+    """Поля первого уровня элемента по схеме слоя (поле `field` записей общего контекста): у карты целиком — поля
+    паспорта, у архитектуры целиком — ключи корня ia.yaml кроме списков, у подготовки — ключи корня prep.yaml."""
+    if kind not in _FIELDS:
+        if kind == "prep":
+            props = validator("prep").schema.get("properties", {})
+        elif kind == "ia-map":
+            props = [k for k in validator("ia").schema.get("properties", {}) if k not in ("ia", *IA_KIND)]
+        else:
+            name = "ia" if kind in IA_KIND.values() else "story-map"
+            props = validator(name).schema.get("$defs", {}).get(SCHEMA_DEF[kind], {}).get("properties", {})
+        _FIELDS[kind] = list(props)
+    return _FIELDS[kind]
 
 
 def fmt_path(path) -> str:
@@ -653,7 +685,7 @@ class StoryMap:
 
     def depth_of(self, s: dict):
         st = as_dict(self.by["stages"].get(sid(s.get("stage"))))
-        d = st.get("depth") or self.passport.get("depth")
+        d = s.get("depth") or st.get("depth") or self.passport.get("depth")
         return d if d in DEPTH_RANK else None
 
     def object_items(self, s: dict) -> set:
@@ -737,6 +769,13 @@ class Folder:
         """Имя карты в адресе: <проект>.<поверхность>; у примера и папки вне docs/projects/ его нет."""
         return f"{self.project}.{self.surface}" if self.project else None
 
+    def map_name(self, file: str) -> str | None:
+        """Имя карты файла в адресе: основная — <проект>.<поверхность>, вторая — <проект>.<поверхность>/<имя>."""
+        if not self.map_address:
+            return None
+        m = SECONDARY.match(file)
+        return f"{self.map_address}/{m.group(1)}" if m else self.map_address
+
 
 def folder_for(path: Path, repo: Path) -> Folder:
     p = path.resolve()
@@ -791,6 +830,8 @@ class Finding:
     severity: str
     message: str
     item: str | None = None
+    ref: str | None = None      # адрес элемента по канону слоёв методов (§1, §4) — ключ решения в файле находок
+    field: str | None = None    # поле первого уровня, когда находка о нём одном
 
 
 class MapFile:
@@ -807,6 +848,7 @@ class Checker:
         self.items: list[Finding] = []
         self._seen = set()
         self.maps = [MapFile(p) for p in folder.map_paths()]
+        self.by_file = {mf.name: mf for mf in self.maps}
         self.ia_file = folder.ia_path() if folder.ia_path().is_file() else None
         self.ia_data, self.ia_error = load_yaml(self.ia_file) if self.ia_file else (None, None)
         self.ia = IAModel(self.ia_data)
@@ -822,13 +864,91 @@ class Checker:
 
     # --- служебное
 
-    def add(self, code, file, message, item=None, stable=False):
+    def add(self, code, file, message, item=None, stable=False, field=None):
         sev = RULES[code][1] if stable and RULES[code][1] else RULES[code][0]
         key = (code, file, message, item)
         if key in self._seen:
             return
         self._seen.add(key)
-        self.items.append(Finding(self.f.label, file, code, sev, message, item))
+        self.items.append(Finding(self.f.label, file, code, sev, message, item, self.ref_of(file, item), field))
+
+    def ref_of(self, file: str, item) -> str | None:
+        """Адрес элемента находки: сущность карты, запись ia.yaml, подготовка или карта и архитектура целиком. Истории
+        и их формы — в общем ряду поверхности, остальное у второй карты несёт её имя. Без проекта адреса нет."""
+        base = self.f.map_address
+        if not base:
+            return None
+        if file == IA_FILE:
+            if item is None:
+                return f"ia:map:{base}"
+            for coll, kind in IA_KIND.items():
+                if any(sid(as_dict(x).get("id")) == item for x in as_list(self.ia.data.get(coll))):
+                    return f"ia:{kind}:{base}/{item}"
+            return None
+        if file == PREP_FILE:
+            return f"sim:prep:{base}"
+        mf = self.by_file.get(file)
+        if mf is None:
+            return None
+        name = self.f.map_name(file)
+        if item is None:
+            return f"sim:map:{name}"
+        coll = mf.m.any_kind(item)
+        if coll is None:
+            return None
+        kind = KIND[coll]
+        return f"sim:{kind}:{base if kind in ('story', 'realization') else name}/{item}"
+
+    def index(self) -> dict:
+        """Указатель адресов папки для общей проверки файлов контекста (канон слоёв методов §4): по файлу карты — её
+        адрес, статус закрытия и элементы {адрес: {kind, file, fields, status, owner}}. status — статус закрытия у
+        записей, у которых он есть (карта, история, архитектура, сценарий); owner — запись, закрытию которой мешает
+        метка элемента (форма и блок — история, зона и узел — архитектура). Записи ia.yaml и подготовка — у основной
+        карты: их ветки, метки и находки идут в её файлы. Без проекта адресов нет — указатель пуст."""
+        base = self.f.map_address
+        if not base:
+            return {}
+
+        def status(x) -> str:
+            return x if x in STATUS else "draft"
+
+        out = {}
+        for mf in self.maps:
+            name, els = self.f.map_name(mf.name), {}
+            for coll, kind in KIND.items():
+                for i, x in mf.m.by[coll].items():
+                    e = {"kind": kind, "file": mf.name, "fields": schema_fields(kind)}
+                    if kind == "story":
+                        e["status"] = status(x.get("status"))
+                    owner = real_story(i) if kind == "realization" else sid(x.get("story")) if kind == "ui-block" \
+                        else None
+                    if owner:
+                        e["owner"] = f"sim:story:{base}/{owner}"
+                    els[f"sim:{kind}:{base if kind in ('story', 'realization') else name}/{i}"] = e
+            ref = f"sim:map:{name}"
+            els[ref] = {"kind": "map", "file": mf.name, "fields": schema_fields("map"),
+                        "status": status(mf.m.passport.get("status"))}
+            out[mf.name] = {"map": ref, "status": els[ref]["status"], "elements": els}
+        main = out.setdefault(MAP_FILE, {"map": f"sim:map:{base}", "status": "draft", "elements": {}})
+        els = main["elements"]
+        if self.ia_file and isinstance(self.ia_data, dict):
+            arch = f"ia:map:{base}"
+            els[arch] = {"kind": "ia-map", "file": IA_FILE, "fields": schema_fields("ia-map"),
+                         "status": status(self.ia_data.get("status"))}
+            for coll, kind in IA_KIND.items():
+                for x in as_list(self.ia_data.get(coll)):
+                    i = sid(as_dict(x).get("id"))
+                    if i is None:
+                        continue
+                    e = {"kind": kind, "file": IA_FILE, "fields": schema_fields(kind)}
+                    if kind == "scenario":
+                        e["status"] = status(as_dict(x).get("status"))
+                    else:
+                        e["owner"] = arch
+                    els[f"ia:{kind}:{base}/{i}"] = e
+        if self.prep_file:
+            els[f"sim:prep:{base}"] = {"kind": "prep", "file": PREP_FILE, "fields": schema_fields("prep")}
+        return out
 
     def run(self) -> list[Finding]:
         for mf in self.maps:
@@ -839,10 +959,31 @@ class Checker:
             self.check_ia()
         if self.prep_file:
             self.check_prep()
+        return self.ordered(self.items)
+
+    def ordered(self, items: list[Finding]) -> list[Finding]:
         order = {mf.name: k for k, mf in enumerate(self.maps)}
         order[IA_FILE] = len(order)
         order[PREP_FILE] = len(order)
-        return sorted(self.items, key=lambda f: (SEV_ORDER[f.severity], order.get(f.file, 99)))
+        return sorted(items, key=lambda f: (SEV_ORDER[f.severity], order.get(f.file, 99)))
+
+    def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
+        """Решения человека по машинным находкам и общая проверка файлов общего контекста (канон слоёв методов §4):
+        предупреждения и подсказки, решённые «принята» или «ложная» в файле находок карты, не показываются и не
+        считаются, решение на ошибке — находка CTX-A02 рядом с ней; находки ia.yaml и подготовки решают в файле
+        основной карты. → (находки, сколько решённых не показано)."""
+        groups = {}
+        for x in items:
+            groups.setdefault(x.file if x.file in self.by_file else MAP_FILE, []).append(x)
+        kept, extra = [], []
+        for name, xs in groups.items():
+            k, e = ctx.apply_decisions(xs, self.f.path / name, "sim.py")
+            kept += k
+            extra += e
+        hidden = len(items) - len(kept)
+        for f in ctx.check_folder(self.f.path, self.index() or None) + extra:
+            kept.append(Finding(self.f.label, f.file, f.code, f.severity, f.message, f.item))
+        return self.ordered(kept), hidden
 
     def xpm_map(self, map_slug: str):
         """Узлы, этапы и дорожки карты КПО: {вид: {id: имя}}; карты нет — None."""
@@ -966,7 +1107,7 @@ class Checker:
             v = p.get(key)
             if (texts(v) if key == "authors" else txt(v)) in ([], ""):
                 self.add("SIM-S03", mf.name, f"паспорт: не заполнено — {word}: без него карту читают без рамки — "
-                                             "допишите в map")
+                                             "допишите в map", field=key)
 
     def k_s04(self, mf: MapFile):
         md = self.f.md_for(mf.path)
@@ -1008,47 +1149,46 @@ class Checker:
             if GOAL_TRANSIT.search(gtext):
                 self.add("SIM-C05", f, f"{w}: цель «{short(gtext)}» — переход к следующему шагу или доступ к системе, а "
                                        "не смысл шага: спросите «чтобы что?» — например, доступ к своим данным, "
-                                       "закрытый от чужих", item=i)
+                                       "закрытый от чужих", item=i, field="goal")
             meth = card(s, "method")
             mtext = txt(as_dict(meth).get("text"))
             if card_state(g) == "заполнена" and card_state(meth) == "заполнена" and not txt(as_dict(g).get("this-way")) \
                     and not re.search(r"(?<!\w)чтобы(?!\w)", mtext, re.I):
                 self.add("SIM-C06", f, f"{w}: не названо «зачем именно так» — ни в цели (this-way), ни в способе "
-                                       "действия («…, чтобы …»): без него способ не с чем сверить", item=i)
-            over = [(CARD_WORD["goal"], gtext), (CARD_WORD["when"], txt(as_dict(card(s, "when")).get("text"))),
-                    (CARD_WORD["method"], mtext)]
-            for word, t in over:
+                                       "действия («…, чтобы …»): без него способ не с чем сверить", item=i, field="goal")
+            over = [("goal", gtext), ("when", txt(as_dict(card(s, "when")).get("text"))), ("method", mtext)]
+            for k, t in over:
                 hits = sorted({h.group(0).lower() for h in IT_WORDS.finditer(t)})
                 if hits:
-                    self.add("SIM-C07", f, f"{w}: в карточке «{word}» над чертой — {', '.join(hits)}: интерфейс, ИТ и "
-                                           "каналы — решение, его место под чертой, в формах реализации; над чертой — "
-                                           "нейтральный глагол", item=i)
+                    self.add("SIM-C07", f, f"{w}: в карточке «{CARD_WORD[k]}» над чертой — {', '.join(hits)}: интерфейс, "
+                                           "ИТ и каналы — решение, его место под чертой, в формах реализации; над "
+                                           "чертой — нейтральный глагол", item=i, field=k)
             o = card(s, "objects")
             if card_state(o) == "заполнена":
                 ins, outs = as_list(o.get("in")), as_list(o.get("out"))
                 key = lambda xs: sorted((sid(as_dict(x).get("item")), norm(as_dict(x).get("state"))) for x in xs)  # noqa: E731
                 if not ins:
                     self.add("SIM-C09", f, f"{w}: в карточке объектов нет объектов на входе — история без объектов "
-                                           "слишком общая: назовите, с чем работает шаг (in)", item=i)
+                                           "слишком общая: назовите, с чем работает шаг (in)", item=i, field="objects")
                 elif o.get("verb") == "преобразуя" and not outs:
                     self.add("SIM-C09", f, f"{w}: «преобразуя», а выхода нет — назовите, во что шаг превращает "
-                                           "объекты (out)", item=i)
+                                           "объекты (out)", item=i, field="objects")
                 elif o.get("verb") == "преобразуя" and key(ins) == key(outs):
                     self.add("SIM-C09", f, f"{w}: выход совпадает со входом — объекты не меняются: назовите новое "
-                                           "состояние или форму объекта на выходе", item=i)
+                                           "состояние или форму объекта на выходе", item=i, field="objects")
             if len(txt(s.get("alias")).split()) > 3:
                 self.add("SIM-C10", f, f"{w}: алиас длиннее трёх слов — это тема истории в 1–3 слова, суть — в "
-                                       "карточках", item=i)
+                                       "карточках", item=i, field="alias")
         for c in m.c["carriers"]:
             name = norm(c.get("name"))
             if name in CARRIER_BAD or name.startswith("потенциальн"):
                 self.add("SIM-C08", f, f"носитель «{txt(c.get('name'))}» — не роль и не часть системы: назовите, чьи "
                                        "знания нужны шагу (роль, позиция), или часть системы, которой отдана операция",
-                         item=sid(c.get("id")))
+                         item=sid(c.get("id")), field="name")
             if c.get("inversion") is True and not txt(c.get("reason")):
                 self.add("SIM-C08", f, f"носитель «{txt(c.get('name'))}» — инверсия без причины: назовите интерес "
                                        "бизнеса, который несёт машина и который некому из людей защитить (reason)",
-                         item=sid(c.get("id")))
+                         item=sid(c.get("id")), field="reason")
 
     def k_c02_c03_d01(self, mf: MapFile):
         m, f = mf.m, mf.name
@@ -1074,7 +1214,8 @@ class Checker:
             car = as_dict(m.carrier_of(n))
             if d == "интерфейс" and car.get("kind") != "машина" and not m.blocks.get(i):
                 self.add("SIM-D01", f, f"{w} закрыта на глубине «интерфейс», а блоков нет — выведите блоки из объектов "
-                                       "и форм реализации или задайте этапу свою глубину", item=i)
+                                       "и форм реализации; шаг делают не в этом инструменте — задайте истории или этапу "
+                                       "свою глубину (depth)", item=i)
 
     def k_c04(self, mf: MapFile):
         m, f = mf.m, mf.name
@@ -1117,7 +1258,7 @@ class Checker:
             hits = sorted({h.group(0).lower() for h in LOOK.finditer(txt(r.get("text")))})
             if hits:
                 self.add("SIM-R03", f, f"форма {rid}: облик в форме реализации — {', '.join(hits)}: облик выбирают в "
-                                       "слое дизайна, здесь — что и зачем", item=rid)
+                                       "слое дизайна, здесь — что и зачем", item=rid, field="text")
 
     def k_ui(self, mf: MapFile):
         m, f = mf.m, mf.name
@@ -1582,7 +1723,7 @@ class Checker:
                          item=zid)
             if norm(name) in ZONE_DUMPS:
                 self.add("IA-Z05", f, f"зона «{name}» — имя-свалка: архитектура не доделана, разложите содержимое по "
-                                      "разделам с именами, которые человек узнает", item=zid)
+                                      "разделам с именами, которые человек узнает", item=zid, field="name")
         roots = [z for z in ia.zones if sid(z.get("parent")) is None and isinstance(z.get("order"), int)]
         lim = IA_NORMS["root_zones_max"][0]
         if len(roots) > lim:
@@ -1908,10 +2049,16 @@ def claim_holders(m: StoryMap):
 
 
 def check_folder(folder: Folder) -> list[Finding]:
-    return Checker(folder).run()
+    return check_folder_full(folder)[0]
 
 
-def print_findings(folder: Folder, items: list[Finding]):
+def check_folder_full(folder: Folder) -> tuple[list[Finding], int]:
+    """Находки папки и число предупреждений и подсказок, которые человек решил в файле находок."""
+    c = Checker(folder)
+    return c.with_context(c.run())
+
+
+def print_findings(folder: Folder, items: list[Finding], hidden: int = 0):
     name = ""
     p = folder.path / MAP_FILE
     if p.is_file():
@@ -1924,6 +2071,8 @@ def print_findings(folder: Folder, items: list[Finding]):
         print(f"  {SEV_WORD[x.severity]:<14}  {x.file} · {x.message} ({x.code})")
     c = Counter(x.severity for x in items)
     print(f"  итог: ошибок {c['error']} · предупреждений {c['warning']} · подсказок {c['hint']}")
+    if hidden:
+        print(f"  решены человеком в файле находок и не показаны: {hidden}")
 
 
 def cmd_check(folders: list[Folder], as_json: bool) -> int:
@@ -1938,10 +2087,10 @@ def cmd_check(folders: list[Folder], as_json: bool) -> int:
         return EXIT_OK
     found = []
     for fo in folders:
-        items = check_folder(fo)
+        items, hidden = check_folder_full(fo)
         found += items
         if not as_json:
-            print_findings(fo, items)
+            print_findings(fo, items, hidden)
     if as_json:
         print(json.dumps([asdict(x) for x in found], ensure_ascii=False, indent=1))
     elif len(folders) > 1:
@@ -2184,6 +2333,8 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
             meta.append(f"этап «{txt(st.get('name'))}»")
         if s.get("frequency") in FREQ:
             meta.append(f"частота: {FREQ[s['frequency']]} (`{s['frequency']}`)")
+        if s.get("depth") in DEPTH_RANK:
+            meta.append(f"своя глубина: {s['depth']}")
         if "refusals" in s:
             refs = [f"`{r}`" for r in as_list(s.get("refusals"))]
             meta.append("отказы: " + (", ".join(refs) if refs else "нет"))
@@ -3353,14 +3504,38 @@ def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audienc
 
 # ------------------------------------------------------------------ rules
 
+INDEX_WORD = {**ENTITY_WORD, "map": "карта", "ia-map": "архитектура", "zone": "зона", "place": "узел навигации",
+              "scenario": "сценарий", "prep": "подготовка к сессии"}
+
+
+def cmd_index(folders: list[Folder], as_json: bool) -> int:
+    out = {fo.label: Checker(fo).index() for fo in folders}
+    if as_json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return EXIT_OK
+    for label, idx in out.items():
+        if not idx:
+            print(f"Папка {label}: адресов нет — у примера и папки вне docs/projects/ нет имени карты")
+            continue
+        print(f"Адреса папки {label}")
+        for file, part in idx.items():
+            print(f"  {file} — {part['map']} ({STATUS[part['status']]}): записи общего контекста этих элементов — в "
+                  f"{file.removesuffix('.yaml')}.{{comments,changes,marks,findings}}.yaml")
+            for ref, e in part["elements"].items():
+                tail = f" · {STATUS[e['status']]}" if "status" in e else f" · закрыть мешает: {e['owner']}" \
+                    if "owner" in e else ""
+                print(f"    {ref} — {INDEX_WORD.get(e['kind'], e['kind'])}{tail}")
+    return EXIT_OK
+
+
 def cmd_rules(as_json: bool) -> int:
     if as_json:
-        print(json.dumps([{"code": k, "severity": v[0], "stable_severity": v[1], "rule": v[2]} for k, v in RULES.items()],
-                         ensure_ascii=False, indent=1))
+        print(json.dumps([{"code": k, "severity": v[0], "stable_severity": v[1], "rule": v[2]}
+                          for k, v in ALL_RULES.items()], ensure_ascii=False, indent=1))
         return EXIT_OK
     print("| код | тяжесть | что проверяет |")
     print("|---|---|---|")
-    for k, (sev, st, text) in RULES.items():
+    for k, (sev, st, text) in ALL_RULES.items():
         print(f"| {k} | {sev}{' → ' + st + ' у закрытой записи' if st else ''} | {text} |")
     return EXIT_OK
 
@@ -3385,10 +3560,10 @@ def selftest() -> int:
             if got[code] != want[code]:
                 problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
         for x in items:
-            if x.code not in RULES:
-                problems.append(f"{label}: код {x.code} вне реестра RULES")
+            if x.code not in ALL_RULES:
+                problems.append(f"{label}: код {x.code} вне реестра RULES и общей проверки")
                 continue
-            base, st = RULES[x.code][:2]
+            base, st = ALL_RULES[x.code][:2]
             if x.severity not in (base, st):
                 problems.append(f"{label}: {x.code} с тяжестью {x.severity}, а по реестру — {base}")
         seen.update(got)
@@ -3456,6 +3631,79 @@ def selftest() -> int:
             sev = {x.severity for x in items if x.code == code}
             if sev != {RULES[code][1]}:
                 problems.append(f"seeded со status: stable — {code} должна быть {RULES[code][1]}, а не {sev or 'нет'}")
+
+        # общий контекст (канон слоёв методов §4): ветка закрытию не мешает, метки мешают закрыть карту, историю и её
+        # формы; решение человека скрывает предупреждение и не снимает ошибку
+        at = "2026-11-29T12:00:00+03:00"
+
+        def ctx_file(folder: Path, kind: str, records: list):
+            doc = {"context": 1, "map": f"sim:map:fx.{folder.name}", kind: records}
+            (folder / f"story-map.{kind}.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False),
+                                                           encoding="utf-8")
+
+        cc = proj / "interface" / "ctx-clean"      # копия чистой папки: связи в fx.clean у неё — чужая поверхность
+        shutil.copytree(proj / "interface" / "clean", cc)
+        quiet(build_folder, fo("ctx-clean"))
+        base = Counter(x.code for x in check_folder(fo("ctx-clean")))
+
+        def plus(**delta):
+            return +(base + Counter({k.replace("_", "-"): v for k, v in delta.items()}))
+
+        ctx_file(cc, "comments", [{"id": 1, "ref": "sim:story:fx.ctx-clean/РИ-1", "field": "goal", "state": "открыт",
+                                   "posts": [{"by": "аналитик", "at": at, "text": "Сверить цель с заказчиком"}]}])
+        compare("общий контекст: открытая ветка у закрытой карты", check_folder(fo("ctx-clean")), plus())
+        ctx_file(cc, "marks", [
+            {"ref": "sim:story:fx.ctx-clean/РИ-1", "field": "method", "kind": "перепроверить",
+             "why": "Поменялась цель — держит ли её способ", "by": "аналитик", "at": at},
+            {"ref": "sim:realization:fx.ctx-clean/РИ-1.Р1", "kind": "перепроверить",
+             "why": "Поменялся способ — держит ли его форма", "by": "аналитик", "at": at}])
+        compare("общий контекст: метки у закрытой карты", check_folder(fo("ctx-clean")), plus(CTX_K04=2))
+        q = cc / MAP_FILE
+        d = yaml.safe_load(q.read_text(encoding="utf-8"))
+        d["map"]["status"] = "draft"
+        q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        quiet(build_folder, fo("ctx-clean"))
+        compare("общий контекст: метки у закрытой истории и её формы", check_folder(fo("ctx-clean")),
+                plus(CTX_K04=2))
+
+        cs = proj / "interface" / "ctx-seeded"
+        shutil.copytree(proj / "interface" / "seeded", cs)
+        before = check_folder(fo("ctx-seeded"))
+        warn = next((x for x in before if x.code == "SIM-C05" and x.ref), None)
+        err = next((x for x in before if x.code == "SIM-U01" and x.severity == "error" and x.ref), None)
+        if warn is None or err is None:
+            problems.append("общий контекст: в seeded нет SIM-C05 и SIM-U01 закрытой истории с адресом элемента")
+        else:
+            def decided(x):
+                return {"ref": x.ref, **({"field": x.field} if x.field else {}), "audit": "sim.py", "lens": "check",
+                        "code": x.code, "severity": "предупреждение", "title": short(x.message), "risk": "—",
+                        "suggestion": "—", "evidence": "—", "at": at, "state": "принята",
+                        "decided": {"by": "аналитик", "at": at, "why": "Так задумано"}}
+
+            ctx_file(cs, "findings", [decided(warn), decided(err)])
+            items, hidden = check_folder_full(fo("ctx-seeded"))
+            want = Counter(x.code for x in before)
+            want["SIM-C05"] -= 1
+            want["CTX-A02"] += 1
+            compare("общий контекст: решения по машинным находкам", items, +want)
+            if hidden != 1:
+                problems.append(f"общий контекст: решённых и не показанных {hidden}, а ждём 1 — SIM-C05")
+
+        # своя глубина истории: шаг вне инструмента закрывают без блоков
+        ds = proj / "interface" / "depth-seeded"
+        shutil.copytree(proj / "interface" / "seeded", ds)
+        before = check_folder(fo("depth-seeded"))
+        bare = next((x for x in before if x.code == "SIM-D01" and "блоков нет" in x.message), None)
+        if bare is None:
+            problems.append("своя глубина истории: в seeded нет закрытой истории без блоков (SIM-D01)")
+        else:
+            q = ds / MAP_FILE
+            d = yaml.safe_load(q.read_text(encoding="utf-8"))
+            next(x for x in d["stories"] if x.get("id") == bare.item)["depth"] = "реализация"
+            q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            want = Counter(x.code for x in before)
+            want["SIM-D01"] -= 1
+            compare("своя глубина истории «реализация»", check_folder(fo("depth-seeded")), +want)
 
         # вторая карта поверхности: свой story-map.<имя>.md, общий счёт id историй, связь в историю основной карты и
         # один id объекта на всю поверхность — тот же объект под другим id найдётся по имени из основной карты
@@ -3663,7 +3911,7 @@ def selftest() -> int:
     if lost:
         problems.append(f"правила без посева в фикстурах: {', '.join(lost)}")
     rc, out = quiet(cmd_rules, False)
-    if any(f"| {k} |" not in out for k in RULES):
+    if any(f"| {k} |" not in out for k in ALL_RULES):
         problems.append("rules: в таблице не все коды реестра")
 
     if problems:
@@ -3686,7 +3934,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("check", parents=[common], help="схема и машинные правила папки поверхности")
     p.add_argument("paths", nargs="*", metavar="ПУТЬ")
     p.add_argument("--json", action="store_true",
-                   help="находки списком JSON: surface, file, code, severity, message, item")
+                   help="находки списком JSON: surface, file, code, severity, message, item, ref, field")
     p = sub.add_parser("build", parents=[common], help="собрать story-map.md из story-map.yaml и ia.yaml")
     p.add_argument("paths", nargs="*", metavar="ПУТЬ")
     p = sub.add_parser("new", parents=[common], help="завести папку поверхности из заготовок")
@@ -3704,6 +3952,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", metavar="PATH", help="куда положить PDF")
     p.add_argument("--html", dest="html", action="store_true",
                    help="сохранить рядом с PDF и HTML, из которого он напечатан")
+    p = sub.add_parser("index", parents=[common], help="адреса элементов папки для общего контекста приложения")
+    p.add_argument("paths", nargs="*", metavar="ПУТЬ")
+    p.add_argument("--json", action="store_true",
+                   help="по папке и файлу карты: map, status, elements {адрес: kind, file, fields, status, owner}")
     p = sub.add_parser("rules", help="реестр машинных правил")
     p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
     sub.add_parser("selftest", help="самопроверка на фикстурах и примерах; PDF не печатает")
@@ -3730,6 +3982,8 @@ def main(argv=None) -> int:
             return cmd_migrate(resolve_folders(a.paths, repo))
         if a.cmd == "prep-pdf":
             return cmd_prep_pdf(a.prep, a.out, a.html, repo, a.audience)
+        if a.cmd == "index":
+            return cmd_index(resolve_folders(a.paths, repo), a.json)
         if a.cmd == "rules":
             return cmd_rules(a.json)
         if a.cmd == "selftest":

@@ -1,0 +1,41 @@
+{
+  "audit": "cross-audit",
+  "lenses": ["fx-goal"],
+  "findings": [
+    {
+      "ref": "fx:item:scope/1", "field": "goal", "audit": "cross-audit", "lens": "fx-goal", "code": "fx-goal",
+      "severity": "предупреждение", "title": "Цель — переход к записи", "risk": "Цель не держит способ действия",
+      "suggestion": "Спросить владельца, ради чего человек записывается",
+      "evidence": "scope.yaml: запись 1 — цель о приходе", "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:scope/1", "audit": "cross-audit", "lens": "fx-goal", "code": "fx-other",
+      "severity": "подсказка", "title": "Тот же ключ, что у находки xpm-audit", "risk": "Ключ занят",
+      "suggestion": "Чужую запись не трогать", "evidence": "scope.findings.yaml: запись xpm-audit",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:scope/1", "field": "goal", "audit": "cross-audit", "lens": "fx-goal", "code": "FX-C09",
+      "severity": "подсказка", "title": "Тот же ключ, что у решения утилиты", "risk": "Ключ занят",
+      "suggestion": "Решение утилиты не трогать", "evidence": "scope.findings.yaml: решение fx.py",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "ajtbd:job:prijti-vovremya", "audit": "cross-audit", "lens": "fx-goal", "code": "fx-job-2",
+      "severity": "подсказка", "title": "Работа без признака", "risk": "Готовность не проверить",
+      "suggestion": "Назвать признак работы", "evidence": "scope.yaml: связь с работой",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:other/7", "audit": "cross-audit", "lens": "fx-goal", "code": "fx-near-2",
+      "severity": "подсказка", "title": "Соседняя карта без цели", "risk": "Карты расходятся",
+      "suggestion": "Сверить цели карт", "evidence": "соседняя карта: запись 7", "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "ajtbd:segment:mamy", "audit": "cross-audit", "lens": "fx-goal", "code": "fx-seg-2",
+      "severity": "подсказка", "title": "Сегмент без карты", "risk": "Неясно, чей это процесс",
+      "suggestion": "Связать карту с сегментом", "evidence": "scope.yaml: связей с сегментами нет",
+      "at": "2026-11-12T18:00:00+03:00"
+    }
+  ]
+}
