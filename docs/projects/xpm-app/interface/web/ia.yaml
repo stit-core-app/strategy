@@ -1,0 +1,48 @@
+# Информационная архитектура и сценарии поверхности — дополнение к Карте реализации историй рядом.
+# Форма — .claude/skills/interface-deep-dive/schemas/ia.schema.json, канон — docs/projects/_template/interface/README.md.
+# Носители, группы и истории (РИ-<N>) — id из story-map.yaml этой папки; межметодных связей у файла нет.
+ia: 1
+status: draft                       # draft — в работе, stable — закрыта
+
+# Зоны — разделы навигации: корневые с order — уровень 1, их дочерние с order — уровень 2; без order — вне навигации.
+zones: []
+#  - id: <slug>
+#    name: <существительное или объект>
+#    parent: <зона>
+#    order: 1                       # частый раздел — раньше
+#    object: <объект глоссария>     # вокруг какого объекта построен раздел
+
+# Узлы навигации: куда попадают входом или переходом и какие группы блоков там живут.
+places: []
+#  - id: <slug>
+#    name: <имя узла>
+#    zone: <зона>
+#    carriers: [<носитель>]
+#    groups: [<группа>]
+#    entry: true                    # стартовый узел
+#    to: [<узел другой зоны>]       # явные переходы; внутри зоны узлы достижимы и так
+#    from-zones: [<зона>]           # из любого узла этих зон можно попасть сюда
+
+# Сценарии задач: каркас сценария хаба — первым, полностью — после историй.
+scenarios: []
+#  - id: <slug>
+#    name: <глагол + объект>
+#    capability: <возможность этой поверхности>
+#    carriers: [<носитель>]
+#    goal: <что человек хочет получить — его словами>
+#    frequency: weekly              # hours-daily | daily | weekly | monthly | rare | once
+#    expertise: novice              # novice | intermediate | expert
+#    preconditions: []
+#    trigger: [<точка входа>]
+#    context-needed: false
+#    reversibility: confirm         # undo | soft-delete | confirm | irreversible
+#    status: draft
+#    steps: [{story: РИ-1, user: <что делает>, system: <что показывает система>}]
+#    branches: [{condition: <условие>, at: 1, to: РИ-2, change: <что меняется>}]   # или to-step: <номер шага>
+#    errors: [{at: 1, what: <что не сработало>, state: error-action, see: <что видит>, exit: <как выйти>}]
+#    outcomes:                      # success | rejected | deferred | partial | cancelled — все пять
+#      - {outcome: success, when: <когда>, show: <что показываем>, next: [<действие>, <действие>]}
+#      - {outcome: partial, na: <почему исход невозможен>}
+#    turns: [{at: 1, holder: <носитель>, others: <что видят остальные>, idle: <что при бездействии>}]
+#    changes: {objects: [{object: <объект>, from: <статус>, to: <статус>}], notifications: [<кому — каким каналом>], log: нет}
+#    acceptance: [<проверяемое утверждение>]
