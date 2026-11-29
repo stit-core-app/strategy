@@ -896,7 +896,7 @@ def sec_texts(c, part):
                 banned_words += ob.aliases
             s.lines += ["", "Действия — один корень по всему потоку: кнопка, заголовок, сообщение, статус:", ""]
             for a, r in lay.product.actions.items():
-                ban = [x for x in D._list(r.get("banned"))]
+                ban = L.terms(r.get("banned"))
                 banned_words += ban
                 s.lines.append(f"- `{a}` — «{(r.get('verb') or '').strip()}» / «{(r.get('past') or '').strip()}»"
                                + (f"; не говорим: {', '.join(ban)}" if ban else ""))
@@ -1335,6 +1335,10 @@ def _selftest():
                    len(mine) == 1 and mine[0].rule == "R-MAT-011" and mine[0].severity == "warning"
                    and "не разбирается" in mine[0].message and "frontmatter" in mine[0].message
                    and record_note(lay3.screens["request-card"]) == "не разбирается")
+            for name, cell in (("object.md", "| лид, обращение |"), ("action.md", "| закрыть, завершить |")):
+                md = proj / name
+                md.write_text(md.read_text(encoding="utf-8").replace(cell, cell[:-2] + " (допущение) |", 1),
+                              encoding="utf-8")
             # партия экранов: экран вне партии (draft requests-list) находок не даёт, объём его коллекции — тоже
             part = build(L.Layer(fx.slug, "office", root), "mockup", screens=["plan-dashboard"])
             keys = set(part.keys or [])
@@ -1350,6 +1354,11 @@ def _selftest():
                    and "requests-list" not in part.demo["collections"] and part.demo["objects"]
                    and all(g["path"] != "docs/projects/otves-office/screens/office/blocks/requests-list/index.md"
                            for g in part.demo["gaps"]))
+            words = "\n".join(part.sections[6].lines)
+            check_("глоссарий и запрещённые слова: пометка «(допущение)» у синонимов и запретов действия снята",
+                   "Не говорим: лид, обращение." in words and "не говорим: закрыть, завершить" in words
+                   and "допущение" not in words and all("(допущение)" in (proj / n).read_text(encoding="utf-8")
+                                                        for n in ("object.md", "action.md")))
     print("contract selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

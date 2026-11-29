@@ -243,9 +243,9 @@ rules:
     group: UX
     level: error
     count_as_marker: false
-    message: "Строка ICU не по форме: нет ветки other, «=1» вместо one, у русского plural нет one, few, many или скобки не закрыты."
-    replacement: "{count, plural, one {…} few {…} many {…} other {…}}; «=0» — отдельное сообщение для нуля"
-    source: "ux 07/06 §7.3 «Плюрализация»; ux 07/05 §4.4"
+    message: "Строка ICU не по форме: нет ветки other, чужой ключ ветки, «=1» вместо one, у русского plural нет one, few, many или скобки не закрыты."
+    replacement: "{count, plural, one {…} few {…} many {…} other {…}}, «=0» — отдельное сообщение для нуля; {kind, select, map {…} other {…}} — ключи веток select любые, other обязательна"
+    source: "ux 07/06 §7.3 «Плюрализация»; ux 07/05 §4.4, §4.5"
     evidence: "[стандарт]"
   - id: an-ui-yo-mix
     marker_id: ux:07-06#7.3
