@@ -1,0 +1,38 @@
+context: 1
+map: fx:map:demo
+findings:
+  - ref: fx:item:demo/1
+    audit: my-audit          # не аудит и не утилита
+    lens: fx goal            # с пробелом
+    code: fx-goal
+    severity: error          # значение не из списка
+    title: Цель — переход к шагу
+    risk: Цель не держит способ
+    suggestion: Спросить владельца
+    evidence: "map.yaml: запись 1"
+    at: "2026-11-05T18:00:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:00:00+03:00"}   # нет why
+  - ref: fx:item:demo/1
+    field: goal
+    audit: fx.py
+    lens: rays               # у машинной находки луч — check
+    code: FX-C01
+    severity: ошибка         # ошибку утилиты решением не снимают
+    title: В цели есть число
+    risk: Число прячет метрику
+    suggestion: Число — в метрику
+    evidence: "fx.py check: FX-C01"
+    at: "2026-11-05T18:05:00+03:00"
+    state: открыта           # машинная находка без решения в файл не идёт
+  - ref: fx:item:demo/1
+    audit: cross-audit
+    lens: check              # луч check — только у решения утилиты <код>.py
+    code: fx-goal-5
+    severity: подсказка
+    title: Цель без признака
+    risk: Готовность не проверить
+    suggestion: Спросить признак
+    evidence: "map.yaml: запись 1"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта

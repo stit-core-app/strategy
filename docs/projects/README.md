@@ -49,7 +49,7 @@ docs/projects/
     ├── user.md  object.md  action.md … market.md   кросс-поверхностные kind продукта
     ├── facts.yaml  voice.yaml  voice.product.yaml  voc.yaml   факты, голос, слова клиента (ведёт /design-deep-dive)
     ├── capability/<surface>.md   возможности по поверхности
-    ├── interface/<surface>/      story-map.yaml ia.yaml story-map.md (кроме web рода landing и site)
+    ├── interface/<surface>/      story-map.yaml ia.yaml story-map.md, файлы общего контекста story-map.*.yaml (кроме web рода landing и site)
     ├── screens/<surface>/        map.md texts.md flows/ screens/ blocks/ shells/ assets/ (web рода app, admin, desktop, embed)
     ├── fsd/<surface>/            entities/features/pages/widgets/app/shared-* (web рода app, admin, desktop, embed)
     ├── site/<surface>/           site-brief.yaml meaning.yaml site-map.yaml hierarchy/ plans/ copy/  (web рода landing и site — вместо interface, screens, fsd)

@@ -1,0 +1,73 @@
+{
+  "audit": "cross-audit",
+  "lenses": [
+    "fx-goal"
+  ],
+  "refs": [
+    "fx:item:demo/1"
+  ],
+  "findings": [
+    {
+      "ref": "fx:item:demo/1",
+      "field": "goal",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-goal",
+      "severity": "предупреждение",
+      "title": "Цель — переход к записи, а не результат",
+      "risk": "Цель не держит способ действия",
+      "suggestion": "Спросить владельца, ради чего человек записывается",
+      "evidence": "map.yaml: запись 1 — цель о приходе в клинику",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/1",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-goal-3",
+      "severity": "подсказка",
+      "title": "Имя записи — канцелярит, повторно",
+      "risk": "Участники не узнают свой шаг",
+      "suggestion": "Назвать шаг словами участника",
+      "evidence": "map.yaml: запись 1 — «Запись на приём»",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/1",
+      "field": "name",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-goal-4",
+      "severity": "подсказка",
+      "title": "Имя записи не о деле",
+      "risk": "Шаг не узнать по имени",
+      "suggestion": "Назвать шаг глаголом",
+      "evidence": "map.yaml: запись 1 — имя без глагола",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/7",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-goal",
+      "severity": "подсказка",
+      "title": "Записи 7 ещё нет на карте",
+      "risk": "Шаг процесса потерян",
+      "suggestion": "Завести запись или закрыть вопрос",
+      "evidence": "процесс: шаг 7 есть, на карте — нет",
+      "at": "2026-11-12T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/1",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-carrier",
+      "severity": "подсказка",
+      "title": "Носитель — глазами луча цели",
+      "risk": "Ключ у записи луча fx-carrier",
+      "suggestion": "Запись луча fx-carrier не трогать",
+      "evidence": "map.findings.yaml: запись C",
+      "at": "2026-11-12T18:00:00+03:00"
+    }
+  ]
+}

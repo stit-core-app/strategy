@@ -1,0 +1,131 @@
+context: 1
+map: fx:map:demo
+changes:
+  - n: 1
+    at: "2026-11-01T09:00:00+03:00"
+    by: аналитик студии
+    action: pull
+    items:
+      - {ref: fx:item:demo/1, op: добавление, after: {id: "1", name: Запись на приём}}
+      - {ref: fx:item:demo/2, op: добавление, after: {id: "2", name: Напоминание о визите}}
+  - n: 2                     # правка агента без статуса — CTX-N02
+    at: "2026-11-01T09:10:00+03:00"
+    by: агент
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/1, field: goal, op: изменение, before: Прийти, after: Пациент приходит к своему времени}
+  - n: 4                     # нет правки 3 — CTX-N01; правка человека допущением — CTX-N02
+    at: "2026-11-01T09:20:00+03:00"
+    by: аналитик студии
+    action: rename
+    items:
+      - {ref: fx:item:demo/2, field: name, op: изменение, before: Напоминание, after: Напоминание о визите}
+    state: допущение
+  - n: 5                     # перенос со статусом — CTX-N02; разбор 6 сделал не тот, кто в decided, — CTX-N04
+    at: "2026-11-01T09:30:00+03:00"
+    by: агент
+    action: pull
+    items:
+      - {ref: fx:item:demo/1, op: изменение, before: {name: Запись}, after: {name: Запись на приём}}
+    state: подтверждено
+    decided: {by: аналитик студии, at: "2026-11-01T09:40:00+03:00", n: 6}
+  - n: 6                     # confirm от агента — CTX-N02
+    at: "2026-11-01T09:50:00+03:00"
+    by: агент
+    action: confirm
+    items:
+      - {ref: fx:item:demo/1, field: goal, op: изменение, before: {state: допущение}, after: {state: подтверждено}}
+  - n: 7                     # правку разобрал агент — CTX-N02; разбор — правка 4, а она не разбор — CTX-N04
+    at: "2026-11-01T10:00:00+03:00"
+    by: агент
+    action: add-part
+    items:
+      - {ref: fx:part:demo/1.a, op: добавление, after: {id: 1.a, item: "1", name: Выбор времени}}
+    state: отклонено
+    decided: {by: агент, at: "2026-11-01T10:05:00+03:00", n: 4}
+  - n: 8                     # неразобранная правка агента
+    at: "2026-11-01T10:10:00+03:00"
+    by: агент
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/2, field: goal, op: изменение, before: Не забыть, after: Пациент не забывает о визите}
+    state: допущение
+  - n: 9                     # элемент неразобранной правки 8 правят мимо разбора — CTX-N03
+    at: "2026-11-01T10:20:00+03:00"
+    by: аналитик студии
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/2, field: goal, op: изменение, before: Не забыть, after: Помнить о визите}
+  - n: 9                     # номер повторяется — CTX-N01; правка записи другого слоя — CTX-R01
+    at: "2026-11-01T10:30:00+03:00"
+    by: аналитик студии
+    action: relink
+    items:
+      - {ref: business:business-problem:dolgaya-zapis, op: изменение, before: Долгая запись, after: Запись теряется}
+  - n: 10                    # элемента нет, журнал не говорит, куда он делся, — CTX-R01; поля нет — CTX-R02
+    at: "2026-11-01T10:40:00+03:00"
+    by: аналитик студии
+    action: rename
+    items:
+      - {ref: fx:item:demo/6, field: name, op: изменение, before: Оплата, after: Оплата на месте}
+      - {ref: fx:item:demo/1, field: colour, op: изменение, before: синий, after: зелёный}
+      # сущность целиком сводится с полями неразобранных правок 4 и 8 — CTX-N03 дважды
+      - {ref: fx:item:demo/2, op: изменение, before: {name: Напоминание}, after: {name: Напоминание о визите}}
+  - n: 11                    # разбор — правкой 99, которой в журнале нет, — CTX-N04
+    at: "2026-11-01T10:50:00+03:00"
+    by: агент
+    action: edit-status
+    items:
+      - {ref: fx:item:demo/1, field: status, op: изменение, before: draft, after: stable}
+    state: отклонено
+    decided: {by: аналитик студии, at: "2026-11-01T11:00:00+03:00", n: 99}
+  - n: 12                    # формулировка правки агента — «подтверждено» — CTX-N05; разбор — правка 14
+    at: "2026-11-01T11:10:00+03:00"
+    by: агент
+    action: edit-claim
+    items:
+      - ref: fx:item:demo/2
+        field: claim
+        op: изменение
+        before: {state: допущение, by: агент, at: "2026-11-01", origin: агент}
+        after: {state: подтверждено, by: агент, at: "2026-11-01", origin: агент}
+    state: подтверждено
+    decided: {by: аналитик студии, at: "2026-11-01T11:30:00+03:00", n: 14}
+  - n: 13                    # элемент правки 12 правят до её разбора правкой 14 — CTX-N03
+    at: "2026-11-01T11:20:00+03:00"
+    by: аналитик студии
+    action: edit-claim
+    items:
+      - {ref: fx:item:demo/2, field: claim, op: изменение, before: {state: допущение}, after: {state: допущение}}
+  - n: 14
+    at: "2026-11-01T11:30:00+03:00"
+    by: аналитик студии
+    action: confirm
+    items:
+      - {ref: fx:item:demo/2, field: claim, op: изменение, before: {state: допущение}, after: {state: подтверждено}}
+  - n: 15                    # добавление записи целиком, карточка цели — «подтверждено» — CTX-N05
+    at: "2026-11-01T11:40:00+03:00"
+    by: агент
+    action: add-item
+    items:
+      - ref: fx:item:demo/5
+        op: добавление
+        after:
+          id: "5"
+          name: Повторный визит
+          goal: {text: Пациент возвращается к врачу, claim: {state: подтверждено, by: агент, at: "2026-11-01", origin: агент}}
+    state: допущение
+  - n: 16                    # новая связь — «подтверждено», подтверждённая связь в before не тронута — CTX-N05
+    at: "2026-11-01T11:50:00+03:00"
+    by: агент
+    action: link
+    items:
+      - ref: fx:item:demo/2
+        field: refs
+        op: изменение
+        before: [{ref: ajtbd:job:prijti-vovremya, rel: служит, why: Напоминание держит работу, claim: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: слова}}]
+        after:
+          - {ref: business:business-problem:dolgaya-zapis, rel: служит, why: Напоминание держит запись,
+             claim: {state: подтверждено, by: агент, at: "2026-11-01", origin: агент}}
+          - {ref: ajtbd:job:prijti-vovremya, rel: служит, why: Напоминание держит работу, claim: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: слова}}
+    state: допущение

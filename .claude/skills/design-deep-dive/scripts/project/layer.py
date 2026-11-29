@@ -391,7 +391,8 @@ class Texts:
 
 MAP_KEYS = ("stages", "carriers", "stories", "realizations", "data-items", "schemes", "ui-blocks", "ui-groups", "gaps")
 IA_KEYS = ("zones", "places", "scenarios")
-SECOND_MAP = re.compile(r"^story-map\.[a-z0-9]+(?:-[a-z0-9]+)*\.yaml$")
+# имена comments, changes, marks, findings заняты файлами общего контекста основной карты (method-layers.md §4)
+SECOND_MAP = re.compile(r"^story-map\.(?!(?:comments|changes|marks|findings)\.yaml$)[a-z0-9]+(?:-[a-z0-9]+)*\.yaml$")
 LINK = re.compile(r"^(?P<kind>[a-z][a-z-]*:[a-z][a-z-]*):(?P<rest>\S+)$")
 LINK_PARTS = {"project:user": 2, "project:object": 2, "project:capability": 3}   # проект[/поверхность]/запись
 

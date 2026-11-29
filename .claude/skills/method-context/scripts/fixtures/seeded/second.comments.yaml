@@ -1,0 +1,8 @@
+context: 1
+map: fx:map:demo/second
+marks:                       # файл комментариев со списком меток — CTX-F02
+  - ref: fx:item:demo/21
+    kind: перепроверить
+    why: Проверить оплату
+    by: агент
+    at: "2026-11-02T11:00:00+03:00"

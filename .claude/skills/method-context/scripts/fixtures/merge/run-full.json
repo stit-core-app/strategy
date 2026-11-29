@@ -1,0 +1,46 @@
+{
+  "audit": "cross-audit",
+  "lenses": [
+    "fx-goal",
+    "fx-carrier"
+  ],
+  "findings": [
+    {
+      "ref": "fx:item:demo/1",
+      "field": "goal",
+      "audit": "cross-audit",
+      "lens": "fx-goal",
+      "code": "fx-goal",
+      "severity": "предупреждение",
+      "title": "Цель — переход к следующему шагу",
+      "risk": "Цель не держит способ действия",
+      "suggestion": "Спросить владельца, ради чего человек делает шаг",
+      "evidence": "map.yaml: запись 1 — цель о приходе к своему времени",
+      "at": "2026-11-19T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/2",
+      "audit": "cross-audit",
+      "lens": "fx-carrier",
+      "code": "fx-carrier-2",
+      "severity": "подсказка",
+      "title": "Носитель напоминания — машина без причины",
+      "risk": "Неясно, почему шаг отдан машине",
+      "suggestion": "Записать причину инверсии",
+      "evidence": "map.yaml: запись 2 — носитель не назван",
+      "at": "2026-11-19T18:00:00+03:00"
+    },
+    {
+      "ref": "fx:item:demo/1",
+      "audit": "cross-audit",
+      "lens": "fx-carrier",
+      "code": "fx-carrier",
+      "severity": "предупреждение",
+      "title": "Носитель записи не назван, прогон повторно",
+      "risk": "Неясно, чей это шаг",
+      "suggestion": "Назвать роль, которая делает шаг",
+      "evidence": "map.yaml: у записи 1 нет носителя",
+      "at": "2026-11-19T18:00:00+03:00"
+    }
+  ]
+}

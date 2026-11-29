@@ -1,0 +1,91 @@
+# Файл находок до прогона: A — открытая луча fx-goal у записи 1; B — открытая того же луча у записи 2; C — «править»
+# луча fx-carrier; D — открытая луча fx-goal у записи 1; E — «принята» у записи 1; F — «ложная» у записи 5, которой в
+# карте нет; G — решение по машинной находке утилиты fx.py.
+context: 1
+map: fx:map:demo
+findings:
+  - ref: fx:item:demo/1
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: предупреждение
+    title: Цель — переход к следующему шагу
+    risk: Цель не держит способ действия
+    suggestion: Спросить владельца, ради чего человек делает шаг
+    evidence: "map.yaml: запись 1 — цель о приходе в клинику"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:demo/2
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: подсказка
+    title: Цель напоминания — про средство
+    risk: Напоминание читают как цель
+    suggestion: Назвать цель словами пациента
+    evidence: "map.yaml: запись 2 — цель о напоминании"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:demo/1
+    audit: cross-audit
+    lens: fx-carrier
+    code: fx-carrier
+    severity: предупреждение
+    title: Носитель записи не назван
+    risk: Неясно, чей это шаг
+    suggestion: Назвать роль, которая делает шаг
+    evidence: "map.yaml: у записи 1 нет носителя"
+    at: "2026-11-05T18:00:00+03:00"
+    state: править
+    decided: {by: аналитик студии, at: "2026-11-06T10:00:00+03:00"}
+  - ref: fx:item:demo/1
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal-2
+    severity: подсказка
+    title: Цель без признака успеха
+    risk: Готовность шага не проверить
+    suggestion: Спросить, по чему видно, что цель достигнута
+    evidence: "map.yaml: запись 1 — цель без признака"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:demo/1
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal-3
+    severity: подсказка
+    title: Имя записи — канцелярит
+    risk: Участники не узнают свой шаг
+    suggestion: Назвать шаг словами участника
+    evidence: "map.yaml: запись 1 — «Запись на приём»"
+    at: "2026-11-05T18:00:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:05:00+03:00", why: "Так говорят сами регистраторы — так задумано"}
+  - ref: fx:item:demo/5
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: подсказка
+    title: Цель записи 5 — про систему
+    risk: Цель не держит способ
+    suggestion: Назвать цель словами пациента
+    evidence: "map.yaml: запись 5 — цель о системе"
+    at: "2026-11-05T18:00:00+03:00"
+    state: ложная
+    decided: {by: аналитик студии, at: "2026-11-06T10:10:00+03:00", why: "Запись 5 — машина, её цель и есть система"}
+  - ref: fx:item:demo/2
+    field: goal
+    audit: fx.py
+    lens: check
+    code: FX-C01
+    severity: предупреждение
+    title: В цели есть число
+    risk: Число в цели прячет метрику
+    suggestion: Число — в метрику, в цели — признак успеха
+    evidence: "fx.py check: FX-C01 у записи 2"
+    at: "2026-11-05T18:05:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:15:00+03:00", why: "Сутки — часть ситуации, так задумано"}

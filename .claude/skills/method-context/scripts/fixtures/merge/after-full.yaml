@@ -1,0 +1,75 @@
+# Файл находок после прогона run-full.json — cross-audit, лучи fx-goal и fx-carrier, вся карта. A обновлена; C —
+# «править», прогон её дал: поля обновлены, state и decided на месте; B и D прогон не дал — убраны; F — «ложная» у
+# записи 5, которой в карте нет, — убрана; E — «принята» у записи, которая есть, — на месте; G — другой аудит; новая
+# находка — в конце.
+context: 1
+map: fx:map:demo
+findings:
+- ref: fx:item:demo/1
+  field: goal
+  audit: cross-audit
+  lens: fx-goal
+  code: fx-goal
+  severity: предупреждение
+  title: Цель — переход к следующему шагу
+  risk: Цель не держит способ действия
+  suggestion: Спросить владельца, ради чего человек делает шаг
+  evidence: 'map.yaml: запись 1 — цель о приходе к своему времени'
+  at: '2026-11-19T18:00:00+03:00'
+  state: открыта
+- ref: fx:item:demo/1
+  audit: cross-audit
+  lens: fx-carrier
+  code: fx-carrier
+  severity: предупреждение
+  title: Носитель записи не назван, прогон повторно
+  risk: Неясно, чей это шаг
+  suggestion: Назвать роль, которая делает шаг
+  evidence: 'map.yaml: у записи 1 нет носителя'
+  at: '2026-11-19T18:00:00+03:00'
+  state: править
+  decided:
+    by: аналитик студии
+    at: '2026-11-06T10:00:00+03:00'
+- ref: fx:item:demo/1
+  audit: cross-audit
+  lens: fx-goal
+  code: fx-goal-3
+  severity: подсказка
+  title: Имя записи — канцелярит
+  risk: Участники не узнают свой шаг
+  suggestion: Назвать шаг словами участника
+  evidence: 'map.yaml: запись 1 — «Запись на приём»'
+  at: '2026-11-05T18:00:00+03:00'
+  state: принята
+  decided:
+    by: аналитик студии
+    at: '2026-11-06T10:05:00+03:00'
+    why: Так говорят сами регистраторы — так задумано
+- ref: fx:item:demo/2
+  field: goal
+  audit: fx.py
+  lens: check
+  code: FX-C01
+  severity: предупреждение
+  title: В цели есть число
+  risk: Число в цели прячет метрику
+  suggestion: Число — в метрику, в цели — признак успеха
+  evidence: 'fx.py check: FX-C01 у записи 2'
+  at: '2026-11-05T18:05:00+03:00'
+  state: принята
+  decided:
+    by: аналитик студии
+    at: '2026-11-06T10:15:00+03:00'
+    why: Сутки — часть ситуации, так задумано
+- ref: fx:item:demo/2
+  audit: cross-audit
+  lens: fx-carrier
+  code: fx-carrier-2
+  severity: подсказка
+  title: Носитель напоминания — машина без причины
+  risk: Неясно, почему шаг отдан машине
+  suggestion: Записать причину инверсии
+  evidence: 'map.yaml: запись 2 — носитель не назван'
+  at: '2026-11-19T18:00:00+03:00'
+  state: открыта

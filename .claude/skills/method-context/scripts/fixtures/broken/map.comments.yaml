@@ -1,0 +1,22 @@
+context: 2                   # не та версия формата
+map: fx:map:demo
+comments:
+  - id: 1
+    ref: fx:item:demo/1
+    state: закрыт            # значение не из списка
+    posts:
+      - by: агент
+        at: 2026-11-02T10:00:00+03:00
+        text: Время без кавычек
+  - id: 2
+    ref: fx:item:demo/1
+    state: открыт
+    resolved: {by: агент, at: "2026-11-02T10:00:00+03:00"}   # resolved у открытой ветки
+    posts: []                # ветка без записей
+  - id: 3
+    ref: item 1              # не адрес
+    field: Goal              # не ключ поля
+    state: решён             # нет resolved
+    posts:
+      - {by: агент, at: "2026-11-02", text: Дата без времени}
+      - {by: агент, at: "2026-02-30T10:00:00+03:00", text: Тридцатого февраля}   # такой даты нет

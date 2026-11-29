@@ -1,0 +1,78 @@
+# Файл находок до прогона run-scope.json: P — открытая cross-audit у записи 1; Q — та же запись у другого аудита;
+# G2 — решение «править» по машинной находке утилиты fx.py; S — «принята» у записи соседней карты; T — «ложная» у
+# работы AJTBD, на которую карта ссылается; U — «принята» у сегмента, на который карта не ссылается.
+context: 1
+map: fx:map:scope
+findings:
+  - ref: fx:item:scope/1
+    field: goal
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-goal
+    severity: предупреждение
+    title: Цель — переход к следующему шагу
+    risk: Цель не держит способ действия
+    suggestion: Спросить владельца, ради чего человек делает шаг
+    evidence: "scope.yaml: запись 1 — цель о приходе"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:scope/1
+    audit: xpm-audit
+    lens: fx-other
+    code: fx-other
+    severity: подсказка
+    title: Находка другого аудита
+    risk: Её решает свой аудит
+    suggestion: Прогон cross-audit её не трогает
+    evidence: "xpm-audit: луч fx-other"
+    at: "2026-11-05T18:00:00+03:00"
+    state: открыта
+  - ref: fx:item:scope/1
+    field: goal
+    audit: fx.py
+    lens: check
+    code: FX-C09
+    severity: предупреждение
+    title: В цели есть число
+    risk: Число в цели прячет метрику
+    suggestion: Число — в метрику
+    evidence: "fx.py check: FX-C09"
+    at: "2026-11-05T18:05:00+03:00"
+    state: править
+    decided: {by: аналитик студии, at: "2026-11-06T10:00:00+03:00"}
+  - ref: fx:item:other/7
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-near
+    severity: подсказка
+    title: Цель подробной карты не та
+    risk: Карты расходятся
+    suggestion: Сверить цели карт
+    evidence: "соседняя карта: запись 7"
+    at: "2026-11-05T18:00:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:05:00+03:00", why: "Так задумано"}
+  - ref: ajtbd:job:prijti-vovremya
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-job
+    severity: подсказка
+    title: Работа шире карты
+    risk: Неясно, какую часть работы держит карта
+    suggestion: Уточнить пояснение связи
+    evidence: "scope.yaml: связь с работой"
+    at: "2026-11-05T18:00:00+03:00"
+    state: ложная
+    decided: {by: аналитик студии, at: "2026-11-06T10:10:00+03:00", why: "Аудит сравнил не с той работой"}
+  - ref: ajtbd:segment:mamy
+    audit: cross-audit
+    lens: fx-goal
+    code: fx-seg
+    severity: подсказка
+    title: Сегмент не назван
+    risk: Неясно, чей это процесс
+    suggestion: Связать карту с сегментом
+    evidence: "scope.yaml: связей с сегментами нет"
+    at: "2026-11-05T18:00:00+03:00"
+    state: принята
+    decided: {by: аналитик студии, at: "2026-11-06T10:15:00+03:00", why: "Сегмент назовёт другая карта"}
