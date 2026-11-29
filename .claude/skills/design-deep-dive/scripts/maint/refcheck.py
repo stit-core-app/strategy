@@ -11,7 +11,7 @@
     слоёв с их формами (короткий адрес `_templates/service-readme.md`), а шаблон раскладки проекта, у которого папка до
     первого `*` есть у слоя (`jobs/*.md`, `services/*/domains/`), совпадений не требует;
   • адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `hypothesis-map/metric.current`,
-    `interface/block`) — верен, когда у слоя есть файл вида; слой есть, вида нет — битый адрес;
+    `interface/story-map`) — верен, когда у слоя есть файл вида; слой есть, вида нет — битый адрес;
   • не ссылки, когда файла по пути нет: расширение файла (`.glb`); домен с путём (`cdn.example.net/npm/`); тип
     содержимого (`text/plain`, `model/gltf-binary`); часовой пояс (`Europe/Moscow`); пакет npm со скоупом
     (`@rive-app/canvas-lite`, `@scope/name@1.2`, `@theatre/*`); формула — в спане греческая буква или знак −, ×, √, ≤,
@@ -247,7 +247,7 @@ LAYER_KIND = re.compile(r"([a-z][a-z-]*)/([a-z][a-z0-9-]*)(?:\.[A-Za-z][\w-]*)?"
 
 def layer_kind(tok: str) -> bool | None:
     """Адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `swot/bet.promoted-to`,
-    `interface/block`): True — у слоя есть файл вида, False — слой есть, вида нет; None — не адрес вида (нет такого
+    `interface/story-map`): True — у слоя есть файл вида, False — слой есть, вида нет; None — не адрес вида (нет такого
     слоя, путь с расширением файла, папка)."""
     m = LAYER_KIND.fullmatch(tok)
     if not m or tok.lower().endswith(EXT) or m.group(1) not in LAYERS:
@@ -456,7 +456,7 @@ def selftest() -> int:
             "битые: `ПЛАН-ПРОБЫ.md`, `scripts/nope-tool.py --selftest`.",
             "Пояс `Europe/Moscow`; битый: `Europe/nope.md`.",
             "Виды слоёв: `business/profile`, `hypothesis-map/metric.current`, `swot/bet.promoted-to = goal:...`, "
-            "`interface/block`; битый: `business/nope-kind`.",
+            "`interface/story-map`; битый: `business/nope-kind`.",
             "Короткий адрес слоя `_templates/service-readme.md`, раскладка `jobs/*.md`, `services/*/domains/`; "
             "битые: `_templates/nope.md`, `jobs-nope/*.md`.",
             "Не здесь: `kit.json`, `_interview/`, `entrypoint/state/ajtbd/`, "

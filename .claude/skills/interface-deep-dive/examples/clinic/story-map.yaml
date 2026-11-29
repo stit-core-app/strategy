@@ -1,0 +1,421 @@
+# Пример Карты реализации историй: вымышленная сеть клиник, личный кабинет пациента, как будет.
+# Форма — ../../schemas/story-map.schema.json; читаемый вид — story-map.md рядом, его собирает sim.py build.
+# Связи в Карту процесса-опыта ведут в пример «Запись к врачу» скилла xpm-deep-dive (карта clinic).
+sim: 1
+map:
+  name: Личный кабинет пациента
+  tool: Личный кабинет пациента сети клиник — запись, визиты и документы
+  modality: как будет
+  context: >-
+    Пациент записывается, переносит и отменяет визит сам, без дозвона в колл-центр; меняются запись, напоминание о
+    визите и регистрация в клинике
+  frame: От решения записаться до прихода к своему времени; приём у врача и анализы — за рамкой
+  scale: инструмент
+  depth: интерфейс
+  status: draft
+  authors: [Аналитик проекта, Старший администратор сети]
+  estimate-units: дни
+  refs:
+    - ref: "xpm:map:clinic"
+      rel: раскрывает
+      why: Карта раскрывает участки «Запись», «До визита» и «Приём» процесса «Запись к врачу» шагами в кабинете
+
+stages:
+  - id: Э-1
+    name: Запись
+    refs:
+      - {ref: "xpm:stage:clinic/booking", rel: раскрывает, why: Этап раскрывает участок записи; шаги кабинета мельче точек процесса}
+  - id: Э-2
+    name: До визита
+    refs:
+      - {ref: "xpm:stage:clinic/waiting", rel: раскрывает, why: Этап раскрывает участок между записью и визитом}
+  - id: Э-3
+    name: Приём
+    refs:
+      - {ref: "xpm:stage:clinic/visit", rel: раскрывает, why: "Этап раскрывает ту часть приёма, которую пациент делает до визита"}
+
+carriers:
+  - id: pacient
+    name: Пациент
+    kind: роль
+    refs:
+      - {ref: "xpm:lane:clinic/patient", rel: соответствует, why: "Та же роль, что на дорожке пациента карты «Запись к врачу»"}
+      - {ref: "project:user:clinic/pacient", rel: соответствует, why: Роль сводится к пользователю продукта — взрослому пациенту сети}
+  - id: servis-zapisi
+    name: Сервис записи
+    kind: машина
+    note: Часть системы записи, которой отданы напоминание о визите и раздача освободившихся окон
+
+stories:
+  - id: РИ-1
+    alias: Подбор врача
+    stage: Э-1
+    carrier: {ref: pacient}
+    when: {text: "У пациента есть жалоба, а к какому врачу с ней идти, он не знает"}
+    method:
+      text: Описывает жалобу своими словами и отвечает на уточняющие вопросы, чтобы не гадать по названиям специальностей
+    objects:
+      verb: преобразуя
+      in: [{item: zhaloba, state: своими словами}]
+      out: [{item: specialnost, state: подобрана}]
+    goal:
+      text: Чтобы с первого визита попасть к врачу, который поможет с этой жалобой
+      claim: {state: подтверждено, by: старший администратор сети, at: "2026-11-20"}
+    frequency: rare
+    refusals: [error-load]
+    status: draft
+    refs:
+      - ref: "ajtbd:job:popast-k-vrachu-v-udobnoe-vremya"
+        rel: служит
+        why: Подбор по жалобе — первая часть работы «попасть к врачу в удобное время»
+      - ref: "project:capability:clinic/patient-web/podbor-vracha-po-zhalobe"
+        rel: воплощает
+        why: Шаг воплощает возможность кабинета подобрать врача по жалобе
+
+  - id: РИ-2
+    alias: Выбор времени
+    stage: Э-1
+    carrier: {card: опущена}
+    when: {text: Специальность врача известна}
+    method:
+      text: Выбирает время по своему распорядку дня, видя свободные окна всех врачей специальности в ближайших клиниках сети
+    objects:
+      verb: преобразуя
+      in: [{item: okno, state: свободно}]
+      out: [{item: zapis-na-priyom, state: создана}, {item: okno, state: занято}]
+    goal:
+      text: Чтобы прийти к врачу, не отпрашиваясь с работы
+      this-way: >-
+        По своему времени, а не по расписанию одного врача: удобное окно часто есть у соседнего врача той же
+        специальности
+      claim: {state: подтверждено, by: старший администратор сети}
+    frequency: monthly
+    refusals: [error-load, error-action]
+    status: stable
+    refs:
+      - ref: "xpm:point:clinic/2"
+        rel: раскрывает
+        why: История раскрывает часть точки «Выбор врача и времени» — выбор времени
+      - ref: "hm:goal:clinic/Ц-1"
+        rel: служит
+        why: Шаг служит цели доступности записи — удобное время находится без звонка
+
+  - id: РИ-3
+    alias: Лист ожидания
+    stage: Э-1
+    carrier: {ref: pacient}
+    when: {text: Удобного окна у врачей специальности нет}
+    method:
+      text: Встаёт в очередь на нужные дни и часы вместо записи на неудобное время, чтобы не отпрашиваться ради визита
+    objects:
+      verb: преобразуя
+      in: [{item: zhelaemoe-vremya}]
+      out: [{item: mesto-v-ocheredi, state: ждёт окна}]
+    goal:
+      text: Чтобы прийти к врачу в удобное время, когда окно освободится
+      claim: {state: допущение, origin: агент}
+    frequency: rare
+    status: draft
+
+  - id: РИ-4
+    alias: Отмена записи
+    stage: Э-2
+    carrier: {ref: pacient}
+    when: {text: "Планы изменились: прийти в назначенное время не получится"}
+    method:
+      text: Отменяет или переносит запись сам, в два шага и без звонка, чтобы клиника узнала об этом сразу
+    objects:
+      verb: преобразуя
+      in: [{item: zapis-na-priyom, state: активна}]
+      out: [{item: zapis-na-priyom, state: отменена или перенесена}, {item: okno, state: свободно}]
+    goal: {text: Чтобы не тратить время на дозвон и не числиться неявившимся}
+    frequency: rare
+    refusals: [error-action, not-found]
+    status: stable
+    refs:
+      - ref: "xpm:point:clinic/6"
+        rel: раскрывает
+        why: История раскрывает отмену из точки «Подтверждение записи», где отменить запись было нечем
+
+  - id: РИ-5
+    alias: Предложение окна
+    stage: Э-2
+    carrier: {ref: servis-zapisi}
+    when: {text: "Окно освободилось, а в листе ожидания есть пациент на это время"}
+    method: {text: "Предлагает окно первому пациенту в листе и держит его, пока тот отвечает"}
+    objects:
+      verb: преобразуя
+      in: [{item: okno, state: свободно}, {item: mesto-v-ocheredi, state: ждёт окна}]
+      out: [{item: okno, state: предложено пациенту}]
+    goal:
+      text: Чтобы освободившееся время не пропало, а пациент из листа попал к врачу раньше
+      this-way: Окно держится за одним пациентом — двое на одно время не придут
+    pair: РИ-4
+    frequency: daily
+    status: draft
+    refs:
+      - ref: "xpm:point:clinic/8"
+        rel: раскрывает
+        why: История раскрывает точку «Освобождение слота» — окно уходит пациенту из листа, а не пропадает
+
+  - id: РИ-6
+    alias: Напоминание о визите
+    stage: Э-2
+    carrier: {ref: servis-zapisi}
+    when:
+      card: не выяснено
+      text: За сколько до визита напоминать — за сутки или утром того же дня
+    method:
+      text: Напоминает о визите и принимает ответ «приду» или «не приду»
+      instead: Администратор обзванивает список записей на завтра, когда успевает
+    objects:
+      verb: преобразуя
+      in: [{item: zapis-na-priyom, state: не подтверждена}]
+      out: [{item: zapis-na-priyom, state: подтверждена или отменена}]
+    goal:
+      text: Чтобы клиника заранее узнавала, что пациент не придёт, и успевала отдать окно
+      this-way: Ответ без звонка — иначе пациент не ответит
+    frequency: daily
+    status: draft
+    refs:
+      - ref: "xpm:point:clinic/7"
+        rel: раскрывает
+        why: История раскрывает точку «Напоминание о визите» — напоминает сервис, а не администратор
+
+  - id: РИ-7
+    alias: Предрегистрация
+    stage: Э-3
+    carrier: {ref: pacient}
+    when: {text: До визита остаются сутки}
+    method:
+      text: Заранее сверяет свои данные и подписывает согласия, чтобы в клинике только показать паспорт
+    objects:
+      verb: преобразуя
+      in: [{item: polis, state: на руках}, {item: soglasiya, state: не подписаны}]
+      out: [{item: dannye-polisa, state: в карте пациента}, {item: soglasiya, state: подписаны}]
+    goal: {text: "Чтобы прийти к своему времени, а не стоять в очереди у стойки"}
+    frequency: rare
+    refusals: [error-action]
+    status: draft
+    refs:
+      - ref: "xpm:point:clinic/9"
+        rel: раскрывает
+        why: История раскрывает регистрацию на месте — её часть уходит на время до визита
+
+realizations:
+  - id: РИ-1.Р1
+    text: Короткая анкета по жалобе — три–пять вопросов, в ответ специальность врача
+    kind: кандидат
+    variant: 1
+    source: новое
+    decision: в плане
+    work: в работе
+    estimate: {аналитика: 2, бэкенд: 3, фронт: 2}
+    proposed-by: аналитик проекта
+  - id: РИ-1.Р2
+    text: Запись к терапевту, когда специальность не подобрана
+    kind: кандидат
+    variant: 2
+    source: готовое
+    decision: отложено
+    reason: Сначала проверим анкету — терапевт по умолчанию нагружает приём
+    proposed-by: старший администратор сети
+    refs:
+      - ref: "xpm:point:clinic/2"
+        rel: источник
+        why: Средство барьера «Не понимаю, к какому врачу идти с моей жалобой» — запись к терапевту по умолчанию
+  - id: РИ-1.Р3
+    text: Специальность предлагается для частых жалоб из списка главного врача
+    kind: приёмка
+    decision: в плане
+  - id: РИ-2.Р1
+    text: Расписание врачей из медицинской информационной системы сети
+    kind: кандидат
+    source: готовое
+    decision: в эксплуатации
+  - id: РИ-2.Р2
+    text: Окна всех врачей специальности по ближайшим клиникам одним списком, с частью дня — до работы, днём, после работы
+    kind: кандидат
+    source: новое
+    decision: в плане
+    work: готово
+    estimate: {бэкенд: 2, фронт: 3}
+    proposed-by: аналитик проекта
+  - id: РИ-2.Р3
+    text: Окна открыты на две недели вперёд — так расписание ведёт информационная система
+    kind: ограничение
+  - id: РИ-2.Р4
+    text: Окно до работы или после неё находится без звонка, если оно есть у любого врача специальности
+    kind: приёмка
+    decision: в плане
+  - id: РИ-3.Р1
+    text: Лист ожидания на выбранные дни и часы
+    kind: кандидат
+    source: новое
+    decision: в плане
+    estimate: {бэкенд: 3, фронт: 2}
+    claim: {state: допущение, origin: агент}
+    refs:
+      - {ref: "hm:task:clinic/З-1", rel: воплощает, why: Форма воплощает задачу Карты гипотез — запуск листа ожидания}
+  - id: РИ-3.Р2
+    text: Автоматическая запись на освободившееся окно без подтверждения
+    kind: кандидат
+    decision: отклонено
+    reason: Пациент может не успеть — неявка вернётся
+  - id: РИ-4.Р1
+    text: Отмена и перенос в кабинете и по ссылке из СМС о записи
+    kind: кандидат
+    source: новое
+    decision: в плане
+    work: в работе
+    estimate: {бэкенд: 1, фронт: 2}
+    refs:
+      - ref: "xpm:point:clinic/6"
+        rel: источник
+        why: Снимает барьер «В СМС нет кнопки отмены — проще не прийти»
+  - id: РИ-4.Р2
+    text: Отменить или перенести запись можно за два шага, не входя в кабинет заново
+    kind: приёмка
+    decision: в плане
+  - id: РИ-5.Р1
+    text: Окно держится за пациентом из листа, пока он отвечает, а потом уходит следующему
+    kind: кандидат
+    decision: в плане
+  - id: РИ-5.Р2
+    text: Пациент из листа отвечает на предложение в течение часа
+    kind: допущение
+    claim: {state: допущение, origin: агент}
+  - id: РИ-6.Р1
+    text: СМС накануне визита с ответом «приду» или «не приду»
+    kind: кандидат
+    variant: 1
+    decision: в плане
+  - id: РИ-6.Р2
+    text: Звонок робота с тем же вопросом
+    kind: кандидат
+    variant: 2
+    decision: отложено
+  - id: РИ-7.Р1
+    text: Предрегистрация в кабинете накануне визита — сверка данных и подписание согласий
+    kind: кандидат
+    source: новое
+    decision: в плане
+    refs:
+      - ref: "xpm:point:clinic/9"
+        rel: источник
+        why: Средство барьера «У стойки очередь, опаздываю к своему времени» — предрегистрация накануне
+
+data-items:
+  - {id: zhaloba, name: Жалоба, nature: данные, source: Самочувствие пациента с его слов}
+  - id: specialnost
+    name: Специальность врача
+    nature: данные
+    source: Профиль врачей сети
+    refs:
+      - {ref: "project:object:clinic/vrach.specialnost", rel: соответствует, why: Специальность — атрибут врача в глоссарии продукта}
+  - {id: okno, name: Окно приёма, nature: данные, source: Время врача в расписании клиники}
+  - id: zapis-na-priyom
+    name: Запись на приём
+    nature: данные
+    source: Договорённость пациента с клиникой о визите
+    refs:
+      - {ref: "project:object:clinic/zapis", rel: соответствует, why: Запись на приём — объект глоссария продукта}
+  - {id: zhelaemoe-vremya, name: Желаемое время, nature: данные, source: Распорядок дня пациента}
+  - {id: mesto-v-ocheredi, name: Место в листе ожидания, nature: данные, source: виртуальный}
+  - {id: polis, name: Полис ОМС, nature: вещь}
+  - {id: dannye-polisa, name: Данные полиса, nature: данные, source: Полис ОМС на руках у пациента}
+  - {id: soglasiya, name: Согласия пациента, nature: данные, source: Бланки согласий клиники}
+
+schemes:
+  - id: zapis-i-okno
+    name: Запись и окно
+    kind: отношения
+    items: [zapis-na-priyom, okno, mesto-v-ocheredi]
+    links:
+      - {from: zapis-na-priyom, to: okno, label: занимает}
+      - {from: mesto-v-ocheredi, to: okno, label: ждёт}
+
+ui-blocks:
+  - {id: zhaloba-vvod, story: РИ-1, type: ввод, name: Жалоба своими словами, from: [zhaloba]}
+  - {id: voprosy-vybor, story: РИ-1, type: выбор, name: Ответы на уточняющие вопросы, from: [РИ-1.Р1]}
+  - id: specialnost-info
+    story: РИ-1
+    type: инфо
+    name: Подобранная специальность
+    from: [specialnost, РИ-1.Р1]
+  - id: okna-spisok
+    story: РИ-2
+    type: список
+    name: Свободные окна специальности по клиникам
+    from: [okno, РИ-2.Р2]
+  - id: chast-dnya-vybor
+    story: РИ-2
+    type: выбор
+    name: Удобная часть дня
+    from: [РИ-2.Р2]
+  - id: zapisatsya-komanda
+    story: РИ-2
+    type: команда
+    name: Записаться в выбранное окно
+    from: [zapis-na-priyom, РИ-2.Р2]
+  - id: vremya-vvod
+    story: РИ-3
+    type: ввод
+    name: Желаемые дни и часы
+    from: [zhelaemoe-vremya, РИ-3.Р1]
+  - id: v-list-komanda
+    story: РИ-3
+    type: команда
+    name: Встать в лист ожидания
+    from: [mesto-v-ocheredi, РИ-3.Р1]
+  - {id: zapis-info, story: РИ-4, type: инфо, name: "Запись: врач, время, адрес", from: [zapis-na-priyom]}
+  - {id: otmenit-komanda, story: РИ-4, type: команда, name: Отменить запись, from: [zapis-na-priyom, РИ-4.Р1]}
+  - id: perenesti-komanda
+    story: РИ-4
+    type: команда
+    name: Перенести запись
+    from: [zapis-na-priyom, okno, РИ-4.Р1]
+  - id: dannye-info
+    story: РИ-7
+    type: инфо
+    name: Данные полиса
+    from: [dannye-polisa, РИ-7.Р1]
+  - id: soglasiya-komanda
+    story: РИ-7
+    type: команда
+    name: Подписать согласия
+    from: [soglasiya, РИ-7.Р1]
+
+ui-groups:
+  - {id: podbor, name: Подбор врача, blocks: [zhaloba-vvod, voprosy-vybor, specialnost-info]}
+  - {id: vybor-okna, name: Выбор окна, blocks: [okna-spisok, chast-dnya-vybor, zapisatsya-komanda]}
+  - id: list-ozhidaniya
+    name: Лист ожидания
+    blocks: [vremya-vvod, v-list-komanda]
+    deferred: true
+    note: Где жить листу ожидания — в новой записи или в записях пациента — решим после проверки формы
+  - {id: upravlenie-zapisyu, name: Управление записью, blocks: [zapis-info, otmenit-komanda, perenesti-komanda]}
+  - {id: predregistraciya, name: Предрегистрация, blocks: [dannye-info, soglasiya-komanda]}
+
+gaps:
+  - id: kto-vnosit-rezultat
+    kind: серая зона
+    text: >-
+      Кто вносит результат анализов в карту пациента — администратор или врач сам смотрит систему лаборатории? Пока
+      это неясно, историю о результатах в кабинете не записать
+    owner: старший администратор сети
+    refs:
+      - ref: "xpm:map:clinic"
+        rel: возвращает
+        why: Истории о результатах не складываются в процесс — в карте процесса это серая зона, участок надо докартировать
+  - id: mekhanizm-okna
+    kind: вопрос
+    text: >-
+      Лист ожидания отдаёт освободившееся окно первому в очереди, а гипотеза обратного звонка — тому, кто дозвонился:
+      какой механизм проверяем?
+    about: [РИ-3, РИ-5]
+    owner: аналитик проекта
+    refs:
+      - ref: "hm:hypothesis:clinic/Г-1"
+        rel: возвращает
+        why: Форма листа ожидания меняет механизм гипотезы обратного звонка — вернуть её в Карту гипотез на пересмотр

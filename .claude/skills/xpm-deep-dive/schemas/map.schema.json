@@ -7,17 +7,17 @@
   "required": ["xpm", "map", "lanes", "nodes"],
   "additionalProperties": false,
   "properties": {
-    "xpm": { "const": 1, "description": "Версия формата файла." },
+    "xpm": { "const": 3, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/passport" },
     "lanes": {
       "type": "array",
       "minItems": 1,
-      "description": "Дорожки сверху вниз: акторы и внешние участники выше, обслуживающие ниже.",
+      "description": "Дорожки сверху вниз: наверху — актор (потребитель, получатель главной ценности или тот, кто стартует процесс), каждая следующая обслуживает ту, что выше.",
       "items": { "$ref": "#/$defs/lane" }
     },
     "stages": {
       "type": "array",
-      "description": "Этапы — шапка над дорожками; этап длится от своей первой точки до первой точки следующего.",
+      "description": "Этапы — подписи над дорожками; этап длится от своей первой точки до первой точки следующего.",
       "items": { "$ref": "#/$defs/stage" }
     },
     "channels": {
@@ -32,7 +32,7 @@
     },
     "links": {
       "type": "array",
-      "description": "Линии тока и линии взаимодействия.",
+      "description": "Линии тока и линии взаимодействия; между парой узлов — одна линия.",
       "items": { "$ref": "#/$defs/link" }
     },
     "zones": {
@@ -68,10 +68,54 @@
     },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
-    "slugs": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "Дата ГГГГ-ММ-ДД строкой в кавычках."
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^[a-z]+:[a-z][a-z0-9-]*(:\\S+)?$",
+      "description": "Адрес сущности другого слоя или метода (.claude/rules/method-layers.md §1): запись слоя стратегии — <слой>:<вид>:<slug>, вид — имя файла слоя, файл, который один на слой, — <слой>:<вид>; элемент метода — <код>:<вид>:<карта>/<id>. Карта ссылается вверх: business:business-problem · offering · stakeholder · channel:<slug>, ajtbd:segment · job · segment-problem:<slug>, hm:goal:<карта>/Ц-<n>, hm:hypothesis:<карта>/Г-<n>; у кого какая связь — docs/xpm/README.md § Связи."
+    },
+    "claim": {
+      "type": "object",
+      "description": "Статус пояснения связи: допущение — предложено, владелец не подтвердил; подтверждено — кем и когда. Без статуса пояснение — слова владельца или участника процесса. Текст пояснения пометок не держит.",
+      "required": ["state", "by", "at", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["допущение", "подтверждено"] },
+        "by": { "$ref": "#/$defs/text", "description": "Кто предложил допущение или кто подтвердил: роль или имя." },
+        "at": { "$ref": "#/$defs/date", "description": "Когда предложено или подтверждено." },
+        "origin": {
+          "enum": ["слова", "материал", "эксперт", "агент"],
+          "description": "Откуда формулировка: слова участника или владельца, материалы заказчика, суждение аналитика или эксперта, предложение агента."
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "description": "Связь с сущностью другого слоя или метода. Живёт у сущности ниже по потоку — той, что опирается на другую: карта держит связи вверх, а продукт и Карта реализации историй ссылаются на карту сами.",
+      "required": ["ref", "rel", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/$defs/address" },
+        "rel": {
+          "enum": ["источник", "раскрывает", "соответствует", "служит", "проверяет", "воплощает", "возвращает"],
+          "description": "Род связи — закрытый список канона слоёв методов: источник — отсюда пришло; раскрывает — подробнее описывает то же; соответствует — та же роль в другом методе; служит — работает на цель; проверяет — даёт данные о гипотезе; воплощает — воплощает задачу или возможность; возвращает — наблюдение обратно в анализ. Род каждой связи карты — по таблице docs/xpm/README.md § Связи."
+        },
+        "why": { "$ref": "#/$defs/text", "description": "Почему связаны: что что дополняет, откуда идёт и почему так решено." },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+    "meansStatus": {
+      "enum": ["exists", "build", "candidate"],
+      "description": "Пометка средства: exists — уже работает; build — решено построить, артефакт проектирования; candidate — предложено, не решено."
+    },
     "passport": {
       "type": "object",
-      "description": "Аннотационный блок карты — табличка в углу.",
+      "description": "Аннотационный блок карты — табличка в углу. Даты создания и изменений табличка берёт из истории git файла, в нём их нет.",
       "required": ["name", "modality", "status"],
       "additionalProperties": false,
       "properties": {
@@ -93,20 +137,7 @@
         "status": { "enum": ["draft", "stable"] },
         "authors": { "$ref": "#/$defs/texts" },
         "context": { "type": "string", "description": "Контекст создания: домен, как сейчас, ключевые проблемы — для читателя без контекста." },
-        "refs": { "$ref": "#/$defs/mapRefs" }
-      }
-    },
-    "mapRefs": {
-      "type": "object",
-      "description": "Семантические связи карты со слоями стратегии: slug строк соседних слоёв.",
-      "additionalProperties": false,
-      "properties": {
-        "business-problem": { "$ref": "#/$defs/slugs" },
-        "offering": { "$ref": "#/$defs/slugs", "description": "Продукт или услуга бизнеса, которую проходит процесс: строки docs/business/offering.md." },
-        "goal": { "$ref": "#/$defs/slugs" },
-        "hypothesis": { "$ref": "#/$defs/slugs" },
-        "segment": { "$ref": "#/$defs/slugs" },
-        "project": { "$ref": "#/$defs/slugs" }
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи карты: проблема бизнеса (служит), продукт или услуга бизнеса (раскрывает), цель Карты гипотез (служит), гипотеза (источник или возвращает)." }
       }
     },
     "lane": {
@@ -118,9 +149,8 @@
         "name": { "$ref": "#/$defs/text", "description": "Роль в именительном падеже единственного числа, не должность и не человек." },
         "kind": { "enum": ["actor", "agent"], "description": "Актор волен сойти с линий, агент служит процессу." },
         "form": { "enum": ["human", "machine"], "default": "human" },
-        "external": { "type": "boolean", "description": "Внешний участник или сервис, который не меняем." },
-        "stakeholder": { "$ref": "#/$defs/slug", "description": "Строка docs/business/stakeholder.md." },
-        "segment": { "$ref": "#/$defs/slug", "description": "Сегмент docs/ajtbd/segment.md — у актора." },
+        "external": { "type": "boolean", "description": "Внешний участник или сервис, который не меняем; дорожка-машина бывает только такой." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи дорожки: стейкхолдер — человек в кресле за ролью (соответствует); у актора — сегмент по работам (соответствует)." },
         "note": { "type": "string" },
         "rows": {
           "type": "array",
@@ -155,21 +185,52 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "$ref": "#/$defs/text" },
-        "ref": { "$ref": "#/$defs/slug", "description": "Канал бизнеса: строка docs/business/channel.md." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связь канала карты с тем же каналом бизнеса (соответствует)." },
         "note": { "type": "string" }
       }
     },
-    "artifact": {
+    "item": {
+      "description": "Пункт входа или выхода: данные или вещь — строкой или с уточнением.",
+      "oneOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "object",
+          "required": ["text"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "$ref": "#/$defs/text" },
+            "nature": { "enum": ["info", "physical"], "description": "Данные или вещь." },
+            "channel": { "$ref": "#/$defs/id", "description": "Канал, по которому пункт пришёл в точку или ушёл из неё." }
+          }
+        }
+      ]
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "means": {
       "type": "object",
-      "required": ["text"],
+      "description": "Средство точки: инструмент, система, оснащение или вариант исполнения, которым точка работает или который предстоит создать.",
+      "required": ["text", "status"],
       "additionalProperties": false,
       "properties": {
         "text": { "$ref": "#/$defs/text" },
-        "dir": { "enum": ["in", "out"], "description": "Доставить в точку или рождается в ней." },
-        "nature": { "enum": ["info", "physical"] },
-        "design": { "type": "boolean", "description": "Артефакт проектирования: его предстоит спроектировать." },
+        "status": { "$ref": "#/$defs/meansStatus" },
         "channel": { "$ref": "#/$defs/id" }
       }
+    },
+    "remedy": {
+      "description": "Средство снятия барьера: строкой — кандидат, с пометкой — exists, build или candidate.",
+      "oneOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "object",
+          "required": ["text", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "$ref": "#/$defs/text" },
+            "status": { "$ref": "#/$defs/meansStatus" }
+          }
+        }
+      ]
     },
     "barrier": {
       "type": "object",
@@ -177,22 +238,25 @@
       "additionalProperties": false,
       "properties": {
         "text": { "$ref": "#/$defs/text", "description": "От лица участника или его прямой речью." },
-        "remedies": { "$ref": "#/$defs/texts", "description": "Средства преодоления." },
+        "remedies": { "type": "array", "items": { "$ref": "#/$defs/remedy" }, "description": "Средства снятия барьера." },
         "basis": { "enum": ["research", "hypothesis", "assumption"], "description": "На чём держится: исследование, гипотеза или допущение." }
       }
     },
-    "nodeRefs": {
-      "type": "object",
-      "description": "Семантические связи узла со слоями стратегии.",
-      "additionalProperties": false,
-      "properties": {
-        "job": { "$ref": "#/$defs/slugs" },
-        "segment-problem": { "$ref": "#/$defs/slugs" },
-        "hypothesis": { "$ref": "#/$defs/slugs" },
-        "capability": { "$ref": "#/$defs/slugs" },
-        "situation": { "$ref": "#/$defs/slugs" },
-        "event": { "type": "array", "items": { "type": "string" }, "description": "Доменные события вида <ctx>.<Event>." }
-      }
+    "participant": {
+      "description": "Участник совместной точки — тот, у кого своей дорожки на карте нет: имя роли строкой или с уточнением.",
+      "oneOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/text", "description": "Роль в именительном падеже единственного числа." },
+            "form": { "enum": ["human", "machine"], "default": "human" },
+            "refs": { "$ref": "#/$defs/refs", "description": "Связь участника со стейкхолдером — человеком в кресле за ролью (соответствует)." }
+          }
+        }
+      ]
     },
     "node": {
       "type": "object",
@@ -209,17 +273,17 @@
         "edge": { "enum": ["start", "end"], "description": "Граница: start — процесс входит в карту в этой точке (стрелка слева); end — карта здесь обрезана, процесс идёт дальше (стрелка справа). Точка без исходящих линий — обычный конец ветки, edge ей не нужен." },
         "control": { "enum": ["in", "out"], "default": "in", "description": "Вне контроля ○ — не можем или не намерены влиять на ближайшем шаге." },
         "control_reason": { "type": "string" },
-        "optional": { "type": "boolean", "description": "Опциональная точка — то есть, то нет: линия огибает её дугой." },
+        "optional": { "type": "boolean", "description": "Опциональная точка — то есть, то нет: над точкой — дуга обхода." },
         "condition": { "type": "string", "description": "Когда бывает опциональная точка: при каком условии она есть. Имеет смысл при optional: true." },
-        "joint": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Совместная точка: дорожки других участников этой ситуации." },
+        "joint": { "type": "array", "items": { "$ref": "#/$defs/participant" }, "description": "Совместная точка: участники ситуации без своей дорожки — появляются в одной-двух точках." },
         "wip": { "type": "boolean", "description": "Точка в разработке — кольцо вокруг знака." },
         "basis": { "enum": ["decision", "change", "contact"], "description": "Основание ключевой точки." },
         "channels": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "in": { "$ref": "#/$defs/texts" },
-        "out": { "$ref": "#/$defs/texts" },
+        "in": { "$ref": "#/$defs/items", "description": "Вход: что есть у участника до точки — данные и вещи. У сторон контакта вход свой." },
+        "out": { "$ref": "#/$defs/items", "description": "Выход: что получается в точке — данные-результаты, вещи-продукты, решение или состояние человека." },
         "actions": { "$ref": "#/$defs/texts", "description": "Действия и операции внутри точки." },
-        "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
         "barriers": { "type": "array", "items": { "$ref": "#/$defs/barrier" } },
+        "means": { "type": "array", "items": { "$ref": "#/$defs/means" }, "description": "Средства: инструменты, системы и варианты исполнения точки, в том числе то, что предстоит построить." },
         "ideas": { "$ref": "#/$defs/texts" },
         "insights": { "$ref": "#/$defs/texts" },
         "thoughts": { "$ref": "#/$defs/texts" },
@@ -230,7 +294,7 @@
           "additionalProperties": { "$ref": "#/$defs/texts" }
         },
         "map": { "$ref": "#/$defs/slug", "description": "Вложенная карта, раскрывающая точку." },
-        "refs": { "$ref": "#/$defs/nodeRefs" },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи узла: у ключевой точки актора — работа и трение сегмента (раскрывает); у узла — гипотеза, из которой идея, средство или ветка (источник), или гипотеза, которой процесс возвращает вопрос (возвращает)." },
         "table": {
           "type": "object",
           "description": "Таблица решений. У триггера от каждой строки — своя ветка в узел to: строки и есть ветки, в links их не дублируют. У точки — решение внутри неё: строка даёт вердикт (verdict) и никуда не ведёт.",
@@ -270,7 +334,7 @@
         {
           "if": { "properties": { "type": { "const": "trigger" } } },
           "then": {
-            "not": { "anyOf": [ { "required": ["role"] }, { "required": ["attach"] }, { "required": ["optional"] }, { "required": ["condition"] }, { "required": ["control"] } ] },
+            "not": { "anyOf": [ { "required": ["role"] }, { "required": ["attach"] }, { "required": ["optional"] }, { "required": ["condition"] }, { "required": ["control"] }, { "required": ["joint"] } ] },
             "properties": { "table": { "properties": { "rows": { "items": { "not": { "required": ["verdict"] } } } } } }
           }
         },
@@ -287,11 +351,11 @@
       "properties": {
         "from": { "$ref": "#/$defs/id" },
         "to": { "$ref": "#/$defs/id" },
-        "type": { "enum": ["flow", "interaction"], "description": "Линия тока или линия взаимодействия между дорожками и рядами." },
-        "style": { "enum": ["solid", "dashed"], "default": "solid", "description": "У линии тока: сплошная — переход обеспечен, штриховая — может прерваться или затянуться." },
+        "type": { "enum": ["flow", "interaction"], "description": "Линия тока или линия взаимодействия между ключевыми точками разных дорожек." },
+        "style": { "enum": ["solid", "dashed"], "default": "solid", "description": "У линии тока: сплошная — переход обеспечен, штриховая — переход пока ничем не обеспечен: может прерваться или затянуться." },
         "back": { "type": "boolean", "description": "Возврат к более ранней точке — дуга над рядом." },
         "direction": { "enum": ["forward", "both"], "default": "forward", "description": "У взаимодействия: направленное (стрелка) или синхронное." },
-        "label": { "type": "string", "description": "Подпись: ветка триггера, канал, ожидание." },
+        "label": { "type": "string", "description": "Подпись: ветка триггера, условие возврата, ожидание." },
         "channel": { "$ref": "#/$defs/id" },
         "delay": {
           "type": "object",
@@ -301,8 +365,7 @@
             "time": { "type": "string" },
             "reason": { "type": "string" }
           }
-        },
-        "arrow": { "type": "boolean", "description": "Стрелка на линии — для нестандартного направления или акцента." }
+        }
       }
     },
     "zone": {

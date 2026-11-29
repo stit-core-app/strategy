@@ -110,10 +110,11 @@ FSD-карта, слой страницы сайта и лендинга, диа
 (`situation.jobs` · `situation.capabilities` · `situation.hypotheses`,
 `capability.trace`, `user.segments`, `subject.segments`); обратную сторону и
 несостыковки сводит рой `/cross-audit` (по каждому проекту). Карта
-процесса-опыта ведёт свои связи на своей стороне — `map.refs`,
-`lane.stakeholder` · `lane.segment`, `node.refs`, — и к верхним слоям, и к
-продукту; их обратную сторону сводят углы `xpm-*` того же роя. Подробности
-каждой связи — в README слоёв.
+процесса-опыта держит связи полем `refs` с адресом, родом и пояснением по
+канону слоёв методов (`.claude/rules/method-layers.md` §2) — у карты,
+дорожки, канала и узла, вверх, к бизнесу, AJTBD и Карте гипотез; продукт
+ссылается на неё сам адресами `xpm:`; обратную сторону сводят углы `xpm-*`
+того же роя. Подробности каждой связи — в README слоёв.
 
 | связь | смысл |
 |---|---|
@@ -124,14 +125,14 @@ FSD-карта, слой страницы сайта и лендинга, диа
 | `ajtbd/job` (Big / Core) → `vision.Success` | успех продукта целит в работу сегмента |
 | `ajtbd/job-graph.value-mechanics` → `capability` | механики ценности графа работ — кандидаты в возможности продукта |
 | `ajtbd/solution` ↔ `business/competitor` · `offering` | нанятое решение сопоставляется с игроком рынка или офером бизнеса |
-| `swot/bet.promoted-to` → `hypothesis-map/goal` · `hypothesis` | ставка дотягивается до цели или гипотезы |
+| `swot/bet.promoted-to` → `hypothesis-map/goal` · `hypothesis` | перенесённая ставка раскрывается в гипотезах или помогает выбрать цель |
 | `business/business-problem` ↔ `projects/<slug>/vision.addresses-problem` | проблема ↔ продукт, M:N; авторская сторона — продукт |
 | `hypothesis-map/goal` · `metric` · `subject` → `vision` · `capability` · `user` | цель, метрика и субъект проявляются в проекте |
 | `business/stakeholder` ↔ `subject` · `user` · `who` · `swot/factor` · `bet` · `goal` · `constraint` | человек-решатель внутри заказчика в других линзах (`manifests-as`); детали — [`business/README.md`](./business/README.md) |
-| `xpm/<map>`: `map.refs.business-problem` · `offering` · `lane.stakeholder` · `channels[].ref` → `business/business-problem` · `offering` · `stakeholder` · `channel` | карта собрана под проблему бизнеса и проходит его продукт или услугу; роль на дорожке — кресло человека бизнеса; каналы под точками — каналы бизнеса |
-| `xpm/<map>`: `map.refs.segment` · `lane.segment` · `node.refs.job` · `segment-problem` → `ajtbd/segment` · `job` · `segment-problem` | актор карты — сегмент по работам; точки потребителя — его работы; барьер — трение пары «решение + работа» |
-| `xpm/<map>`: `map.refs.goal` · `hypothesis` · `node.refs.hypothesis` → `hypothesis-map/goal` · `hypothesis` | цель шага и гипотезы, ради которых картируем; идея точки с замером эффекта — кандидат в гипотезу |
-| `xpm/<map>`: `map.refs.project` · `node.refs.capability` · `situation` · `event` → `projects/<slug>` · `capability` · `interface/<surface>/situation` · `<ctx>.<Event>` | продукт, который меняет процесс; артефакт проектирования — возможность продукта, точка — ситуация интерфейса, событие карты — мост к доменам сервисов; детали — [`xpm/README.md`](./xpm/README.md) |
+| `xpm/<map>`: `refs` карты, дорожки, участника и канала → `business:business-problem` · `offering` · `stakeholder` · `channel` | карта служит проблеме бизнеса и раскрывает его продукт или услугу; за ролью дорожки — кресло человека бизнеса; канал карты — канал бизнеса |
+| `xpm/<map>`: `refs` дорожки актора и её ключевых точек → `ajtbd:segment` · `job` · `segment-problem` | актор карты — сегмент по работам; точки потребителя раскрывают его работы; барьер — трение пары «решение + работа» |
+| `xpm/<map>`: `refs` карты и узлов → `hm:goal` · `hm:hypothesis` | карта служит цели шага; решения карты «как будет» и узлов идут из гипотез, вопросы процесса возвращаются к ним; гипотеза из идеи точки ссылается на точку сама |
+| `projects/<slug>` → `xpm:point` · `stage` · `lane` | продукт ссылается на карту сам: история interface — на точку и участок, носитель — на дорожку, возможность — на точку со средством «строим»; детали — [`xpm/README.md`](./xpm/README.md) |
 | `user` → `interface/<surface>/who` | пользователь продукта проявляется ролью участника |
 | `capability/<surface>` → `interface/<surface>/situation` + домен сервиса-владельца | возможность реализуется ситуациями той же поверхности и доменом |
 | `surface` → `capability/<surface>` · `interface/` · `screens/` · `site/` · `telegram-bot-flow/` · `mobile/` · `fsd/` · `design/<surface>/` | поверхность — ось партиционирования продуктовых слоёв |

@@ -1,0 +1,92 @@
+# Фикстура самопроверки sim.py: посев нарушений архитектуры и сценариев; ожидаемые числа — ../expected.yaml.
+ia: 1
+status: draft
+
+zones:
+  - {id: z-a, name: Склад, order: 1}
+  - {id: z-a, name: Дубль, order: 2}                       # IA-S01
+  - {id: z-b, name: Разное, order: 3, object: net-obekta}  # IA-Z05, IA-S03
+  - {id: z-c, name: Подраздел, parent: z-net}              # IA-S02
+  - {id: z-d, name: Цикл один, parent: z-e}                # IA-Z01
+  - {id: z-e, name: Цикл два, parent: z-d}
+  - {id: z-l1, name: Уровень один, order: 4}
+  - {id: z-l2, name: Уровень два, parent: z-l1}
+  - {id: z-l3, name: Уровень три, parent: z-l2}
+  - {id: z-l4, name: Уровень четыре, parent: z-l3}         # IA-Z02
+  - {id: z-l5, name: Уровень пять, parent: z-l4}           # IA-Z03
+  - {id: z-o1, name: Порядок А, parent: z-l1, order: 1}
+  - {id: z-o2, name: Порядок Б, parent: z-l1, order: 1}    # IA-Z06
+  # IA-Z04: корневых разделов в навигации больше 25
+  - {id: r05, name: Раздел 5, order: 5}
+  - {id: r06, name: Раздел 6, order: 6}
+  - {id: r07, name: Раздел 7, order: 7}
+  - {id: r08, name: Раздел 8, order: 8}
+  - {id: r09, name: Раздел 9, order: 9}
+  - {id: r10, name: Раздел 10, order: 10}
+  - {id: r11, name: Раздел 11, order: 11}
+  - {id: r12, name: Раздел 12, order: 12}
+  - {id: r13, name: Раздел 13, order: 13}
+  - {id: r14, name: Раздел 14, order: 14}
+  - {id: r15, name: Раздел 15, order: 15}
+  - {id: r16, name: Раздел 16, order: 16}
+  - {id: r17, name: Раздел 17, order: 17}
+  - {id: r18, name: Раздел 18, order: 18}
+  - {id: r19, name: Раздел 19, order: 19}
+  - {id: r20, name: Раздел 20, order: 20}
+  - {id: r21, name: Раздел 21, order: 21}
+  - {id: r22, name: Раздел 22, order: 22}
+  - {id: r23, name: Раздел 23, order: 23}
+  - {id: r24, name: Раздел 24, order: 24}
+  - {id: r25, name: Раздел 25, order: 25}
+  - {id: r26, name: Раздел 26, order: 26}
+
+places:
+  - id: p1
+    name: Старт
+    zone: z-a
+    carriers: [chelovek]
+    groups: [g2]
+    entry: true
+    to: [p2, p-net]                 # IA-P02: p2 в той же зоне; IA-S02: узла p-net нет
+  - id: p2
+    name: Второй
+    zone: z-a
+    carriers: [net-nositelya]       # IA-S02
+    groups: [g2, net-gruppy]        # IA-P05: g2 в нескольких узлах; IA-S02
+  - id: p3
+    name: Пустой узел
+    zone: z-c                       # IA-P01 ×2: ни групп, ни носителей; IA-P04: недостижим
+    from-zones: [z-net2]            # IA-S02
+  - id: p4
+    name: Без зоны
+    zone: z-net3                    # IA-S02; IA-P04: недостижим
+    carriers: [chelovek]
+    groups: [g2]
+
+scenarios:
+  - id: sc1
+    name: Принять поставку
+    status: stable                  # IA-N01: не заполнены частота, опыт, точки входа, обратимость, что меняется, приёмка
+    capability: net-vozmozhnosti    # IA-S03
+    carriers: [chelovek, robot]     # IA-N04: «чей ход» не описан
+    goal: Поставка на полках
+    steps:
+      - {story: РИ-1}
+      - {story: РИ-42}        # IA-S02
+      - {story: РИ-4}      # IA-N05: носитель шага не среди участников
+    branches:
+      - {condition: Нет поставки, at: 1, to: РИ-2, to-step: 2}    # IA-S02: две цели
+      - {condition: Брак, at: 9, to: РИ-43}                     # IA-S02 ×2: истории нет, шага 9 нет
+    errors:                         # IA-N02: у шагов 2 и 3 нет строк ошибок
+      - {at: 1, what: Не сошлось, state: error-action}
+      - {at: 7, what: Сбой, state: ne-sostoyanie}                      # IA-S02 ×2: шага 7 нет, ключа нет
+    outcomes:                       # IA-N03 ×2: нет четырёх исходов; у успеха нет «что дальше»
+      - {outcome: success, when: Поставка принята}
+  - id: sc2
+    name: Второй сценарий
+    status: draft
+    carriers: [net-uchastnika]      # IA-S02; IA-N05: носитель шага не среди участников
+    steps:
+      - {story: РИ-1}
+    turns:
+      - {at: 3, holder: net-nositelya2}                                # IA-S02 ×2: шага 3 нет, носителя нет

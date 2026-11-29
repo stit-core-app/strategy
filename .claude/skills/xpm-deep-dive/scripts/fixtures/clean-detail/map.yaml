@@ -1,5 +1,5 @@
 # Фикстура самопроверки xpm.py: вложенная карта точки «Оформление заявки» из clean — чистая.
-xpm: 1
+xpm: 3
 map:
   name: Оформление заявки на возврат
   system: Форма возврата на сайте интернет-магазина
@@ -14,7 +14,8 @@ map:
 lanes:
   - {id: buyer, name: Покупатель, kind: actor}
 nodes:
-  - {id: "1", type: point, lane: buyer, name: Выбор заказа, edge: start, out: [заказ для возврата]}
+  - {id: "1", type: point, lane: buyer, name: Выбор заказа, edge: start, in: [список заказов покупателя],
+     out: [заказ для возврата]}
   - {id: "2", type: point, lane: buyer, name: Причина возврата, out: [заявка]}
 links:
   - {from: "1", to: "2", type: flow}

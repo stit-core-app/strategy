@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/interface/story-map.schema.json",
+  "title": "Карта реализации историй (КРИ) поверхности",
+  "description": "Файл docs/projects/<проект>/interface/<поверхность>/story-map.yaml: рабочие истории поверхности над чертой, формы их реализации и структура интерфейса под чертой, объекты оперирования, пробелы и связи с другими слоями и методами. Только содержание и связи — без координат и цветов: вид строит приложение или читаемый story-map.md. Ключи — английские, тексты и перечни метода — по-русски; id историй, этапов и форм — номера автора (РИ-<N>, Э-<N>, РИ-<N>.Р<k>), остальные — slug.",
+  "type": "object",
+  "required": ["sim", "map"],
+  "additionalProperties": false,
+  "properties": {
+    "sim": { "const": 1, "description": "Код метода — Карта реализации историй — и версия формата файла." },
+    "map": { "$ref": "#/$defs/passport" },
+    "stages": {
+      "type": "array",
+      "description": "Этапы по порядку хода деятельности: именованный законченный по смыслу отрезок историй. Называют после нескольких историй.",
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "carriers": {
+      "type": "array",
+      "description": "Носители действия: роли, позиции, группы и машины, которым вменено действие историй.",
+      "items": { "$ref": "#/$defs/carrier" }
+    },
+    "stories": {
+      "type": "array",
+      "description": "Рабочие истории в порядке хода деятельности — столбцы карты слева направо.",
+      "items": { "$ref": "#/$defs/story" }
+    },
+    "realizations": {
+      "type": "array",
+      "description": "Формы реализации под чертой: допущения, кандидатные решения, приёмочные условия и ограничения историй.",
+      "items": { "$ref": "#/$defs/realization" }
+    },
+    "data-items": {
+      "type": "array",
+      "description": "Объекты оперирования в языке носителя: вещи, данные и живое, с которыми работают истории.",
+      "items": { "$ref": "#/$defs/dataItem" }
+    },
+    "schemes": {
+      "type": "array",
+      "description": "Схемы объектов: состав, отношения или организованности, когда перечня объектов мало.",
+      "items": { "$ref": "#/$defs/scheme" }
+    },
+    "ui-blocks": {
+      "type": "array",
+      "description": "Блоки интерфейса историй: что показать (👀) и чем управлять (🕹), выведенные из объектов и форм реализации.",
+      "items": { "$ref": "#/$defs/uiBlock" }
+    },
+    "ui-groups": {
+      "type": "array",
+      "description": "Смысловые группы блоков (📍): что это по смыслу; где группа живёт, решает узел навигации ia.yaml или пометка «отложено».",
+      "items": { "$ref": "#/$defs/uiGroup" }
+    },
+    "gaps": {
+      "type": "array",
+      "description": "Пробелы: белые пятна, серые зоны и вопросы, которые держат карту открытой.",
+      "items": { "$ref": "#/$defs/gap" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Устойчивый идентификатор: латиница, цифры и дефисы; выдаётся раз и не меняется."
+    },
+    "slugs": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+    "storyId": {
+      "type": "string",
+      "pattern": "^РИ-[1-9][0-9]*$",
+      "description": "id истории — номер автора РИ-<N>: выдаётся раз, не меняется при перестановке и не переиспользуется."
+    },
+    "stageId": {
+      "type": "string",
+      "pattern": "^Э-[1-9][0-9]*$",
+      "description": "id этапа — Э-<N>: выдаётся раз и не переиспользуется."
+    },
+    "realizationId": {
+      "type": "string",
+      "pattern": "^РИ-[1-9][0-9]*\\.Р[1-9][0-9]*$",
+      "description": "id формы реализации — РИ-<N>.Р<k>: история и номер формы внутри неё, выдаётся раз."
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|РИ-[1-9][0-9]*\\.Р[1-9][0-9]*)$",
+      "description": "Объект оперирования (slug из data-items) или форма реализации (РИ-<N>.Р<k>)."
+    },
+    "anyId": {
+      "type": "string",
+      "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|РИ-[1-9][0-9]*(\\.Р[1-9][0-9]*)?|Э-[1-9][0-9]*)$",
+      "description": "id любой записи карты: история, этап, форма реализации или slug."
+    },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Дата ГГГГ-ММ-ДД." },
+    "frequency": {
+      "enum": ["hours-daily", "daily", "weekly", "monthly", "rare", "once"],
+      "description": "Как часто носитель делает шаг — та же шкала, что у паспорта возможности."
+    },
+    "claim": {
+      "type": "object",
+      "description": "Статус формулировки: допущение — предложил агент или участник, владелец не подтвердил; подтверждено — кем и когда. Текст формулировки пометок не держит.",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["допущение", "подтверждено"] },
+        "by": { "$ref": "#/$defs/text", "description": "Кто подтвердил или предложил: роль или имя владельца формулировки." },
+        "at": { "$ref": "#/$defs/date", "description": "Когда подтверждено." },
+        "origin": { "enum": ["слова", "материал", "эксперт", "агент"], "description": "Откуда формулировка — закрытый список канона слоёв методов: слова участника или владельца, материалы заказчика, суждение аналитика или эксперта, предложение агента." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "description": "Связь вверх, в другой слой или метод: адрес сущности, род связи, обязательное пояснение. Хранит её сущность карты.",
+      "required": ["ref", "rel", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*:\\S+$",
+          "description": "Адрес: у метода — <код>:<вид>:<карта>/<id> (xpm:point:<карта>/<узел>, xpm:stage:<карта>/<этап>, xpm:lane:<карта>/<дорожка>, xpm:map:<карта>, hm:goal|hypothesis|task:<карта>/<id>, sim:story:<проект>.<поверхность>/РИ-<N>); у записи слоя стратегии — <слой>:<вид>:<slug> (ajtbd:job:<slug>, project:capability:<проект>/<поверхность>/<slug>, project:user:<проект>/<slug>, project:object:<проект>/<объект>[.<атрибут>])."
+        },
+        "rel": {
+          "enum": ["источник", "раскрывает", "соответствует", "служит", "проверяет", "воплощает", "возвращает"],
+          "description": "Род связи — закрытый список канона слоёв методов. «Проверяет» у сущностей карты не бывает — гипотезу проверяет задача Карты гипотез, история её воплощает; такую связь отмечает проверка."
+        },
+        "why": { "$ref": "#/$defs/text", "description": "Пояснение: почему связаны, что что дополняет, откуда что идёт." },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+    "depth": {
+      "enum": ["истории", "реализация", "интерфейс"],
+      "description": "Докуда проработана карта или этап: истории над чертой; плюс формы реализации; плюс структура интерфейса."
+    },
+    "passport": {
+      "type": "object",
+      "description": "Паспорт карты.",
+      "required": ["name", "modality", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text", "description": "Название карты." },
+        "tool": { "$ref": "#/$defs/text", "description": "Проектируемый инструмент: приложение или его часть, которой отдана карта." },
+        "modality": { "enum": ["как сейчас", "как будет"], "description": "Модальность: восстановить, как деятельность идёт сейчас, или спроектировать, как будет." },
+        "context": { "$ref": "#/$defs/text", "description": "Контекст изменений: что за шаг, какая деятельность и что в ней меняется." },
+        "frame": { "$ref": "#/$defs/text", "description": "Рамка шага развития: граница проекта изменений деятельности." },
+        "scale": { "enum": ["продукт", "процедуры", "инструмент"], "description": "Масштаб историй — один на карту: шаги продукта, рабочих процедур или шаги в инструменте." },
+        "depth": { "$ref": "#/$defs/depth" },
+        "status": { "enum": ["draft", "stable"], "description": "Статус записи: в работе или закрыта." },
+        "authors": { "$ref": "#/$defs/texts" },
+        "estimate-units": { "$ref": "#/$defs/text", "description": "Единицы оценки форм реализации: дни, часы или свои." },
+        "refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/stageId" },
+        "name": { "$ref": "#/$defs/text", "description": "Имя этапа — законченный по смыслу кусок деятельности." },
+        "depth": { "$ref": "#/$defs/depth", "description": "Своя глубина этапа, когда он намеренно кончается выше или ниже карты." },
+        "note": { "type": "string" },
+        "refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "carrier": {
+      "type": "object",
+      "required": ["id", "name", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text", "description": "Роль или позиция словами, не человек и не должность; у машины — часть системы." },
+        "kind": {
+          "enum": ["роль", "позиция", "группа", "машина"],
+          "description": "Функциональная роль, позиция в разделении труда, представитель группы с общим поведением или машина, которой отдана операция."
+        },
+        "inversion": { "type": "boolean", "description": "Инверсия: машина несёт интерес бизнеса, который некому из людей защитить." },
+        "reason": { "$ref": "#/$defs/text", "description": "Чей интерес несёт машина при инверсии." },
+        "note": { "type": "string" },
+        "refs": { "$ref": "#/$defs/refs" }
+      },
+      "if": { "properties": { "inversion": { "const": true } }, "required": ["inversion"] },
+      "then": { "properties": { "kind": { "const": "машина" } } }
+    },
+    "cardState": { "enum": ["заполнена", "опущена", "не выяснено"] },
+    "goalCard": {
+      "type": "object",
+      "description": "Ц — цель действия: зачем шаг всей деятельности (text) и зачем именно так (this-way).",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/text", "description": "Зачем вообще: вклад шага в деятельность." },
+        "this-way": { "$ref": "#/$defs/text", "description": "Зачем именно так: требование качества, которое выбирает способ действия." },
+        "card": { "$ref": "#/$defs/cardState" },
+        "claim": { "$ref": "#/$defs/claim" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "card": { "const": "опущена" } }, "required": ["card"] },
+          "then": { "not": { "anyOf": [ { "required": ["text"] }, { "required": ["this-way"] } ] } }
+        },
+        {
+          "if": { "not": { "properties": { "card": { "enum": ["опущена", "не выяснено"] } }, "required": ["card"] } },
+          "then": { "required": ["text"] }
+        }
+      ]
+    },
+    "carrierCard": {
+      "type": "object",
+      "description": "Н — носитель действия: ссылка на носителя карты.",
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/$defs/slug" },
+        "card": { "$ref": "#/$defs/cardState" },
+        "claim": { "$ref": "#/$defs/claim" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "card": { "const": "опущена" } }, "required": ["card"] },
+          "then": { "not": { "required": ["ref"] } }
+        },
+        {
+          "if": { "not": { "properties": { "card": { "enum": ["опущена", "не выяснено"] } }, "required": ["card"] } },
+          "then": { "required": ["ref"] }
+        }
+      ]
+    },
+    "whenCard": {
+      "type": "object",
+      "description": "С — ситуация: условие старта шага; опущенная карточка значит «всегда».",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "card": { "$ref": "#/$defs/cardState" },
+        "claim": { "$ref": "#/$defs/claim" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "card": { "const": "опущена" } }, "required": ["card"] },
+          "then": { "not": { "required": ["text"] } }
+        },
+        {
+          "if": { "not": { "properties": { "card": { "enum": ["опущена", "не выяснено"] } }, "required": ["card"] } },
+          "then": { "required": ["text"] }
+        }
+      ]
+    },
+    "methodCard": {
+      "type": "object",
+      "description": "Д — способ действия: принцип, без инструмента; не опускается.",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "instead": { "$ref": "#/$defs/text", "description": "Каким способом действуют сейчас — «вместо …» у карты «как будет»." },
+        "card": { "enum": ["заполнена", "не выяснено"] },
+        "claim": { "$ref": "#/$defs/claim" }
+      },
+      "if": { "not": { "properties": { "card": { "const": "не выяснено" } }, "required": ["card"] } },
+      "then": { "required": ["text"] }
+    },
+    "objectRef": {
+      "type": "object",
+      "required": ["item"],
+      "additionalProperties": false,
+      "properties": {
+        "item": { "$ref": "#/$defs/slug", "description": "Объект оперирования — id из data-items." },
+        "state": { "$ref": "#/$defs/text", "description": "Состояние или форма объекта на этой стороне шага." }
+      }
+    },
+    "objectsCard": {
+      "type": "object",
+      "description": "О — объекты оперирования: с чем работает шаг и во что их превращает; не опускается.",
+      "additionalProperties": false,
+      "properties": {
+        "verb": {
+          "enum": ["работая с", "наблюдая", "управляя", "преобразуя"],
+          "description": "Как шаг касается объектов: перечнем — работая с, наблюдая, управляя; превращением входа в выход — преобразуя."
+        },
+        "in": { "type": "array", "items": { "$ref": "#/$defs/objectRef" }, "description": "Объекты на входе шага, у перечня — сам перечень." },
+        "out": { "type": "array", "items": { "$ref": "#/$defs/objectRef" }, "description": "Объекты на выходе шага — у превращения." },
+        "scheme": { "$ref": "#/$defs/slug", "description": "Схема объектов, когда перечня мало." },
+        "text": { "$ref": "#/$defs/text", "description": "Заметка, пока объекты не разобраны в перечень." },
+        "card": { "enum": ["заполнена", "не выяснено"] },
+        "claim": { "$ref": "#/$defs/claim" }
+      },
+      "if": { "not": { "properties": { "card": { "const": "не выяснено" } }, "required": ["card"] } },
+      "then": { "required": ["verb"] }
+    },
+    "story": {
+      "type": "object",
+      "description": "Рабочая история: один шаг деятельности — Н в С выполняет Д, меняя О, ради Ц. Нет карточки — то же, что «не выяснено».",
+      "required": ["id", "alias"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/storyId" },
+        "alias": { "$ref": "#/$defs/text", "description": "Алиас — тема истории в 1–3 слова." },
+        "stage": { "$ref": "#/$defs/stageId" },
+        "goal": { "$ref": "#/$defs/goalCard" },
+        "carrier": { "$ref": "#/$defs/carrierCard" },
+        "when": { "$ref": "#/$defs/whenCard" },
+        "method": { "$ref": "#/$defs/methodCard" },
+        "objects": { "$ref": "#/$defs/objectsCard" },
+        "pair": { "$ref": "#/$defs/storyId", "description": "Парная история той же цепи: передал — принял." },
+        "frequency": { "$ref": "#/$defs/frequency" },
+        "refusals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/slug" },
+          "uniqueItems": true,
+          "description": "Отказы шага — ключи групп «отказ» и «доступ и правила» словаря состояний экрана; пустой список — «отказов нет»."
+        },
+        "status": { "enum": ["draft", "stable"], "description": "Статус записи: в работе или закрыта." },
+        "note": { "type": "string" },
+        "refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "estimate": {
+      "description": "Оценка: число или числа по специальностям в единицах карты.",
+      "oneOf": [
+        { "type": "number", "minimum": 0 },
+        { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } }
+      ]
+    },
+    "realization": {
+      "type": "object",
+      "required": ["id", "text", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/realizationId" },
+        "text": { "$ref": "#/$defs/text" },
+        "kind": {
+          "enum": ["допущение", "кандидат", "приёмка", "ограничение"],
+          "description": "Допущение, снимающее неопределённость; кандидатное решение; приёмочное условие качества; ограничение."
+        },
+        "variant": { "type": "integer", "minimum": 1, "description": "Номер варианта — альтернатива; без номера форма делается вместе с остальными." },
+        "source": { "enum": ["готовое", "образец", "новое"], "description": "Откуда решение: готовое без разработки, по образцу из коллекции решений или новое." },
+        "decision": {
+          "enum": ["в эксплуатации", "в плане", "отложено", "отклонено"],
+          "description": "Решение о форме: уже работает, в плане ближайшего выпуска, отложена или отклонена; без поля — предложена, решения нет."
+        },
+        "work": { "enum": ["в работе", "готово"], "description": "Работа по форме." },
+        "estimate": { "$ref": "#/$defs/estimate" },
+        "proposed-by": { "$ref": "#/$defs/text", "description": "Кто предложил форму." },
+        "reason": { "$ref": "#/$defs/text", "description": "Почему отклонена или отложена." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "refs": { "$ref": "#/$defs/refs" }
+      },
+      "if": { "properties": { "decision": { "const": "отклонено" } }, "required": ["decision"] },
+      "then": { "required": ["reason"] }
+    },
+    "dataItem": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text", "description": "Имя на языке носителя." },
+        "nature": { "enum": ["вещь", "данные", "живое"], "description": "Природа объекта." },
+        "source": { "$ref": "#/$defs/text", "description": "Первоисточник данных: вещь мира, копией которой они служат; у виртуального объекта — «виртуальный»." },
+        "description": { "type": "string" },
+        "refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "scheme": {
+      "type": "object",
+      "required": ["id", "name", "kind", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["состав", "отношения", "организованности"] },
+        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true, "description": "Объекты схемы — id из data-items." },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "$ref": "#/$defs/slug" },
+              "to": { "$ref": "#/$defs/slug" },
+              "label": { "$ref": "#/$defs/text", "description": "Суть связи глаголом: «входит в», «занимает», «ждёт»." }
+            }
+          }
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "uiBlock": {
+      "type": "object",
+      "required": ["id", "story", "type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "story": { "$ref": "#/$defs/storyId", "description": "История, которой нужен блок." },
+        "type": {
+          "enum": ["инфо", "список", "команда", "ввод", "выбор"],
+          "description": "Показ 👀: инфо — значение или состояние, список — коллекция; управление 🕹: команда — запустить действие, ввод — передать свободные данные, выбор — указать вариант. Перечень — контракт экранов, бота и мобильного приложения."
+        },
+        "name": { "$ref": "#/$defs/text", "description": "Содержание блока, а не форма показа." },
+        "from": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceId" },
+          "uniqueItems": true,
+          "description": "Источник: объекты карточки О и формы реализации своей истории."
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "uiGroup": {
+      "type": "object",
+      "required": ["id", "name", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text", "description": "Что это по смыслу, а не где на экране." },
+        "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+        "deferred": { "type": "boolean", "description": "Место группы отложено: узел навигации выберут позже." },
+        "note": { "type": "string" }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "required": ["id", "kind", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": { "enum": ["белое пятно", "серая зона", "вопрос"], "description": "Белое пятно — понимания нет; серая зона — понимание мутное, риск; вопрос — к кому-то конкретному." },
+        "text": { "$ref": "#/$defs/text", "description": "Что неясно — вопросом." },
+        "about": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/anyId" },
+          "uniqueItems": true,
+          "description": "К чему относится: id историй, этапов, носителей, объектов, форм, блоков или групп; пусто — к карте."
+        },
+        "owner": { "$ref": "#/$defs/text", "description": "Кто ответит." },
+        "refs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

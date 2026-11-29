@@ -1,0 +1,9 @@
+# Фикстура самопроверки sim.py: архитектура не проходит схему, стартового узла нет.
+ia: 1
+status: closed                            # не из списка
+zones:
+  - {id: z1, name: Зона, order: 0}        # order с 1
+places:
+  - {id: p1, name: Узел, zone: z1, carriers: [x], groups: [nope]}   # не стартовый; группы nope нет
+scenarios:
+  - {id: sc, name: Сценарий}              # нет статуса

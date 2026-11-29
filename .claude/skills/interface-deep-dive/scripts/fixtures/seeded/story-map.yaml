@@ -1,0 +1,190 @@
+# Фикстура самопроверки sim.py: посев нарушений — на каждое машинное правило карты хотя бы одна находка.
+# Сколько находок ждём по каждому коду — ../expected.yaml; рядом с посевом — код правила.
+sim: 1
+map:
+  name: Посев нарушений
+  modality: как будет
+  depth: интерфейс
+  status: draft                     # SIM-S03: нет инструмента, контекста, рамки, масштаба, авторов
+
+stages:                             # SIM-M01: порядок этапов в файле расходится с порядком историй
+  - {id: Э-2, name: Второй}
+  - {id: Э-1, name: Первый}
+  - {id: Э-3, name: Пустой}          # SIM-M02: у этапа нет историй
+
+carriers:
+  - id: chelovek
+    name: Кладовщик
+    kind: роль
+    refs:
+      - {ref: "project:user:fx/net-polzovatelya", rel: соответствует, why: Роль сводится к пользователю}   # SIM-L05
+  - {id: polzovatel, name: Пользователь, kind: роль}                    # SIM-C08: не роль
+  - {id: robot, name: Робот склада, kind: машина, inversion: true}      # SIM-C08: инверсия без причины
+  - {id: lishniy, name: Учётчик, kind: позиция}                         # SIM-M02: у носителя нет историй
+
+stories:
+  - id: РИ-1
+    alias: Первая
+    stage: Э-1
+    goal: {card: опущена}                                               # SIM-C01: наследовать не от чего
+    carrier: {ref: chelovek}
+    when: {text: Пришла поставка}
+    method: {text: "Пересчитывает упаковки, чтобы учёт совпал с палетой"}
+    objects:
+      verb: преобразуя
+      in: [{item: upakovki}]
+      out: [{item: kolichestvo}]
+  - id: РИ-2
+    alias: Вторая
+    stage: Э-1
+    status: stable                  # SIM-C02 ×2, SIM-C03 ×2, SIM-C04, SIM-D01 (форм нет)
+    goal:
+      text: Чтобы продолжить работу                                     # SIM-C05
+      claim: {state: допущение, origin: агент}
+    carrier: {ref: chelovek}
+    when: {card: не выяснено}
+    method: {text: Нажимает кнопку отправки}                            # SIM-C06, SIM-C07
+  - id: РИ-3
+    alias: Третья
+    stage: Э-2
+    status: stable                  # SIM-D01 (блоков нет)
+    goal: {text: Чтобы учёт совпадал с полкой, this-way: Без расхождений при инвентаризации}
+    carrier: {ref: chelovek}
+    when: {text: Смена закрыта}
+    method:
+      text: Сверяет остатки по полкам
+      claim: {state: подтверждено}                                      # SIM-C04: кем — не названо
+    objects:
+      verb: работая с
+      in: [{item: ostatki}]
+    frequency: daily
+  - id: РИ-4
+    alias: Очень длинный алиас этой истории                             # SIM-C10
+    stage: Э-1                                                           # SIM-M01: этап прерывается
+    pair: РИ-4                                                 # SIM-M03: пара сама с собой
+    goal: {text: Чтобы поставка была принята, this-way: Без пересчёта на месте}
+    carrier: {ref: polzovatel}
+    when: {text: Машина у ворот}
+    method: {text: Отмечает приёмку поставки}
+    objects:
+      verb: работая с
+      in: []                                                            # SIM-C09: нет объектов на входе
+  - id: РИ-5
+    alias: Пятая                                                        # SIM-M01: без этапа
+    pair: РИ-6                                                    # SIM-M03: встречная пара другая
+    goal: {text: Чтобы вес сходился с накладной, this-way: Без вскрытия упаковок}
+    carrier: {ref: robot}
+    when: {text: Палета на весах}
+    method: {text: Считает упаковки по весу палеты}
+    objects:
+      verb: преобразуя
+      in: [{item: upakovki}]                                            # SIM-C09: преобразуя без выхода
+  - id: РИ-6
+    alias: Шестая
+    stage: Э-2                                                           # SIM-M01: этап прерывается
+    pair: РИ-1
+    goal: {text: Чтобы палета ушла на полку, this-way: Без повторной проверки}
+    carrier: {ref: nesushchestvuet}                                     # SIM-S02: носителя нет
+    when: {text: Приёмка закончена}
+    method: {text: Ставит палету на полку}
+    objects:
+      verb: преобразуя
+      in: [{item: upakovki, state: на палете}]
+      out: [{item: upakovki, state: на палете}]                         # SIM-C09: выход равен входу
+  - id: РИ-7
+    alias: Седьмая
+    stage: Э-9                                                           # SIM-S02: этапа нет
+    pair: РИ-99                                                      # SIM-S02: пары нет
+    refusals: [ne-klyuch]                                               # SIM-S02: не ключ словаря
+    goal: {text: Чтобы остаток был виден, this-way: Без звонка на склад}
+    carrier: {ref: chelovek}
+    when: {text: Поставка принята}
+    method: {text: Записывает остаток}
+    objects:
+      verb: преобразуя
+      in: [{item: net-takogo}]                                          # SIM-S02: объекта нет
+      out: [{item: kolichestvo}]
+      scheme: net-skhemy                                                # SIM-S02: схемы нет
+  - id: РИ-7                                                          # SIM-S01: id истории повторяется
+    alias: Восьмая
+    stage: Э-2
+    goal: {text: Чтобы склад знал свои остатки, this-way: Без ручной сверки}
+    carrier: {ref: chelovek}
+    when: {text: Конец месяца}
+    method: {text: Сводит остатки}
+    objects:
+      verb: работая с
+      in: [{item: ostatki}]
+    refs:
+      - {ref: "xpm:barrier:fx-process/3", rel: источник, why: Неизвестный вид}                  # SIM-L01
+      - {ref: "hm:task:sklad/З-1", rel: проверяет, why: Не тот род у КРИ}                      # SIM-L02
+      - {ref: "xpm:point:fx-process/2", rel: служит, why: Не тот род}                           # SIM-L01
+      - {ref: "project:capability:onlyslug", rel: воплощает, why: Не по форме}                   # SIM-L01
+      - {ref: "project:capability:fx/drugaya/podbor", rel: воплощает, why: Другая поверхность}   # SIM-L03
+      - {ref: "xpm:point:net-karty/1", rel: раскрывает, why: Карты нет}                         # SIM-L04
+      - {ref: "xpm:point:fx-process/99", rel: раскрывает, why: Узла нет}                        # SIM-L04
+      - {ref: "project:capability:fx/seeded/net-vozmozhnosti", rel: воплощает, why: Возможности нет}  # SIM-L05
+
+realizations:
+  - id: РИ-3.Р1
+    text: Подсветка расхождений красным цветом                          # SIM-R03
+    kind: кандидат
+    decision: отложено
+    work: в работе                                                      # SIM-R02
+  - id: РИ-3.Р2
+    text: Сверка по накладной
+    kind: кандидат
+    variant: 1                                                          # SIM-R01: вариант один
+  - id: РИ-42.Р1                                                       # SIM-S02: истории нет
+    text: Форма без истории
+    kind: допущение
+
+data-items:
+  - id: upakovki
+    name: Упаковки
+    nature: вещь
+    refs:
+      - {ref: "project:object:fx/net-obekta", rel: соответствует, why: Объекта нет}             # SIM-L05
+  - id: kolichestvo
+    name: Количество упаковок
+    nature: данные                                                      # SIM-O01: нет первоисточника
+    refs:
+      - {ref: "project:object:fx/sklad.net-atributa", rel: соответствует, why: Атрибута нет}     # SIM-L05
+  - id: ostatki
+    name: Остатки
+    nature: данные
+    source: Товар на полках
+    refs:
+      - {ref: "hm:goal:sklad/Ц-1", rel: служит, why: Не та сущность}                                    # SIM-L01
+  - {id: lishniy-obekt, name: Лишний объект, nature: вещь}              # SIM-M02: не участвует
+
+schemes:
+  - id: sk1
+    name: Схема
+    kind: состав
+    items: [upakovki, net-obekta-skhemy]                                # SIM-S02: объекта схемы нет
+    links:
+      - {from: upakovki, to: kolichestvo, label: даёт}                  # SIM-S02: связь вне items
+
+ui-blocks:
+  - {id: b-blok, story: РИ-2, type: инфо, name: Отправка, from: []}            # SIM-U01 у закрытой — error
+  - {id: a-blok, story: РИ-1, type: ввод, name: Число упаковок, from: []}      # SIM-U01, SIM-U03: вне групп
+  - id: a-blok2
+    story: РИ-1
+    type: инфо
+    name: Сводка
+    from: [ostatki, РИ-3.Р1]                                        # SIM-U02 ×2; SIM-U03: в двух группах
+  - {id: x-blok, story: РИ-42, type: инфо, name: Чужой, from: [net-istochnika]}   # SIM-S02 ×2
+
+ui-groups:
+  - {id: g1, name: Левая, blocks: [b-blok, a-blok2]}                    # SIM-U04: нет узла
+  - id: g2
+    name: Сводка
+    blocks: [a-blok2, x-blok, net-bloka]                                # SIM-S02: блока нет
+    deferred: true                                                      # SIM-U04: отложена, а стоит в узле
+
+gaps:
+  - id: upakovki                                                        # SIM-S01: id как у объекта; SIM-M04
+    kind: вопрос
+    text: Кто сверяет остатки в конце месяца?
+    about: [nesushch]                                                      # SIM-S02: предмета нет
