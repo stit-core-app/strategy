@@ -1,0 +1,173 @@
+# Карта решений ДС XPM-app — решения дизайн-системы, которые не токены. Форма —
+# docs/projects/_template/design/_template/system.yaml; значения — system.tokens.json, проза — DESIGN.md.
+#
+# Облик — выбор владельца в брифе на вид (choice: облик карточки «Плакат», гарнитура и кегли «Бумаги и туши»); детали
+# облика владелец отдал исполнителю — они решены по нормам базы. Компоненты — предварительный набор по словарю
+# kb/common/components.yaml: stable-экранов ещё нет, сопоставление по их узлам ui: — этап ds-components. Знаки
+# нотации карты — расширения словаря (extensions) по нотации скилла xpm-deep-dive, формат карты xpm: 2; поведение
+# полотна — масштаб, прокрутка, выбор, раскладка — тип полотна на этапе ds-components.
+
+system_version: 1
+status: approved                      # «Keep» владельца продукта — вся ДС сразу (артефакт ДС, версия 7): компоненты интерфейса, группа «Нотация карты», тексты повоздушнее, только десктоп, перестройка панелей и форм при увеличении до 400 %
+approval: {by: владелец продукта, date: "2026-11-29"}
+
+components:
+  Button: {component: Button, note: "главная — заливка тушью, одна на область; вторичная — бумага с контуром border.strong; опасное действие выглядит так же — его защищают слово и подтверждение"}
+  IconButton: {component: IconButton, optional_states: [expanded], note: "кнопки масштаба и «Вся карта» в панели инструментов, «Ещё» у элемента; раскрыто — у триггера меню"}
+  Toolbar: {component: Toolbar, note: "панель инструментов над картой: лист с тенью overlay, один Tab, стрелки внутри"}
+  Link: {component: Link, note: "тушь с подчёркиванием: связи со стратегией в панели элемента"}
+  Field: {component: Field, note: "подпись сверху, подсказка и текст ошибки снизу — через 4; поля между собой — space.stack.field 16; ошибка — граница 2 px тушью, иконка и текст"}
+  TextInput: {component: TextInput}
+  Textarea: {component: Textarea, note: "комментарий, уточнение точки, пункты блока"}
+  Tabs: {component: Tabs, note: "выбранная — вес 600 и полоса 2 px тушью снизу"}
+  Menu: {component: Menu, optional_states: [checked], note: "отмеченный пункт — галочка и фон bg.selected"}
+  Tooltip: {component: Tooltip, note: "подпись иконочной кнопки; бумага, граница, тень overlay; две строки — ровные"}
+  Popover: {component: Popover, note: "список выбора — текст пунктов на одной вертикали с заголовком группы; пояснение — после разделителя"}
+  Modal: {component: Modal, note: "отступ space.inset.dialog 24; заголовок, тело и кнопки разводит воздух, линий внутри нет"}
+  ConfirmModal: {component: ConfirmModal, note: "действия с подтверждением словаря действий: «Удалить карту», «Сделать устойчивой»; что случится и как вернуть — отдельными абзацами; кнопка называет результат"}
+  Toast: {component: Toast, note: "результат действия, которого не видно на экране, с «Отменить»; ошибки и находки — Alert"}
+  Alert: {component: Alert, note: "находка проверки и ошибка операции — инлайн в листе: иконка, слово тяжести, текст; что нарушено и как исправить — отдельными абзацами"}
+  Badge: {component: Badge, note: "статус объекта словом и формой — conventions.status_colors"}
+
+extensions:                           # знаки нотации карты — xpm-deep-dive references/notation.md, формат карты xpm: 2
+  - id: MapPoint
+    name: Ключевая точка
+    purpose: "Ключевая точка карты процесса-опыта на линии своего ряда: решение, изменение или встреча участников, с признаками вне контроля, опциональная, в разработке, совместная, граница и вложенная карта."
+    why_not: "Chart показывает величины длиной и положением, Card и List — записи экрана; точка — знак нотации на полотне: форма и заливка несут смысл, размер — от d, подпись — по правилам нотации."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Узлы, § Пропорции (формат карты xpm: 2); клавиатура составного виджета — ux 08/02 §8.1, §8.9, §8.14; замена перетаскиванию — ux 08/01 §12.3; цели — ux 08/01 §12.4; действия — словарь действий продукта (action.md)."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Sign, Arc, Ring, Edge, Joint, Name, Number, Note, NestedMap]
+    keyboard: "Знак полотна карты: полотно — один шаг Tab, по знакам внутри — стрелками (клавиши перемещения и роль полотна задаёт тип полотна на этапе ds-components). Точка — aria-roledescription «ключевая точка», имя — «<имя>, <номер>», описание — признаки словами: «вне контроля: <причина>», «опциональная: <условие>», «в разработке», «совместная: <участники>», «граница: процесс входит в карту» или «граница: карта обрезана», «вложенная карта: <имя>». Enter — выбрать и открыть в панели элемента; Esc — снять выбор, фокус остаётся на точке; Shift+F10 и клавиша меню — меню действий: «Изменить», «Соединить», «Перенести», «Прокомментировать», «Удалить». «Соединить» — второй узел стрелками и Enter, Esc отменяет; «Перенести» — дорожка и столбец пунктами меню или стрелками и Enter; мышью — те же шаги кликами, без перетаскивания (WCAG 2.5.7). Зона нажатия — не меньше 24 × 24 px при любом масштабе (WCAG 2.5.8)."
+    text_roles: {MapPoint: [aria], MapPoint.Name: [user-content], MapPoint.Number: [user-content], MapPoint.Note: [user-content], MapPoint.Joint: [user-content], MapPoint.NestedMap: [link]}
+  - id: MapTrigger
+    name: Триггер
+    purpose: "Развилка процесса: ромб с вопросом на линии ряда, подписанные ветки из вершин или таблица решений, строки которой ведут в узлы."
+    why_not: "Ближайшие типы словаря — Table и TreeView — показывают записи и иерархию экрана; триггер — знак нотации на полотне, ветки которого — линии тока карты."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Узлы (триггер, таблица решений триггера); клавиатура — ux 08/02 §8.1, §8.9, §8.14; замена перетаскиванию — ux 08/01 §12.3; цели — ux 08/01 §12.4; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Sign, Question, Number, Note, Branch, Table]
+    keyboard: "Как у MapPoint: знак полотна, Enter — в панель элемента, Esc — снять выбор, Shift+F10 и клавиша меню — «Изменить», «Соединить», «Перенести», «Прокомментировать», «Удалить», соединение и перенос — без перетаскивания, зона нажатия — не меньше 24 × 24 px. aria-roledescription «триггер», имя — «<вопрос>, <номер>», описание — ветки словами: «Да → Выбор врача и времени, 2; Нет → Дозвон в клинику, 3» или строки таблицы решений с узлом каждой."
+    text_roles: {MapTrigger: [aria], MapTrigger.Question: [user-content], MapTrigger.Number: [user-content], MapTrigger.Note: [user-content], MapTrigger.Branch: [user-content], MapTrigger.Table: [user-content]}
+  - id: MapEvent
+    name: Событие
+    purpose: "Мгновенное изменение в процессе: малый ромб, место и линии которого задаёт назначение — старт, веха, управляющее событие, зарубка, внешний сигнал."
+    why_not: "В словаре нет знака мгновенного события на линии процесса; Badge и Tag — метки элемента экрана, а не узлы потока."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Узлы (событие и его назначение, «ус», ножка вехи); клавиатура — ux 08/02 §8.1, §8.9, §8.14; замена перетаскиванию — ux 08/01 §12.3; цели — ux 08/01 §12.4; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Sign, Name, Number, Note, Source, Leg, Whisker]
+    keyboard: "Как у MapPoint: знак полотна, Enter — в панель элемента, Esc — снять выбор, Shift+F10 и клавиша меню — «Изменить», «Соединить», «Перенести», «Прокомментировать», «Удалить», без перетаскивания, зона нажатия — не меньше 24 × 24 px. aria-roledescription «событие», имя — «<имя>, <номер>», описание — назначение словами: «старт», «веха у точки <номер>», «управляющее», «зарубка», «внешний сигнал: <источник>, <код>»."
+    text_roles: {MapEvent: [aria], MapEvent.Name: [user-content], MapEvent.Number: [user-content], MapEvent.Note: [user-content], MapEvent.Source: [user-content]}
+  - id: MapLink
+    name: Линия
+    purpose: "Связь двух узлов карты: линия тока несёт ход процесса — сплошная, штриховая, возврат, передача хода; линия взаимодействия связывает ключевые точки разных участников — синхронная, направленная, с задержкой, с каналом."
+    why_not: "В словаре нет связи между знаками полотна; Separator делит содержимое экрана и смысла перехода не несёт."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Линии (линия тока, взаимодействие, стрелки, одна линия на пару узлов); клавиатура — ux 08/02 §8.1, §8.9, §8.14; соединение без перетаскивания — ux 08/01 §12.3; цели — ux 08/01 §12.4; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Path, Arrow, Label, Channel, Delay]
+    keyboard: "Знак полотна; в порядке перемещения — за узлом, из которого выходит. aria-roledescription «линия тока» или «взаимодействие», имя — «от <узел> к <узел>», описание — вид словами: «штриховая: <подпись>», «возврат: <условие>», «синхронное», «направленное», «с задержкой: <время>, <причина>», «канал: <канал>». Enter — в панель элемента; Esc — снять выбор; Shift+F10 и клавиша меню — «Изменить», «Прокомментировать», «Удалить»; новая линия — действием «Соединить» узла, без перетаскивания. Зона нажатия — полоса 24 px вдоль линии."
+    text_roles: {MapLink: [aria], MapLink.Label: [user-content], MapLink.Channel: [user-content], MapLink.Delay: [user-content]}
+  - id: MapLane
+    name: Дорожка
+    purpose: "Участник процесса: полоса своего тона во всю ширину карты, заголовок с пиктограммой «человек» или «машина» у левого края, прилипающий при прокрутке, и ряды с подписями."
+    why_not: "Table и List — строки записей экрана; дорожка — полоса полотна, которую тон только различает, а называет заголовок, и в которой знаки стоят по рядам."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Холст и раскладка (дорожка, ряды, порядок сверху вниз); клавиатура — ux 08/02 §8.1, §8.9, §8.14; перенос без перетаскивания — ux 08/01 §12.3; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Band, Rule, Header, Pictogram, Name, External, Row, RowCaption]
+    keyboard: "Заголовок дорожки — знак полотна, в порядке перемещения — первым в своей дорожке. aria-roledescription «дорожка», имя — «<имя>», описание — «актор» или «агент», «человек» или «машина», «внешний», ряды по именам; пиктограмма — aria-hidden, её смысл — в описании. Enter — в панель элемента; Esc — снять выбор; Shift+F10 и клавиша меню — «Изменить», «Перенести» пунктами «Выше» и «Ниже», «Прокомментировать», «Удалить»."
+    text_roles: {MapLane: [aria], MapLane.Name: [user-content], MapLane.External: [caption], MapLane.RowCaption: [user-content], MapLane.Pictogram: [aria]}
+  - id: MapStage
+    name: Этап
+    purpose: "Отрезок процесса: подпись прописными над первым столбцом этапа, без скобки; ряд вех под этапами."
+    why_not: "Steps и Tabs — навигация и шаги экрана; этап — подпись полотна, которая длится до первого столбца следующего этапа."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Этапы, ряд вех, зоны и коридоры; клавиатура — ux 08/02 §8.1, §8.9, §8.14; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Caption, MilestoneRow]
+    keyboard: "Подпись этапа — знак полотна. aria-roledescription «этап», имя — «<имя>», описание — «с <первый узел>». Enter — в панель элемента; Esc — снять выбор; Shift+F10 и клавиша меню — «Изменить», «Удалить»."
+    text_roles: {MapStage: [aria], MapStage.Caption: [user-content]}
+  - id: MapZone
+    name: Серая зона и белое пятно
+    purpose: "Область карты, где понимание мутное (серая зона) или его нет (белое пятно), поверх столбцов и дорожек зоны."
+    why_not: "Alert и Banner сообщают о состоянии экрана; зона — область полотна над знаками определённых столбцов и дорожек."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Этапы, ряд вех, зоны и коридоры (серая зона, белое пятно); клавиатура — ux 08/02 §8.1, §8.9, §8.14; действия — action.md."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Area, Kind, Note, Unknown]
+    keyboard: "Область — знак полотна. aria-roledescription «серая зона» или «белое пятно», имя — заметка зоны, описание — «от <узел> до <узел>, дорожки: <имена>»; «?» — aria-hidden. Enter — в панель элемента; Esc — снять выбор; Shift+F10 и клавиша меню — «Изменить», «Прокомментировать», «Удалить»."
+    text_roles: {MapZone: [aria], MapZone.Kind: [label], MapZone.Note: [user-content]}
+  - id: MapCorridor
+    name: Коридор
+    purpose: "Участок между двумя событиями, где третье событие возможно в любой момент: светлая полоса в ряду вех, открытый коридор кончается остриём."
+    why_not: "Progress и Slider показывают долю и значение; коридор — полоса полотна между событиями, на которой стоит событие."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Этапы, ряд вех, зоны и коридоры (коридор); клавиатура — ux 08/02 §8.1, §8.9, §8.14."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Band, Tip, Note]
+    keyboard: "Полоса — знак полотна. aria-roledescription «коридор», имя — «от <событие> до <событие>» или «от <событие>, открыт», описание — «внутри: <событие>» и заметка. Enter — в панель элемента; Esc — снять выбор. Объекта «коридор» в глоссарии и словаре действий продукта нет: меню действий — вместе с ним."
+    text_roles: {MapCorridor: [aria], MapCorridor.Note: [user-content]}
+  - id: MapLegend
+    name: Табличка и легенда
+    purpose: "Паспорт карты в левом нижнем углу под дорожками и легенда справа: стандартные знаки этой карты и свои знаки."
+    why_not: "DescriptionList — пары «подпись — значение» экрана объекта; табличка с легендой — часть полотна: растёт с картой от d, печатается с ней и рисует знаки нотации."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Табличка карты и легенда; клавиатура — ux 08/02 §8.1, §8.9; список определений — ux 08/02 §8.8."
+    states: {required: [rest, hover, selected, focus-visible]}
+    parts: [Plate, Field, Value, Group, Sign, Meaning]
+    keyboard: "Табличка с легендой — один знак полотна. aria-roledescription «табличка карты», имя — «<процесс>»; Enter — открыть паспорт карты в панели элемента; Esc — снять выбор. Табличка и легенда читаются списками определений: поле — значение, знак — смысл; у знака легенды — текстовая альтернатива его смысла."
+    text_roles: {MapLegend: [aria], MapLegend.Field: [label], MapLegend.Value: [user-content], MapLegend.Group: [section-title], MapLegend.Sign: [user-content], MapLegend.Meaning: [user-content]}
+  - id: MapBlock
+    name: Блок под точкой
+    purpose: "Подробности ключевой точки разделами стандарта карты — вход и выход, каналы, действия, барьеры со средствами снятия, средства с пометками, мысли, чувства, инсайты, идеи — под её подписью на полотне."
+    why_not: "Card и DescriptionList — сведения экрана в интерфейсных кеглях; блок — часть знака на полотне: кегли от d, разделы и пометки нотации, появляется по масштабу."
+    behavior: "Нотация — xpm-deep-dive references/notation.md § Блок под точкой (формат карты xpm: 2); статусы словом и формой — conventions.status_colors ДС."
+    states: {required: [rest]}
+    parts: [Section, Title, Item, Channel, Thing, Barrier, Basis, Remedy, Mark, Table]
+    keyboard: "Фокуса не берёт: блок — описание своей точки (aria-describedby точки) и читается вместе с ней; правка барьеров и средств — в панели элемента. Пометки «есть», «строим», «кандидат» и основа барьера — словами."
+    text_roles: {MapBlock.Title: [section-title], MapBlock.Item: [user-content], MapBlock.Channel: [user-content], MapBlock.Thing: [badge], MapBlock.Barrier: [user-content], MapBlock.Basis: [badge], MapBlock.Remedy: [user-content], MapBlock.Mark: [badge], MapBlock.Table: [user-content]}
+
+text_styles:                          # роль текста (ux 07/06 §7.2) → стиль type.*
+  title: type.title
+  subtitle: type.body
+  section-title: type.section
+  label: type.caption
+  placeholder: type.body
+  hint: type.caption
+  caption: type.caption
+  action: type.body-strong
+  link: type.body
+  nav: type.body
+  tab: type.body
+  column-header: type.caption-strong
+  status: type.caption
+  badge: type.caption-strong
+  toast: type.body
+  banner: type.body
+  inline-message: type.body
+  error: type.caption
+  empty: type.body
+  confirm-title: type.title
+  confirm-body: type.body
+  tooltip: type.caption
+  setting-description: type.caption
+  help: type.body
+  user-content: type.body
+  body: type.body
+
+conventions:
+  range_sign: "–"                     # «10:00–11:30» — без пробелов (text 08/02 §1.3)
+  thousands_space: "U+00A0"
+  empty_state: {align: center}
+  icons: {set: tabler, style: line, sizes: [16, 20], stroke: 2}   # Tabler — выбор карточки «Плакат»; глиф на шаг меньше кегля (ui 06/01): 16 при тексте 14, 20 при тексте 16
+  status_colors:                      # статусов цветом нет: роль цвета — контур или заливка тушью, слово обязательно
+    map.draft: color.border.emphasis        # «черновик» — контурная метка тушью
+    map.stable: color.accent.solid          # «устойчивая» — метка, залитая тушью
+    zone.open: color.border.emphasis        # «открыта» — контурная метка
+    comment.open: color.icon.default        # «открыт» — точка тушью
+    comment.resolved: color.icon.subtle     # «решён» — контур с галочкой
+    prep.draft: color.border.emphasis       # «собирается» — контурная метка
+    prep.ready: color.accent.solid          # «готова» — залитая метка
+    project.active: color.border.emphasis   # «в работе» — контурная метка
+    project.archived: color.border.strong   # «в архиве» — серый контур
+  object_markers:                     # маркер типа объекта в списках, меню и ссылках (UX-CNS-09); иконки набора Tabler
+    project: {icon: folder, color: color.icon.subtle}
+    map: {icon: route, color: color.icon.subtle}
+    prep: {icon: clipboard-list, color: color.icon.subtle}
+    comment: {icon: message, color: color.icon.subtle}
+    finding: {icon: alert-triangle, color: color.icon.subtle}
+    export: {icon: file-export, color: color.icon.subtle}

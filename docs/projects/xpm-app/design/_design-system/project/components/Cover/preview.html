@@ -1,0 +1,51 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дизайн-система XPM-app — обложка</title>
+<style>
+  .cover { position: relative; width: 960px; height: 288px; background: var(--color-bg-surface); overflow: hidden; }
+  .cover svg { position: absolute; left: 0; top: 0; width: 960px; height: 288px; }
+  .b-desk { fill: var(--color-bg-canvas); }
+  .b-ink { fill: var(--color-accent-solid); }
+  .b-lane1 { fill: var(--color-map-lane-1); }
+  .b-lane2 { fill: var(--color-map-lane-2); }
+  .b-barrier { fill: var(--color-map-barrier-mark); }
+  .b-shadow { fill: var(--color-shadow-hard); }
+  .r-lg { rx: var(--radius-lg); }
+  .rule { fill: none; stroke: var(--color-border-subtle); stroke-width: var(--border-width-default); }
+  .name { position: absolute; left: 40px; bottom: 56px; max-width: 880px; margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 64px; line-height: .95; color: var(--color-text-primary); letter-spacing: 0; white-space: nowrap; }
+  .tagline { position: absolute; left: 40px; bottom: 28px; max-width: 440px; margin: 0; font-family: var(--font-sans); font-size: 13px; line-height: 1.4; color: var(--color-text-secondary); }
+</style>
+</head>
+<body style="margin: 0;">
+<div class="cover">
+  <svg viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: color-bg-canvas 544×104 (radius-lg) · color-accent-solid 320×104 (radius-lg) · color-map-lane-1 and color-map-lane-2 352×36 each, a sheet clipped to radius-lg with its hard shadow color-shadow-hard 2px down · color-map-barrier-mark 16×16 (square, like the barrier marker)
+      arrangement: one band across the top — the desk slab with a sheet of two lanes lying on it, the ink slab to its right; top-band skeleton because the name is wider than 440px at 64px
+      pattern: a few hairline rules — three color-border-subtle lane dividers crossing the band; the system draws a process as lanes split by thin rules, so rules and not dots (rows of circles are the method's logo)
+      scales: sides and gaps in 16 / 24 / 32 / 40px steps (space-md, space-lg, space-xl, space-2xl), corners radius-lg, rules border-width-default, shadow offset of elevation-raised
+    -->
+    <defs>
+      <clipPath id="sheet"><rect class="r-lg" x="64" y="40" width="352" height="72"></rect></clipPath>
+    </defs>
+    <rect class="b-desk r-lg" x="40" y="24" width="544" height="104"></rect>
+    <rect class="b-ink r-lg" x="600" y="24" width="320" height="104"></rect>
+    <rect class="b-shadow r-lg" x="64" y="42" width="352" height="72"></rect>
+    <g clip-path="url(#sheet)">
+      <rect class="b-lane1" x="64" y="40" width="352" height="36"></rect>
+      <rect class="b-lane2" x="64" y="76" width="352" height="36"></rect>
+    </g>
+    <rect class="b-barrier" x="376" y="86" width="16" height="16"></rect>
+    <path class="rule" d="M 40 40.5 H 920"></path>
+    <path class="rule" d="M 40 76.5 H 920"></path>
+    <path class="rule" d="M 40 112.5 H 920"></path>
+  </svg>
+  <h1 class="name">Дизайн-система XPM-app</h1>
+  <p class="tagline">Тушь на бумаге, листы лежат на столе, кричит только барьер.</p>
+</div>
+<script>document.documentElement.lang = 'ru';</script>
+</body>
+</html>

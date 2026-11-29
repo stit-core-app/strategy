@@ -1,0 +1,24 @@
+<!-- @dsCard group="Оверлеи" height=340 subtitle="Небольшое содержимое рядом с элементом: выбор формата выгрузки" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Поповер — XPM-app</title>
+</head>
+<body>
+<div class="xp-stage body">
+  <div class="xp-col">
+    <button class="xp-btn xp-btn--secondary body-strong xp-focusable" type="button" aria-expanded="true" data-state="rest">Выгрузить</button>
+    <div class="xp-float xp-popover xp-popover--list" role="dialog" aria-label="Выгрузить" data-open="true" data-state="rest"><span class="xp-popover__title caption-strong xp-cap">Карта</span><div class="xp-popover__list"><button class="xp-menu__item body" type="button">PDF</button><button class="xp-menu__item body" type="button">Картинка</button><button class="xp-menu__item body" type="button">Читаемый текст</button><button class="xp-menu__item body" type="button">Файл слоя XPM</button></div><div class="xp-menu__sep" role="separator"></div><p class="xp-popover__note caption">Подготовку выгружают отдельно&nbsp;— PDF ведущему и участникам</p></div>
+  </div>
+</div>
+<script>
+var t = document.querySelector('.xp-btn'), p = document.querySelector('.xp-popover');
+t.addEventListener('click', function () {
+  var open = p.getAttribute('data-open') !== 'true';
+  p.setAttribute('data-open', open ? 'true' : 'false');
+  t.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+</script>
+</body>
+</html>

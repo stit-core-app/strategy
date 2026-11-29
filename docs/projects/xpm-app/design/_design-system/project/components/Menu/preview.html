@@ -1,0 +1,25 @@
+<!-- @dsCard group="Действия" height=420 subtitle="Лист с тенью 4 px: покой, наведение, фокус, нажатие, недоступно, раскрыто, отмечено" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Меню действий — XPM-app</title>
+</head>
+<body>
+<div class="xp-stage body">
+  <div class="xp-col">
+    <button class="xp-icon-btn xp-focusable" type="button" aria-label="Ещё" data-state="expanded" aria-expanded="true"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+    <div class="xp-float xp-menu" role="menu" aria-label="Карта" data-open="true" data-state="rest"><button class="xp-menu__item body" role="menuitem" type="button" data-state="hover">Изменить</button><button class="xp-menu__item body" role="menuitem" type="button" data-state="rest">Прокомментировать</button><button class="xp-menu__item body" role="menuitem" type="button" data-state="focus-visible">Выгрузить</button><div class="xp-menu__sep" role="separator"></div><div class="xp-menu__group caption-strong">Модальность</div><button class="xp-menu__item body" role="menuitemradio" aria-checked="true" type="button" data-state="checked"><span class="xp-menu__check"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>как есть</button><button class="xp-menu__item body" role="menuitemradio" aria-checked="false" type="button" data-state="rest"><span class="xp-menu__check"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>как будет</button><button class="xp-menu__item body" role="menuitemradio" aria-checked="false" type="button" data-state="active"><span class="xp-menu__check"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>гибрид</button><div class="xp-menu__sep" role="separator"></div><button class="xp-menu__item body" role="menuitem" type="button" data-state="disabled" disabled>Сделать устойчивой</button><button class="xp-menu__item body" role="menuitem" type="button" data-state="rest">Удалить карту</button></div>
+    <span class="caption xp-cap">наведение, покой, фокус, отмечено, нажатие, недоступно; у кнопки — раскрыто</span>
+  </div>
+</div>
+<script>
+var b = document.querySelector('.xp-icon-btn'), m = document.querySelector('.xp-menu');
+b.addEventListener('click', function () {
+  var open = m.getAttribute('data-open') !== 'true';
+  m.setAttribute('data-open', open ? 'true' : 'false');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,3165 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Токены ДС XPM-app — кабинет Карт процесса-опыта: пресет A (плотная админка) с ручками карточки «Плакат» и гарнитурой и кеглями «Бумаги и туши»; одна светлая тема, плотность default, сокращённое движение; цвета нотации — группа color.map, величины полотна от d — группа map.",
+  "$extensions": {
+    "org.design-deep-dive.modes": {
+      "base": "light"
+    },
+    "org.design-deep-dive.artifact": {
+      "name": "Дизайн-система XPM-app",
+      "families": {
+        "size": {
+          "note": "Контролы 32, строка 36, панель элемента 360 — пресет A с шириной панели из карточки «Плакат»."
+        },
+        "border": {
+          "note": "1 px везде; 2 px — только фокус, выбор и ошибка поля."
+        },
+        "z": {
+          "note": "Девять слоёв, выше 1500 ничего нет."
+        },
+        "breakpoint": {
+          "note": "Только десктоп: desktop 1024 — ноутбук, wide 1440 — большой и широкий монитор; облика под телефон нет. При увеличении до 400 % панели и формы перестраиваются в одну колонку без точки перестройки (WCAG 1.4.10)."
+        },
+        "map": {
+          "note": "Полотно карты: d при масштабе 1:1, доли d знаков, линий, раскладки, надписей и отбивов блока под точкой, наименьший кегль на экране, насыщенности, интерлиньяж и трекинг надписей."
+        }
+      }
+    }
+  },
+  "primitive": {
+    "color": {
+      "$type": "color",
+      "neutral": {
+        "50": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.985,
+              0.0041,
+              91.45
+            ],
+            "hex": "#fbfaf7"
+          },
+          "$description": "выведена по лестнице светлот нейтрали ui 14/01 (L 0,985)"
+        },
+        "100": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9668,
+              0.0054,
+              95.1
+            ],
+            "hex": "#f5f4f0"
+          },
+          "$description": "бумага — фон листа и карты (стандарт карты, бренд)"
+        },
+        "200": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9345,
+              0.0058,
+              84.57
+            ],
+            "hex": "#ebe9e5"
+          },
+          "$description": "плашка — карточка «Плакат»"
+        },
+        "250": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9003,
+              0.0055,
+              95.11
+            ],
+            "hex": "#dfdeda"
+          },
+          "$description": "выведена: нажатие на листе (L 0,90)"
+        },
+        "300": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.839,
+              0.0,
+              89.88
+            ],
+            "hex": "#cacaca"
+          },
+          "$description": "разделитель — стандарт карты, бренд"
+        },
+        "400": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.7127,
+              0.0062,
+              84.57
+            ],
+            "hex": "#a4a29e"
+          },
+          "$description": "выведена: недоступный текст (L 0,713)"
+        },
+        "500": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.6006,
+              0.0097,
+              84.58
+            ],
+            "hex": "#83807a"
+          },
+          "$description": "граница поля — карточка «Плакат»"
+        },
+        "600": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.4495,
+              0.0099,
+              91.59
+            ],
+            "hex": "#57554f"
+          },
+          "$description": "серый текст и пояснения — карточка «Плакат»"
+        },
+        "700": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.3749,
+              0.0068,
+              95.24
+            ],
+            "hex": "#42413d"
+          },
+          "$description": "выведена по лестнице (L 0,375)"
+        },
+        "750": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.3204,
+              0.0035,
+              106.59
+            ],
+            "hex": "#333331"
+          },
+          "$description": "выведена между 700 и 800: нажатие главной кнопки (L 0,32)"
+        },
+        "800": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.3004,
+              0.0035,
+              106.61
+            ],
+            "hex": "#2e2e2c"
+          },
+          "$description": "наведённая тушь — карточка «Плакат»"
+        },
+        "900": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.235,
+              0.0,
+              89.88
+            ],
+            "hex": "#1e1e1e"
+          },
+          "$description": "тушь — знаки и текст (стандарт карты, бренд)"
+        },
+        "950": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.1447,
+              0.0071,
+              93.22
+            ],
+            "hex": "#0b0a07"
+          },
+          "$description": "выведена по лестнице (L 0,145)"
+        }
+      },
+      "desk": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9043,
+            0.0211,
+            88.73
+          ],
+          "hex": "#e5dfd0"
+        },
+        "$description": "стол — тон стола карточки «Плакат», осветлённый до нормы ui 04/02 §6.3: темнее бумаги на 6,3 п. яркости HSB при норме до 7 для светлого интерфейса"
+      },
+      "magenta": {
+        "600": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.5691,
+              0.2285,
+              5.36
+            ],
+            "hex": "#d90064"
+          },
+          "$description": "барьер — знак и метка (стандарт карты, бренд x-notation-colors)"
+        },
+        "700": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.4841,
+              0.1942,
+              6.36
+            ],
+            "hex": "#af004d"
+          },
+          "$description": "барьер — текст: на ступень темнее того же малинового (выбор владельца)"
+        }
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "1": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "2": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "4": {
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "6": {
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        }
+      },
+      "8": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "12": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "16": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "20": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "24": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "28": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "32": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "36": {
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        }
+      },
+      "40": {
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "44": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        }
+      },
+      "48": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "64": {
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      },
+      "180": {
+        "$value": {
+          "value": 180,
+          "unit": "px"
+        }
+      },
+      "240": {
+        "$value": {
+          "value": 240,
+          "unit": "px"
+        }
+      },
+      "280": {
+        "$value": {
+          "value": 280,
+          "unit": "px"
+        }
+      },
+      "360": {
+        "$value": {
+          "value": 360,
+          "unit": "px"
+        }
+      },
+      "400": {
+        "$value": {
+          "value": 400,
+          "unit": "px"
+        }
+      },
+      "480": {
+        "$value": {
+          "value": 480,
+          "unit": "px"
+        }
+      },
+      "560": {
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        }
+      },
+      "1280": {
+        "$value": {
+          "value": 1280,
+          "unit": "px"
+        }
+      }
+    },
+    "font": {
+      "family": {
+        "$type": "fontFamily",
+        "sans": {
+          "$value": [
+            "Noto Sans",
+            "Segoe UI",
+            "Arial",
+            "sans-serif"
+          ],
+          "$description": "гарнитура интерфейса и карты — Noto Sans (выбор владельца, «Бумага и тушь»); запас — системные гротески с кириллицей"
+        }
+      },
+      "size": {
+        "$type": "dimension",
+        "12": {
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "14": {
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "16": {
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "20": {
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "24": {
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "regular": {
+          "$value": 400
+        },
+        "semibold": {
+          "$value": 600
+        },
+        "bold": {
+          "$value": 700
+        }
+      }
+    },
+    "duration": {
+      "$type": "duration",
+      "0": {
+        "$value": {
+          "value": 0,
+          "unit": "ms"
+        }
+      },
+      "100": {
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        }
+      },
+      "150": {
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        }
+      },
+      "200": {
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.4,
+          0,
+          0.2,
+          1
+        ],
+        "$description": "cubic-bezier(0.4, 0, 0.2, 1)"
+      },
+      "linear": {
+        "$value": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "$description": "linear — только для циклов"
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "$description": "Роли цвета интерфейса — одна светлая тема; цвет нотации карты — подгруппа map.",
+    "bg": {
+      "canvas": {
+        "$value": "{primitive.color.desk}",
+        "$description": "Стол — фон приложения вокруг листов, на 6,3 п. темнее бумаги. Тушь 12,54:1, серый 5,61:1; поля на столе не ставятся — граница поля 2,96:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "page",
+              "background"
+            ],
+            "rules": "Use for the app background around sheets only. Text and icons on it may be text.primary (12.54:1) or text.secondary (5.61:1). Do NOT place fields or forms on it: border.strong reads 2.96:1 here and fails WCAG 1.4.11, so controls live on bg.surface sheets."
+          }
+        }
+      },
+      "surface": {
+        "$value": "{primitive.color.neutral.100}",
+        "$description": "Лист: карта, панель элемента, лист подготовки. Тушь 15,15:1, серый 6,77:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "panel",
+              "background"
+            ],
+            "rules": "RECOMMENDED default background of every sheet: the map, the detail panel, the prep sheet. On bg.canvas a sheet MUST carry border.subtle and elevation.raised, because paper on desk is only 1.21:1: the border and the hard shadow hold the edge."
+          }
+        }
+      },
+      "surface-raised": {
+        "$value": "{primitive.color.neutral.100}",
+        "$description": "Всплывающий лист: меню, поповер, подсказка, уведомление, окно — та же бумага и тень своего уровня.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "popover",
+              "menu",
+              "background"
+            ],
+            "rules": "MUST be combined with elevation.overlay (menu, popover, tooltip, toast) or elevation.modal (dialog): the hard shadow, not a lighter fill, lifts it above the sheet."
+          }
+        }
+      },
+      "surface-hover": {
+        "$value": "{primitive.color.neutral.200}",
+        "$description": "Наведение на строку и пункт меню на листе: ΔL 3,2 п. от бумаги.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "list-row",
+              "menu-item",
+              "hover"
+            ],
+            "rules": "Use for whole-row hover on bg.surface: list rows, menu items. Do NOT use on the map canvas: a grey fill over a lane reads as a grey zone (color.map.zone)."
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{primitive.color.neutral.200}",
+        "$description": "Утопленная плашка листа: фон недоступного поля, дорожка полосы прокрутки. Тушь 13,75:1, серый 6,15:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "form-field",
+              "background",
+              "disabled"
+            ],
+            "rules": "Use for recessed areas inside a sheet. Text on it is text.primary or text.secondary. Do NOT use on the map canvas: it competes with the grey zone."
+          }
+        }
+      },
+      "component": {
+        "$value": "{primitive.color.neutral.100}",
+        "$description": "Покой вторичной кнопки на листе: бумага, контур border.strong.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "rest"
+            ],
+            "rules": "Use for the resting fill of a secondary button on a sheet; the button is told apart by its border.strong outline, not by the fill."
+          }
+        }
+      },
+      "component-hover": {
+        "$value": "{primitive.color.neutral.200}",
+        "$description": "Наведение на вторичную и иконочную кнопку: ΔL 3,2 п.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "hover"
+            ],
+            "rules": "Use for hover of secondary and icon buttons. Do NOT use as a resting fill."
+          }
+        }
+      },
+      "component-active": {
+        "$value": "{primitive.color.neutral.250}",
+        "$description": "Нажатие вторичной и иконочной кнопки: ΔL 6,6 п. от бумаги.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "active"
+            ],
+            "rules": "Use for the pressed state of secondary and icon buttons and for the trigger of an open menu (expanded). Text on it reads 12.38:1."
+          }
+        }
+      },
+      "selected": {
+        "$value": "{primitive.color.neutral.200}",
+        "$description": "Выбранный пункт меню или строка списка; второй признак обязателен — галочка или полоса тушью.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "menu-item",
+              "background",
+              "selected"
+            ],
+            "rules": "MUST be paired with a second signal (check icon or a border.emphasis indicator) because the fill equals the hover fill. Do NOT use for map elements: the map marks selection with a frame (border.emphasis)."
+          }
+        }
+      },
+      "selected-hover": {
+        "$value": "{primitive.color.neutral.250}",
+        "$description": "Наведение на выбранный пункт: на шаг темнее выбранного.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "menu-item",
+              "background",
+              "hover"
+            ],
+            "rules": "Use for hover over a selected item so the selection stays visible under the pointer."
+          }
+        }
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{primitive.color.neutral.300}",
+        "$description": "Волосяная граница листа и разделитель: 1,49:1 к бумаге — декоративная, край листа держат граница и тень.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "divider",
+              "border"
+            ],
+            "rules": "Use for sheet edges, dividers inside a sheet and lane dividers. Do NOT use for controls: 1.49:1 fails WCAG 1.4.11 — controls take border.strong."
+          }
+        }
+      },
+      "strong": {
+        "$value": "{primitive.color.neutral.500}",
+        "$description": "Граница поля и вторичной кнопки: 3,58:1 к бумаге — порог 3:1 для контролов.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "form-field",
+              "button",
+              "border"
+            ],
+            "rules": "MUST use for the border of every control a person types into or presses: it is the only neutral border that passes WCAG 1.4.11 (3.58:1 on bg.surface). Do NOT use on bg.canvas: 2.96:1 — fields live on sheets."
+          }
+        }
+      },
+      "strong-hover": {
+        "$value": "{primitive.color.neutral.600}",
+        "$description": "Наведение на поле; рамка наведения на элемент карты — 5,4–5,7:1 к тонам дорожек.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "form-field",
+              "border",
+              "hover"
+            ],
+            "rules": "Use for the hover border of a field and the 1px hover frame of a map element (5.44:1 or more on every lane tone). Do NOT use for selection: selection is border.emphasis at 2px."
+          }
+        }
+      },
+      "emphasis": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Контур тушью: метка статуса «черновик», полоса выбранной вкладки, рамка выбора на карте.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "badge",
+              "tabs",
+              "indicator"
+            ],
+            "rules": "Use for ink outlines that carry meaning: an outlined status badge, the selected-tab indicator, the 2px selection frame of a map element. Do NOT draw a ring around a map sign with it: a ring is the notation sign «в разработке»."
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Основной текст и имена: тушь. Бумага 15,15:1, стол 12,54:1, тон дорожки 12,2–12,7:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "foreground"
+            ],
+            "rules": "RECOMMENDED default for all text on sheets, the desk and the map."
+          }
+        }
+      },
+      "secondary": {
+        "$value": "{primitive.color.neutral.600}",
+        "$description": "Подписи полей, уточнения, пояснения: бумага 6,77:1, стол 5,61:1, тон дорожки 5,4–5,7:1, серая зона от 4,88:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "label",
+              "placeholder"
+            ],
+            "rules": "Use for labels, hints, placeholders, notes and block section titles on sheets, the desk and the map; every one of these grounds keeps 4.5:1 or more."
+          }
+        }
+      },
+      "disabled": {
+        "$value": "{primitive.color.neutral.400}",
+        "$description": "Недоступный текст: APCA Lc 43 на бумаге, WCAG 2,32:1 — недоступное не нормируется, причина пишется рядом.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "foreground",
+              "disabled"
+            ],
+            "rules": "Use only for disabled controls, always with the reason nearby (ux 04/10). Do NOT use for content that must be read."
+          }
+        }
+      },
+      "on-accent": {
+        "$value": "{primitive.color.neutral.100}",
+        "$description": "Текст и иконка на заливке тушью: 15,15:1; на наведённой — 12,36:1.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "foreground",
+              "primary"
+            ],
+            "rules": "MUST use for text and icons on accent.solid, accent.solid-hover and accent.solid-active."
+          }
+        }
+      }
+    },
+    "icon": {
+      "default": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Иконка в кнопке и панели инструментов: тушь.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "icon-button",
+              "icon"
+            ],
+            "rules": "RECOMMENDED for icons that label a control (icon buttons, toolbar). Icons are line icons of one set and one stroke (system.yaml conventions.icons)."
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{primitive.color.neutral.600}",
+        "$description": "Иконка рядом с текстом и в сообщении: серый, 6,77:1 к бумаге.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "icon"
+            ],
+            "rules": "Use for icons that accompany text (field hint, message, menu item) so the icon stays lighter than the text it explains."
+          }
+        }
+      }
+    },
+    "accent": {
+      "solid": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Главная кнопка: заливка тушью — хроматического акцента нет.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "primary"
+            ],
+            "rules": "MUST use for the single primary action of an area, with text.on-accent. Do NOT place two solid ink buttons in one area or more than two on a screen (ui 06/01)."
+          }
+        }
+      },
+      "solid-hover": {
+        "$value": "{primitive.color.neutral.800}",
+        "$description": "Наведение на главную кнопку: светлее туши на 6,5 п.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "hover"
+            ],
+            "rules": "Use for hover of accent.solid. On an ink fill hover goes lighter, not darker."
+          }
+        }
+      },
+      "solid-active": {
+        "$value": "{primitive.color.neutral.750}",
+        "$description": "Нажатие главной кнопки: ещё на 2 п. светлее наведения.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "background",
+              "active"
+            ],
+            "rules": "Use for the pressed state of accent.solid; pressing changes color only, never size or position (preset A)."
+          }
+        }
+      },
+      "text": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Ссылка: тушь с подчёркиванием — подчёркивание обязательно, цвет ссылку не выделяет.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "link"
+            ],
+            "rules": "MUST be underlined: an ink link is the same color as body text, so the underline is its only signal (WCAG 1.4.1)."
+          }
+        }
+      },
+      "text-hover": {
+        "$value": "{primitive.color.neutral.800}",
+        "$description": "Наведение на ссылку.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "link",
+              "hover"
+            ],
+            "rules": "Use for link hover; the underline stays."
+          }
+        }
+      }
+    },
+    "focus-ring": {
+      "$value": "{primitive.color.neutral.900}",
+      "$description": "Кольцо фокуса: тушь 2 px с отступом 2 px; к бумаге 15,15:1, к столу 12,54:1, к тону дорожки от 12,2:1.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "button",
+            "ring",
+            "focus"
+          ],
+          "rules": "MUST use for every :focus-visible ring: outline 2px with a 2px offset outward, so the ring lies on the background and stays visible around an ink button. Inside rows and toolbars that touch neighbours the ring goes inward at 3px."
+        }
+      }
+    },
+    "selection-bg": {
+      "$value": "{primitive.color.neutral.300}",
+      "$description": "Выделение текста мышью: тушь на нём 10,17:1.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "surface",
+            "background",
+            "selected"
+          ],
+          "rules": "Use for ::selection so the browser's blue never appears."
+        }
+      }
+    },
+    "overlay-scrim": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.235,
+          0.0,
+          89.88
+        ],
+        "alpha": 0.32,
+        "hex": "#1e1e1e"
+      },
+      "$description": "Подложка модального окна: тушь 32 % — пресет A.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "modal",
+            "scrim"
+          ],
+          "rules": "Use behind modal dialogs only; non-modal panels and popovers have no scrim."
+        }
+      }
+    },
+    "shadow": {
+      "hard": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.235,
+            0.0,
+            89.88
+          ],
+          "alpha": 0.18,
+          "hex": "#1e1e1e"
+        },
+        "$description": "Цвет жёсткой тени листов и всплывающих слоёв: тушь 18 %.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "surface",
+              "shadow"
+            ],
+            "rules": "Use only inside elevation.* tokens; Do NOT use as a fill or a border."
+          }
+        }
+      }
+    },
+    "map": {
+      "$description": "Цвета нотации карты — группа данных рядом с ролями интерфейса (ui 01/02 §5.1): смысл несут форма и линия, цвет только различает.",
+      "paper": {
+        "$value": "{primitive.color.neutral.100}",
+        "$description": "Фон карты: бумага; заливка точки вне контроля, триггера, события и белого пятна.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "background"
+            ],
+            "rules": "Use for the map sheet and for fills that take the background color by notation (point out of control, trigger, event, white spot)."
+          }
+        }
+      },
+      "ink": {
+        "$value": "{primitive.color.neutral.900}",
+        "$description": "Знаки карты: точки, ромбы, линии, стрелки, имена, подписи этапов.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "foreground"
+            ],
+            "rules": "MUST use for every notation sign and line: meaning lives in shape, fill and line type, so signs stay ink in print and on any lane tone."
+          }
+        }
+      },
+      "note": {
+        "$value": "{primitive.color.neutral.600}",
+        "$description": "Пояснения карты: уточнение под именем, номер узла, заголовки разделов блока, подписи рядов и каналов, «внешний», пометка основы барьера, контур и «?» белого пятна — 5,4–5,7:1 к тонам, от 4,88:1 в серой зоне.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use for notes, node numbers, block section titles, row and channel captions, the external mark, barrier basis and the white-spot outline and mark. Do NOT use for sign names: names are color.map.ink."
+          }
+        }
+      },
+      "rule": {
+        "$value": "{primitive.color.neutral.300}",
+        "$description": "Разделитель дорожек во всю ширину: 1,2–1,25:1 к тонам — декоративный, дорожку называет имя.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "divider"
+            ],
+            "rules": "Use for the thin line between lanes. It is decorative: the lane is identified by its name and header, never by this line alone."
+          }
+        }
+      },
+      "lane": {
+        "1": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.905,
+              0.0271,
+              148.81
+            ],
+            "hex": "#d4e5d6"
+          },
+          "$description": "Тон дорожки 1 — шаблон «Структура карты».",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of lanes in order 1…6, repeating after 6. A tone only tells lanes apart; the lane name carries the meaning."
+            }
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9011,
+              0.0244,
+              212.91
+            ],
+            "hex": "#cde3e8"
+          },
+          "$description": "Тон дорожки 2.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of the second lane; see color.map.lane.1."
+            }
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9003,
+              0.0274,
+              267.52
+            ],
+            "hex": "#d6def1"
+          },
+          "$description": "Тон дорожки 3.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of the third lane; see color.map.lane.1."
+            }
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.8978,
+              0.0261,
+              308.14
+            ],
+            "hex": "#e2d9eb"
+          },
+          "$description": "Тон дорожки 4 — лавандовый тон стандарта, не акцент.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of the fourth lane only. Do NOT reuse it as an accent, selection or focus color: it sits in the 270–320° hue band."
+            }
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.8965,
+              0.0302,
+              62.56
+            ],
+            "hex": "#ecd9c9"
+          },
+          "$description": "Тон дорожки 5.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of the fifth lane; see color.map.lane.1."
+            }
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.9029,
+              0.0346,
+              107.07
+            ],
+            "hex": "#e1e1c7"
+          },
+          "$description": "Тон дорожки 6.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "background",
+                "chart-series"
+              ],
+              "rules": "Use as the fill of the sixth lane; see color.map.lane.1."
+            }
+          }
+        }
+      },
+      "barrier": {
+        "mark": {
+          "$value": "{primitive.color.magenta.600}",
+          "$description": "Знак и метка барьера: единственный громкий цвет; к тонам 3,71–3,86:1, в серой зоне от 3,33:1.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "indicator"
+              ],
+              "rules": "Use for the barrier marker only: a square of map.ratio.barrier-mark before a barrier on the map, 8px in the detail panel. Do NOT use for text (3.71:1 on lane tones fails 4.5:1) and never for interface errors, statuses or destructive actions."
+            }
+          }
+        },
+        "text": {
+          "$value": "{primitive.color.magenta.700}",
+          "$description": "Текст барьера: к бумаге 6,51:1, к тонам 5,23–5,45:1, в серой зоне от 4,69:1.",
+          "$extensions": {
+            "org.design-deep-dive.llm": {
+              "usage": [
+                "chart",
+                "foreground"
+              ],
+              "rules": "MUST use for barrier text on the map and in the detail panel. Do NOT use outside barriers: chroma above 0.12 belongs to barriers alone."
+            }
+          }
+        }
+      },
+      "zone": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.235,
+            0.0,
+            89.88
+          ],
+          "alpha": 0.06,
+          "hex": "#1e1e1e"
+        },
+        "$description": "Серая зона: тушь 6 % поверх тона; на бумаге даёт #E8E7E3, на тонах — на ступень темнее.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "background"
+            ],
+            "rules": "Use for the semi-transparent grey zone over columns and lanes. Contrast is measured after compositing: secondary text keeps 4.88:1 or more and barrier text 4.69:1 or more inside it; at 8% both fall below 4.5:1."
+          }
+        }
+      },
+      "corridor": {
+        "$value": "{primitive.color.neutral.300}",
+        "$description": "Полоса коридора в ряду вех: 1,49:1 к бумаге — ход коридора держат ромбы событий на ней.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "background"
+            ],
+            "rules": "Use for the corridor band only. It is decorative at 1.49:1: the corridor's ends and its inner event are ink diamonds; it never borders an area."
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "Шкала отступов — одна на продукт, шаг 4 px; плотность одна — default.",
+    "3xs": {
+      "$value": "{primitive.size.2}",
+      "$description": "2 px: зазор метки и текста.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "badge",
+            "gap"
+          ],
+          "rules": "Use for the tightest gap inside a component."
+        }
+      }
+    },
+    "2xs": {
+      "$value": "{primitive.size.4}",
+      "$description": "4 px: подпись — поле, заголовок сообщения — его текст, иконка — счётчик, зазор рамки выбора на карте.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "form-field",
+            "gap"
+          ],
+          "rules": "Use between a label and its field, between a message title and its text, and as the gap between a map element and its selection frame."
+        }
+      }
+    },
+    "xs": {
+      "$value": "{primitive.size.8}",
+      "$description": "8 px: кнопки в ряду, иконка — текст, заголовок раздела — его текст.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "button",
+            "gap"
+          ],
+          "rules": "RECOMMENDED gap between buttons in a group, between an icon and its text and under a section heading."
+        }
+      }
+    },
+    "sm": {
+      "$value": "{primitive.size.12}",
+      "$description": "12 px: между абзацами текста, строками списка «метка: значение», иконка — текст сообщения.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "form-field",
+            "stack"
+          ],
+          "rules": "Use between paragraphs, between rows of a definition list and between a message icon and its text."
+        }
+      }
+    },
+    "md": {
+      "$value": "{primitive.size.16}",
+      "$description": "16 px: отступ листа и панели, между полями формы, поле кнопки по горизонтали.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "card",
+            "inset"
+          ],
+          "rules": "RECOMMENDED inner padding of sheets and panels; also the gap between form fields."
+        }
+      }
+    },
+    "lg": {
+      "$value": "{primitive.size.24}",
+      "$description": "24 px: между разделами листа, панели и окна; внутренний отступ окна.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "stack"
+          ],
+          "rules": "Use between sections of a sheet, a panel or a dialog and as the dialog padding."
+        }
+      }
+    },
+    "xl": {
+      "$value": "{primitive.size.32}",
+      "$description": "32 px: над заголовком раздела листа, поле страницы на столе.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "stack"
+          ],
+          "rules": "Use above a section title of the prep sheet (2–4× the space under it) and as the page margin on the desk."
+        }
+      }
+    },
+    "2xl": {
+      "$value": "{primitive.size.40}",
+      "$description": "40 px: крупный разрыв групп.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "gap"
+          ],
+          "rules": "Use for large gaps between groups of a sheet."
+        }
+      }
+    },
+    "3xl": {
+      "$value": "{primitive.size.48}",
+      "$description": "48 px: отступ листа подготовки от стола.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "inset"
+          ],
+          "rules": "Use for the outer margin of large sheets on the desk."
+        }
+      }
+    },
+    "4xl": {
+      "$value": "{primitive.size.64}",
+      "$description": "64 px: поле стола вокруг листа подготовки на широком экране.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "inset"
+          ],
+          "rules": "Use for the desk margin on wide screens."
+        }
+      }
+    },
+    "inset": {
+      "card": {
+        "$value": "{space.md}",
+        "$description": "Внутренний отступ листа и панели: 16 px.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "card",
+              "inset"
+            ],
+            "rules": "RECOMMENDED padding of sheets and the detail panel."
+          }
+        }
+      },
+      "dialog": {
+        "$value": "{space.lg}",
+        "$description": "Внутренний отступ окна: 24 px (ui 03/01 §5.4, ui 06/05 §7.2); заголовок, тело и кнопки окна разводит воздух, а не линии.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "dialog",
+              "inset"
+            ],
+            "rules": "Use as the padding of Modal and ConfirmModal; header, body and footer are separated by space (space.md, space.lg), not by rules."
+          }
+        }
+      },
+      "page": {
+        "$value": "{space.xl}",
+        "$description": "Поле страницы на столе: 32 px — десктоп (ui 03/01 §6.1: 32–40 на десктопе).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "page",
+              "inset"
+            ],
+            "rules": "Use for the gap between the window edge and sheets; on wide monitors the prep sheet margins grow (space.4xl)."
+          }
+        }
+      },
+      "control-x": {
+        "$value": "{space.md}",
+        "$description": "Поле кнопки и поля ввода по горизонтали: 16 px (карточка «Плакат»).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "inset"
+            ],
+            "rules": "Use for horizontal padding of buttons and fields; with an icon inside reduce by 4px (space.sm)."
+          }
+        }
+      }
+    },
+    "stack": {
+      "field": {
+        "$value": "{space.md}",
+        "$description": "Между полями формы: 16 px — вчетверо больше зазора подписи и поля (ui 03/01 §3.1, §7).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "form-field",
+              "stack"
+            ],
+            "rules": "Use between fields; a label sits space.2xs above its field; groups of fields are space.stack.section apart."
+          }
+        }
+      },
+      "paragraph": {
+        "$value": "{space.sm}",
+        "$description": "Между абзацами текста: 12 px — 0,86 em при тексте 14 (ui 02/03 §4.1, пресет админки ui 02/02 §7).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "paragraph",
+              "stack"
+            ],
+            "rules": "Use between paragraphs of reading text — descriptions, notes, messages, dialogs, help and method lessons; never empty lines or <br><br>."
+          }
+        }
+      },
+      "heading": {
+        "$value": "{space.xs}",
+        "$description": "Под заголовком раздела до его текста: 8 px; над заголовком — втрое-вчетверо больше: space.stack.section 24 или space.xl 32 (ui 02/03 §4.2).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "heading",
+              "stack"
+            ],
+            "rules": "Use between a section heading and its first line; the space above the heading is 3–4× larger."
+          }
+        }
+      },
+      "section": {
+        "$value": "{space.lg}",
+        "$description": "Между разделами листа, панели и окна: 24 px — втрое больше, чем под заголовком.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "stack"
+            ],
+            "rules": "Use between sections of a sheet, a panel or a dialog."
+          }
+        }
+      }
+    },
+    "inline": {
+      "control": {
+        "$value": "{space.xs}",
+        "$description": "Между контролами в ряду: 8 px.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "toolbar",
+              "inline"
+            ],
+            "rules": "Use between controls in a row and in a toolbar."
+          }
+        }
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Размеры контролов, строк, панелей и всплывающих слоёв — пресет A; ширина панели элемента — карточка «Плакат».",
+    "control": {
+      "sm": {
+        "$value": "{primitive.size.24}",
+        "$description": "24 px: малая иконочная кнопка (закрыть уведомление) — минимум цели WCAG 2.5.8.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "icon-button",
+              "height"
+            ],
+            "rules": "Use only for secondary icon buttons inside toasts and messages; on touch the hit area grows to 44px."
+          }
+        }
+      },
+      "md": {
+        "$value": "{primitive.size.32}",
+        "$description": "32 px: кнопки, поля, иконочные кнопки; на таче зона нажатия добирается до 44 px.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "height"
+            ],
+            "rules": "RECOMMENDED height of every control; one height per row. Under any-pointer: coarse the hit area grows to 44px with padding or a pseudo-element, the drawn control stays 32px."
+          }
+        }
+      }
+    },
+    "icon": {
+      "sm": {
+        "$value": "{primitive.size.16}",
+        "$description": "16 px: иконка при тексте 14 — кнопки, иконочные кнопки, панель инструментов, меню, сообщения, подсказки полей.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "icon-button",
+              "size"
+            ],
+            "rules": "RECOMMENDED icon size: the glyph is one step below the text it stands with (16 at 14px text, ui 06/01) — buttons, 32px icon buttons, the toolbar, menu items, messages and field hints. One set, one stroke (conventions.icons)."
+          }
+        }
+      },
+      "md": {
+        "$value": "{primitive.size.20}",
+        "$description": "20 px: иконка при тексте 16 — заголовок раздела листа (type.section).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "icon",
+              "size"
+            ],
+            "rules": "Use only next to 16px text: type.section headings. Do NOT use in 32px controls with 14px labels: there the glyph is size.icon.sm."
+          }
+        }
+      }
+    },
+    "target": {
+      "touch": {
+        "$value": "{primitive.size.44}",
+        "$description": "44 px: зона нажатия при сенсорном указателе (any-pointer: coarse) — видимый контрол остаётся 32.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "size"
+            ],
+            "rules": "MUST be the hit area of every control under any-pointer: coarse, added with padding or a pseudo-element; the drawn control keeps size.control.md (WCAG 2.5.8, ux 08/01 §12.4)."
+          }
+        }
+      }
+    },
+    "row": {
+      "table": {
+        "$value": "{primitive.size.36}",
+        "$description": "36 px: строка списка и таблицы (карточка «Плакат»).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "list-row",
+              "height"
+            ],
+            "rules": "Use for rows of lists and tables: maps, attendees, findings."
+          }
+        }
+      },
+      "menu-item": {
+        "$value": "{primitive.size.28}",
+        "$description": "28 px: пункт меню — пресет A.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "menu-item",
+              "height"
+            ],
+            "rules": "Use for menu items; the hit area on touch grows to 44px."
+          }
+        }
+      },
+      "tab": {
+        "$value": "{primitive.size.36}",
+        "$description": "36 px: вкладка.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "tabs",
+              "height"
+            ],
+            "rules": "Use for the height of a tab."
+          }
+        }
+      }
+    },
+    "panel": {
+      "topbar": {
+        "$value": "{primitive.size.48}",
+        "$description": "48 px: верхняя панель приложения — пресет A.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "topbar",
+              "height"
+            ],
+            "rules": "Use for the height of the app top bar."
+          }
+        }
+      },
+      "detail": {
+        "$value": "{primitive.size.360}",
+        "$description": "360 px: панель элемента — слот detail; плавает над картой и полотно не сжимает.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "width"
+            ],
+            "rules": "MUST use for the width of the detail panel. The panel floats over the map (canvas shell): the map keeps its coordinates when the panel opens or closes. At 400% zoom (window about 320 CSS px) the panel takes the window width over the map, min(360px, 100%), with «Закрыть»; its content is one column."
+          }
+        }
+      }
+    },
+    "modal": {
+      "confirm": {
+        "$value": "{primitive.size.400}",
+        "$description": "400 px: окно подтверждения.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "modal",
+              "width"
+            ],
+            "rules": "Use for confirmation dialogs (ConfirmModal). At 400% zoom the dialog is at most the window width minus space.md on each side."
+          }
+        }
+      },
+      "form": {
+        "$value": "{primitive.size.560}",
+        "$description": "560 px: окно с формой.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "modal",
+              "width"
+            ],
+            "rules": "Use for dialogs with a short form; the width is the same at every desktop width. At 400% zoom the dialog is at most the window width minus space.md on each side, footer buttons wrap, and a dialog taller than the window scrolls vertically only."
+          }
+        }
+      }
+    },
+    "overlay": {
+      "popover": {
+        "$value": "{primitive.size.240}",
+        "$description": "240 px: поповер — пресет A.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "popover",
+              "width"
+            ],
+            "rules": "Use as the default popover width; content may widen it up to size.modal.confirm."
+          }
+        }
+      },
+      "menu-min": {
+        "$value": "{primitive.size.180}",
+        "$description": "180 px: наименьшая ширина меню.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "menu",
+              "width"
+            ],
+            "rules": "Use as min-width of menus so Russian labels do not wrap."
+          }
+        }
+      },
+      "tooltip-max": {
+        "$value": "{primitive.size.280}",
+        "$description": "280 px: наибольшая ширина подсказки.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "tooltip",
+              "width"
+            ],
+            "rules": "Use as max-width of tooltips."
+          }
+        }
+      },
+      "toast": {
+        "$value": "{primitive.size.360}",
+        "$description": "360 px: уведомление.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "toast",
+              "width"
+            ],
+            "rules": "Use for the width of toasts. At 400% zoom the toast is at most the window width minus space.md on each side."
+          }
+        }
+      }
+    },
+    "content": {
+      "max": {
+        "$value": "{primitive.size.1280}",
+        "$description": "1280 px: наибольшая ширина листа подготовки и списков; на широком мониторе лист стоит по центру стола.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "page",
+              "width"
+            ],
+            "rules": "Use as max-width of the prep sheet and list screens; the map canvas has no max-width."
+          }
+        }
+      },
+      "text-max": {
+        "$value": "{primitive.size.480}",
+        "$description": "480 px: наибольшая ширина абзаца — 63–70 русских знаков при 14 px Noto Sans (ui 05/01 §8.3); на широком мониторе строка не растёт.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "paragraph",
+              "width"
+            ],
+            "rules": "MUST be the max-width of paragraphs of reading text at type.body — descriptions, notes, prep-sheet text, help and method lessons — at every window width; tables, forms and the map are not limited by it."
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Три радиуса: бейдж 4, контрол 6, лист 8 — карточка «Плакат»; полный — только у круглых точек-меток.",
+    "sm": {
+      "$value": "{primitive.size.4}",
+      "$description": "4 px: бейдж, метка роли, рамка выбора на карте.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "badge",
+            "radius"
+          ],
+          "rules": "Use for badges, role labels and the selection frame of map elements."
+        }
+      }
+    },
+    "md": {
+      "$value": "{primitive.size.6}",
+      "$description": "6 px: кнопки и поля.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "button",
+            "radius"
+          ],
+          "rules": "RECOMMENDED radius of buttons, fields and menu items; 6 is under 25% of a 32px control, so never a pill."
+        }
+      }
+    },
+    "lg": {
+      "$value": "{primitive.size.8}",
+      "$description": "8 px: листы — карта, панель, подготовка, меню и окна.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "radius"
+          ],
+          "rules": "Use for sheets, menus, popovers, dialogs and toasts. A nested element takes radius.lg minus the padding."
+        }
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Круг: точка-метка статуса комментария.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "badge",
+            "radius"
+          ],
+          "rules": "Use only for round dot markers of 8px or less. Do NOT use for buttons, badges or chips: pills are banned."
+        }
+      }
+    }
+  },
+  "border": {
+    "$type": "dimension",
+    "$description": "Толщина границ: 1 px везде, 2 px — только фокус, выбор и ошибка поля.",
+    "width": {
+      "default": {
+        "$value": "{primitive.size.1}",
+        "$description": "1 px: границы листов, полей, кнопок.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "border",
+              "width"
+            ],
+            "rules": "RECOMMENDED width of every border."
+          }
+        }
+      },
+      "strong": {
+        "$value": "{primitive.size.2}",
+        "$description": "2 px: выбор, полоса вкладки, ошибка поля.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "indicator",
+              "width"
+            ],
+            "rules": "Use only for selection (map frame, tab indicator) and an invalid field; never for decoration."
+          }
+        }
+      },
+      "focus": {
+        "$value": "{primitive.size.2}",
+        "$description": "2 px: кольцо фокуса.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "ring",
+              "width"
+            ],
+            "rules": "MUST use for the focus ring outline width."
+          }
+        }
+      }
+    },
+    "offset": {
+      "focus": {
+        "$value": "{primitive.size.2}",
+        "$description": "2 px: отступ кольца фокуса наружу.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "ring",
+              "inset"
+            ],
+            "rules": "MUST use for the outward focus offset so the ring sits on the background, not on the control."
+          }
+        }
+      }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$description": "Глубина одной техникой — жёсткая тень без размытия; уровни различает смещение 2 · 4 · 8 px.",
+    "none": {
+      "$value": [],
+      "$description": "Без тени: карточки и строки внутри листа держатся на границе.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "card",
+            "elevation"
+          ],
+          "rules": "Use for everything that lies in the plane of a sheet. A card inside a sheet has a border, never a shadow."
+        }
+      }
+    },
+    "raised": {
+      "$value": [
+        {
+          "color": "{color.shadow.hard}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Лист на столе: карта, панель, подготовка — смещение 2 px (карточка «Плакат»).",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "elevation"
+          ],
+          "rules": "Use for sheets on bg.canvas, always with border.subtle. Hover never changes the shadow."
+        }
+      }
+    },
+    "overlay": {
+      "$value": [
+        {
+          "color": "{color.shadow.hard}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Всплывающий слой над листом: меню, поповер, подсказка, уведомление — смещение 4 px.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "popover",
+            "elevation"
+          ],
+          "rules": "Use for menus, popovers, tooltips and toasts rendered in a portal above a sheet."
+        }
+      }
+    },
+    "modal": {
+      "$value": [
+        {
+          "color": "{color.shadow.hard}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Модальное окно над подложкой — смещение 8 px.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "modal",
+            "elevation"
+          ],
+          "rules": "Use for dialogs together with color.overlay-scrim."
+        }
+      }
+    }
+  },
+  "z": {
+    "$type": "number",
+    "$description": "Слои — девять значений, выше 1500 не поднимаются.",
+    "base": {
+      "$value": 0,
+      "$description": "0: карта и листы.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "elevation"
+          ],
+          "rules": "Use for content in the page plane."
+        }
+      }
+    },
+    "raised": {
+      "$value": 10,
+      "$description": "10: панель инструментов над картой.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "toolbar",
+            "elevation"
+          ],
+          "rules": "Use for the floating map toolbar and controls that lie on the map."
+        }
+      }
+    },
+    "sticky": {
+      "$value": 100,
+      "$description": "100: прилипший заголовок дорожки и шапка листа.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page-header",
+            "elevation"
+          ],
+          "rules": "Use for sticky lane headers and sheet headers."
+        }
+      }
+    },
+    "dropdown": {
+      "$value": 1000,
+      "$description": "1000: меню, поповер, выпадающий список.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "menu",
+            "elevation"
+          ],
+          "rules": "Use for menus and popovers."
+        }
+      }
+    },
+    "app-bar": {
+      "$value": 1100,
+      "$description": "1100: верхняя панель приложения.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "topbar",
+            "elevation"
+          ],
+          "rules": "Use for the app top bar."
+        }
+      }
+    },
+    "drawer": {
+      "$value": 1200,
+      "$description": "1200: панель элемента над картой.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "elevation"
+          ],
+          "rules": "Use for the detail panel floating over the map."
+        }
+      }
+    },
+    "modal": {
+      "$value": 1300,
+      "$description": "1300: модальное окно и подложка.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "modal",
+            "elevation"
+          ],
+          "rules": "Use for dialogs and their scrim."
+        }
+      }
+    },
+    "toast": {
+      "$value": 1400,
+      "$description": "1400: уведомление.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "toast",
+            "elevation"
+          ],
+          "rules": "Use for toasts."
+        }
+      }
+    },
+    "tooltip": {
+      "$value": 1500,
+      "$description": "1500: подсказка — выше всего.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "tooltip",
+            "elevation"
+          ],
+          "rules": "Use for tooltips; nothing goes above 1500."
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": {
+        "$value": "{primitive.duration.0}",
+        "$description": "0 мс: фокус не анимируется.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "duration",
+              "focus"
+            ],
+            "rules": "MUST use for focus rings: focus appears instantly."
+          }
+        }
+      },
+      "fast": {
+        "$value": "{primitive.duration.100}",
+        "$description": "100 мс: наведение, нажатие, выход всплывающего слоя.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "duration",
+              "hover"
+            ],
+            "rules": "RECOMMENDED default duration of the product (preset A)."
+          }
+        }
+      },
+      "default": {
+        "$value": "{primitive.duration.150}",
+        "$description": "150 мс: появление меню, поповера, панели и окна.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "popover",
+              "duration"
+            ],
+            "rules": "Use for entering overlays and the detail panel."
+          }
+        }
+      },
+      "slow": {
+        "$value": "{primitive.duration.200}",
+        "$description": "200 мс: раскрытие, уведомление, смена вида карты кнопкой — потолок пресета A.",
+        "$extensions": {
+          "org.design-deep-dive.modes": {
+            "reduced": "{primitive.duration.150}"
+          },
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "duration"
+            ],
+            "rules": "Use for expand, toast enter and animated map view changes; nothing in the product is slower."
+          }
+        }
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": "{primitive.easing.standard}",
+        "$description": "Кривая всех переходов: вход тормозит, движение внутри экрана симметрично.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "duration"
+            ],
+            "rules": "RECOMMENDED curve for every transition (preset A keeps two curves)."
+          }
+        }
+      },
+      "linear": {
+        "$value": "{primitive.easing.linear}",
+        "$description": "Линейная — только циклы: спиннер.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "progress",
+              "duration",
+              "loading"
+            ],
+            "rules": "Use only for looping indicators."
+          }
+        }
+      }
+    },
+    "transition": {
+      "$type": "transition",
+      "hover": {
+        "$value": {
+          "duration": "{motion.duration.fast}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Наведение: фон, граница, цвет за 100 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "duration",
+              "hover"
+            ],
+            "rules": "Use for background-color, border-color and color on hover; never for size or shadow."
+          }
+        }
+      },
+      "press": {
+        "$value": {
+          "duration": "{motion.duration.fast}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Нажатие: только цвет, без масштаба и сдвига.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "button",
+              "duration",
+              "active"
+            ],
+            "rules": "Use for the pressed color change; :active itself switches instantly."
+          }
+        }
+      },
+      "popupEnter": {
+        "$value": {
+          "duration": "{motion.duration.default}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Появление меню, поповера, подсказки: прозрачность и сдвиг 4 px за 150 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "popover",
+              "duration"
+            ],
+            "rules": "Use with motionScale.translateSmall for menus, popovers and select lists."
+          }
+        }
+      },
+      "popupExit": {
+        "$value": {
+          "duration": "{motion.duration.fast}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Уход всплывающего слоя: прозрачность за 100 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "popover",
+              "duration"
+            ],
+            "rules": "Use for closing menus, popovers and tooltips; exit is shorter than enter."
+          }
+        }
+      },
+      "modalEnter": {
+        "$value": {
+          "duration": "{motion.duration.default}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Появление окна и подложки: прозрачность за 150 мс, без масштаба.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "modal",
+              "duration"
+            ],
+            "rules": "Use for dialog and scrim fade-in; no scale (preset A)."
+          }
+        }
+      },
+      "modalExit": {
+        "$value": {
+          "duration": "{motion.duration.default}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Уход окна и подложки за 150 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "modal",
+              "duration"
+            ],
+            "rules": "Use for dialog and scrim fade-out."
+          }
+        }
+      },
+      "panelEnter": {
+        "$value": {
+          "duration": "{motion.duration.default}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Появление панели элемента: прозрачность за 150 мс, без сдвига (пресет A).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "duration"
+            ],
+            "rules": "Use for the detail panel: opacity only, no offset (preset A, ui 14/05 step 6); the map under it never moves."
+          }
+        }
+      },
+      "panelExit": {
+        "$value": {
+          "duration": "{motion.duration.fast}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Уход панели элемента за 100 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "duration"
+            ],
+            "rules": "Use for closing the detail panel."
+          }
+        }
+      },
+      "toastEnter": {
+        "$value": {
+          "duration": "{motion.duration.slow}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Появление уведомления: сдвиг 4 px и прозрачность за 200 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "toast",
+              "duration"
+            ],
+            "rules": "Use with motionScale.translateSmall for toasts."
+          }
+        }
+      },
+      "toastExit": {
+        "$value": {
+          "duration": "{motion.duration.default}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Уход уведомления за 150 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "toast",
+              "duration"
+            ],
+            "rules": "Use for dismissing toasts."
+          }
+        }
+      },
+      "expand": {
+        "$value": {
+          "duration": "{motion.duration.slow}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Раскрытие раздела панели: grid-template-rows за 200 мс.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "panel",
+              "duration"
+            ],
+            "rules": "Use for expanding and collapsing sections via grid-template-rows 0fr → 1fr."
+          }
+        }
+      },
+      "mapView": {
+        "$value": {
+          "duration": "{motion.duration.slow}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "Смена вида карты командой — «Вся карта», «К точке», кнопки масштаба: 200 мс; колесо и перетаскивание ведут карту напрямую.",
+        "$extensions": {
+          "org.design-deep-dive.modes": {
+            "reduced": {
+              "duration": "{motion.duration.instant}",
+              "delay": {
+                "value": 0,
+                "unit": "ms"
+              },
+              "timingFunction": "{motion.easing.standard}"
+            }
+          },
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "duration"
+            ],
+            "rules": "Use only for map view changes triggered by a command (fit, focus an element, zoom buttons). Wheel, pinch and drag move the map directly with no transition, inertia or overshoot. Under reduced motion the view is substituted instantly."
+          }
+        }
+      }
+    }
+  },
+  "motionScale": {
+    "$type": "number",
+    "$description": "Пространственные величины движения — заведены, чтобы сокращённое движение их обнулило.",
+    "translateSmall": {
+      "$value": 4,
+      "$description": "4 px: сдвиг появления меню, поповера и уведомления.",
+      "$extensions": {
+        "org.design-deep-dive.modes": {
+          "reduced": 0
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "popover",
+            "size"
+          ],
+          "rules": "Use as the enter offset of popovers and toasts; reduced motion sets it to 0."
+        }
+      }
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Границы приложения — только десктоп, от ноутбука до большого широкого монитора: диапазоны desktop и wide эталона ui 05/01 §3.1, мобильного и планшетного нет; шкала одна, рядом с size.panel.*. Увеличение до 400 % (WCAG 1.4.10) — не граница: панели и формы сжимаются до ширины окна сами.",
+    "desktop": {
+      "$value": {
+        "value": 1024,
+        "unit": "px"
+      },
+      "$description": "1024 px: нижняя граница продукта — ноутбук. Каркас полотна: карта во всё окно, панель элемента 360 плавает справа над картой немодально, листы и окна держат свои ширины. Окно уже — увеличение браузера: панели и формы перестраиваются в одну колонку без горизонтальной прокрутки страницы, холст карты прокручивается в своём окне (WCAG 1.4.10); облика под телефон нет.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "width"
+          ],
+          "rules": "Use as the lower boundary of the product: desktop only, laptop to wide monitor. From here the full canvas shell works: the map fills the window, the detail panel floats at the right over it. Below it is browser zoom up to 400% (WCAG 1.4.10): panels, dialogs and forms shrink to the window width and stack into one column with no horizontal page scroll, the map canvas scrolls inside its own viewport; there is no phone layout."
+        }
+      }
+    },
+    "wide": {
+      "$value": {
+        "value": 1440,
+        "unit": "px"
+      },
+      "$description": "1440 px: большой и широкий монитор — карта растёт во всю ширину; лист подготовки — не шире size.content.max по центру стола, поля стола растут до space.4xl; абзацы держат size.content.text-max — строка не растягивается.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page",
+            "width"
+          ],
+          "rules": "Use for wide monitors (1440, 1920, 2560): the map takes the whole width; the prep sheet keeps size.content.max centred on the desk with growing margins; paragraphs keep size.content.text-max."
+        }
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "$description": "Роли текста интерфейса — шкала «Бумаги и туши», Noto Sans 400 и 600; надписи карты — от d, группа map, 700 — только у них.",
+    "caption": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.12}",
+        "fontWeight": "{primitive.font.weight.regular}",
+        "letterSpacing": {
+          "value": 0.12,
+          "unit": "px"
+        },
+        "lineHeight": 1.666667
+      },
+      "$description": "12/20: подписи полей, подсказки, пометки, подписи под рисунком; мелкий текст в несколько строк держит интерлиньяж больше, чем основной (ui 02/03 §1.3).",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "где кл дл Ыъь Йй Щщ Цц Дд Фф Зз Ююя"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "form-field",
+            "label"
+          ],
+          "rules": "Use for field labels, hints, tooltips and small notes; color text.secondary. 12/20 keeps multi-line small text apart; badges and section titles use caption-strong 12/16."
+        }
+      }
+    },
+    "caption-strong": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.12}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": 0.12,
+          "unit": "px"
+        },
+        "lineHeight": 1.333333
+      },
+      "$description": "12/16 600: заголовок раздела в панели и блоке, бейдж — однострочные.",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Барьеры"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "heading"
+          ],
+          "rules": "Use for section titles inside the detail panel and dialogs (Каналы, Вход, Барьеры)."
+        }
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.14}",
+        "fontWeight": "{primitive.font.weight.regular}",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.428571
+      },
+      "$description": "14/20: основной текст, пункты, значения полей; абзацы до шести строк (ui 02/02 §7).",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Шхуна «Ёж» ждёт: 0O Il1 — №5 ₽1 234,56"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "surface",
+            "value"
+          ],
+          "rules": "RECOMMENDED default text style. Numbers in values use tabular figures."
+        }
+      }
+    },
+    "body-strong": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.14}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.428571
+      },
+      "$description": "14/20 600: сильный текст, подпись кнопки.",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Съешь ещё этих мягких французских булок да выпей чаю"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "button",
+            "label"
+          ],
+          "rules": "Use for button labels and emphasis inside body text."
+        }
+      }
+    },
+    "section": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.16}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5
+      },
+      "$description": "16/24 600: раздел листа, заголовок группы.",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Вопросы к встрече"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "heading"
+          ],
+          "rules": "Use for section headings of the prep sheet and group titles."
+        }
+      }
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.20}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": -0.2,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "20/28 600: имя элемента в панели, заголовок окна.",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Шхуна «Ёж» ждёт: №5 ₽1 234,56"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "heading"
+          ],
+          "rules": "Use for the element name in the detail panel and for dialog titles. Weight 600: interface text never takes 700, it belongs to map labels by notation (ui 02/02 §4.5)."
+        }
+      }
+    },
+    "title-lg": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.24}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": -0.36,
+          "unit": "px"
+        },
+        "lineHeight": 1.333333
+      },
+      "$description": "24/32 600: заголовок листа подготовки, крупные номера вопросов.",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Подготовка к встрече"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "page-header",
+            "heading"
+          ],
+          "rules": "Use for the prep sheet title and the large question numbers (a real sequence). Weight 600, as every interface heading."
+        }
+      }
+    }
+  },
+  "map": {
+    "$description": "Величины полотна карты от d — диаметра ключевой точки (нотация xpm-deep-dive, § Пропорции); при масштабе 1:1 d = 32 px.",
+    "unit": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "d — диаметр ключевой точки при масштабе 1:1; при масштабе s на экране d × s.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "chart",
+            "size"
+          ],
+          "rules": "MUST be the only length the map scales from: every sign, line and map label is a multiple of map.unit times the current zoom. Interface chrome (selection frame, focus ring, toolbar) stays in screen pixels."
+        }
+      },
+      "$type": "dimension"
+    },
+    "label-min": {
+      "$value": "{primitive.font.size.12}",
+      "$description": "Наименьший размер надписи и пиктограммы карты на экране: 12 px — минимум читаемого текста (ui 02/02); меньше — не рисуются.",
+      "$extensions": {
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "chart",
+            "label"
+          ],
+          "rules": "MUST hide a map label or pictogram whose on-screen size map.unit × ratio × zoom is below this; signs, lines, lane tones and the white-spot mark stay. A block under a point appears whole, by its 0.5 d text."
+        }
+      },
+      "$type": "dimension"
+    },
+    "ratio": {
+      "$type": "number",
+      "stroke": {
+        "$value": 0.12,
+        "$description": "Толщина линии тока, линии взаимодействия и контуров знаков — точки вне контроля, ромбов, «шляпки», белого пятна: 0,12 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as stroke-width = map.unit × 0.12 × zoom for flow and interaction lines and sign outlines; dotted lines draw dots of this diameter."
+          }
+        }
+      },
+      "label-lane": {
+        "$value": 0.9,
+        "$description": "Имя дорожки: 0,9 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as font-size = map.unit × 0.9 × zoom for lane names."
+          }
+        }
+      },
+      "label-stage": {
+        "$value": 1.1,
+        "$description": "Подпись этапа: 1,1 d прописными (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "heading"
+            ],
+            "rules": "Use as font-size = map.unit × 1.1 × zoom for stage captions, uppercase with map.tracking.caps."
+          }
+        }
+      },
+      "label-node": {
+        "$value": 0.6,
+        "$description": "Имя узла и вопрос триггера: 0,6 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as font-size = map.unit × 0.6 × zoom for node names and trigger questions."
+          }
+        }
+      },
+      "label-block": {
+        "$value": 0.5,
+        "$description": "Уточнение, блок под точкой, подписи линий и каналов, пометки средств, участники совместной точки, подписи зон, табличка и легенда: 0,5 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as font-size = map.unit × 0.5 × zoom for notes, blocks, line and channel labels, means marks, joint participants, zone labels, the passport plate and the legend."
+          }
+        }
+      },
+      "label-branch": {
+        "$value": 0.45,
+        "$description": "Подпись ветки: 0,45 d курсивом (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as font-size = map.unit × 0.45 × zoom for branch labels, italic 400."
+          }
+        }
+      },
+      "label-row": {
+        "$value": 0.4,
+        "$description": "Подпись ряда: 0,4 d прописными (карточка).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as font-size = map.unit × 0.4 × zoom for row captions, uppercase with map.tracking.caps."
+          }
+        }
+      },
+      "dash": {
+        "$value": 0.7,
+        "$description": "Штрих штриховой линии тока и контура белого пятна: 0,7 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the dash length of a dashed flow line (transition not secured) and of the white-spot outline; dashes mean only that on the map."
+          }
+        }
+      },
+      "dash-gap": {
+        "$value": 0.5,
+        "$description": "Просвет штриховой линии: 0,5 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the gap between dashes of map.ratio.dash."
+          }
+        }
+      },
+      "dot-step": {
+        "$value": 0.5,
+        "$description": "Шаг точек точечной линии — взаимодействия, ножки вехи, «уса»: 0,5 d; точка — диаметром в толщину линии (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the dot pitch of dotted lines: dasharray 0 and the step with round caps, dot diameter = map.ratio.stroke."
+          }
+        }
+      },
+      "optional-arc": {
+        "$value": 1.6,
+        "$description": "«Шляпка» опциональной точки: полуокружность диаметром 1,6 d с центром в центре точки, концы — на линии тока (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the diameter of the bypass arc over an optional point; the point itself keeps diameter d."
+          }
+        }
+      },
+      "trigger": {
+        "$value": 1.7,
+        "$description": "Триггер: квадрат на 45° с диагональю 1,7 d, контур 0,12 d, заливка бумагой (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the outer diagonal of the trigger diamond."
+          }
+        }
+      },
+      "event": {
+        "$value": 1.2,
+        "$description": "Событие: ромб с диагональю 1,2 d — меньше триггера, тип узла виден размером и на общем виде (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the outer diagonal of the event diamond."
+          }
+        }
+      },
+      "wip": {
+        "$value": 1.8,
+        "$description": "Кольцо «в разработке»: диаметр 1,8 d вокруг знака (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use only for the work-in-progress ring. Selection, hover and focus on the map are frames, never rings."
+          }
+        }
+      },
+      "wip-stroke": {
+        "$value": 0.06,
+        "$description": "Контур кольца «в разработке»: 0,06 d — вдвое тоньше линии тока (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the stroke of the work-in-progress ring."
+          }
+        }
+      },
+      "arrow-length": {
+        "$value": 0.5,
+        "$description": "Наконечник стрелки — залитый треугольник длиной 0,5 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the arrowhead length on every flow entry, back arc, directed interaction and map edge; the line stops at the arrowhead base."
+          }
+        }
+      },
+      "arrow-base": {
+        "$value": 0.45,
+        "$description": "Основание наконечника стрелки: 0,45 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the arrowhead base width."
+          }
+        }
+      },
+      "edge": {
+        "$value": 1.5,
+        "$description": "Стрелка границы карты: отрезок 1,5 d с наконечником — слева у точки, где процесс входит в карту, справа у точки, где карта обрезана (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the length of a map-edge arrow. A branch end without outgoing lines takes no arrow."
+          }
+        }
+      },
+      "corner": {
+        "$value": 0.5,
+        "$description": "Скругление изломов линий: радиус 0,5 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the corner radius of every bend of flow lines, back arcs and branches."
+          }
+        }
+      },
+      "gap": {
+        "$value": 0.25,
+        "$description": "Зазор между концом линии и контуром знака: 0,25 d (нотация); тот же зазор отделяет подпись от линии ряда и подпись в разрыве линии.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "gap"
+            ],
+            "rules": "Use as the gap between a line end (or arrow tip) and a sign outline, between a row line and the label under it, and around a label set into a line break."
+          }
+        }
+      },
+      "column": {
+        "$value": 9,
+        "$description": "Шаг столбцов: от 9 d, растёт под ширину блоков; ширина блока под точкой — шаг минус d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the minimum column pitch; the block under a point is (column − 1) × d wide."
+          }
+        }
+      },
+      "lane": {
+        "$value": 6,
+        "$description": "Высота дорожки: от 6 d, растёт под самый высокий блок (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the minimum lane height. Layout does not depend on zoom: lanes keep room for blocks even when blocks are hidden."
+          }
+        }
+      },
+      "row": {
+        "$value": 4,
+        "$description": "Ряд внутри дорожки: от 4 d (нотация).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the minimum pitch between row lines inside a lane."
+          }
+        }
+      },
+      "pictogram-lane": {
+        "$value": 1,
+        "$description": "Пиктограмма «человек» или «машина» в заголовке дорожки: 1 d — на ступень крупнее имени 0,9 d, как иконка у кегля (ui 07/01 §4.2).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "icon"
+            ],
+            "rules": "Use as the size of the lane-header pictogram; the stroke follows the icon set (2 on the 24 grid)."
+          }
+        }
+      },
+      "pictogram-joint": {
+        "$value": 0.6,
+        "$description": "Пиктограмма участника совместной точки: 0,6 d — рядом с подписью 0,5 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "icon"
+            ],
+            "rules": "Use as the size of joint-participant pictograms above a point."
+          }
+        }
+      },
+      "barrier-mark": {
+        "$value": 0.25,
+        "$description": "Метка барьера в блоке: квадрат 0,25 d перед текстом барьера; при 1:1 — 8 px, как в панели элемента.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "indicator"
+            ],
+            "rules": "Use as the side of the barrier marker square in the block under a point."
+          }
+        }
+      },
+      "block-section": {
+        "$value": 0.5,
+        "$description": "Отбив между разделами блока под точкой: 0,5 d — строка кегля блока; вчетверо больше зазора пунктов (ui 03/01 §3.1, ui 02/03 §4.1).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "stack"
+            ],
+            "rules": "Use as the gap between sections of the block under a point: map.unit × 0.5 × zoom; the section title sits map.ratio.block-item above its first item."
+          }
+        }
+      },
+      "block-item": {
+        "$value": 0.125,
+        "$description": "Зазор между пунктами раздела блока и между строками таблицы блока и таблички: 0,125 d — пункт с переносом не сливается со следующим.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "stack"
+            ],
+            "rules": "Use between items of a block section, between a barrier and its remedies, and as the vertical padding of rows in the block's decision table and the passport plate."
+          }
+        }
+      },
+      "block-group": {
+        "$value": 0.25,
+        "$description": "Отбив между барьерами со средствами в разделе «Барьеры»: 0,25 d — вдвое больше зазора пунктов, барьер держит свои средства.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "stack"
+            ],
+            "rules": "Use as the gap between one barrier with its remedies and the next barrier."
+          }
+        }
+      },
+      "label-unknown": {
+        "$value": 2,
+        "$description": "«?» белого пятна: 2 d — крупнее всех надписей карты, виден и на общем виде.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as font-size = map.unit × 2 × zoom for the question mark centred in a white spot."
+          }
+        }
+      },
+      "corridor": {
+        "$value": 0.5,
+        "$description": "Полоса коридора в ряду вех: высота 0,5 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "size"
+            ],
+            "rules": "Use as the height of the corridor band; events on it are ordinary event diamonds."
+          }
+        }
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "lane": {
+        "$value": "{primitive.font.weight.bold}",
+        "$description": "Имя дорожки — 700 по нотации; в интерфейсе 700 нет.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use for lane names (notation: bold). 700 lives on the map only: interface text stays 400 and 600."
+          }
+        }
+      },
+      "stage": {
+        "$value": "{primitive.font.weight.semibold}",
+        "$description": "Подписи этапа и ряда, заголовки разделов блока, подписи зон, поля таблички и пометки средств — 600.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "heading"
+            ],
+            "rules": "Use for stage and row captions, block section titles, zone labels, passport field names and means marks."
+          }
+        }
+      },
+      "node": {
+        "$value": "{primitive.font.weight.bold}",
+        "$description": "Имя узла, вопрос триггера и заголовки таблицы решений — 700 по нотации.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use for node names, trigger questions and decision-table headers (notation: bold). 700 lives on the map only."
+          }
+        }
+      },
+      "text": {
+        "$value": "{primitive.font.weight.regular}",
+        "$description": "Блок, уточнение, номер узла, подписи линий и веток — 400.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use for blocks, notes, the node number after the name, line and branch labels."
+          }
+        }
+      }
+    },
+    "leading": {
+      "$type": "number",
+      "name": {
+        "$value": 1.25,
+        "$description": "Интерлиньяж имён карты: дорожка, этап, ряд, имя узла и вопрос триггера — 1,25.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as line-height for lane, stage, row and node names and trigger questions."
+          }
+        }
+      },
+      "text": {
+        "$value": 1.5,
+        "$description": "Интерлиньяж блока, уточнений, подписей линий, таблички и легенды — 1,5: 24 px при кегле блока 16 px (1:1); блок читают на встрече (ui 02/03 §1.1).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as line-height for blocks, notes, line labels, the passport plate and the legend."
+          }
+        }
+      }
+    },
+    "tracking": {
+      "$type": "number",
+      "caps": {
+        "$value": 0.04,
+        "$description": "Трекинг прописных подписей этапа и ряда: +0,04 em.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "label"
+            ],
+            "rules": "Use as letter-spacing in em for uppercase stage and row captions; no other map text is uppercase."
+          }
+        }
+      }
+    }
+  }
+}

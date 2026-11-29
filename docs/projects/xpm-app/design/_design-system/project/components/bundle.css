@@ -1,0 +1,513 @@
+/* XPM-app — стили компонентов артефакта ДС. Значения — только var(--…) токенов системы: цвета, отступы, размеры,
+   радиусы, тени и слои — из tokens.css артефакта; гарнитура — файлы Noto Sans в fonts/ артефакта; кегль и вес — только
+   классы стилей текста (.body, .caption …) на самом элементе: компоненты своего font не задают.
+   Движения в формате токенов артефакта нет: его переменные ниже повторяют design/system.tokens.css вместе с блоками
+   сокращённого движения — иначе превью двигались бы не так, как код. */
+
+:root {
+  --motion-duration-instant: 0ms;
+  --motion-duration-fast: 100ms;
+  --motion-duration-default: 150ms;
+  --motion-duration-slow: 200ms;
+  --motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+  --motion-transition-hover: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-press: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-popupEnter: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-popupExit: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-modalEnter: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-modalExit: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-panelEnter: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-panelExit: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-toastEnter: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-toastExit: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-expand: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-mapView: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motionScale-translateSmall: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --motion-duration-slow: 150ms;
+    --motion-transition-toastEnter: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-transition-expand: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-transition-mapView: 0ms cubic-bezier(0.4, 0, 0.2, 1);
+    --motionScale-translateSmall: 0;
+  }
+}
+
+:root[data-motion="reduced"] {
+  --motion-duration-slow: 150ms;
+  --motion-transition-toastEnter: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-expand: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-transition-mapView: 0ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motionScale-translateSmall: 0;
+}
+
+/* ---------- основа: стол, лист, ряды ---------- */
+/* увеличение до 400 % (WCAG 1.4.10, окно около 320 CSS px): точки перестройки нет — ширины компонентов не больше
+   контейнера, ряды переносятся, панели и формы встают в одну колонку без горизонтальной прокрутки страницы; холст
+   карты прокручивается в своём окне. Облика под телефон нет (ux 08/01 §3.2, ui 05/05 §4.5) */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg-canvas); color: var(--color-text-primary); font-family: var(--font-sans); }
+::selection { background: var(--color-selection-bg); color: var(--color-text-primary); }
+.xp-stage { padding: var(--space-lg); display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-start; }
+.xp-sheet {
+  background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--elevation-raised); padding: var(--space-inset-card);
+  display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; max-width: 100%;
+}
+.xp-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.xp-col { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; min-width: 0; max-width: 100%; }
+.xp-cap { color: var(--color-text-secondary); }
+.xp-num { font-variant-numeric: tabular-nums; }
+/* иконка на шаг меньше кегля рядом (ui 06/01): у текста 14 — 16 */
+.xp-icon { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
+.xp-icon path, .xp-icon circle, .xp-icon line {
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* общий фокус: кольцо тушью наружу, сразу, без анимации */
+.xp-focusable:focus-visible, .xp-focusable[data-state~="focus-visible"] {
+  outline: var(--border-width-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-offset-focus);
+  transition-duration: var(--motion-duration-instant);
+}
+
+/* ---------- Button ---------- */
+.xp-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  height: var(--size-control-md); padding: 0 var(--space-inset-control-x);
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-md);
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-transition-hover), border-color var(--motion-transition-hover),
+    color var(--motion-transition-hover);
+}
+.xp-btn--primary { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); }
+.xp-btn--primary:hover, .xp-btn--primary[data-state~="hover"] { background: var(--color-accent-solid-hover); border-color: var(--color-accent-solid-hover); }
+.xp-btn--primary:active, .xp-btn--primary[data-state~="active"] { background: var(--color-accent-solid-active); border-color: var(--color-accent-solid-active); transition: none; }
+.xp-btn--secondary { background: var(--color-bg-component); color: var(--color-text-primary); border-color: var(--color-border-strong); }
+.xp-btn--secondary:hover, .xp-btn--secondary[data-state~="hover"] { background: var(--color-bg-component-hover); }
+.xp-btn--secondary:active, .xp-btn--secondary[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
+.xp-btn:disabled, .xp-btn[data-state~="disabled"] {
+  background: var(--color-bg-subtle); color: var(--color-text-disabled); border-color: var(--color-border-subtle); cursor: default;
+}
+.xp-btn[data-state~="loading"] { pointer-events: none; }
+.xp-btn[data-state~="loading"] .xp-btn__label { visibility: hidden; }
+.xp-btn[data-state~="loading"]::after {
+  content: ""; position: absolute; inset: 0; margin: auto;
+  width: var(--size-icon-sm); height: var(--size-icon-sm); border-radius: var(--radius-full);
+  border: var(--border-width-strong) solid var(--color-accent-solid-active); border-top-color: var(--color-text-on-accent);
+  animation: xp-spin 1s var(--motion-easing-linear) infinite;
+}
+.xp-btn--secondary[data-state~="loading"]::after { border-color: var(--color-border-subtle); border-top-color: var(--color-icon-default); }
+@keyframes xp-spin { to { transform: rotate(1turn); } }
+
+/* ---------- IconButton ---------- */
+.xp-icon-btn {
+  position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: var(--size-control-md); height: var(--size-control-md); padding: 0; border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--color-icon-default); cursor: pointer;
+  transition: background-color var(--motion-transition-hover), color var(--motion-transition-hover);
+}
+.xp-icon-btn--sm { width: var(--size-control-sm); height: var(--size-control-sm); }
+.xp-icon-btn:hover, .xp-icon-btn[data-state~="hover"] { background: var(--color-bg-component-hover); }
+.xp-icon-btn:active, .xp-icon-btn[data-state~="active"],
+.xp-icon-btn[aria-expanded="true"], .xp-icon-btn[data-state~="expanded"] { background: var(--color-bg-component-active); }
+.xp-icon-btn:active { transition: none; }
+.xp-icon-btn:disabled, .xp-icon-btn[data-state~="disabled"] { color: var(--color-text-disabled); background: transparent; cursor: default; }
+@media (any-pointer: coarse) {
+  .xp-icon-btn::before, .xp-btn::before, .xp-menu__item::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: max(100%, var(--size-target-touch)); height: max(100%, var(--size-target-touch));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ---------- Toolbar ---------- */
+.xp-toolbar {
+  display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-2xs);
+  background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--elevation-overlay);
+}
+.xp-toolbar__sep { align-self: stretch; width: var(--border-width-default); margin: var(--space-2xs) var(--space-3xs); background: var(--color-border-subtle); }
+.xp-toolbar__value { min-width: calc(var(--size-control-md) * 2); text-align: center; font-variant-numeric: tabular-nums; }
+.xp-toolbar .xp-icon-btn:focus-visible, .xp-toolbar .xp-icon-btn[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+
+/* ---------- Link ---------- */
+.xp-link {
+  color: var(--color-accent-text); text-decoration: underline; text-decoration-thickness: var(--border-width-default);
+  text-underline-offset: var(--space-3xs); border-radius: var(--radius-sm); cursor: pointer;
+  transition: color var(--motion-transition-hover);
+}
+.xp-link:hover, .xp-link[data-state~="hover"] { color: var(--color-accent-text-hover); text-decoration-thickness: var(--border-width-strong); }
+.xp-link:active, .xp-link[data-state~="active"] { color: var(--color-accent-text-hover); text-decoration-thickness: var(--border-width-strong); background: var(--color-bg-component-hover); }
+
+/* ---------- Field, TextInput, Textarea ---------- */
+/* подпись — 4 px над полем, подсказка и ошибка — 4 px под ним; поля между собой — space-stack-field 16 (ui 03/01 §7) */
+.xp-field { display: flex; flex-direction: column; gap: var(--space-2xs); width: calc(var(--size-overlay-popover) + var(--size-control-md) * 2); max-width: 100%; }
+.xp-field__label, .xp-field__hint { color: var(--color-text-secondary); }
+.xp-field__error { display: none; align-items: flex-start; gap: var(--space-2xs); color: var(--color-text-primary); }
+.xp-field__error .xp-icon { margin-top: var(--space-3xs); }   /* иконка 16 — по середине первой строки 12/20 */
+.xp-field[data-state~="invalid"] .xp-field__error { display: flex; }
+.xp-field[data-state~="invalid"] .xp-field__hint { display: none; }
+.xp-input {
+  width: 100%; height: var(--size-control-md); padding: 0 var(--space-inset-control-x);
+  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
+  background: var(--color-bg-surface); color: var(--color-text-primary);
+  transition: border-color var(--motion-transition-hover);
+}
+textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); padding-block: var(--space-xs); resize: vertical; display: block; }
+.xp-input::placeholder { color: var(--color-text-secondary); }
+.xp-input:hover, .xp-input[data-state~="hover"] { border-color: var(--color-border-strong-hover); }
+.xp-input:focus-visible, .xp-input[data-state~="focus-visible"] {
+  outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus);
+}
+.xp-input:disabled, .xp-input[data-state~="disabled"] {
+  background: var(--color-bg-subtle); color: var(--color-text-disabled); border-color: var(--color-border-subtle);
+}
+.xp-input[readonly], .xp-input[data-state~="readonly"] {
+  background: var(--color-bg-subtle); color: var(--color-text-secondary); border-color: transparent;
+}
+.xp-input[aria-invalid="true"], .xp-input[data-state~="invalid"], .xp-field[data-state~="invalid"] .xp-input {
+  border-width: var(--border-width-strong); border-color: var(--color-border-emphasis);
+}
+
+/* ---------- Tabs ---------- */
+.xp-tabs { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); border-bottom: var(--border-width-default) solid var(--color-border-subtle); }   /* при увеличении — вторая строка вкладок */
+.xp-tab {
+  position: relative; height: var(--size-row-tab); padding: 0 var(--space-2xs); border: 0; background: none;
+  color: var(--color-text-secondary); cursor: pointer; transition: color var(--motion-transition-hover);
+}
+.xp-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(0px - var(--border-width-default));
+  height: var(--border-width-strong); background: none;
+}
+.xp-tab:hover, .xp-tab[data-state~="hover"] { color: var(--color-text-primary); }
+.xp-tab:hover::after, .xp-tab[data-state~="hover"]::after { background: var(--color-border-subtle); }
+.xp-tab[aria-selected="true"], .xp-tab[data-state~="selected"] { color: var(--color-text-primary); }
+.xp-tab[aria-selected="true"]::after, .xp-tab[data-state~="selected"]::after { background: var(--color-border-emphasis); }
+.xp-tab:focus-visible, .xp-tab[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+
+/* ---------- Menu, Popover, Tooltip — всплывающие листы ---------- */
+.xp-float {
+  background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--elevation-overlay);
+  transition: opacity var(--motion-transition-popupExit), transform var(--motion-transition-popupExit);
+}
+.xp-float[data-open="false"] { opacity: 0; transform: translateY(calc(var(--motionScale-translateSmall) * 1px)); pointer-events: none; }
+.xp-float[data-open="true"] { transition: opacity var(--motion-transition-popupEnter), transform var(--motion-transition-popupEnter); }
+.xp-menu { min-width: var(--size-overlay-menu-min); padding: var(--space-2xs); display: flex; flex-direction: column; }
+.xp-menu__group { padding: var(--space-2xs) var(--space-xs); color: var(--color-text-secondary); }
+.xp-menu__item {
+  position: relative; display: flex; align-items: center; gap: var(--space-xs); width: 100%;
+  height: var(--size-row-menu-item); padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-md);
+  background: none; color: var(--color-text-primary); text-align: left; cursor: pointer;
+  transition: background-color var(--motion-transition-hover);
+}
+.xp-menu__item .xp-icon { color: var(--color-icon-subtle); }
+.xp-menu__check { visibility: hidden; }
+.xp-menu__check .xp-icon { color: var(--color-icon-default); }   /* галочка отмеченного пункта — тушью */
+.xp-menu__item:hover, .xp-menu__item[data-state~="hover"] { background: var(--color-bg-surface-hover); }
+.xp-menu__item:active, .xp-menu__item[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
+.xp-menu__item[aria-checked="true"], .xp-menu__item[data-state~="checked"] { background: var(--color-bg-selected); }
+.xp-menu__item[aria-checked="true"] .xp-menu__check, .xp-menu__item[data-state~="checked"] .xp-menu__check { visibility: visible; color: var(--color-icon-default); }
+.xp-menu__item:disabled, .xp-menu__item[data-state~="disabled"] { color: var(--color-text-disabled); background: none; cursor: default; }
+.xp-menu__item:focus-visible, .xp-menu__item[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+.xp-menu__sep { height: var(--border-width-default); margin: var(--space-2xs) 0; background: var(--color-border-subtle); }
+.xp-popover { width: var(--size-overlay-popover); max-width: 100%; padding: var(--space-inset-card); display: flex; flex-direction: column; gap: var(--space-2xs); }
+/* список в поповере: текст пунктов — на одной вертикали с заголовком и пояснением (поле листа по бокам — как у пункта
+   меню), пояснение отделяет разделитель */
+.xp-popover--list { padding: var(--space-inset-card) var(--space-xs); }
+.xp-popover--list > .xp-popover__title, .xp-popover--list > .xp-popover__note { padding: 0 var(--space-xs); }
+.xp-popover__list { display: flex; flex-direction: column; }
+.xp-popover__note { margin: 0; color: var(--color-text-secondary); }
+.xp-popover > .xp-menu__sep { margin: var(--space-2xs) 0; }
+.xp-tooltip { max-width: var(--size-overlay-tooltip-max); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-sm); text-wrap: balance; }
+.xp-tip { position: relative; display: inline-flex; }
+.xp-tip > .xp-tooltip { position: absolute; left: 50%; top: calc(100% + var(--space-2xs)); white-space: nowrap; z-index: var(--z-tooltip); }
+.xp-tip > .xp-tooltip { opacity: 0; transform: translate(-50%, calc(var(--motionScale-translateSmall) * 1px)); pointer-events: none; transition: opacity var(--motion-transition-popupExit), transform var(--motion-transition-popupExit); }
+.xp-tip:hover > .xp-tooltip, .xp-tip:focus-within > .xp-tooltip { opacity: 1; transform: translate(-50%, 0); transition: opacity var(--motion-transition-popupEnter), transform var(--motion-transition-popupEnter); }
+
+/* ---------- Modal, ConfirmModal ---------- */
+.xp-modal-layer {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  padding: var(--space-xl) var(--space-lg); background: var(--color-overlay-scrim); border-radius: var(--radius-lg);
+  transition: background-color var(--motion-transition-modalExit);
+}
+.xp-modal {
+  width: var(--size-modal-form); max-width: 100%; background: var(--color-bg-surface-raised);
+  border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-modal); display: flex; flex-direction: column; gap: var(--space-md);
+  padding: var(--space-inset-dialog);
+  transition: opacity var(--motion-transition-modalExit);
+}
+.xp-modal--confirm { width: var(--size-modal-confirm); }
+/* окно: отступ 24; заголовок, тело и кнопки разводит воздух — 16 под заголовком, 24 до кнопок, — линий внутри нет
+   (сначала отступ, потом линия: ui 03/01 §3.4); граница над кнопками — только когда тело прокручивается */
+.xp-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.xp-modal__head h2 { margin: 0; }
+.xp-modal__body { display: flex; flex-direction: column; gap: var(--space-stack-field); }
+.xp-modal--confirm .xp-modal__body { gap: var(--space-stack-paragraph); }
+.xp-modal__body p { margin: 0; max-width: var(--size-content-text-max); }
+.xp-modal__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-xs); margin-top: calc(var(--space-lg) - var(--space-md)); }
+.xp-modal-layer[data-open="false"] { background: transparent; }
+.xp-modal-layer[data-open="false"] .xp-modal { opacity: 0; pointer-events: none; }
+.xp-modal-layer[data-open="true"] { transition: background-color var(--motion-transition-modalEnter); }
+.xp-modal-layer[data-open="true"] .xp-modal { transition: opacity var(--motion-transition-modalEnter); }
+
+/* ---------- Toast ---------- */
+.xp-toast {
+  width: var(--size-overlay-toast); max-width: 100%; display: flex; align-items: center; gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  transition: opacity var(--motion-transition-toastExit), transform var(--motion-transition-toastExit);
+}
+.xp-toast__text { flex: 1; margin-right: calc(var(--space-md) - var(--space-xs)); }   /* текст — действие: 16 (ui 03/01 §5.6) */
+.xp-toast[data-open="false"] { opacity: 0; transform: translateY(calc(var(--motionScale-translateSmall) * 1px)); pointer-events: none; }
+.xp-toast[data-open="true"] { transition: opacity var(--motion-transition-toastEnter), transform var(--motion-transition-toastEnter); }
+
+/* ---------- Alert ---------- */
+/* сообщение: отступ 16, иконка — 12 до текста и по середине первой строки; слово тяжести — 4 над текстом; что нарушено и
+   как исправить — отдельными абзацами (ui 06/05 §2.4) */
+.xp-alert {
+  display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-md);
+  width: calc(var(--size-panel-detail) - var(--space-inset-card) * 2); max-width: 100%;
+  background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-md);
+}
+.xp-alert .xp-icon { color: var(--color-icon-default); margin-top: var(--space-3xs); }
+.xp-alert--error { border: var(--border-width-strong) solid var(--color-border-emphasis); }
+.xp-alert--warning { border-color: var(--color-border-strong); }
+.xp-alert__body { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.xp-alert__body p { margin: 0; }
+.xp-alert__body p + p { margin-top: calc(var(--space-stack-paragraph) - var(--space-2xs)); }
+
+/* ---------- Badge, статусы ---------- */
+.xp-badge {
+  display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-xs);
+  border: var(--border-width-default) solid var(--color-border-emphasis); border-radius: var(--radius-sm);
+  color: var(--color-text-primary); background: transparent; white-space: nowrap;
+}
+.xp-badge--filled { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); }
+.xp-badge--muted { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+.xp-status { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.xp-status__dot { width: calc(var(--size-icon-sm) / 2); height: calc(var(--size-icon-sm) / 2); border-radius: var(--radius-full); background: var(--color-icon-default); }
+.xp-status .xp-icon { color: var(--color-icon-subtle); }
+
+/* ---------- нотация карты ----------
+   Полотно считается от d: --xp-d = map-unit × масштаб (--xp-zoom — состояние полотна, а не облик). Положение знака в
+   образце — инлайн --x и --y в долях d; размеры знаков, линий и надписей — доли map-ratio-*. Линии — SVG с viewBox в d,
+   толщина и штрих — те же доли. Отметки — интерфейс: рамка и кольцо фокуса в px, с картой не растут. */
+.xp-lane { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-lg); padding: var(--space-lg); background: var(--color-map-lane-1); border-radius: var(--radius-lg); }
+.xp-key { --xp-zoom: 1; --xp-d: calc(var(--map-unit) * var(--xp-zoom)); display: inline-flex; align-items: center; gap: var(--space-xs); padding: 0 var(--space-xs); background: var(--color-map-lane-1); border-radius: var(--radius-sm); font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-ink); }
+.xp-demo { display: flex; align-items: center; gap: var(--space-xs); margin: 0; width: 100%; }
+.xp-figs { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-start; width: 100%; }
+.xp-fig { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); width: min-content; }
+.xp-fig > figcaption { max-width: calc(var(--size-panel-detail) + var(--size-control-md) * 2); }
+.xp-map {
+  --xp-zoom: 1;
+  --xp-d: calc(var(--map-unit) * var(--xp-zoom));
+  --xp-tone: var(--color-map-paper);
+  position: relative; flex: none; overflow: clip;
+  width: calc(var(--w) * var(--xp-d)); height: calc(var(--h) * var(--xp-d));
+  background: var(--xp-tone); color: var(--color-map-ink);
+  border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg);
+}
+.xp-scroll { overflow-x: auto; overflow-y: hidden; border-radius: var(--radius-lg); border: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-scroll > .xp-map { border: 0; border-radius: 0; }
+.xp-tone-1 { --xp-tone: var(--color-map-lane-1); }
+.xp-tone-2 { --xp-tone: var(--color-map-lane-2); }
+.xp-tone-3 { --xp-tone: var(--color-map-lane-3); }
+.xp-tone-4 { --xp-tone: var(--color-map-lane-4); }
+.xp-tone-5 { --xp-tone: var(--color-map-lane-5); }
+.xp-tone-6 { --xp-tone: var(--color-map-lane-6); }
+.xp-tone-paper { --xp-tone: var(--color-map-paper); }
+
+/* SVG-слой: линии, полосы дорожек, зоны, коридоры, стрелки, рамки линий */
+.xp-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.xp-s-ink { fill: var(--color-map-ink); }
+.xp-s-line { fill: none; stroke: var(--color-map-ink); stroke-width: calc(var(--map-ratio-stroke) * 1px); stroke-linejoin: round; }
+.xp-s-dash { stroke-dasharray: calc(var(--map-ratio-dash) * 1px) calc(var(--map-ratio-dash-gap) * 1px); }
+.xp-s-dot { stroke-dasharray: 0 calc(var(--map-ratio-dot-step) * 1px); stroke-linecap: round; }
+.xp-s-band { fill: var(--xp-tone); }
+.xp-s-rule { fill: none; stroke: var(--color-map-rule); stroke-width: var(--border-width-default); vector-effect: non-scaling-stroke; }
+.xp-s-zone { fill: var(--color-map-zone); }
+.xp-s-spot { fill: var(--color-map-paper); stroke: var(--color-map-note); stroke-width: calc(var(--map-ratio-stroke) * 1px); stroke-dasharray: calc(var(--map-ratio-dash) * 1px) calc(var(--map-ratio-dash-gap) * 1px); }
+.xp-s-corridor { fill: var(--color-map-corridor); }
+.xp-tube[data-state~="hover"] { fill: var(--color-border-strong-hover); }
+.xp-tube[data-state~="selected"] { fill: var(--color-border-emphasis); }
+.xp-tube--ring { fill: var(--color-focus-ring); }
+
+/* узел: область знака + подпись под линией ряда от правого края знака; над знаком — ряд совместной точки */
+.xp-n {
+  --xp-sz: 1; --xp-jh: 0;
+  position: absolute; z-index: var(--z-base); display: grid;
+  left: calc((var(--x) - var(--xp-sz) / 2) * var(--xp-d));
+  top: calc((var(--y) - var(--xp-sz) / 2 - var(--xp-jh)) * var(--xp-d));
+  grid-template-columns: calc(var(--xp-sz) * var(--xp-d)) auto;
+  grid-template-rows: calc(var(--xp-jh) * var(--xp-d)) calc(var(--xp-sz) * var(--xp-d) / 2) auto;
+}
+.xp-n--trigger { --xp-sz: var(--map-ratio-trigger); }
+.xp-n--event { --xp-sz: var(--map-ratio-event); }
+.xp-n--optional { --xp-sz: var(--map-ratio-optional-arc); }
+.xp-n--wip { --xp-sz: var(--map-ratio-wip); }
+.xp-n--joint { --xp-jh: calc(var(--map-ratio-pictogram-joint) + var(--map-ratio-gap)); }
+.xp-n__sign { grid-column: 1; grid-row: 2 / 4; align-self: start; position: relative; width: calc(var(--xp-sz) * var(--xp-d)); height: calc(var(--xp-sz) * var(--xp-d)); }
+.xp-n__sign::before, .xp-n__sign::after, .xp-n__ring { content: ""; position: absolute; box-sizing: border-box; }
+.xp-n--point .xp-n__sign::before {
+  left: calc((var(--xp-sz) - 1) / 2 * var(--xp-d)); top: calc((var(--xp-sz) - 1) / 2 * var(--xp-d));
+  width: var(--xp-d); height: var(--xp-d); border-radius: var(--radius-full); background: var(--color-map-ink);
+}
+.xp-n--out .xp-n__sign::before { background: var(--color-map-paper); border: calc(var(--map-ratio-stroke) * var(--xp-d)) solid var(--color-map-ink); }
+.xp-n--optional .xp-n__sign::after {
+  left: calc((var(--xp-sz) - var(--map-ratio-optional-arc)) / 2 * var(--xp-d)); top: calc((var(--xp-sz) - var(--map-ratio-optional-arc)) / 2 * var(--xp-d));
+  width: calc(var(--map-ratio-optional-arc) * var(--xp-d)); height: calc(var(--map-ratio-optional-arc) / 2 * var(--xp-d));
+  border: calc(var(--map-ratio-stroke) * var(--xp-d)) solid var(--color-map-ink); border-bottom: 0;
+  border-top-left-radius: calc(var(--map-ratio-optional-arc) / 2 * var(--xp-d)); border-top-right-radius: calc(var(--map-ratio-optional-arc) / 2 * var(--xp-d));
+}
+.xp-n__ring {
+  left: calc((var(--xp-sz) - var(--map-ratio-wip)) / 2 * var(--xp-d)); top: calc((var(--xp-sz) - var(--map-ratio-wip)) / 2 * var(--xp-d));
+  width: calc(var(--map-ratio-wip) * var(--xp-d)); height: calc(var(--map-ratio-wip) * var(--xp-d));
+  border: calc(var(--map-ratio-wip-stroke) * var(--xp-d)) solid var(--color-map-ink); border-radius: var(--radius-full);
+}
+/* ромб: квадрат на 45°, диагональ — доля d; 0.70711 = 1/√2 — геометрия, а не облик */
+.xp-n--trigger .xp-n__sign::before, .xp-n--event .xp-n__sign::before {
+  left: calc(var(--xp-sz) * 0.146447 * var(--xp-d)); top: calc(var(--xp-sz) * 0.146447 * var(--xp-d));
+  width: calc(var(--xp-sz) * 0.70711 * var(--xp-d)); height: calc(var(--xp-sz) * 0.70711 * var(--xp-d));
+  transform: rotate(45deg); background: var(--color-map-paper);
+  border: calc(var(--map-ratio-stroke) * var(--xp-d)) solid var(--color-map-ink);
+}
+.xp-n__label {
+  grid-column: 2; grid-row: 3; display: flex; flex-direction: column; align-items: flex-start;
+  padding-top: calc(var(--map-ratio-gap) * var(--xp-d));
+}
+.xp-n__name, .xp-n__note, .xp-n__src, .xp-n__map { max-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); }
+.xp-n--aside { grid-template-rows: calc(var(--xp-jh) * var(--xp-d)) calc(var(--xp-sz) * var(--xp-d)); }
+.xp-n--aside .xp-n__sign { grid-row: 2; }
+.xp-n--aside .xp-n__label { grid-row: 2; align-self: center; padding-top: 0; padding-left: calc(var(--map-ratio-gap) * var(--xp-d)); }
+.xp-n__name { font-size: calc(var(--xp-d) * var(--map-ratio-label-node)); font-weight: var(--map-weight-node); line-height: var(--map-leading-name); color: var(--color-map-ink); }
+.xp-n__num { color: var(--color-map-note); font-weight: var(--map-weight-text); font-variant-numeric: tabular-nums; }
+.xp-n__note, .xp-n__src {
+  font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text);
+  font-weight: var(--map-weight-text); color: var(--color-map-note);
+}
+.xp-n__map { font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-ink); text-decoration: underline; text-decoration-thickness: var(--border-width-default); text-underline-offset: var(--space-3xs); }
+.xp-n__joint {
+  grid-column: 1 / 3; grid-row: 1; display: flex; align-items: flex-end; gap: calc(var(--map-ratio-gap) * var(--xp-d));
+  padding-bottom: calc(var(--map-ratio-gap) * var(--xp-d)); white-space: nowrap;
+  font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-name); color: var(--color-map-ink);
+}
+.xp-glyph { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xp-n__joint .xp-glyph { width: calc(var(--map-ratio-pictogram-joint) * var(--xp-d)); height: calc(var(--map-ratio-pictogram-joint) * var(--xp-d)); }
+
+/* дорожка: заголовок у левого края, прилипает при прокрутке; ряды — подписи прописными над началом */
+.xp-lh {
+  position: absolute; z-index: var(--z-sticky); left: 0; top: calc(var(--y) * var(--xp-d));
+  display: grid; grid-template-columns: auto auto; align-items: center;
+  column-gap: calc(var(--map-ratio-gap) * var(--xp-d)); padding: calc(var(--map-ratio-gap) * var(--xp-d)) calc(var(--map-ratio-gap) * 2 * var(--xp-d));
+  background: var(--xp-tone); color: var(--color-map-ink);
+}
+.xp-lh--sticky { position: sticky; left: 0; top: auto; width: max-content; }
+.xp-lh .xp-glyph { grid-row: 1 / 3; width: calc(var(--map-ratio-pictogram-lane) * var(--xp-d)); height: calc(var(--map-ratio-pictogram-lane) * var(--xp-d)); }
+.xp-lh__name { font-size: calc(var(--xp-d) * var(--map-ratio-label-lane)); font-weight: var(--map-weight-lane); line-height: var(--map-leading-name); white-space: nowrap; }
+.xp-lh__ext { font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-name); color: var(--color-map-note); }
+.xp-rc, .xp-st { position: absolute; z-index: var(--z-base); left: calc(var(--x) * var(--xp-d)); top: calc(var(--y) * var(--xp-d)); text-transform: uppercase; letter-spacing: calc(var(--map-tracking-caps) * 1em); line-height: var(--map-leading-name); white-space: nowrap; }
+.xp-rc { font-size: calc(var(--xp-d) * var(--map-ratio-label-row)); font-weight: var(--map-weight-stage); color: var(--color-map-note); }
+.xp-st { font-size: calc(var(--xp-d) * var(--map-ratio-label-stage)); font-weight: var(--map-weight-stage); color: var(--color-map-ink); }
+
+/* подписи линий: в разрыве линии (фон — тон под подписью), ветка — курсивом, канал — серым вдоль линии */
+.xp-ll {
+  --xp-bg: var(--xp-tone);
+  position: absolute; z-index: var(--z-base); left: calc(var(--x) * var(--xp-d)); top: calc(var(--y) * var(--xp-d)); transform: translate(-50%, -50%);
+  padding: 0 calc(var(--map-ratio-gap) * var(--xp-d)); background: var(--xp-bg); white-space: nowrap;
+  font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); font-weight: var(--map-weight-text); color: var(--color-map-ink);
+}
+.xp-ll--branch { font-size: calc(var(--xp-d) * var(--map-ratio-label-branch)); font-style: italic; }
+.xp-ll--channel { transform: none; padding: 0; background: none; color: var(--color-map-note); }
+.xp-ll--start { transform: translate(0, -50%); }
+.xp-ll--top { transform: translate(-50%, 0); }
+.xp-ll--zone { padding: 0; }
+.xp-ll--zone > .xp-ll__z { display: block; padding: 0 calc(var(--map-ratio-gap) * var(--xp-d)); background: var(--color-map-zone); }
+.xp-ll--wrap { white-space: normal; width: max-content; max-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); transform: none; padding: 0; background: none; }
+
+/* зоны, коридор, «?» белого пятна */
+.xp-area { position: absolute; z-index: var(--z-base); left: calc(var(--x0) * var(--xp-d)); top: calc(var(--y0) * var(--xp-d)); width: calc((var(--x1) - var(--x0)) * var(--xp-d)); height: calc((var(--y1) - var(--y0)) * var(--xp-d)); }
+.xp-zl {
+  position: absolute; z-index: var(--z-base); left: calc(var(--map-ratio-gap) * var(--xp-d)); top: calc(var(--map-ratio-gap) * var(--xp-d));
+  max-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); display: flex; flex-direction: column;
+  font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-note);
+}
+.xp-zl__kind { font-weight: var(--map-weight-stage); color: var(--color-map-ink); }
+.xp-zq { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: calc(var(--xp-d) * var(--map-ratio-label-unknown)); line-height: 1; font-weight: var(--map-weight-text); color: var(--color-map-note); }
+
+/* блок под точкой: разделы стандарта, заголовок мелко серым, пункты — текстом */
+/* ширина блока — шаг столбца минус d; таблица шире — блок и столбец растут под неё */
+/* воздух — по силе связи (ui 03/01 §3.1): пункты раздела — 0,125 d, барьер со средствами — 0,25 d до следующего,
+   разделы — 0,5 d (строка кегля блока); средства снятия вложены под барьер, перенос строки — после стрелки */
+.xp-blk { display: flex; flex-direction: column; gap: calc(var(--map-ratio-block-section) * var(--xp-d)); margin-top: calc(var(--map-ratio-gap) * var(--xp-d)); width: min-content; min-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-ink); }
+.xp-blk__sec { display: flex; flex-direction: column; gap: calc(var(--map-ratio-block-item) * var(--xp-d)); margin: 0; padding: 0; list-style: none; }
+.xp-blk__t { font-weight: var(--map-weight-stage); color: var(--color-map-note); }
+.xp-blk__i { padding-left: 0.5em; text-indent: -0.5em; }
+.xp-blk__ch, .xp-blk__thing, .xp-blk__basis { color: var(--color-map-note); }
+.xp-blk__bar { position: relative; color: var(--color-map-barrier-text); padding-left: calc(var(--map-ratio-barrier-mark) * 2 * var(--xp-d)); text-indent: 0; }
+.xp-blk__bar + .xp-blk__bar { margin-top: calc((var(--map-ratio-block-group) - var(--map-ratio-block-item)) * var(--xp-d)); }
+.xp-blk__bar::before {
+  content: ""; position: absolute; left: 0; top: calc((var(--map-leading-text) * 1em - var(--map-ratio-barrier-mark) * var(--xp-d)) / 2);
+  width: calc(var(--map-ratio-barrier-mark) * var(--xp-d)); height: calc(var(--map-ratio-barrier-mark) * var(--xp-d)); background: var(--color-map-barrier-mark);
+}
+.xp-blk__rems { display: flex; flex-direction: column; gap: calc(var(--map-ratio-block-item) * var(--xp-d)); margin: calc(var(--map-ratio-block-item) * var(--xp-d)) 0 0; padding: 0; list-style: none; }
+.xp-blk__rem { padding-left: 1.25em; text-indent: -1.25em; color: var(--color-map-ink); }
+.xp-blk__arw { display: inline-block; width: 1.25em; text-indent: 0; }   /* стрелка Noto Sans — 1 em, ещё четверть — пробел */
+.xp-tag { display: inline-block; text-indent: 0; padding: 0 calc(var(--map-ratio-gap) / 2 * var(--xp-d)); border: var(--border-width-default) solid transparent; border-radius: var(--radius-sm); font-weight: var(--map-weight-stage); line-height: var(--map-leading-name); white-space: nowrap; }
+.xp-tag--exists { background: var(--color-map-ink); border-color: var(--color-map-ink); color: var(--color-map-paper); }
+.xp-tag--build { border-color: var(--color-map-ink); color: var(--color-map-ink); }
+.xp-tag--candidate { padding: 0; color: var(--color-map-note); }
+.xp-tbl { border-collapse: collapse; font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-ink); }
+.xp-tbl th { text-align: left; font-weight: var(--map-weight-node); }
+.xp-tbl th, .xp-tbl td { padding: 0 calc(var(--map-ratio-gap) * 2 * var(--xp-d)) 0 0; vertical-align: top; border-bottom: var(--border-width-default) solid var(--color-map-rule); }
+.xp-tbl tr > :last-child { padding-right: 0; }
+.xp-blk .xp-tbl { width: 100%; }
+.xp-blk .xp-tbl th, .xp-blk .xp-tbl td { padding-top: calc(var(--map-ratio-block-item) * var(--xp-d)); padding-bottom: calc(var(--map-ratio-block-item) * var(--xp-d)); }
+.xp-tbl--trigger td, .xp-tbl--trigger th { height: var(--xp-d); vertical-align: middle; }
+
+/* табличка и легенда */
+.xp-plate { position: absolute; z-index: var(--z-base); left: calc(var(--x) * var(--xp-d)); top: calc(var(--y) * var(--xp-d)); display: flex; gap: calc(var(--map-ratio-gap) * 4 * var(--xp-d)); align-items: flex-start; }
+.xp-plate dl { display: grid; grid-template-columns: max-content calc((var(--map-ratio-column) - 1) * var(--xp-d)); margin: 0; font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); }
+.xp-plate dt, .xp-plate dd { margin: 0; padding: calc(var(--map-ratio-block-item) * var(--xp-d)) calc(var(--map-ratio-gap) * 2 * var(--xp-d)) calc(var(--map-ratio-block-item) * var(--xp-d)) 0; border-bottom: var(--border-width-default) solid var(--color-map-rule); }
+.xp-plate dt { color: var(--color-map-note); font-weight: var(--map-weight-stage); }
+.xp-plate dd { color: var(--color-map-ink); }
+.xp-leg { display: grid; grid-template-columns: calc(var(--map-ratio-edge) * 2 * var(--xp-d)) calc((var(--map-ratio-column) - 3) * var(--xp-d)); column-gap: calc(var(--map-ratio-gap) * 2 * var(--xp-d)); row-gap: calc(var(--map-ratio-gap) * var(--xp-d)); align-items: center; margin: 0; font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); }
+.xp-leg__h { grid-column: 1 / 3; font-weight: var(--map-weight-stage); color: var(--color-map-note); padding-top: calc(var(--map-ratio-gap) * var(--xp-d)); }
+.xp-leg__s { position: relative; height: calc(var(--map-ratio-trigger) * var(--xp-d)); font-weight: var(--map-weight-stage); display: flex; align-items: center; }
+.xp-leg__s .xp-n { --x: 0; --y: 0; }
+
+.xp-n--table .xp-n__label { max-width: none; }
+.xp-n__qt { display: flex; align-items: flex-start; gap: calc(var(--map-ratio-gap) * 2 * var(--xp-d)); }
+.xp-n__qt > .xp-tbl { margin-top: calc(0px - var(--map-ratio-gap) * var(--xp-d)); table-layout: fixed; }
+.xp-leg__svg { display: block; overflow: visible; }
+.xp-viewport { position: relative; overflow: hidden; border-radius: var(--radius-lg); border: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-viewport > .xp-map { position: absolute; border: 0; border-radius: 0; }
+
+/* отметки: наведение — рамка 1 px серым, выбор — 2 px тушью, фокус — кольцо поверх рамки; рамка — вокруг знака и его
+   подписи, у зоны и коридора — вокруг области; зазор и толщина постоянны в px */
+.xp-mk::after { content: ""; position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); pointer-events: none; }
+.xp-mk:hover::after, .xp-mk[data-state~="hover"]::after { border: var(--border-width-default) solid var(--color-border-strong-hover); }
+.xp-mk[data-state~="selected"]::after { border: var(--border-width-strong) solid var(--color-border-emphasis); }
+.xp-mk[data-state~="focus-visible"]::after { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus); }
+.xp-mk { cursor: pointer; }
+.xp-lh.xp-mk { position: absolute; }
+.xp-lh--sticky.xp-mk { position: sticky; }
+.xp-no-ring { position: absolute; border-radius: var(--radius-full); border: calc(var(--border-width-strong) + var(--border-width-default)) solid var(--color-map-ink); pointer-events: none; }
+.xp-no-fill { position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); background: var(--color-map-zone); pointer-events: none; }
+.xp-no-dash { position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); border: var(--border-width-strong) dashed var(--color-border-emphasis); pointer-events: none; }
+
+/* ---------- скрытое ---------- */
+:root [hidden] { display: none; }

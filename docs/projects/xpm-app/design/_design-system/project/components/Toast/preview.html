@@ -1,0 +1,23 @@
+<!-- @dsCard group="Обратная связь" height=190 subtitle="Результат действия с «Отменить»: лист 360 с тенью 4 px" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Уведомление — XPM-app</title>
+</head>
+<body>
+<div class="xp-stage body">
+  <div class="xp-col">
+    <div class="xp-float xp-toast" role="status" data-open="true" data-state="rest"><span class="xp-toast__text body">Точка удалена</span><button class="xp-btn xp-btn--secondary body-strong xp-focusable" type="button" data-close>Отменить</button><button data-close class="xp-icon-btn xp-icon-btn--sm xp-focusable" type="button" aria-label="Закрыть" data-state="rest"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <button class="xp-btn xp-btn--secondary body-strong xp-focusable" type="button" data-again hidden>Удалить точку</button>
+  </div>
+</div>
+<script>
+var t = document.querySelector('.xp-toast'), again = document.querySelector('[data-again]');
+document.querySelectorAll('[data-close]').forEach(function (b) {
+  b.addEventListener('click', function () { t.setAttribute('data-open', 'false'); again.hidden = false; });
+});
+again.addEventListener('click', function () { t.setAttribute('data-open', 'true'); again.hidden = true; });
+</script>
+</body>
+</html>
