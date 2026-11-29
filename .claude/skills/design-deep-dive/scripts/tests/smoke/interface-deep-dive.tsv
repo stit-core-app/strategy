@@ -1,0 +1,7 @@
+path	kind	smoke	xfail
+../interface-deep-dive/scripts/sim.py	utility	help; run: selftest	
+../interface-deep-dive/scripts/install.sh	maint	compile; run: --dry-run	
+../interface-deep-dive/scripts/requirements.txt	data	data	
+../interface-deep-dive/scripts/README.md	data	data	
+../interface-deep-dive/schemas/story-map.schema.json	data	data	
+../interface-deep-dive/schemas/ia.schema.json	data	data	

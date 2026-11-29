@@ -1,0 +1,59 @@
+# Фикстура самопроверки sim.py: чистая архитектура и закрытый сценарий.
+ia: 1
+status: stable
+
+zones:
+  - {id: velosipedy, name: Велосипеды, order: 1, object: velosiped}
+  - {id: poezdki, name: Поездки, order: 2, object: prokat}
+
+places:
+  - id: vybor
+    name: Выбор велосипеда
+    zone: velosipedy
+    carriers: [arendator]
+    groups: [vybor]
+    entry: true
+  - id: zavershenie
+    name: Завершение поездки
+    zone: poezdki
+    carriers: [arendator]
+    groups: [zavershenie]
+
+scenarios:
+  - id: vzyat-velosiped
+    name: Взять велосипед
+    capability: vybor-velosipeda
+    carriers: [arendator, zamok]
+    goal: Уехать на подходящем по росту велосипеде
+    frequency: weekly
+    expertise: novice
+    preconditions: []
+    trigger: [Стойка проката, Ссылка из письма о брони]
+    context-needed: false
+    reversibility: confirm
+    status: stable
+    steps:
+      - {story: РИ-1, user: Выбирает велосипед по росту, system: Показывает свободные велосипеды по росту}
+      - {story: РИ-2, user: Ждёт открытия замка, system: Открывает замок после залога}
+    branches:
+      - {condition: Залог не принят банком, at: 2, to-step: 1, change: Велосипед снова свободен}
+    errors:
+      - {at: 1, what: Список не загрузился, state: error-load, see: Свободные велосипеды не показаны, exit: Повторить}
+      - {at: 2, what: Замок не открылся, state: error-action, see: Велосипед остаётся на стойке, exit: Выбрать другой велосипед}
+    outcomes:
+      - {outcome: success, when: Замок открыт, show: Велосипед снят со стойки, next: [Начать поездку, Посмотреть залог]}
+      - {outcome: rejected, when: Залог не принят, show: Замок закрыт, next: [Повторить залог, Выбрать другую карту]}
+      - {outcome: deferred, na: Замок открывается сразу — отложенного исхода нет}
+      - {outcome: partial, na: Велосипед выдаётся целиком}
+      - {outcome: cancelled, when: Арендатор передумал, show: Выбор снят, next: [Вернуться к списку, Уйти со стойки]}
+    turns:
+      - {at: 1, holder: arendator, others: Замок ждёт закрепления, idle: Закрепление снимается через пять минут}
+      - {at: 2, holder: zamok, others: Арендатор видит проверку залога, idle: Замок закрывается и снимает закрепление}
+    changes:
+      objects:
+        - {object: prokat, to: в поездке}
+      notifications: [Арендатору — подтверждение на телефон]
+      log: Запись о выдаче велосипеда
+    acceptance:
+      - Свободный подходящий велосипед выбирается за один шаг
+      - После отказа в залоге велосипед снова свободен

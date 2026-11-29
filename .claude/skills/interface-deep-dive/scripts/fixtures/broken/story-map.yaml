@@ -1,0 +1,27 @@
+# Фикстура самопроверки sim.py: карта не проходит схему; ожидаемые числа — ../expected.yaml.
+sim: 2                                    # версия формата — 1
+map:
+  name: ""                                # пустое имя
+  modality: как есть                      # не из списка
+  status: draft
+stages:
+  - id: s1                                # id этапа — Э-<N>
+    name: Этап
+    refs:
+      - {ref: "hm:hypothesis:fx/Г-1", rel: проверяет, why: Проверяет гипотезу}   # SIM-L02: у КРИ рода нет
+carriers:
+  - {id: robot, name: Робот, kind: роль, inversion: true}                  # инверсия — только у машины
+  - {id: x, name: Икс, kind: живой}                                        # вида нет
+stories:
+  - id: РИ-0                              # номер с 1
+    alias: Плохая
+    when: {card: опущена, text: всегда}   # у опущенной карточки нет текста
+    method: {card: опущена}               # способ действия не опускается
+    goal: {}                              # у заполненной карточки нет текста
+  - id: vtoraya                           # id истории — РИ-<N>; нет алиаса
+realizations:
+  - id: vtoraya.r1                        # id формы — РИ-<N>.Р<k>
+    text: Форма
+    kind: кандидат
+    decision: отклонено                   # нет причины
+    estimate: много                       # оценка — число или словарь

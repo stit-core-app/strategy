@@ -1,0 +1,172 @@
+# Фикстура самопроверки sim.py: чистая карта — после сборки story-map.md находок нет.
+sim: 1
+map:
+  name: Прокат велосипедов у стойки
+  tool: Кабинет арендатора на стойке проката
+  modality: как будет
+  context: Арендатор сам берёт и возвращает велосипед без кассира; меняются выдача и возврат
+  frame: Выдача и возврат велосипеда; оплата поездки — за рамкой
+  scale: инструмент
+  depth: интерфейс
+  status: stable
+  authors: [Аналитик фикстуры]
+  estimate-units: дни
+  refs:
+    - {ref: "xpm:map:fx-process", rel: раскрывает, why: Карта раскрывает процесс проката по шагам в инструменте}
+
+stages:
+  - id: Э-1
+    name: Выдача
+    refs:
+      - {ref: "xpm:stage:fx-process/start", rel: раскрывает, why: Этап раскрывает начало процесса проката}
+  - id: Э-2
+    name: Возврат
+
+carriers:
+  - id: arendator
+    name: Арендатор
+    kind: роль
+    refs:
+      - {ref: "xpm:lane:fx-process/client", rel: соответствует, why: "Та же роль, что на дорожке клиента"}
+      - {ref: "project:user:fx/arendator", rel: соответствует, why: Роль сводится к пользователю продукта}
+  - id: zamok
+    name: Замок стойки
+    kind: машина
+
+stories:
+  - id: РИ-1
+    alias: Выбор велосипеда
+    stage: Э-1
+    carrier: {ref: arendator}
+    when: {text: Арендатор подошёл к стойке проката}
+    method: {text: "Сравнивает свободные велосипеды по росту и типу, чтобы взять подходящий по росту"}
+    objects:
+      verb: преобразуя
+      in: [{item: svobodnye-velosipedy}]
+      out: [{item: velosiped, state: закреплён за арендатором}]
+    goal:
+      text: Чтобы доехать, куда нужно, без усталости
+      claim: {state: подтверждено, by: владелец проката, at: "2026-11-20"}
+    frequency: weekly
+    refusals: [error-load]
+    status: stable
+    refs:
+      - {ref: "xpm:point:fx-process/2", rel: раскрывает, why: История раскрывает точку подбора велосипеда}
+      - {ref: "project:capability:fx/clean/vybor-velosipeda", rel: воплощает, why: Шаг воплощает возможность взять велосипед}
+      - {ref: "ajtbd:job:doehat-bez-ustalosti", rel: служит, why: Шаг служит работе доехать без усталости}
+      - {ref: "hm:goal:prokat/Ц-1", rel: служит, why: Цель шага служит доступности проката}
+  - id: РИ-2
+    alias: Открытие замка
+    stage: Э-1
+    carrier: {ref: zamok}
+    when: {text: Велосипед закреплён за арендатором}
+    method: {text: "Отпускает велосипед со стойки, только когда залог принят"}
+    objects:
+      verb: преобразуя
+      in: [{item: velosiped, state: на стойке}, {item: zalog, state: принят}]
+      out: [{item: velosiped, state: снят со стойки}]
+    goal:
+      text: Чтобы велосипед уехал только с тем, кто за него отвечает
+      this-way: Без принятого залога велосипед может не вернуться
+    frequency: weekly
+    pair: РИ-1
+    status: stable
+  - id: РИ-3
+    alias: Возврат
+    stage: Э-2
+    carrier: {ref: arendator}
+    when: {card: опущена}
+    method: {text: "Ставит велосипед в любую свободную стойку сети, чтобы не ехать обратно к месту выдачи"}
+    objects:
+      verb: преобразуя
+      in: [{item: velosiped, state: в поездке}, {item: zalog, state: удержан}]
+      out: [{item: velosiped, state: в стойке}, {item: zalog, state: возвращён}]
+    goal: {text: "Чтобы закончить поездку там, где удобно"}
+    frequency: weekly
+    refusals: []
+    status: stable
+
+realizations:
+  - id: РИ-1.Р1
+    text: Подбор по росту — свободные велосипеды с подходящей рамой первыми
+    kind: кандидат
+    source: новое
+    decision: в плане
+    work: в работе
+    estimate: {бэкенд: 2, фронт: 1}
+    proposed-by: аналитик
+  - id: РИ-1.Р2
+    text: Подходящий велосипед находится за один шаг
+    kind: приёмка
+    decision: в плане
+  - id: РИ-2.Р1
+    text: Замок открывается по подтверждению залога банком
+    kind: кандидат
+    source: готовое
+    decision: в эксплуатации
+    refs:
+      - {ref: "xpm:point:fx-process/3", rel: источник, why: Форма снимает барьер долгого внесения залога}
+  - id: РИ-3.Р1
+    text: Стойка сама отмечает возврат и снимает удержание залога
+    kind: кандидат
+    source: новое
+    decision: в плане
+    estimate: 3
+    refs:
+      - {ref: "hm:task:prokat/З-1", rel: воплощает, why: Форма воплощает задачу возврата в любую стойку}
+
+data-items:
+  - id: svobodnye-velosipedy
+    name: Свободные велосипеды
+    nature: вещь
+  - id: velosiped
+    name: Велосипед
+    nature: вещь
+    refs:
+      - {ref: "project:object:fx/velosiped", rel: соответствует, why: Велосипед арендатора — объект глоссария}
+  - id: zalog
+    name: Залог
+    nature: данные
+    source: Деньги арендатора, удержанные банком
+    refs:
+      - {ref: "project:object:fx/prokat.zalog", rel: соответствует, why: Залог — атрибут проката в глоссарии}
+
+schemes:
+  - id: sostav-prokata
+    name: Состав проката
+    kind: отношения
+    items: [velosiped, zalog]
+    links:
+      - {from: zalog, to: velosiped, label: обеспечивает возврат}
+
+ui-blocks:
+  - id: svobodnye-spisok
+    story: РИ-1
+    type: список
+    name: Свободные велосипеды по росту
+    from: [svobodnye-velosipedy, РИ-1.Р1]
+  - id: vzyat-komanda
+    story: РИ-1
+    type: команда
+    name: Взять выбранный велосипед
+    from: [velosiped, РИ-1.Р1]
+  - id: zalog-info
+    story: РИ-3
+    type: инфо
+    name: Залог возвращён
+    from: [zalog, РИ-3.Р1]
+  - id: zavershit-komanda
+    story: РИ-3
+    type: команда
+    name: Завершить поездку
+    from: [velosiped, РИ-3.Р1]
+
+ui-groups:
+  - id: vybor
+    name: Выбор велосипеда
+    blocks: [svobodnye-spisok, vzyat-komanda]
+  - id: zavershenie
+    name: Завершение поездки
+    blocks: [zalog-info, zavershit-komanda]
+
+gaps: []

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/interface/ia.schema.json",
+  "title": "Информационная архитектура и сценарии поверхности",
+  "description": "Файл docs/projects/<проект>/interface/<поверхность>/ia.yaml: зоны — разделы навигации, узлы навигации, где живут смысловые группы блоков карты, и сценарии задач из рабочих историй. Дополнение слоя к Карте реализации историй по базе UX: тот же каркас, межметодных связей нет; ссылается на носителей, группы и истории (РИ-<N>) story-map.yaml той же поверхности. Ключи — английские, тексты — по-русски, id — slug.",
+  "type": "object",
+  "required": ["ia", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "ia": { "const": 1, "description": "Версия формата файла." },
+    "status": { "enum": ["draft", "stable"], "description": "Статус записи архитектуры: в работе или закрыта." },
+    "zones": {
+      "type": "array",
+      "description": "Зоны — разделы информационной архитектуры: корневые с order — пункты навигации уровня 1, их дочерние с order — уровня 2.",
+      "items": { "$ref": "#/$defs/zone" }
+    },
+    "places": {
+      "type": "array",
+      "description": "Узлы навигации: адресуемые точки, куда попадают входом или переходом, со смысловыми группами блоков карты.",
+      "items": { "$ref": "#/$defs/place" }
+    },
+    "scenarios": {
+      "type": "array",
+      "description": "Сценарии задач: путь носителя по рабочим историям поверхности с ветвлениями, ошибками и исходами.",
+      "items": { "$ref": "#/$defs/scenario" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "slugs": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+    "storyId": { "type": "string", "pattern": "^РИ-[1-9][0-9]*$", "description": "История карты — РИ-<N>." },
+    "step": { "type": "integer", "minimum": 1, "description": "Номер шага основного пути, с 1." },
+    "zone": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text", "description": "Существительное или объект, которое человек узнает; без свалок «Разное», «Прочее»." },
+        "parent": { "$ref": "#/$defs/slug", "description": "Объемлющая зона; у корневой — нет." },
+        "order": { "type": "integer", "minimum": 1, "description": "Место среди соседей того же родителя в навигации, частый раздел — раньше; без order — зона вне навигации." },
+        "object": { "$ref": "#/$defs/slug", "description": "Объект глоссария продукта (object.md), вокруг которого построен раздел." },
+        "note": { "type": "string" }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": ["id", "name", "zone"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text" },
+        "zone": { "$ref": "#/$defs/slug", "description": "Зона, в которой живёт узел." },
+        "carriers": { "$ref": "#/$defs/slugs", "description": "Носители, которые сюда попадают, — id из story-map.yaml." },
+        "groups": { "$ref": "#/$defs/slugs", "description": "Смысловые группы блоков, которые живут в узле, — id из story-map.yaml." },
+        "entry": { "type": "boolean", "description": "Стартовый узел поверхности: вход в неё." },
+        "to": { "$ref": "#/$defs/slugs", "description": "Явные переходы в узлы других зон." },
+        "from-zones": { "$ref": "#/$defs/slugs", "description": "Зоны, из любого узла которых можно попасть сюда." },
+        "note": { "type": "string" }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "name", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/text", "description": "Глагол + объект: одна задача одной возможности." },
+        "capability": { "$ref": "#/$defs/slug", "description": "Возможность этой поверхности — slug в capability/<поверхность>.md." },
+        "carriers": { "$ref": "#/$defs/slugs", "description": "Участники — носители из story-map.yaml; при двух и больше — «чей ход»." },
+        "goal": { "$ref": "#/$defs/text", "description": "Что человек хочет получить — словами пользователя, без слов интерфейса." },
+        "frequency": { "enum": ["hours-daily", "daily", "weekly", "monthly", "rare", "once"] },
+        "expertise": { "enum": ["novice", "intermediate", "expert"] },
+        "preconditions": { "$ref": "#/$defs/texts", "description": "Что должно существовать до старта." },
+        "trigger": { "$ref": "#/$defs/texts", "description": "Все точки входа: экран, письмо, уведомление, ссылка, расписание." },
+        "context-needed": { "type": "boolean", "description": "Нужен ли контекст соседних данных: мастер или плотная страница." },
+        "reversibility": { "enum": ["undo", "soft-delete", "confirm", "irreversible"], "description": "Обратимость результата сценария." },
+        "status": { "enum": ["draft", "stable"], "description": "Статус записи: каркас и работа — draft, всё описано — stable." },
+        "steps": {
+          "type": "array",
+          "description": "Основной путь: шаги — рабочие истории поверхности.",
+          "items": {
+            "type": "object",
+            "required": ["story"],
+            "additionalProperties": false,
+            "properties": {
+              "story": { "$ref": "#/$defs/storyId" },
+              "user": { "$ref": "#/$defs/text", "description": "Что делает пользователь." },
+              "system": { "$ref": "#/$defs/text", "description": "Что показывает система." }
+            }
+          }
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["condition", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "condition": { "$ref": "#/$defs/text" },
+              "at": { "$ref": "#/$defs/step" },
+              "to": { "$ref": "#/$defs/storyId", "description": "История, в которую уходит ветка." },
+              "to-step": { "$ref": "#/$defs/step", "description": "Шаг этого сценария, в который уходит ветка." },
+              "change": { "$ref": "#/$defs/text", "description": "Что меняется." }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "what", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "$ref": "#/$defs/step" },
+              "what": { "$ref": "#/$defs/text", "description": "Что не сработало." },
+              "state": { "$ref": "#/$defs/slug", "description": "Ключ словаря состояний экрана." },
+              "see": { "$ref": "#/$defs/text", "description": "Что видит человек." },
+              "exit": { "$ref": "#/$defs/text", "description": "Как выйти." }
+            }
+          }
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["outcome"],
+            "additionalProperties": false,
+            "properties": {
+              "outcome": {
+                "enum": ["success", "rejected", "deferred", "partial", "cancelled"],
+                "description": "Исход; совпадает с состоянием экрана: success — success, rejected — error-action, partial — partial-failure, deferred — in-progress-background; cancelled — отмена самим человеком."
+              },
+              "when": { "$ref": "#/$defs/text" },
+              "show": { "$ref": "#/$defs/text", "description": "Что показываем." },
+              "next": { "$ref": "#/$defs/texts", "description": "Два-три действия, которые человек может сделать дальше." },
+              "na": { "$ref": "#/$defs/text", "description": "Исход у сценария невозможен — причина." }
+            }
+          }
+        },
+        "turns": {
+          "type": "array",
+          "description": "Чей ход — при двух и больше участниках.",
+          "items": {
+            "type": "object",
+            "required": ["at", "holder"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "$ref": "#/$defs/step" },
+              "holder": { "$ref": "#/$defs/slug", "description": "У кого объект — носитель." },
+              "others": { "$ref": "#/$defs/text", "description": "Что видят остальные." },
+              "idle": { "$ref": "#/$defs/text", "description": "Что при бездействии: срок, эскалация." }
+            }
+          }
+        },
+        "changes": {
+          "type": "object",
+          "description": "Что меняется в продукте.",
+          "additionalProperties": false,
+          "properties": {
+            "objects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["object", "to"],
+                "additionalProperties": false,
+                "properties": {
+                  "object": { "$ref": "#/$defs/slug", "description": "Объект глоссария продукта." },
+                  "from": { "$ref": "#/$defs/text", "description": "Статус до; без поля — объект появляется." },
+                  "to": { "$ref": "#/$defs/text", "description": "Статус после." }
+                }
+              }
+            },
+            "notifications": { "$ref": "#/$defs/texts", "description": "Кому и каким каналом." },
+            "log": { "$ref": "#/$defs/text", "description": "Что записывается в журнал; «нет» — запись не появляется." }
+          }
+        },
+        "acceptance": { "$ref": "#/$defs/texts", "description": "Проверяемые утверждения — на собранном экране или макете, без толкования." },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

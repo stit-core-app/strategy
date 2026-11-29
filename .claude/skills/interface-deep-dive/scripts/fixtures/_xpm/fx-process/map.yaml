@@ -1,0 +1,14 @@
+# Фикстура самопроверки sim.py: карта КПО, в которую ведут связи фикстур clean и seeded.
+xpm: 2
+map:
+  name: Прокат велосипедов
+  modality: to-be
+  status: draft
+lanes:
+  - {id: client, name: Клиент, kind: actor}
+stages:
+  - {id: start, name: Начало, from: "1"}
+nodes:
+  - {id: "1", type: point, lane: client, name: Решение взять велосипед}
+  - {id: "2", type: point, lane: client, name: Подбор велосипеда у стойки}
+  - {id: "3", type: point, lane: client, name: Внесение залога}
