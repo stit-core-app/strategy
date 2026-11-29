@@ -124,7 +124,7 @@ FSD-карта, слой страницы сайта и лендинга, диа
 | `ajtbd/job` (Big / Core) → `vision.Success` | успех продукта целит в работу сегмента |
 | `ajtbd/job-graph.value-mechanics` → `capability` | механики ценности графа работ — кандидаты в возможности продукта |
 | `ajtbd/solution` ↔ `business/competitor` · `offering` | нанятое решение сопоставляется с игроком рынка или офером бизнеса |
-| `swot/bet.promoted-to` → `hypothesis-map/goal` · `hypothesis` | ставка дотягивается до цели или гипотезы |
+| `swot/bet.promoted-to` → `hypothesis-map/goal` · `hypothesis` | перенесённая ставка раскрывается в гипотезах или помогает выбрать цель |
 | `business/business-problem` ↔ `projects/<slug>/vision.addresses-problem` | проблема ↔ продукт, M:N; авторская сторона — продукт |
 | `hypothesis-map/goal` · `metric` · `subject` → `vision` · `capability` · `user` | цель, метрика и субъект проявляются в проекте |
 | `business/stakeholder` ↔ `subject` · `user` · `who` · `swot/factor` · `bet` · `goal` · `constraint` | человек-решатель внутри заказчика в других линзах (`manifests-as`); детали — [`business/README.md`](./business/README.md) |

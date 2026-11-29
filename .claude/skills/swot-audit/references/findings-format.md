@@ -37,9 +37,9 @@
     "lens": "bet-promotion",
     "business-problem": "paid-outflow",
     "severity": "warning",
-    "title": "bet:online-booking-push не доведена до карты гипотез",
-    "evidence": "promoted-to = «—». Ни в goal.md, ни в hypothesis.md (docs/hypothesis-map/) нет сущности, в которую эта ставка целит. Мост SWOT→карта оборван.",
-    "suggestion": "Довести до goal/hypothesis через /hypothesis-map-deep-dive, затем проставить promoted-to через /swot-deep-dive bet:online-booking-push.",
+    "title": "по bet:online-booking-push нет решения",
+    "evidence": "promoted-to = «—»; в заметке state ставки нет решения «исследовать», «отложить» или «отказаться». Непонятно, ждёт ли ставка проверки или от неё отказались.",
+    "suggestion": "Принять решение по ставке через /swot-deep-dive bet:online-booking-push; если переносить — завести цель или гипотезу через /hypothesis-map-deep-dive и проставить promoted-to.",
     "refs": ["bet.md:online-booking-push"]
   }
 ]
