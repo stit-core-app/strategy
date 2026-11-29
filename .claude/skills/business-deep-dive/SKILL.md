@@ -18,12 +18,13 @@ competitor · current-metric · material), но несёт **строгий ре
 карты их связей и вовлечения (фаза `stakeholders`). Бизнес — **один**
 (этот слой общий), он питает
 слои **SWOT** (`docs/swot/`) и **Карты гипотез** (`docs/hypothesis-map/`)
-и мир из **множества проектов** (`docs/projects/<slug>/`): факторы SWOT
-каждой проблемы растут из профиля и конкурентов, baseline целевых метрик —
-из `current-metric.md`; каждая запись SWOT тегируется проблемой(ами)
-реестра через колонку `business-problem` (M:N), а на Карте гипотез на
-проблему ссылается верхняя цель (`business:business-problem:<slug>`, род
-«служит»).
+и мир из **множества проектов** (`docs/projects/<slug>/`): факторы
+анализов SWOT растут из профиля, конкурентов и других записей слоя
+(ссылка фактора — `business:<вид>:<slug>`), фильтр ставок — из миссии,
+ценностей и принципов профиля (`business:profile:<slug>`), baseline
+целевых метрик — из `current-metric.md`; на проблемы реестра ссылаются
+рамка анализа SWOT (`analysis.refs`) и верхняя цель Карты гипотез —
+адресом `business:business-problem:<slug>`, род «служит» (M:N).
 
 ## Реестр проблем `business-problem` (строгий kind)
 
@@ -35,9 +36,10 @@ guarantee · target · out-of-control · scope · served · from-project ·
 status` (`statement` — текст-формулировка боли, не ссылка). `served` — `served` (бизнес уже обслуживает рынок проблемы) либо
 `prospective` (разведка под будущую инициативу). `from-project` —
 провенанс восходящего потока (какой дозревший продукт проявил/подтвердил
-проблему; иначе `—`). На строки реестра ссылаются `swot.*.business-problem`,
-верхние цели карт гипотез (`business:business-problem:<slug>`, род «служит»)
-и `projects/<slug>/vision.addresses-problem` (M:N). Метрика в реестре —
+проблему; иначе `—`). На строки реестра ссылаются рамки анализов SWOT
+(`analysis.refs`) и верхние цели карт гипотез — адресом
+`business:business-problem:<slug>`, род «служит», — и
+`projects/<slug>/vision.addresses-problem` (M:N). Метрика в реестре —
 таргет, а не гарантия: подать её как обещание результата значит нарушить
 юридическую рамку.
 
@@ -99,7 +101,7 @@ read-only читает `docs/ajtbd/segment.md`, чтобы привязать
 | фаза | цель | артефакты |
 |---|---|---|
 | `intake` | принять материалы клиента, завести реестр источников | `material.md` |
-| `profile` | чем бизнес занимается, как зарабатывает | `profile.md` |
+| `profile` | чем бизнес занимается, как зарабатывает; миссия, ценности и принципы — словами владельцев (раздел по желанию) | `profile.md` |
 | `market` | конкуренты и рынок (рой web-research) | `competitor.md` |
 | `structure` | оферы и каналы (сегменты — в `docs/ajtbd/`, `/segment-deep-dive`) | `offering.md`, `channel.md` |
 | `metrics` | текущие KPI — baseline-кандидаты | `current-metric.md` |
@@ -211,12 +213,13 @@ kind подтверждены · anti-patterns не нарушены · тест
 удалить запись и state-заметку. Связи `offering.for-segment` /
 `channel.serves-segment` указывают на сегменты соседнего слоя
 `docs/ajtbd/` — их этот скилл не трогает. Удаление **строки
-`business-problem`** затрагивает нижележащие слои: на неё через колонку
-`business-problem` ссылаются записи `docs/swot/`, адресом
-`business:business-problem:<slug>` — верхние цели карт `docs/hypothesis-map/`,
-а через `addresses-problem` — `vision` проектов. Семантические висяки после
-удаления ловит `/cross-audit`, адрес цели в пустоту — `/hypothesis-map-audit`;
-предупредить аналитика и предложить пройтись по зависимым слоям.
+`business-problem`** затрагивает нижележащие слои: на неё адресом
+`business:business-problem:<slug>` ссылаются рамки анализов `docs/swot/`
+(`analysis.refs`) и верхние цели карт `docs/hypothesis-map/`, а через
+`addresses-problem` — `vision` проектов. Семантические висяки после
+удаления ловит `/cross-audit`, адрес в пустоту — `/swot-audit` и
+`/hypothesis-map-audit`; предупредить аналитика и предложить пройтись по
+зависимым слоям.
 
 ## Завершение сессии
 
@@ -225,9 +228,10 @@ kind подтверждены · anti-patterns не нарушены · тест
 3. Через `AskUserQuestion` предложить: продолжить фазу /
    `/segment-deep-dive` (профиль готов → поиск сегментов клиента по
    работам в `docs/ajtbd/`) / `/swot-deep-dive` (реестр проблем готов →
-   SWOT-факторы и ставки под проблемы) / `/hypothesis-map-deep-dive`
-   (цели, метрики, субъекты, гипотезы под проблемы) / `/cross-audit`
-   (стык с ajtbd / swot / hypothesis-map / проектами).
+   анализ под решение: факторы и ставки, рамка служит проблемам) /
+   `/hypothesis-map-deep-dive` (цели, метрики, субъекты, гипотезы под
+   проблемы) / `/cross-audit` (стык с ajtbd / swot / hypothesis-map /
+   проектами).
 
 Как говорить о ходе, словах и вариантах — `.claude/rules/guiding.md`:
 итог сессии, ходы дальше и строка «как продолжить» идут по нему.

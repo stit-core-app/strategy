@@ -94,9 +94,10 @@ frontmatter. Русское слово-перевод строгого терм�
 ## Связи и методологические инварианты (семантические)
 
 Связи внутри слоя **не валидируются slug-целостностью** — они
-семантические, как в `project`. Адреса, которыми на строки слоя ссылается
+семантические, как в `project`. Адреса, которыми на строки слоя ссылаются
 Карта гипотез (`ajtbd:segment:<slug>`, `ajtbd:job:<slug>`,
-`ajtbd:segment-problem:<slug>`), сверяет её утилита `hm.py check`.
+`ajtbd:segment-problem:<slug>`) и факторы SWOT (`ajtbd:segment-problem:<slug>`),
+сверяют их утилиты `hm.py check` и `swot.py check`.
 Методологические инварианты ловит **рой
 агентов** `/ajtbd-audit` — смыслом, не grep:
 
@@ -136,8 +137,9 @@ frontmatter. Русское слово-перевод строгого терм�
   (`subjects[].motives[].refs`: `ajtbd:job:<slug>` ·
   `ajtbd:segment-problem:<slug>`, род «источник»); мотив без такой опоры —
   повод для `/jtbd-interview` или `/job-graph-deep-dive`.
-- `segment.score` / `segment-problem` → `swot/factor` —
-  сильное трение при низкой удовлетворённости питает SWOT-фактор.
+- `segment.score` / `segment-problem` ← фактор анализа SWOT — сильное трение
+  при низкой удовлетворённости питает фактор; фактор ссылается на трение
+  адресом `ajtbd:segment-problem:<slug>` родом `источник`.
 - `job` ← возможность продукта (`refs`: `ajtbd:job:<slug>`, род «служит») и
   `interface/situation.jobs` — работа сегмента, которой служат возможность
   и ситуация (авторски снизу-вверх).

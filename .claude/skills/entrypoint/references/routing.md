@@ -14,7 +14,7 @@
 | `docs/ajtbd/` (сегменты) | `segment` | `/segment-deep-dive` | `/ajtbd-audit` |
 | `docs/ajtbd/` (граф работ) | `job` · `job-graph` · `solution` · `segment-problem` | `/job-graph-deep-dive` | `/ajtbd-audit` |
 | `docs/ajtbd/` (живые интервью) | сырьё-кандидаты | `/jtbd-interview` (опц., тяжёлый, по явному запросу) | — |
-| `docs/swot/` | `factor` · `bet` | `/swot-deep-dive` | `/swot-audit` |
+| `docs/swot/<analysis>/` (Связанный SWOT-анализ: папка на анализ; подготовка к сессии, расшифровки и кандидаты — ветка state `swot/<analysis>/`) | анализ `swot.yaml` — рамка `analysis`, области `strengths` · `weaknesses` · `trends` · `threats`, ставки `bets` с опорами, решениями и фильтром | `/swot-deep-dive` | `/swot-audit` |
 | `docs/hypothesis-map/<map>/` (Карта гипотез: папка на карту, карт несколько — по контурам и вложенные; подготовка к стратсессии, расшифровки и кандидаты — ветка state `hypothesis-map/<map>/`) | карта `map.yaml` — паспорт `map` (контур, Владелец, каденция), цели `goals`, метрики `metrics` (основные и балансирующие), субъекты `subjects` с мотивами, гипотезы `hypotheses` с карточкой проверки, задачи `tasks`, блокеры, заметки, решения; элементы — номерами автора (Ц-1, Г-2); читаемый `map.md` собирает утилита | `/hypothesis-map-deep-dive` | `/hypothesis-map-audit` + `/cross-audit` |
 | `docs/xpm/<map>/` (Карта процесса-опыта: папка на процесс; подготовка к сессии, расшифровки и кандидаты — ветка state `xpm/<map>/`) | карта `map.yaml` — паспорт `map`, дорожки `lanes`, этапы `stages`, каналы `channels`, узлы `nodes` (точка · триггер · событие), линии `links`, зоны `zones` · коридоры `corridors`; читаемый `map.md` собирает утилита | `/xpm-deep-dive` | `/xpm-audit` + `/cross-audit` |
 | `docs/projects/<slug>/` (vision + хребет + кросс-поверхностные kind) | `vision` · `surface` · `user` · `object` · `action` · `integration` · `boundary` · `constraint` · `market` | `/project-deep-dive <slug>` | `/project-audit <slug>` |
@@ -69,8 +69,8 @@ surface-агностичны, делятся по bounded-context. Межпро�
 | «кто наши клиенты — группа по общим работам, не демография» | `ajtbd` / `segment` |
 | «что клиент пытается сделать / зачем / чем пользуется сейчас / где тяжело» | `ajtbd` / граф работ (`job` · `solution` · `segment-problem` · `job-graph`) |
 | «нужны живые интервью с клиентами» | `ajtbd` / `/jtbd-interview` |
-| «сильные/слабые стороны, тренды/угрозы» | `swot` / `factor` |
-| «за счёт чего сделаем шаг — стратегическая ставка» | `swot` / `bet` |
+| «сильные/слабые стороны, тренды/угрозы» | `swot` / факторы анализа |
+| «за счёт чего сделаем шаг — стратегическая ставка» | `swot` / ставки анализа |
 | «к чему стремимся (без цифр); чья это стратегия и кто решает о цели и ресурсе» (какая карта?) | `hypothesis-map` / цель (`goals`), рамка и Владелец карты (`map`) |
 | «по какому числу поймём: сколько сейчас и откуда, к чему идём; что нельзя ухудшить» (какая карта?) | `hypothesis-map` / метрика — основная или балансирующая (`metrics`) |
 | «на чьё поведение влияем, что им важно и что беспокоит» (какая карта?) | `hypothesis-map` / субъект и его мотивы (`subjects`) |
@@ -150,7 +150,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 
 | что проверяем | аудит |
 |---|---|
-| инварианты LinkedSWOT (по каждой проблеме) | `/swot-audit` |
+| инварианты LinkedSWOT (по каждому анализу) | `/swot-audit` |
 | Карта гипотез: машинная проверка `hm.py check` и инварианты метода (по каждой карте, находки — по проблемам бизнеса) | `/hypothesis-map-audit` |
 | инварианты Карты процесса-опыта (по каждой карте) | `/xpm-audit` |
 | инварианты AJTBD (по каждому сегменту) | `/ajtbd-audit` |

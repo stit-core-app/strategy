@@ -40,7 +40,7 @@
 
 | lens | source | destination | скоуп | основной вопрос |
 |---|---|---|---|---|
-| `factor-business` | `docs/swot/factor.md` | `docs/business/` (profile, competitor, current-metric) | ★ | каждый SWOT-фактор опирается на картину бизнеса? |
+| `factor-business` | `docs/swot/<analysis>/swot.yaml` (факторы, их `basis` и `refs`) | `docs/business/` (profile, competitor, current-metric, material, stakeholder) | ★ | каждый фактор анализа опирается на картину бизнеса — ссылкой или основанием? |
 | `currentmetric-metric` | `docs/business/current-metric.md` | `docs/hypothesis-map/*/map.yaml` (`metrics`: база `base`, `refs` → `business:current-metric:<slug>`) | ★ | база метрики карты снята с текущего показателя бизнеса тем же расчётом — число, дата, источник? |
 | `addresses-problem-bizproblem` | `docs/projects/*/vision.md` (`addresses-problem`) | `docs/business/business-problem.md` | ★ | каждый ref проекта попадает в реальную проблему? есть ли проблема, в которую не бьёт ни один проект? (M:N, обе стороны) |
 | `segmentproblem-bizproblem` | `docs/ajtbd/segment-problem.md` | `docs/business/business-problem.md` | ★ | трение клиента доказывает проблему бизнеса? есть ли проблема бизнеса без единого трения-доказательства? |
@@ -50,8 +50,8 @@
 | `prospective-consistency` | `docs/projects/*/vision.md` (`market-maturity`, `addresses-problem`) | `docs/ajtbd/segment.md`, `docs/business/business-problem.md` (`served`) | ★ | market-maturity продукта согласован с `served` адресуемых проблем и сегментов? проспективная сущность без адресующего проекта? |
 | `provenance-upstream` | `docs/business/{offering,current-metric,business-problem}.md`, `docs/ajtbd/segment.md` (`from-project`, `served`) | `docs/projects/*/vision.md` (`lifecycle`, `market-maturity`, `addresses-problem`) | ★ | `from-project` ведёт в существующий проект? контур market-maturity ↔ served ↔ from-project согласован и замкнут у stable-продуктов? |
 | `stakeholder-subject` | `docs/business/stakeholder.md` (`deal-role`, `attitude`, `motivation`) | `docs/hypothesis-map/*/map.yaml` (`subjects`: `refs` → `business:stakeholder:<slug>`) | ★ | субъект и стейкхолдер, на которого он ссылается, — один портрет мотивов и одна роль в решении? негативный субъект — только с умыслом? |
-| `stakeholder-factor` | `docs/business/stakeholder.md` (`attitude`, `power`) | `docs/swot/factor.md` | ★ | властный champion/blocker отражён SWOT-фактором (человек-как-фактор)? |
-| `stakeholder-strategy` | `docs/business/stakeholder.md` (`strategic-stance`) | `docs/swot/bet.md`, цели карт `docs/hypothesis-map/*/map.yaml` (`goals`) | ★ | ставка/цель не противоречит стойке властного лица? |
+| `stakeholder-factor` | `docs/business/stakeholder.md` (`attitude`, `power`) | `docs/swot/<analysis>/swot.yaml` (факторы) | ★ | властный champion/blocker отражён SWOT-фактором (человек-как-фактор)? |
+| `stakeholder-strategy` | `docs/business/stakeholder.md` (`strategic-stance`) | `docs/swot/<analysis>/swot.yaml` (ставки, `filter`), цели карт `docs/hypothesis-map/<карта>/map.yaml` (`goals`) | ★ | ставка/цель не противоречит стойке властного лица? |
 | `xpm-business` | `docs/xpm/*/map.yaml` (`refs` карты, дорожек, участников и каналов — `business:*`; барьеры) | `docs/business/` (business-problem, offering, stakeholder, channel) | ★ | карта служит реальной проблеме и раскрывает услугу бизнеса, за ролями дорожек — кресла людей бизнеса, каналы актора — каналы бизнеса? барьер — кандидат в проблему? |
 | `xpm-ajtbd` | `docs/xpm/*/map.yaml` (`refs` дорожки актора и её ключевых точек — `ajtbd:*`; барьеры) | `docs/ajtbd/` (segment, job, segment-problem) | ★ | актор карты — сегмент по работам, его точки раскрывают работы, барьер — трение пары «решение + работа»? |
 | `xpm-hypothesis` | `docs/xpm/*/map.yaml` (`map.purpose`, `refs` карты и узлов — `hm:goal` · `hm:hypothesis`; идеи точек) | Карты гипотез `docs/hypothesis-map/<карта>/map.yaml` (цели, гипотезы и их `refs`) | ★ | карта служит своей цели, гипотезы стоят у точек, где сработают, вопросы обратно дошли? идея с замером эффекта — кандидат в гипотезу? |
@@ -70,7 +70,7 @@
 | `promise-product` | `docs/projects/<slug>/site/<surface>/` поверхностей `web` рода `landing`, `site` (смысл, бриф, утверждённые тексты) | `docs/projects/<slug>/`: `vision.md`, `capability/<surface>.md` всех поверхностей, `boundary.md`, `user.md`, `market.md` | проект | страница обещает то, что продукт делает, и не подаёт цель гарантией? |
 | `surface-capability` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | у поверхности есть возможности? возможности — тем user, кого поверхность обслуживает? |
 | `mechanic-capability` | `docs/ajtbd/job-graph.md` (`value-mechanics`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | механика ценности из графа реализована capability поверхности? механика без capability? |
-| `bet-capability` | `docs/swot/bet.md`, цели карт `docs/hypothesis-map/*/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | ставка/цель реализуется хотя бы одной capability поверхности? |
+| `bet-capability` | `docs/swot/<analysis>/swot.yaml` (ставки), цели карт `docs/hypothesis-map/<карта>/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | ставка/цель реализуется хотя бы одной capability поверхности? |
 | `capability-hypothesis` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `hm:hypothesis:…` «источник» · `hm:task:…` «воплощает»; `metric` паспорта → `hm:metric:…`) | `docs/hypothesis-map/*/map.yaml` (гипотезы, задачи, метрики по проблемам проекта) | проект×поверхность | возможность опирается на живую ветку карты и целит в метрику её цели? задача воплощения без возможности? |
 | `capability-job` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `ajtbd:job:<slug>` «служит») | `docs/ajtbd/job.md` | проект×поверхность | ссылка возможности на работу ведёт в живую работу обслуживаемого сегмента? Big/Core Job без возможности, которая ей служит? |
 | `user-who` | `docs/projects/<slug>/user.md` | `docs/projects/<slug>/interface/<surface>/who.md` | проект×поверхность | who поверхности сводимо к user? user поверхности несёт хотя бы одно who? |
@@ -96,24 +96,31 @@
 
 ## factor-business
 
-**Source:** `docs/swot/factor.md`.
+**Source:** `docs/swot/<analysis>/swot.yaml` — факторы четырёх областей с
+основаниями (`basis`) и ссылками (`refs`).
 **Destination:** `docs/business/` (`profile.md`, `competitor.md`,
-`current-metric.md`).
+`current-metric.md`, `material.md`, `stakeholder.md`).
 **Скоуп:** один раз (общие слои, без проекта).
 **Применим если:** оба слоя существуют.
 
 **Что искать:**
-- `warning`: SWOT-фактор, не опирающийся на картину бизнеса (сила/слабость
-  без подтверждения в profile; тренд/угроза без следа в competitor/рынке).
+- `warning`: фактор анализа, не опирающийся на картину бизнеса: нет ни
+  основания, ни ссылки на запись слоя бизнеса или трение AJTBD (сила или
+  слабость без подтверждения в profile и материалах; тренд или угроза без
+  следа в competitor и на рынке).
 - `hint`: заметный факт бизнеса (сильный конкурент, проседающий KPI), не
   отражённый ни в одном факторе.
 
 **Промпт-добавка:**
 ```
-factor (SWOT) должен опираться на реальную картину бизнеса. Для каждого
-фактора: подтверждается ли он в business.profile/competitor? Для заметных
-фактов бизнеса: есть ли соответствующий фактор? Сила/слабость — про
-устройство бизнеса; тренд/угроза — про рынок (ищи в competitor).
+Фактор анализа SWOT (docs/swot/<analysis>/swot.yaml) должен опираться на
+реальную картину бизнеса: основание в `basis` и ссылка в `refs` родом
+`источник` — business:material, business:competitor, business:current-metric,
+business:stakeholder или ajtbd:segment-problem. Для каждого фактора:
+подтверждается ли он картиной бизнеса? Для заметных фактов бизнеса: есть ли
+соответствующий фактор хоть в одном анализе? Сила и слабость — про
+устройство объекта анализа; тренд и угроза — про внешнюю среду (ищи в
+competitor и на рынке).
 ```
 
 ## currentmetric-metric
@@ -584,17 +591,18 @@ value-mechanics — какие из 11 механик создания ценн�
 
 ## bet-capability
 
-**Source:** `docs/swot/bet.md`, цели карт `docs/hypothesis-map/*/map.yaml`
-(только ставки/цели проблем, которые закрывает проект; к возможности цель
-ведёт через гипотезы и задачи, на которые ссылаются `refs` возможностей в
-разделе `## Связи`).
+**Source:** ставки `docs/swot/<analysis>/swot.yaml`, цели карт
+`docs/hypothesis-map/<карта>/map.yaml` (только ставки/цели проблем, которые
+закрывает проект: ставки — анализов, рамка которых ссылается на эти
+проблемы; к возможности цель ведёт через гипотезы и задачи, на которые
+ссылаются `refs` возможностей в разделе `## Связи`).
 **Destination:** `docs/projects/<slug>/capability/<surface>.md`.
 **Скоуп:** по проекту × поверхность.
 **Применим если:** оба слоя существуют; у проекта непустой
 `addresses-problem` и есть поверхность `<surface>` с файлом возможностей.
 
 **Что искать:**
-- `warning`: ставка/цель (доведённая до карты) проблемы, которую
+- `warning`: ставка с решением «перенести» или цель проблемы, которую
   закрывает проект, не реализуемая ни одной capability ни на одной
   поверхности этого продукта (стратегия без продуктового воплощения).
 - `hint`: capability поверхности без связи с какой-либо ставкой/целью
@@ -604,8 +612,8 @@ value-mechanics — какие из 11 механик создания ценн�
 ```
 bet/goal — стратегический шаг; capability/<surface>.md — что поверхность
 <surface> продукта <slug> умеет. Скоупь ставки/цели к проблемам этого
-проекта (ставки — колонка `business-problem`; цели карты гипотез — по
-цепочке от верхней цели с refs → business:business-problem:<slug>).
+проекта (ставки — по рамке анализа, `analysis.refs`; цели карты гипотез —
+по цепочке от верхней цели с refs → business:business-problem:<slug>).
 Воплощение цели карты ищи через её гипотезы и задачи, на которые ссылаются
 refs возможностей (hm:hypothesis — источник, hm:task — воплощает).
 
@@ -1222,7 +1230,7 @@ warning. Негативный субъект (negative: true) — только �
 ## stakeholder-factor
 
 **Source:** `docs/business/stakeholder.md` (`attitude`, `power`).
-**Destination:** `docs/swot/factor.md`.
+**Destination:** `docs/swot/<analysis>/swot.yaml` — факторы анализов.
 **Скоуп:** один раз (business ↔ swot).
 **Применим если:** оба наполнены.
 
@@ -1238,20 +1246,21 @@ warning. Негативный субъект (negative: true) — только �
 Люди-решатели часто и есть внутренние факторы SWOT: властный champion —
 сила, властный blocker/skeptic — слабость/угроза. Для властных
 стейкхолдеров (power=high) с выраженной стойкой: отражён ли каждый
-соответствующим factor? Не отражён — hint (кандидат в фактор). Связь
-семантическая, не slug; это материал для аналитика, не error.
+фактором какого-либо анализа (ссылка business:stakeholder:<slug>)? Не
+отражён — hint (кандидат в фактор); это материал для аналитика, не error.
 ```
 
 ## stakeholder-strategy
 
 **Source:** `docs/business/stakeholder.md` (`strategic-stance`, `power`).
-**Destination:** `docs/swot/bet.md`, цели карт `docs/hypothesis-map/*/map.yaml`
-(`goals`: признаки успеха `text`, миссия — `kind: миссия`).
+**Destination:** ставки `docs/swot/<analysis>/swot.yaml` (с их фильтром
+`filter`), цели карт `docs/hypothesis-map/<карта>/map.yaml` (`goals`: признаки
+успеха `text`, миссия — `kind: миссия`).
 **Скоуп:** один раз (business ↔ swot/hypothesis-map).
 **Применим если:** есть стейкхолдеры со `strategic-stance` и есть ставки/цели.
 
 **Что искать:**
-- `warning`: `bet` или цель карты гипотез, **противоречащие** стратегической стойке
+- `warning`: ставка анализа SWOT или цель карты гипотез, **противоречащие** стратегической стойке
   властного стейкхолдера (`power: high`) — стратегия идёт против ключевого
   лица, которое будет её санкционировать/финансировать (стратегический риск:
   стратегия в вакууме от людей).
@@ -1261,9 +1270,11 @@ warning. Негативный субъект (negative: true) — только �
 
 **Промпт-добавка:**
 ```
-strategic-stance — куда властное лицо хочет/не хочет движения бизнеса; bet
-(SWOT) и цель карты гипотез (goals[]: признаки успеха; миссия задаёт им
-направление) — стратегические шаги. Стратегия не должна
+strategic-stance — куда властное лицо хочет/не хочет движения бизнеса;
+ставка анализа SWOT (её фильтр `filter` — проверки с `ref:
+business:stakeholder:<slug>`, видение лидеров) и цель карты гипотез
+(goals[]: признаки успеха; миссия задаёт им направление) — стратегические
+шаги. Стратегия не должна
 противоречить стойке тех, кто её санкционирует/финансирует, иначе она
 мертва на старте.
 

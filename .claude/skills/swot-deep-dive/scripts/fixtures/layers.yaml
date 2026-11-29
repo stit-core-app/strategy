@@ -1,0 +1,10 @@
+# Записи слоёв стратегии для фикстур самопроверки swot.py: selftest пишет их таблицами файлов слоёв временного
+# репозитория — первая колонка slug, у профиля — раздел «Миссия, ценности и принципы». Бизнес вымышленный.
+business:
+  business-problem: [poteri-zakazov]
+  material: [zhurnal-zakazov, otzyvy-klientov]
+  competitor: [setevoy-servis]
+  stakeholder: [vladelets, starshiy-master]
+  profile: [mission, value-chestnaya-tsena, principle-bez-navyazyvaniya]
+ajtbd:
+  segment-problem: [dolgo-zhdat-detal]

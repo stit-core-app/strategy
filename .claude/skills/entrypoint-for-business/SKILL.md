@@ -44,7 +44,7 @@ Desktop — комплект `client-onboarding/`), форк склониров�
 | «кто принимает решение по проекту — кто за/против, бюджет, влияние» | `references/stakeholders.md` | `../business-deep-dive/references/` |
 | «кто мои клиенты — на кого делятся, за что платят» | `references/clients-segments.md` | `../segment-deep-dive/references/` |
 | «что клиенты делают, чем пользуются, где им тяжело» | `references/clients-jobs.md` | `../job-graph-deep-dive/references/` |
-| «стороны/идеи/цель/число/на кого влияем/ставки/проверка» | `references/swot-hypothesis-map.md` | методичка внутри призмы; у цели, числа и ставок — ещё `../hypothesis-map-deep-dive/references/` (`methodology.md`, `questions.md`) |
+| «стороны/идеи/цель/число/на кого влияем/ставки/проверка» | `references/swot-hypothesis-map.md` | у сторон и идей — `../swot-deep-dive/references/guide.md`; у цели, числа и ставок — `../hypothesis-map-deep-dive/references/` (`methodology.md`, `questions.md`) |
 | «как у нас идёт процесс — кто участвует, где ждут, что мешает» | призмы нет: оркестратор слушает рассказ, карту строит аналитик (`references/routing-business.md`) | `../xpm-deep-dive/references/guide.md` |
 | «про продукт — зачем он и для кого» | `references/product.md` | `../project-deep-dive/references/` |
 | «сайт и как всё выглядит — задача страницы, что можно утверждать, фирменный стиль, варианты, картинки, тексты, макет» | `references/site-and-look.md` | `../design-deep-dive/references/` и схемы базы скилла |
@@ -184,7 +184,7 @@ Desktop — комплект `client-onboarding/`), форк склониров�
 .claude/skills/entrypoint-for-business/state/
 ├── index.md                    ← срез «где мы» по темам
 ├── threads/<slug>.md           ← открытая тема-нить
-├── swot-hm/<slug>.md           ← SWOT/Карта гипотез
+├── swot-hm/<slug>.md           ← заметка карты гипотез; рассказ о сторонах и идеях — нитью threads/
 ├── business/ · ajtbd/ · projects/<slug>/   ← черновики по темам
 │                                  (projects/<slug>/site-look/ — тема «Сайт и как всё выглядит», с живым списком решений заказчика)
 └── _session-log/<UTC-ts>.md    (буфер вопросов-ответов → transcript при --share)

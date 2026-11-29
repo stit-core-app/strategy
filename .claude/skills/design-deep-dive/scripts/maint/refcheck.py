@@ -246,7 +246,7 @@ LAYER_KIND = re.compile(r"([a-z][a-z-]*)/([a-z][a-z0-9-]*)(?:\.[A-Za-z][\w-]*)?"
 
 
 def layer_kind(tok: str) -> bool | None:
-    """Адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `swot/bet.promoted-to`,
+    """Адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `ajtbd/segment-problem.strength`,
     `interface/story-map`): True — у слоя есть файл вида, False — слой есть, вида нет; None — не адрес вида (нет такого
     слоя, путь с расширением файла, папка)."""
     m = LAYER_KIND.fullmatch(tok)
@@ -455,7 +455,7 @@ def selftest() -> int:
             "Вызов: `ФАЙЛ.md … [--json ОТЧЁТ]`, `SHEET.svg OUT_DIR --grid 4x2`, `OUT_DIR/_source/`; "
             "битые: `ПЛАН-ПРОБЫ.md`, `scripts/nope-tool.py --selftest`.",
             "Пояс `Europe/Moscow`; битый: `Europe/nope.md`.",
-            "Виды слоёв: `business/profile`, `business/current-metric.value`, `swot/bet.promoted-to = goal:...`, "
+            "Виды слоёв: `business/profile`, `business/current-metric.value`, `ajtbd/segment-problem.strength`, "
             "`interface/story-map`; битый: `business/nope-kind`.",
             "Короткий адрес слоя `_templates/service-readme.md`, раскладка `jobs/*.md`, `services/*/domains/`; "
             "битые: `_templates/nope.md`, `jobs-nope/*.md`.",

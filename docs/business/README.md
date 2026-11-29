@@ -25,7 +25,7 @@
 
 | файл | сущность | поля |
 |---|---|---|
-| [`profile.md`](profile.md) | singleton: чем бизнес занимается, как зарабатывает | четыре раздела + статус |
+| [`profile.md`](profile.md) | singleton: чем бизнес занимается, как зарабатывает, его миссия, ценности и принципы | пять разделов + статус |
 | [`offering.md`](offering.md) | продукт / услуга, которую бизнес продаёт | slug · name · description · kind · for-segment · from-project · status |
 | [`channel.md`](channel.md) | как бизнес привлекает / продаёт / доставляет | slug · name · description · kind · serves-segment · status |
 | [`competitor.md`](competitor.md) | игрок на рынке заказчика | slug · name · description · url · position · sources · status |
@@ -74,14 +74,14 @@ Frontmatter не нужен. Русское слово-перевод строг
 
 Связь с соседними слоями (тоже семантическая, ловит `/cross-audit`):
 
-- `business.profile` / `competitor` → `swot.factor` —
-  сильные/слабые стороны и тренды/угрозы вырастают из картины бизнеса.
+- `business.profile` / `competitor` → факторы анализов SWOT —
+  сильные/слабые стороны и тренды/угрозы вырастают из картины бизнеса;
+  миссия, ценности и принципы профиля — опора фильтра ставок.
 - `business.current-metric` ← метрика Карты гипотез — текущий KPI
   становится базой (baseline) метрики карты, снятой тем же расчётом;
   ссылку держит карта: `business:current-metric:<slug>`, род «источник».
 - `business-problem` ← `swot` / `projects/<slug>/vision.addresses-problem` —
-  реестр проблем, на который ссылаются SWOT и продукты (M:N через колонку
-  `business-problem`).
+  реестр проблем, на который ссылаются SWOT (рамкой анализа) и продукты, M:N.
 - `business-problem` ← верхняя цель Карты гипотез — цель раскрывает
   проблему в признаки успеха; ссылку держит карта:
   `business:business-problem:<slug>`, род «служит». Метрики, субъекты,
@@ -103,9 +103,9 @@ Frontmatter не нужен. Русское слово-перевод строг
 - `stakeholder` ← `projects/<slug>/user` — стейкхолдер, ставший
   пользователем продукта; ссылку держит пользователь:
   `business:stakeholder:<slug>`, род «соответствует».
-- `stakeholder` → `swot/factor` — властный `champion` = сила, властный
+- `stakeholder` → фактор анализа SWOT — властный `champion` = сила, властный
   `skeptic`/`blocker` = слабость/угроза (человек-как-фактор).
-- `stakeholder.strategic-stance` ↔ `swot/bet` · цели Карты гипотез —
+- `stakeholder.strategic-stance` ↔ фильтр ставок SWOT · цели Карты гипотез —
   стратегия не должна противоречить стойке властного лица; ставка/цель,
   бьющая в стойку, — стратегический риск (ловит `/cross-audit`
   `stakeholder-strategy`).

@@ -1,0 +1,515 @@
+/* prep.css — вид PDF подготовки к сессии LinkedSWOT (swot.py prep-pdf): токены и вёрстка листов.
+   Спокойный нейтральный стиль: бумажный светлый фон, почти чёрный текст, серые пояснения и разделители. Цвет —
+   только у областей анализа и по нотации автора метода: карточки сильных и слабых сторон, ставок, трендов и угроз
+   и подложки трёх блоков доски. Системный sans, номера и время — табличными цифрами.
+   Шаблон страницы — prep.html рядом; текст подвала с номерами страниц дописывает swot.py. */
+
+:root {
+  /* цвет листа и текста */
+  --sw-paper: #f6f5f1;          /* фон листа */
+  --sw-paper-2: #eeebe4;        /* плашки, метки */
+  --sw-ink: #1e1d1b;            /* основной текст */
+  --sw-ink-2: #57554f;          /* пояснения */
+  --sw-ink-3: #8c8981;          /* подписи, номера, второстепенное */
+  --sw-rule: #c8c4ba;           /* разделители */
+  --sw-rule-2: #dcd8cf;         /* тонкие линейки таблиц */
+  --sw-red: #a5304f;            /* красная линия фильтра — единственный акцент вне доски */
+  --sw-red-2: #f2e1e6;          /* подложка красной линии */
+
+  /* нотация доски: карточки областей и подложки блоков */
+  --sw-strength: #afe192;
+  --sw-weakness: #ffaca7;
+  --sw-bet: #ffee73;
+  --sw-trend: #bcc0f8;
+  --sw-threat: #ffb373;
+  --sw-in-bg: #f0f9f3;          /* внутренние факторы */
+  --sw-bets-bg: #fffcea;        /* стратегические ставки */
+  --sw-out-bg: #f1f7fe;         /* внешние факторы */
+  --sw-card-ink: #2a2925;       /* текст на карточке */
+
+  /* шрифт */
+  --sw-font: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --sw-mono: ui-monospace, "SFMono-Regular", "Noto Sans Mono", Menlo, Consolas, monospace;
+  --sw-text-xs: 6.5pt;
+  --sw-text-s: 7.5pt;
+  --sw-text: 8.6pt;
+  --sw-text-m: 10pt;
+  --sw-text-l: 12.5pt;
+  --sw-text-xl: 23pt;
+  --sw-leading: 1.42;
+  --sw-caps: 0.07em;            /* разрядка прописных подписей */
+
+  /* пространство */
+  --sw-s1: 1mm;
+  --sw-s2: 2mm;
+  --sw-s3: 3mm;
+  --sw-s4: 4.5mm;
+  --sw-s5: 7mm;
+  --sw-s6: 11mm;
+
+  /* линии и формы */
+  --sw-hair: 0.35pt;
+  --sw-line: 0.6pt;
+  --sw-line-2: 0.9pt;
+  --sw-radius: 0.6mm;
+  --sw-box: 2.7mm;              /* квадрат для отметки на сессии */
+}
+
+/* ------------------------------------------------------------ листы */
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 15mm 15mm;
+  background: var(--sw-paper);
+  @bottom-left {
+    font: 400 var(--sw-text-xs)/1.2 var(--sw-font);
+    color: var(--sw-ink-3);
+    vertical-align: top;
+    padding-top: 4.5mm;
+  }
+  @bottom-right {
+    font: 400 var(--sw-text-xs)/1.2 var(--sw-font);
+    color: var(--sw-ink-3);
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+    padding-top: 4.5mm;
+  }
+}
+
+@page sheet {
+  size: A4 landscape;
+  margin: 9mm 10mm 10mm;
+  @bottom-left { padding-top: 3mm; }
+  @bottom-right { padding-top: 3mm; }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  color: var(--sw-ink);
+  font: 400 var(--sw-text)/var(--sw-leading) var(--sw-font);
+  font-variant-numeric: tabular-nums;
+  font-kerning: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+.muted { color: var(--sw-ink-2); }
+.small { font-size: var(--sw-text-s); }
+.strong { font-weight: 600; }
+.mono { font-family: var(--sw-mono); font-size: var(--sw-text-xs); hyphens: manual; overflow-wrap: anywhere; }
+
+.box {
+  display: inline-block;
+  flex: none;
+  width: var(--sw-box);
+  height: var(--sw-box);
+  border: var(--sw-line) solid var(--sw-ink-2);
+  border-radius: 0.5mm;
+}
+
+/* ------------------------------------------------------------ титул */
+
+.cover {
+  break-after: page;
+  min-height: 262mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  font-size: var(--sw-text-s);
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+  padding-bottom: var(--sw-s3);
+  border-bottom: var(--sw-line) solid var(--sw-rule);
+}
+
+.cover h1 {
+  margin-top: var(--sw-s6);
+  max-width: 160mm;
+  font-size: var(--sw-text-xl);
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cover-sub {
+  margin-top: var(--sw-s3);
+  font-size: var(--sw-text-m);
+  color: var(--sw-ink-2);
+}
+
+.cover-grid {
+  margin-top: var(--sw-s6);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--sw-s5);
+}
+
+.kv {
+  padding: var(--sw-s2) 0 var(--sw-s3);
+  border-top: var(--sw-hair) solid var(--sw-rule);
+  break-inside: avoid;
+}
+
+.kv .k {
+  margin-bottom: 0.8mm;
+  font-size: var(--sw-text-xs);
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+}
+
+.cover-toc { margin-top: var(--sw-s6); }
+
+.cover-toc .k {
+  margin-bottom: var(--sw-s2);
+  font-size: var(--sw-text-xs);
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+}
+
+.cover-toc ol {
+  list-style: none;
+  padding: 0;
+  columns: 2;
+  column-gap: var(--sw-s5);
+}
+
+.cover-toc li {
+  display: grid;
+  grid-template-columns: 6mm 1fr;
+  padding: 1.3mm 0;
+  border-top: var(--sw-hair) solid var(--sw-rule-2);
+  break-inside: avoid;
+}
+
+.toc-n { color: var(--sw-ink-3); }
+
+.cover-foot {
+  margin-top: auto;
+  padding-top: var(--sw-s3);
+  border-top: var(--sw-line) solid var(--sw-rule);
+  display: grid;
+  gap: var(--sw-s1);
+  font-size: var(--sw-text-s);
+}
+
+/* ------------------------------------------------------------ разделы */
+
+.sec { margin-top: var(--sw-s5); }
+.cover + .sec { margin-top: 0; }
+
+.sec h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sw-s2);
+  margin-bottom: var(--sw-s3);
+  padding-top: var(--sw-s2);
+  border-top: var(--sw-line-2) solid var(--sw-ink);
+  font-size: var(--sw-text-l);
+  font-weight: 620;
+  break-after: avoid;
+}
+
+.sec h2 .num {
+  min-width: 5mm;
+  font-size: var(--sw-text-s);
+  font-weight: 500;
+  color: var(--sw-ink-3);
+}
+
+h3 {
+  margin: var(--sw-s4) 0 var(--sw-s2);
+  font-size: var(--sw-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+  break-after: avoid;
+}
+
+.lead {
+  max-width: 170mm;
+  font-size: var(--sw-text-m);
+  line-height: 1.45;
+}
+
+.after { margin-top: var(--sw-s2); }
+.after-0 { margin-bottom: var(--sw-s3); }
+
+/* ------------------------------------------------------------ таблицы и списки */
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--sw-text-s);
+  line-height: 1.38;
+}
+
+/* верхний отступ заголовка: повтор шапки на новом листе не задевает буквами низ предыдущего */
+.tbl th {
+  padding: 1.2mm var(--sw-s2) var(--sw-s1) 0;
+  border-bottom: var(--sw-line) solid var(--sw-rule);
+  text-align: left;
+  vertical-align: bottom;
+  font-size: var(--sw-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+}
+
+.tbl td {
+  padding: var(--sw-s2) var(--sw-s2) var(--sw-s2) 0;
+  border-bottom: var(--sw-hair) solid var(--sw-rule-2);
+  vertical-align: top;
+}
+
+.tbl tr { break-inside: avoid; }
+.tbl .cell { break-inside: avoid; }
+.tbl th:last-child, .tbl td:last-child { padding-right: 0; }
+.num-cell { white-space: nowrap; color: var(--sw-ink-2); }
+.tbl tr.redline td { background: var(--sw-red-2); }
+.tbl tr.redline td:first-child { color: var(--sw-red); }
+
+ul.list { list-style: none; padding: 0; }
+ul.list li { position: relative; padding-left: 3mm; margin-bottom: 0.9mm; }
+ul.list li:last-child { margin-bottom: 0; }
+ul.list li::before { content: "–"; position: absolute; left: 0; color: var(--sw-ink-3); }
+
+.check { list-style: none; padding: 0; display: grid; gap: var(--sw-s2); break-inside: avoid; }
+.check li { display: flex; gap: var(--sw-s2); align-items: flex-start; break-inside: avoid; }
+.check .box { margin-top: 0.5mm; }
+
+.tag {
+  display: inline-block;
+  margin: 0 0.8mm 0.6mm 0;
+  padding: 0.1mm 1.4mm 0.2mm;
+  border: var(--sw-hair) solid var(--sw-rule);
+  border-radius: 0.8mm;
+  background: var(--sw-paper-2);
+  font-size: var(--sw-text-xs);
+  color: var(--sw-ink-2);
+}
+
+.tag-strengths { background: var(--sw-strength); border-color: var(--sw-strength); color: var(--sw-card-ink); }
+.tag-weaknesses { background: var(--sw-weakness); border-color: var(--sw-weakness); color: var(--sw-card-ink); }
+.tag-bets { background: var(--sw-bet); border-color: var(--sw-bet); color: var(--sw-card-ink); }
+.tag-trends { background: var(--sw-trend); border-color: var(--sw-trend); color: var(--sw-card-ink); }
+.tag-threats { background: var(--sw-threat); border-color: var(--sw-threat); color: var(--sw-card-ink); }
+
+/* ------------------------------------------------------------ вопросы и подсказки по областям */
+
+.block { margin-bottom: var(--sw-s5); }
+.block:last-child { margin-bottom: 0; }
+
+.block-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sw-s2);
+  padding-bottom: var(--sw-s1);
+  border-bottom: var(--sw-hair) solid var(--sw-rule);
+  break-after: avoid;
+}
+
+.block-title { font-size: var(--sw-text-m); font-weight: 620; }
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 3.2mm;
+  height: 3.2mm;
+  margin-right: 1mm;
+  border-radius: 0.6mm;
+  vertical-align: -0.5mm;
+  background: var(--sw-paper-2);
+  border: var(--sw-hair) solid var(--sw-rule);
+}
+
+.sw-strengths { background: var(--sw-strength); border-color: var(--sw-strength); }
+.sw-weaknesses { background: var(--sw-weakness); border-color: var(--sw-weakness); }
+.sw-bets { background: var(--sw-bet); border-color: var(--sw-bet); }
+.sw-trends { background: var(--sw-trend); border-color: var(--sw-trend); }
+.sw-threats { background: var(--sw-threat); border-color: var(--sw-threat); }
+.sw-filter { background: var(--sw-red-2); border-color: var(--sw-red); }
+
+.qs { list-style: none; padding: 0; }
+
+.q {
+  --q-indent: calc(var(--sw-box) + 4mm + 2 * var(--sw-s2));
+  padding: var(--sw-s2) 0 var(--sw-s3);
+  border-bottom: var(--sw-hair) dashed var(--sw-rule-2);
+  break-inside: avoid;
+}
+
+.q:last-child { border-bottom: 0; }
+.q-head { display: flex; gap: var(--sw-s2); align-items: flex-start; }
+.q-head .box { margin-top: 0.55mm; }
+.q-n { min-width: 4mm; color: var(--sw-ink-3); }
+.q-text { font-weight: 560; }
+
+.probes { list-style: none; margin-top: var(--sw-s1); padding: 0 0 0 var(--q-indent); color: var(--sw-ink-2); }
+.probes li { position: relative; padding-left: 3.4mm; margin-bottom: 0.6mm; }
+.probes li::before { content: "→"; position: absolute; left: 0; color: var(--sw-ink-3); }
+
+.q-meta { margin-top: 1mm; padding-left: var(--q-indent); font-size: var(--sw-text-s); }
+.q-why { color: var(--sw-ink-2); }
+.q-sep { display: inline-block; width: var(--sw-s3); }
+
+.hints {
+  margin-top: var(--sw-s2);
+  padding: var(--sw-s2) var(--sw-s3);
+  border-radius: var(--sw-radius);
+  background: var(--sw-paper-2);
+  font-size: var(--sw-text-s);
+  break-inside: avoid;
+}
+
+.hints .k {
+  margin-bottom: var(--sw-s1);
+  font-size: var(--sw-text-xs);
+  letter-spacing: var(--sw-caps);
+  text-transform: uppercase;
+  color: var(--sw-ink-3);
+}
+
+/* ------------------------------------------------------------ кандидаты, памятка */
+
+.verdict { white-space: nowrap; color: var(--sw-ink-2); }
+.verdict .box { margin: 0 0.8mm 0 0; vertical-align: -0.6mm; }
+.verdict .box ~ .box { margin-left: 2mm; }
+
+.memo {
+  counter-reset: memo;
+  list-style: none;
+  padding: var(--sw-s3) var(--sw-s4);
+  border-radius: var(--sw-radius);
+  background: var(--sw-paper-2);
+  display: grid;
+  gap: var(--sw-s2);
+  break-inside: avoid;
+}
+
+.memo li { counter-increment: memo; display: grid; grid-template-columns: 6mm 1fr; }
+.memo li::before { content: counter(memo); font-weight: 600; color: var(--sw-ink-3); }
+
+/* ------------------------------------------------------------ документ участникам встречи */
+
+.lead-block { padding-bottom: var(--sw-s2); }
+
+.doc-title {
+  margin-top: var(--sw-s5);
+  max-width: 165mm;
+  font-size: 19pt;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.facts-row {
+  margin-top: var(--sw-s5);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: var(--sw-s5);
+}
+
+.bounds {
+  margin-top: var(--sw-s4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--sw-s5);
+}
+
+.talk {
+  padding: var(--sw-s3) var(--sw-s4);
+  border-radius: var(--sw-radius);
+  background: var(--sw-paper-2);
+  font-size: var(--sw-text-m);
+  line-height: 1.5;
+  break-inside: avoid;
+}
+
+/* ------------------------------------------------------------ заготовка доски: альбомный лист */
+
+.sheet {
+  page: sheet;
+  break-before: page;
+  height: 188mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sw-s4);
+  margin-bottom: var(--sw-s2);
+  padding-bottom: var(--sw-s2);
+  border-bottom: var(--sw-line-2) solid var(--sw-ink);
+}
+
+.sheet-title { white-space: nowrap; font-size: var(--sw-text-l); font-weight: 620; }
+.sheet-sub { text-align: right; font-size: var(--sw-text-s); color: var(--sw-ink-2); }
+.sheet-box { flex: none; height: 156mm; }
+.board-svg { display: block; }
+
+.sheet-legend {
+  margin-top: auto;
+  padding-top: var(--sw-s2);
+  border-top: var(--sw-hair) solid var(--sw-rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sw-s1) var(--sw-s4);
+  font-size: var(--sw-text-xs);
+  color: var(--sw-ink-2);
+}
+
+.sheet-legend span { display: inline-flex; align-items: center; gap: 1.2mm; }
+.lg { display: inline-block; width: 4mm; height: 2.6mm; border-radius: 0.5mm; }
+.lg.bd-strengths { background: var(--sw-strength); }
+.lg.bd-weaknesses { background: var(--sw-weakness); }
+.lg.bd-bet { background: var(--sw-bet); }
+.lg.bd-trends { background: var(--sw-trend); }
+.lg.bd-threats { background: var(--sw-threat); }
+
+/* доска: единица рисунка — миллиметр (swot.py, board_svg) */
+.bd-in { fill: var(--sw-in-bg); }
+.bd-bets { fill: var(--sw-bets-bg); }
+.bd-out { fill: var(--sw-out-bg); }
+.bd-block { fill: var(--sw-ink-3); font-family: var(--sw-font); font-weight: 650; letter-spacing: 0.08em; }
+.bd-area { fill: var(--sw-ink-2); font-family: var(--sw-font); font-weight: 650; letter-spacing: 0.06em; }
+.bd-split { stroke: var(--sw-rule); stroke-width: 0.25; stroke-dasharray: 1.2 1; }
+.bd-card { stroke: none; }
+rect.bd-strengths { fill: var(--sw-strength); }
+rect.bd-weaknesses { fill: var(--sw-weakness); }
+rect.bd-trends { fill: var(--sw-trend); }
+rect.bd-threats { fill: var(--sw-threat); }
+rect.bd-bet { fill: var(--sw-bet); }
+.bd-slot { fill: none; stroke-width: 0.3; stroke-dasharray: 1.2 0.9; }
+.bd-slot-strengths { stroke: var(--sw-strength); }
+.bd-slot-weaknesses { stroke: var(--sw-weakness); }
+.bd-slot-trends { stroke: var(--sw-trend); }
+.bd-slot-threats { stroke: var(--sw-threat); }
+.bd-slot-bets { stroke: #e0cc3c; }
+.bd-id { fill: var(--sw-card-ink); font-family: var(--sw-font); font-weight: 700; }
+.bd-text { fill: var(--sw-card-ink); font-family: var(--sw-font); }
+.bd-hint { fill: var(--sw-ink-3); font-family: var(--sw-font); }
+.bd-more { fill: var(--sw-ink-2); font-family: var(--sw-font); font-style: italic; }
+.bd-tag { fill: rgba(255, 255, 255, 0.72); stroke: rgba(30, 29, 27, 0.35); stroke-width: 0.15; }
+.bd-tag-in { fill: var(--sw-strength); stroke: rgba(30, 29, 27, 0.35); stroke-width: 0.15; }
+.bd-tag-out { fill: var(--sw-trend); stroke: rgba(30, 29, 27, 0.35); stroke-width: 0.15; }
+.bd-tagtext { fill: var(--sw-card-ink); font-family: var(--sw-font); font-weight: 600; }

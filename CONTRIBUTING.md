@@ -64,9 +64,9 @@ deep-dive-скиллы чище и понятнее — не когда он з�
   (`/project-audit <slug>`, `/interface-audit <slug>`, `/screen-audit <slug>`,
   `/fsd-audit <slug>`, `/design-audit <slug>`, `/telegram-bot-flow-audit <slug>`,
   `/mobile-audit <slug>`, `/service-audit <slug>`, `/infrastructure-audit`; `/swot-audit` —
-  по каждой проблеме, `/hypothesis-map-audit` — машинная проверка `hm.py check` и
-  смысловые лучи по каждой карте с находками по проблемам бизнеса, `/ajtbd-audit` — по
-  каждому сегменту);
+  машинная проверка `swot.py check` и смысловые лучи по каждому анализу,
+  `/hypothesis-map-audit` — машинная проверка `hm.py check` и смысловые лучи по каждой
+  карте с находками по проблемам бизнеса, `/ajtbd-audit` — по каждому сегменту);
 - `/cross-audit` — сквозная семантика между всеми слоями и проектами (прогнать,
   если трогал несколько слоёв).
 
