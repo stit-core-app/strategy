@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import datetime
 import hashlib
 import html
 import json
@@ -114,7 +115,13 @@ RULES = {   # код: (тяжесть, что проверяет)
     "XPM-F11": ("warning", "у опциональной точки есть условие (condition)"),
     "XPM-F12": ("warning", "нет лишнего узла завершения: «Конец», «Процесс завершён» без исходящих линий"),
     "XPM-F13": ("info", "у возврата есть условие: ветка триггера или подпись"),
+    "XPM-L01": ("error", "связь по форме канона: адрес вида, на который карта ссылается, без ссылок вниз и между картами; "
+                         "пояснение не пустое; связь с адресом и родом у сущности одна"),
+    "XPM-L02": ("warning", "связь на своём месте и своего рода: вид адреса держит та сущность и тем родом, что в таблице "
+                           "связей слоя"),
+    "XPM-L03": ("info", "пояснение связи — допущение: владелец его не подтвердил; у карты stable — warning"),
 }
+STABLE_WARNING = {"XPM-F06", "XPM-L03"}     # у карты stable эти находки — предупреждения
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
 
@@ -134,10 +141,31 @@ BARRIER_BASIS = {"research": "исследование", "hypothesis": "гипо
 NATURE = {"info": "данные", "physical": "вещь"}
 MEANS_STATUS = {"exists": "есть", "build": "строим", "candidate": "кандидат"}
 ZONE_KIND = {"grey": "серая зона", "white": "белое пятно"}
-MAP_REFS = {"business-problem": "проблемы бизнеса", "offering": "оферы", "goal": "цели", "hypothesis": "гипотезы",
-            "segment": "сегменты", "project": "проекты"}
-NODE_REFS = {"job": "работы", "segment-problem": "проблемы сегмента", "hypothesis": "гипотезы",
-             "capability": "возможности", "situation": "ситуации", "event": "доменные события"}
+# связи — по .claude/rules/method-layers.md §1–3, таблица связей слоя — docs/xpm/README.md § Связи
+ADDRESS = re.compile(r"^([a-z]+):([a-z][a-z0-9-]*)(?::(\S+))?$")     # та же форма, что address в схеме
+HM_ID = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*)/([А-ЯЁ]+)-([1-9][0-9]*)$")
+REL = ("источник", "раскрывает", "соответствует", "служит", "проверяет", "воплощает", "возвращает")
+LINKS = {   # вид адреса: (с чем связь, кто её держит, роды)
+    "business:business-problem": ("с проблемой бизнеса", ("map",), ("служит",)),
+    "business:offering": ("с продуктом или услугой бизнеса", ("map",), ("раскрывает",)),
+    "hm:goal": ("с целью Карты гипотез", ("map",), ("служит",)),
+    "hm:hypothesis": ("с гипотезой Карты гипотез", ("map", "node"), ("источник", "возвращает")),
+    "ajtbd:segment": ("с сегментом", ("actor",), ("соответствует",)),
+    "business:stakeholder": ("со стейкхолдером", ("lane", "participant"), ("соответствует",)),
+    "business:channel": ("с каналом бизнеса", ("channel",), ("соответствует",)),
+    "ajtbd:job": ("с работой сегмента", ("actor-point",), ("раскрывает",)),
+    "ajtbd:segment-problem": ("с трением сегмента", ("actor-point",), ("раскрывает",)),
+}
+HM_PREFIX = {"goal": "Ц", "hypothesis": "Г"}
+PLACE = {"map": "паспорт карты", "lane": "дорожка", "actor": "дорожка актора", "channel": "канал карты",
+         "node": "узел", "actor-point": "ключевая точка актора", "participant": "участник совместной точки"}
+PLACE_OF = {"actor": "lane", "actor-point": "node"}   # место внутри своего вида сущности
+PLACE_FIX = {"actor": "у агента: сегмент держит дорожка актора, агент служит процессу и сегмента не несёт — перенесите "
+                      "связь на дорожку актора или уберите её",
+             "actor-point": "не у ключевой точки актора: работу и трение сегмента держат точки актора, у точек агентов, "
+                            "триггеров и событий их нет — перенесите связь на точку актора или уберите её"}
+CLAIM_ORIGIN = {"слова": "слова участника", "материал": "материалы заказчика", "эксперт": "суждение эксперта",
+                "агент": "предложение агента"}
 FORMAT = {"online": "онлайн", "offline": "очно"}
 SESSION_ROLE = {"beneficiary": "выгодополучатель", "expert": "знающий", "decider": "решающий",
                 "designer": "проектировщик"}
@@ -365,12 +393,20 @@ def schema_message(e) -> str:
         want = e.validator_value
         if want == "string" and isinstance(inst, (int, float)) and not isinstance(inst, bool):
             return f"значение {inst} — число, а нужна строка: возьмите в кавычки — \"{inst}\""
+        if want == "string" and isinstance(inst, datetime.date):
+            return f"дата {inst.isoformat()} без кавычек читается датой, а нужна строка: возьмите в кавычки — " \
+                   f"\"{inst.isoformat()}\""
         return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{_type_word(inst)}»"
     if v == "minLength":
         return "пустая строка — напишите текст или уберите поле"
     if v == "minItems":
         return f"список пуст — нужен хотя бы {e.validator_value} элемент"
     if v == "pattern":
+        if str(e.validator_value).startswith("^[a-z]+:"):
+            return (f"«{inst}» — не адрес связи: запись слоя — <слой>:<вид>:<slug>, элемент метода — "
+                    "<код>:<вид>:<карта>/<id>, например business:business-problem:<slug> или hm:goal:<карта>/Ц-1")
+        if "[0-9]{4}" in str(e.validator_value):
+            return f"«{inst}» — не дата: дата — строка ГГГГ-ММ-ДД в кавычках"
         if "a-z0-9" in str(e.validator_value) and "А-Я" not in str(e.validator_value):
             return f"«{inst}» — не slug: латиница, цифры и дефисы (kebab-case)"
         return f"«{inst}» — не id: буквы, цифры, точка, дефис и подчёркивание, начало — буква или цифра"
@@ -385,6 +421,12 @@ def schema_message(e) -> str:
             parts += [f"нет поля «{k}»" for k in sorted(need - set(inst))]
             if parts:
                 return f"{'; '.join(parts)} — {what[:1].lower() + what[1:] if what else 'см. схему'}"
+            k = e.validator_value.index(obj)         # поля на месте — назвать ошибку внутри словаря
+            inner = [c for c in (e.context or []) if list(c.schema_path)[:1] == [k]]
+            if inner:
+                c = max(inner, key=lambda c: len(c.relative_path))
+                return f"{fmt_path(list(c.relative_path))}: {schema_message(c)}" if c.relative_path \
+                    else schema_message(c)
         return f"не по форме — {what[:1].lower() + what[1:] if what else 'строка или словарь по схеме'}"
     if v == "minimum":
         return f"значение {inst} меньше {e.validator_value}"
@@ -520,6 +562,37 @@ class Model:
     def channel_name(self, cid) -> str:
         return txt(as_dict(self.channel.get(cid)).get("name")) or str(cid)
 
+    def ref_holders(self):
+        """Сущности со связями в порядке файла: (вид, сущность, места, id узла, связи). Вид — map, lane, channel, node,
+        participant; места — что сущность держит по таблице связей: у актора и его ключевых точек их больше."""
+        out = [("map", self.passport, {"map"}, None, as_list(self.passport.get("refs")))]
+        for lane in self.lanes:
+            places = {"lane"} | ({"actor"} if lane.get("kind") == "actor" else set())
+            out.append(("lane", lane, places, None, as_list(lane.get("refs"))))
+        for c in self.channels:
+            out.append(("channel", c, {"channel"}, None, as_list(c.get("refs"))))
+        for n in self.nodes:
+            nid = sid(n.get("id"))
+            actor = as_dict(self.lane.get(sid(n.get("lane")))).get("kind") == "actor"
+            places = {"node"} | ({"actor-point"} if n.get("type") == "point" and actor else set())
+            out.append(("node", n, places, nid, as_list(n.get("refs"))))
+            for p in as_list(n.get("joint")):
+                if isinstance(p, dict):
+                    out.append(("participant", p, {"participant"}, nid, as_list(p.get("refs"))))
+        return out
+
+    def holder_word(self, kind: str, obj: dict, nid=None, md: bool = False) -> str:
+        """Кто держит связь, словами: «паспорт» (в map.md — «карта»), «дорожка «Пациент»», «точка 2 «…»»."""
+        if kind == "map":
+            return "карта" if md else "паспорт"
+        if kind == "lane":
+            return f"дорожка «{self.lane_name(obj)}»"
+        if kind == "channel":
+            return f"канал «{txt(obj.get('name')) or sid(obj.get('id')) or '?'}»"
+        if kind == "participant":
+            return f"участник «{txt(obj.get('name')) or '?'}» совместной {self.who(nid, 'gen')}"
+        return self.who(obj)
+
     def is_start_event(self, nid) -> bool:
         n = as_dict(self.node.get(nid))
         return n.get("type") == "event" and n.get("role") == "start"
@@ -604,7 +677,7 @@ class Checker:
         self.schema()
         for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.c01, self.c02,
                      self.c05, self.c06, self.c07, self.c08, self.f01, self.f02, self.f03, self.f04, self.f05,
-                     self.f06, self.f08, self.f09, self.f11, self.f12, self.f13):
+                     self.f06, self.f08, self.f09, self.f11, self.f12, self.f13, self.l01_l02, self.l03):
             rule()
         return self.sorted_items()
 
@@ -1078,6 +1151,104 @@ class Checker:
                                 "повтор и когда выходит из цикла: поставьте перед возвратом триггер с вопросом или "
                                 "подпишите возврат его условием", link=x.ref)
 
+    # --- связи с другими слоями и методами
+
+    def address_problem(self, key: str, code: str, vid: str, rest: str | None) -> str | None:
+        """Почему адрес не годится для связи карты; годится — None. Адрес уже в форме канона (ADDRESS)."""
+        addr = f"{key}:{rest}" if rest else key
+        if key in LINKS and not rest:
+            want = f"hm:{vid}:<карта>/{HM_PREFIX[vid]}-<номер>" if code == "hm" else f"{key}:<slug>"
+            return f"в адресе {addr} нет id записи — у этой связи адрес записи: {want}"
+        if key in LINKS:
+            if code == "hm":
+                mt, pref = HM_ID.match(rest), HM_PREFIX[vid]
+                if not mt or mt.group(2) != pref:
+                    return (f"в адресе {addr} id «{rest}» не по форме — у элемента Карты гипотез id — папка карты и "
+                            f"номер автора: hm:{vid}:<карта>/{pref}-<номер>, буква — кириллица")
+                return None
+            if not SLUG.match(rest):
+                return (f"в адресе {addr} «{rest}» — не slug записи: латиница, цифры и дефисы, как у строки "
+                        f"docs/{code}/{vid}.md")
+            return None
+        if code in ("project", "sim"):
+            return (f"связь вниз — {addr}: продукт и Карта реализации историй ссылаются на карту сами "
+                    f"(xpm:point:{self.slug}/<id>), а карта видит их в аудите и приложении — уберите связь и передайте "
+                    "её получателю строкой «что передать»")
+        if code == "xpm":
+            return (f"связь {addr} с картой процесса — карты связаны полями pair паспорта и map точки, а не refs: "
+                    "уберите связь или перенесите её в pair или map")
+        if code == "swot":
+            return (f"связь {addr} со SWOT — карта опирается на ставки через Карту гипотез: свяжите карту с целью или "
+                    "гипотезой (hm:goal, hm:hypothesis), а ставку держит гипотеза")
+        if code in ("business", "ajtbd", "hm"):
+            return (f"на {key} карта не ссылается — её связи: {', '.join(LINKS)} (docs/xpm/README.md § Связи): "
+                    "поправьте вид или уберите связь")
+        return (f"«{code}» в адресе {addr} — не код метода и не слой стратегии: карта ссылается на business, ajtbd и "
+                "hm — <слой>:<вид>:<slug> или hm:<вид>:<карта>/<номер>")
+
+    def l01_l02(self):
+        """Форма связи (L01) и её место и род по таблице связей слоя (L02). Адрес не в форме канона и пропущенные поля
+        ловит схема."""
+        m = self.m
+        for kind, obj, places, nid, refs in m.ref_holders():
+            who = m.holder_word(kind, obj, nid)
+            seen = set()
+            for r in refs:
+                if not isinstance(r, dict) or not isinstance(r.get("ref"), str):
+                    continue
+                addr, rel = r["ref"], r.get("rel") if isinstance(r.get("rel"), str) else None
+                mt = ADDRESS.match(addr)
+                if not mt:
+                    continue
+                code, vid, rest = mt.groups()
+                key = f"{code}:{vid}"
+                inst = LINKS[key][0] if key in LINKS else ""
+                what = f"связь {inst + ' ' if inst else ''}{addr}"
+                if isinstance(r.get("why"), str) and not txt(r.get("why")):
+                    self.add("XPM-L01", f"{who}: {what} без пояснения — в why одни пробелы: связь без пояснения не "
+                                        "читается — напишите, почему связаны, что что дополняет и откуда идёт",
+                             node=nid)
+                if (addr, rel) in seen:
+                    self.add("XPM-L01", f"{who}: {what} родом «{rel or '?'}» повторяется — у сущности одна такая "
+                                        "связь: пояснения соберите в одной, лишнюю уберите", node=nid)
+                    continue
+                seen.add((addr, rel))
+                problem = self.address_problem(key, code, vid, rest)
+                if problem:
+                    self.add("XPM-L01", f"{who}: {problem}", node=nid)
+                    continue
+                _, allowed, rels = LINKS[key]
+                if not places & set(allowed):
+                    own = next((p for p in allowed if PLACE_OF.get(p) == kind), None)   # дорожка не актора и т. п.
+                    fix = PLACE_FIX[own] if own else \
+                        f"не на своём месте: её держит {' или '.join(PLACE[p] for p in allowed)} — перенесите связь туда"
+                    self.add("XPM-L02", f"{who}: {what} — {fix}", node=nid)
+                if isinstance(rel, str) and rel in REL and rel not in rels:
+                    want = " или ".join(f"«{x}»" for x in rels)
+                    self.add("XPM-L02", f"{who}: {what} родом «{rel}» — у этой связи род {want} (таблица связей — "
+                                        "docs/xpm/README.md § Связи): поправьте rel; другой род — словом владельца "
+                                        "шаблона", node=nid)
+
+    def l03(self):
+        stable = self.m.passport.get("status") == "stable"
+        for kind, obj, _, nid, refs in self.m.ref_holders():
+            who = self.m.holder_word(kind, obj, nid)
+            for r in refs:
+                c = as_dict(as_dict(r).get("claim"))
+                if c.get("state") != "допущение":
+                    continue
+                by = txt(c.get("by"))
+                what = f"{who}: пояснение связи {txt(as_dict(r).get('ref')) or '?'} — допущение" + \
+                       (f": предложил {by}" if by else "")
+                if stable:
+                    self.add("XPM-L03", f"{what} — карта закрыта (stable), а пояснение не подтверждено: подтвердите его "
+                                        "у владельца (claim.state: подтверждено, кем и когда) или верните карту в работу "
+                                        "(draft)", node=nid, severity="warning")
+                else:
+                    self.add("XPM-L03", f"{what} — владелец его не подтвердил: покажите пояснение владельцу; подтвердит "
+                                        "— claim.state: подтверждено, кем и когда, отклонит — поправьте пояснение или "
+                                        "уберите связь", node=nid)
+
     def f09(self):
         md = self.path.parent / "map.md"
         if not md.is_file():
@@ -1252,12 +1423,39 @@ def barrier_words(b: dict) -> str:
     return s
 
 
-def refs_words(refs: dict, names: dict) -> list[str]:
+def claim_words(c) -> str:
+    """Статус пояснения словами: «допущение — агент, ГГГГ-ММ-ДД», «подтверждено — Владелец, ГГГГ-ММ-ДД; предложение
+    агента»; без статуса — пустая строка: пояснение дал владелец или участник."""
+    c = as_dict(c)
+    st = c.get("state")
+    if st not in ("допущение", "подтверждено"):
+        return ""
+    by, at = txt(c.get("by")), txt(c.get("at"))
+    s = st + (" — " + ", ".join(x for x in (by, at) if x) if by or at else "")
+    origin = CLAIM_ORIGIN.get(c.get("origin"))
+    if origin and not (c.get("origin") == "агент" and norm(by) == "агент"):
+        s += f"; {origin}"
+    return s
+
+
+def ref_words(r) -> str:
+    """Связь словами: «раскрывает `ajtbd:job:…`: пояснение _(допущение — агент, ГГГГ-ММ-ДД)_»."""
+    r = as_dict(r)
+    s = f"{txt(r.get('rel')) or '?'} `{txt(r.get('ref')) or '?'}`"
+    if txt(r.get("why")):
+        s += f": {txt(r.get('why'))}"
+    cw = claim_words(r.get("claim"))
+    return s + (f" _({cw})_" if cw else "")
+
+
+def refs_brief(refs) -> list[str]:
+    """Связи коротко, для таблиц дорожек и каналов: «соответствует `business:stakeholder:…`», у допущения — пометка."""
     out = []
-    for key, word in names.items():
-        vals = [str(v) for v in as_list(as_dict(refs).get(key)) if isinstance(v, str) and v]
-        if vals:
-            out.append(f"{word}: " + ", ".join(f"`{v}`" for v in vals))
+    for r in as_list(refs):
+        r = as_dict(r)
+        if txt(r.get("ref")):
+            mark = " (допущение)" if as_dict(r.get("claim")).get("state") == "допущение" else ""
+            out.append(f"{txt(r.get('rel')) or '?'} `{txt(r.get('ref'))}`{mark}")
     return out
 
 
@@ -1314,7 +1512,10 @@ def node_md(m: Model, n: dict, level: str) -> list[str]:
         item("Код статуса", [txt(n.get("code"))])
     if isinstance(n.get("map"), str) and n.get("map"):
         item("Вложенная карта", [f"`{n['map']}`"])
-    item("Связи со слоями", refs_words(as_dict(n.get("refs")), NODE_REFS))
+    links_ = [ref_words(r) for r in as_list(n.get("refs")) if isinstance(r, dict)]
+    links_ += [f"участник «{item_text(p, 'name')}» — {ref_words(r)}" for p in as_list(n.get("joint"))
+               if isinstance(p, dict) for r in as_list(p.get("refs")) if isinstance(r, dict)]
+    item("Связи", links_)
     if items:
         out += [""] + items
     table = as_dict(n.get("table"))
@@ -1408,7 +1609,6 @@ def render_md(m: Model, slug: str, h: str) -> str:
     L += [f"| {k} | {md_cell(v) if v else ('—' if v is None else '— не заполнено')} |" for k, v in rows]
     if txt(p.get("context")):
         L += ["", f"**Контекст.** {txt(p.get('context'))}"]
-    refs = refs_words(as_dict(p.get("refs")), MAP_REFS)
     L.append("")
 
     # легенда
@@ -1435,19 +1635,14 @@ def render_md(m: Model, slug: str, h: str) -> str:
             if sid(r.get("channel")):
                 extra.append(f"канал «{m.channel_name(sid(r.get('channel')))}»")
             rows_.append(f"{label} ({', '.join(extra)})")
-        links_ = []
-        if isinstance(lane.get("stakeholder"), str):
-            links_.append(f"стейкхолдер `{lane['stakeholder']}`")
-        if isinstance(lane.get("segment"), str):
-            links_.append(f"сегмент `{lane['segment']}`")
         L.append(f"| {md_cell(m.lane_name(lane))} (`{sid(lane.get('id'))}`) | {', '.join(who)} | "
-                 f"{md_list(rows_)} | {md_list(links_)} | {md_cell(lane.get('note'))} |")
+                 f"{md_list(rows_)} | {md_list(refs_brief(lane.get('refs')))} | {md_cell(lane.get('note'))} |")
     L.append("")
     if m.channels:
-        L += ["## Каналы", "", "| канал | канал бизнеса | заметка |", "|---|---|---|"]
+        L += ["## Каналы", "", "| канал | связи | заметка |", "|---|---|---|"]
         for c in m.channels:
-            ref = f"`{c['ref']}`" if isinstance(c.get("ref"), str) and c.get("ref") else "—"
-            L.append(f"| {md_cell(c.get('name'))} (`{sid(c.get('id'))}`) | {ref} | {md_cell(c.get('note'))} |")
+            L.append(f"| {md_cell(c.get('name'))} (`{sid(c.get('id'))}`) | {md_list(refs_brief(c.get('refs')))} | "
+                     f"{md_cell(c.get('note'))} |")
         L.append("")
 
     # этапы и ход
@@ -1508,16 +1703,17 @@ def render_md(m: Model, slug: str, h: str) -> str:
             L.append(f"| `{sid(c.get('id'))}` | {md_cell(m.who(sid(c.get('from'))))} | "
                      f"{md_cell(m.who(to)) if to else 'открыт'} | {md_cell(m.who(sid(c.get('event'))))} | "
                      f"{md_cell(c.get('note'))} |")
-    L += ["", "## Связи со слоями", ""]
-    node_refs = [(n, refs_words(as_dict(n.get("refs")), NODE_REFS)) for n in m.nodes]
-    node_refs = [(n, r) for n, r in node_refs if r]
-    if refs:
-        L += ["Карта: " + "; ".join(refs) + ".", ""]
-    if node_refs:
-        L += ["| узел | связи |", "|---|---|"]
-        L += [f"| {md_cell(m.who(n))} | {'; '.join(r)} |" for n, r in node_refs]
-    if not refs and not node_refs:
-        L.append("Связей со слоями нет.")
+    L += ["", "## Связи с другими слоями и методами", ""]
+    links_ = [(m.holder_word(kind, obj, nid, md=True), as_dict(r)) for kind, obj, _, nid, refs in m.ref_holders()
+              for r in refs if isinstance(r, dict)]
+    if links_:
+        L += ["Карта держит связи вверх: связь живёт у сущности ниже по потоку, а тех, кто ссылается на карту сам, "
+              "показывают аудит и приложение. Без статуса пояснение — слова владельца или участника.", "",
+              "| у кого | род | адрес | пояснение | статус |", "|---|---|---|---|---|"]
+        L += [f"| {md_cell(whom)} | {md_cell(r.get('rel'))} | `{md_cell(r.get('ref'))}` | {md_cell(r.get('why'))} | "
+              f"{md_cell(claim_words(r.get('claim')))} |" for whom, r in links_]
+    else:
+        L.append("Связей с другими слоями и методами нет.")
     return "\n".join(L).rstrip() + "\n"
 
 
@@ -1574,7 +1770,7 @@ def new_map_text(name: str, modality: str, actor: str) -> str:
     actor_id = slugify(actor, 24).replace("-", "_") or "actor"
     return f"""# Карта процесса-опыта: узлы и связи по схеме .claude/skills/xpm-deep-dive/schemas/map.schema.json.
 # Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение XPM-app.
-xpm: 2
+xpm: 3
 map:
   name: {yq(name)}
   modality: {modality}
@@ -1586,6 +1782,10 @@ map:
   #   start: с чего процесс начинается
   #   end: чем процесс кончается
   # authors: [кто строит карту]
+  # refs:                  связи вверх — адрес, род, пояснение: docs/xpm/README.md § Связи
+  #   - ref: hm:goal:<карта Карты гипотез>/Ц-1
+  #     rel: служит
+  #     why: где в процессе достигается цель и почему карта строится под неё
 lanes:
   - id: {actor_id}
     name: {yq(actor)}
@@ -2556,7 +2756,7 @@ def selftest() -> int:
                 problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
         for f in items:
             base = RULES[f.code][0]
-            if f.severity != base and not (f.code == "XPM-F06" and f.severity == "warning"):
+            if f.severity != base and not (f.code in STABLE_WARNING and f.severity == "warning"):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
     def quiet(fn, *a):
@@ -2585,16 +2785,18 @@ def selftest() -> int:
         p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         compare("clean-to-be после правки map.yaml", check_map(p, root), {"XPM-F09": 1})
 
-        # закрытая карта с зоной — F06 предупреждением
+        # закрытая карта с зоной и связью-допущением — F06 и L03 предупреждениями
         seeded = fx / "seeded" / "map.yaml"
         stable = fx / "seeded-stable"
         stable.mkdir()
         d = yaml.safe_load(seeded.read_text(encoding="utf-8"))
         d["map"]["status"] = "stable"
         (stable / "map.yaml").write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        f06 = [f for f in check_map(stable / "map.yaml", root) if f.code == "XPM-F06"]
-        if not f06 or any(f.severity != "warning" for f in f06):
-            problems.append("seeded со status: stable — F06 должна быть warning")
+        found = check_map(stable / "map.yaml", root)
+        for code in sorted(STABLE_WARNING):
+            got = [f for f in found if f.code == code]
+            if not got or any(f.severity != "warning" for f in got):
+                problems.append(f"seeded со status: stable — {code} должна быть warning")
 
         # сборка снимает F09 у посева, остальное на месте
         want = dict(as_dict(as_dict(expected.get("check")).get("seeded")))
@@ -2610,12 +2812,15 @@ def selftest() -> int:
         if not (first.startswith("<!-- Производный файл") and MD_HASH.search(first) and "XPM-app" in first):
             problems.append("map.md: первая строка — не пометка сборки с хэшем")
         for needle in ("## Паспорт", "## Легенда", "## Дорожки", "## Этапы", "## Ход процесса", "## Барьеры и средства",
-                       "## Зоны", "## Связи со слоями", "→ ", "⇢ ", "(не обеспечен", "↶ ", "(возврат",
+                       "## Зоны", "## Связи с другими слоями и методами", "→ ", "⇢ ", "(не обеспечен", "↶ ", "(возврат",
                        "⋮ ", "(взаимодействие", "ключевая точка", "вне контроля", "опциональная", "совместная (+ ",
                        "◇ триггер", "◇ событие", "Таблица решений:", "Таблица решений внутри точки:", "| вердикт |",
                        "**Когда бывает:**", "**Барьеры:**", "**Средства:**", "**Вход:**", "**Выход:**",
                        "**Вход:** выход точки ", " — есть", "(кандидат)", "(есть)", " — вещь",
-                       "граница: процесс входит в карту"):
+                       "граница: процесс входит в карту", "| у кого | род | адрес | пояснение | статус |",
+                       "| карта | служит | `business:business-problem:", "соответствует `ajtbd:segment:",
+                       "| канал | связи | заметка |", "**Связи:**", "раскрывает `ajtbd:job:", "участник «",
+                       "_(подтверждено — ", "; слова участника"):
             if needle not in md:
                 problems.append(f"map.md чистой фикстуры: нет «{needle}»")
 

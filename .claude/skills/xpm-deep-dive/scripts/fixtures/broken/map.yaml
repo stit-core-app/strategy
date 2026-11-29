@@ -1,13 +1,14 @@
 # Фикстура самопроверки xpm.py: файл не проходит схему — находки схемы словами и устойчивость правил к битым данным.
-xpm: 3                          # должно быть 2
+xpm: 2                          # должно быть 3
 map:
   name: ""                      # пустая строка
   modality: as-was              # не из списка
   status: draft
   pair: no-such-pair            # XPM-S09: парной карты нет
   colour: red                   # лишнее поле
+  refs: {goal: [dostupnost-zapisi]}     # связи — списком {ref, rel, why}, а не словарём по видам
 lanes:
-  - {id: a, name: Агент, kind: agent}   # XPM-S02: актора нет
+  - {id: a, name: Агент, kind: agent, stakeholder: starshiy-administrator}   # XPM-S02: актора нет; лишнее поле
 nodes:
   - id: 5                       # число без кавычек
     type: point
@@ -22,6 +23,13 @@ nodes:
       columns: [Условие]
       rows:
         - {cells: [да], to: "6"}
+    refs:
+      - {ref: goal-dostupnost, rel: связан}  # не адрес; род не из списка; нет why
+      - ref: ajtbd:job:zapis                 # XPM-L02: работа сегмента — у точки актора
+        rel: раскрывает
+        why: Точка — момент работы
+        claim: {state: черновик, at: 2026-11-24}   # статус не из списка; дата без кавычек; нет by и origin
+      - {ref: "hm:goal:clinic/Ц-1", rel: [служит], why: Цель шага}   # род списком; XPM-L02: цель — у карты
   - {id: "6", type: box, lane: a, name: Узел}   # тип не из списка
 links:
   - {from: "5", to: "6", arrow: true}   # нет type; лишнее поле arrow

@@ -1,6 +1,6 @@
 # Фикстура самопроверки xpm.py: посев нарушений — на каждый машинный код хотя бы одно; сколько каких — expected.yaml.
 # Рядом с посевом — законные случаи, на которых правило молчать обязано (помечены «не находка»).
-xpm: 2
+xpm: 3
 map:
   name: Заявка на кредит
   purpose: Проверить машинные правила карты
@@ -10,14 +10,42 @@ map:
   boundary:
     start: Клиент решил взять кредит        # XPM-S01: нет boundary.end
   status: draft                             # XPM-S01: нет system и authors
+  refs:
+    - ref: project:capability:kredit/web/raschet-stavki     # XPM-L01: связь вниз — её держит возможность
+      rel: воплощает
+      why: Расчёт ставки строит возможность кабинета
+    - ref: business:current-metric:dolya-odobreniy          # XPM-L01: на текущую метрику карта не ссылается
+      rel: источник
+      why: Доля одобрений — база
+    - ref: business:stakeholder:kreditnyy-direktor          # XPM-L02: стейкхолдер — у дорожки, не у карты
+      rel: соответствует
+      why: Кредитный директор решает, как устроена выдача
+    - ref: business:profile                                 # XPM-L01: адрес файла слоя, на него карта не ссылается
+      rel: источник
+      why: Профиль банка — контекст выдачи
+    - ref: hm:goal                                          # XPM-L01: у цели нет id — карта и номер
+      rel: служит
+      why: Цель шага — быстрое решение по заявке
 
 lanes:
   - id: manager                             # XPM-S02: агент выше актора
     name: Менеджер
     kind: agent
+    refs:
+      - ref: ajtbd:segment:zaemshchik       # XPM-L02: сегмент — у актора, а это агент
+        rel: соответствует
+        why: Менеджер ведёт заёмщика
   - id: client
     name: Клиент
     kind: actor
+    refs:
+      - ref: ajtbd:segment:zaemshchik       # XPM-L03: пояснение — допущение агента
+        rel: соответствует
+        why: Клиент — заёмщик из сегмента по работам
+        claim: {state: допущение, by: агент, at: "2026-11-20", origin: агент}
+      - ref: ajtbd:segment:zaemshchik       # XPM-L01: та же связь тем же родом повторяется
+        rel: соответствует
+        why: Повтор той же связи
     rows:
       - id: web
         name: САЙТ
@@ -53,6 +81,16 @@ nodes:
     channels: [web, ghost]                  # XPM-S03: канала ghost нет
     in: [паспорт и сведения о доходе]
     out: [заявка]
+    refs:
+      - ref: ajtbd:job:vzyat-kredit         # XPM-L02: у работы сегмента род «раскрывает»
+        rel: служит
+        why: Заявка — шаг работы «взять кредит»
+      - ref: hm:goal:kredit/Г-1             # XPM-L01: у цели номер Ц-…, а не Г-…
+        rel: служит
+        why: Цель — быстрая заявка
+      - ref: ajtbd:segment-problem:dolgaya-anketa
+        rel: раскрывает
+        why: "   "                          # XPM-L01: пояснение из пробелов
   - id: "2"
     type: point
     lane: manager
@@ -61,6 +99,10 @@ nodes:
     out: [проверенная заявка]
     barriers:
       - text: «Заявки теряются между сменами»   # XPM-C06: нет средств
+    refs:
+      - ref: ajtbd:job:vzyat-kredit         # XPM-L02: работа сегмента — у точек актора, а это агент
+        rel: раскрывает
+        why: Проверка заявки — часть работы клиента
   - {id: Т1, type: trigger, lane: manager, name: Есть поручитель}   # XPM-F01: нет вопроса; ветка без подписи
   - id: "3"
     type: point
@@ -86,6 +128,10 @@ nodes:
     type: trigger
     lane: crm
     name: Ставка одобрена?
+    refs:                                   # не находка: гипотеза — у любого узла, вопрос обратно — род «возвращает»
+      - ref: hm:hypothesis:kredit/Г-2
+        rel: возвращает
+        why: Отказ приходит без объяснения — вопрос к гипотезе о том, что быстрое решение удержит клиента
     table:
       columns: [Решение]
       rows:
@@ -138,6 +184,10 @@ nodes:
     name: Путь клиента                      # не находка C01: «путь»
     map: no-such-map                        # XPM-S03: вложенной карты нет
     out: [маршрут]
+    refs:
+      - ref: xpm:point:clean/2              # XPM-L01: карты связаны полями pair и map, а не refs
+        rel: раскрывает
+        why: Путь клиента подробно — на другой карте
   - id: "13"
     type: point
     lane: manager

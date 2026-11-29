@@ -7,7 +7,7 @@
   "required": ["xpm", "map", "lanes", "nodes"],
   "additionalProperties": false,
   "properties": {
-    "xpm": { "const": 2, "description": "Версия формата файла." },
+    "xpm": { "const": 3, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/passport" },
     "lanes": {
       "type": "array",
@@ -68,7 +68,47 @@
     },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
-    "slugs": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "Дата ГГГГ-ММ-ДД строкой в кавычках."
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^[a-z]+:[a-z][a-z0-9-]*(:\\S+)?$",
+      "description": "Адрес сущности другого слоя или метода (.claude/rules/method-layers.md §1): запись слоя стратегии — <слой>:<вид>:<slug>, вид — имя файла слоя, файл, который один на слой, — <слой>:<вид>; элемент метода — <код>:<вид>:<карта>/<id>. Карта ссылается вверх: business:business-problem · offering · stakeholder · channel:<slug>, ajtbd:segment · job · segment-problem:<slug>, hm:goal:<карта>/Ц-<n>, hm:hypothesis:<карта>/Г-<n>; у кого какая связь — docs/xpm/README.md § Связи."
+    },
+    "claim": {
+      "type": "object",
+      "description": "Статус пояснения связи: допущение — предложено, владелец не подтвердил; подтверждено — кем и когда. Без статуса пояснение — слова владельца или участника процесса. Текст пояснения пометок не держит.",
+      "required": ["state", "by", "at", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["допущение", "подтверждено"] },
+        "by": { "$ref": "#/$defs/text", "description": "Кто предложил допущение или кто подтвердил: роль или имя." },
+        "at": { "$ref": "#/$defs/date", "description": "Когда предложено или подтверждено." },
+        "origin": {
+          "enum": ["слова", "материал", "эксперт", "агент"],
+          "description": "Откуда формулировка: слова участника или владельца, материалы заказчика, суждение аналитика или эксперта, предложение агента."
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "description": "Связь с сущностью другого слоя или метода. Живёт у сущности ниже по потоку — той, что опирается на другую: карта держит связи вверх, а продукт и Карта реализации историй ссылаются на карту сами.",
+      "required": ["ref", "rel", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/$defs/address" },
+        "rel": {
+          "enum": ["источник", "раскрывает", "соответствует", "служит", "проверяет", "воплощает", "возвращает"],
+          "description": "Род связи — закрытый список канона слоёв методов: источник — отсюда пришло; раскрывает — подробнее описывает то же; соответствует — та же роль в другом методе; служит — работает на цель; проверяет — даёт данные о гипотезе; воплощает — воплощает задачу или возможность; возвращает — наблюдение обратно в анализ. Род каждой связи карты — по таблице docs/xpm/README.md § Связи."
+        },
+        "why": { "$ref": "#/$defs/text", "description": "Почему связаны: что что дополняет, откуда идёт и почему так решено." },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
     "meansStatus": {
       "enum": ["exists", "build", "candidate"],
       "description": "Пометка средства: exists — уже работает; build — решено построить, артефакт проектирования; candidate — предложено, не решено."
@@ -97,20 +137,7 @@
         "status": { "enum": ["draft", "stable"] },
         "authors": { "$ref": "#/$defs/texts" },
         "context": { "type": "string", "description": "Контекст создания: домен, как сейчас, ключевые проблемы — для читателя без контекста." },
-        "refs": { "$ref": "#/$defs/mapRefs" }
-      }
-    },
-    "mapRefs": {
-      "type": "object",
-      "description": "Семантические связи карты со слоями стратегии: slug строк соседних слоёв.",
-      "additionalProperties": false,
-      "properties": {
-        "business-problem": { "$ref": "#/$defs/slugs" },
-        "offering": { "$ref": "#/$defs/slugs", "description": "Продукт или услуга бизнеса, которую проходит процесс: строки docs/business/offering.md." },
-        "goal": { "$ref": "#/$defs/slugs" },
-        "hypothesis": { "$ref": "#/$defs/slugs" },
-        "segment": { "$ref": "#/$defs/slugs" },
-        "project": { "$ref": "#/$defs/slugs" }
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи карты: проблема бизнеса (служит), продукт или услуга бизнеса (раскрывает), цель Карты гипотез (служит), гипотеза (источник или возвращает)." }
       }
     },
     "lane": {
@@ -123,8 +150,7 @@
         "kind": { "enum": ["actor", "agent"], "description": "Актор волен сойти с линий, агент служит процессу." },
         "form": { "enum": ["human", "machine"], "default": "human" },
         "external": { "type": "boolean", "description": "Внешний участник или сервис, который не меняем; дорожка-машина бывает только такой." },
-        "stakeholder": { "$ref": "#/$defs/slug", "description": "Строка docs/business/stakeholder.md." },
-        "segment": { "$ref": "#/$defs/slug", "description": "Сегмент docs/ajtbd/segment.md — у актора." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи дорожки: стейкхолдер — человек в кресле за ролью (соответствует); у актора — сегмент по работам (соответствует)." },
         "note": { "type": "string" },
         "rows": {
           "type": "array",
@@ -159,7 +185,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "$ref": "#/$defs/text" },
-        "ref": { "$ref": "#/$defs/slug", "description": "Канал бизнеса: строка docs/business/channel.md." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связь канала карты с тем же каналом бизнеса (соответствует)." },
         "note": { "type": "string" }
       }
     },
@@ -227,23 +253,10 @@
           "properties": {
             "name": { "$ref": "#/$defs/text", "description": "Роль в именительном падеже единственного числа." },
             "form": { "enum": ["human", "machine"], "default": "human" },
-            "stakeholder": { "$ref": "#/$defs/slug", "description": "Строка docs/business/stakeholder.md." }
+            "refs": { "$ref": "#/$defs/refs", "description": "Связь участника со стейкхолдером — человеком в кресле за ролью (соответствует)." }
           }
         }
       ]
-    },
-    "nodeRefs": {
-      "type": "object",
-      "description": "Семантические связи узла со слоями стратегии.",
-      "additionalProperties": false,
-      "properties": {
-        "job": { "$ref": "#/$defs/slugs" },
-        "segment-problem": { "$ref": "#/$defs/slugs" },
-        "hypothesis": { "$ref": "#/$defs/slugs" },
-        "capability": { "$ref": "#/$defs/slugs" },
-        "situation": { "$ref": "#/$defs/slugs" },
-        "event": { "type": "array", "items": { "type": "string" }, "description": "Доменные события вида <ctx>.<Event>." }
-      }
     },
     "node": {
       "type": "object",
@@ -281,7 +294,7 @@
           "additionalProperties": { "$ref": "#/$defs/texts" }
         },
         "map": { "$ref": "#/$defs/slug", "description": "Вложенная карта, раскрывающая точку." },
-        "refs": { "$ref": "#/$defs/nodeRefs" },
+        "refs": { "$ref": "#/$defs/refs", "description": "Связи узла: у ключевой точки актора — работа и трение сегмента (раскрывает); у узла — гипотеза, из которой идея, средство или ветка (источник), или гипотеза, которой процесс возвращает вопрос (возвращает)." },
         "table": {
           "type": "object",
           "description": "Таблица решений. У триггера от каждой строки — своя ветка в узел to: строки и есть ветки, в links их не дублируют. У точки — решение внутри неё: строка даёт вердикт (verdict) и никуда не ведёт.",
