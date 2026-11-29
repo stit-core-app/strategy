@@ -10,8 +10,8 @@ key-action: —
 zone: —
 shell: app-shell
 blocks: —
-situations: —
-who: [manager, surveyor]
+stories: —
+carriers: [manager, surveyor]
 route: '*'
 params: —
 access: authenticated

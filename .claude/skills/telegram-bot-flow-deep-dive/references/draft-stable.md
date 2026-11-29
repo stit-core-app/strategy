@@ -39,14 +39,17 @@ Frontmatter диалога (`dialog.md`), мета-блок секции окн�
 - `notification.action` → строка `command.md` / `feature:<slug>` (или
   `—`).
 
-**В interface** (interface-слой **той же поверхности** того же проекта,
-`docs/projects/<project-slug>/interface/<surface>/`):
-- `dialog.who` / `window.who` / `use-case.who` / `command.who` /
-  `notification.to` → строки `who.md`;
-- `window.interface-block` → строка `block.md`;
-- `window.ux-substrates[*]` → строки `ux-substrate.md`;
-- `window.situations[*]` → строки `situation.md`;
-- `getter.*.data` (`data:<slug>`) → строка `data-items.md`.
+**В interface** (карты `story-map.yaml` и `story-map.<имя>.yaml`
+interface-слоя **той же поверхности** того же проекта,
+`docs/projects/<project-slug>/interface/<surface>/`; ряд `РИ-<N>` у карт
+общий):
+- `dialog.carriers` / `window.carriers` / `use-case.carriers` /
+  `command.carriers` / `notification.to` → носители-люди `carriers`
+  (роль, позиция, группа; не машина);
+- `window.ui-group` → группа `ui-groups`;
+- `window.ui-blocks[*]` → блоки `ui-blocks`;
+- `window.stories[*]` → истории `stories` (`РИ-<N>`);
+- `getter.*.data` (`data:<slug>`) → объект оперирования `data-items`.
 
 **В доменах сервисов — семантически, не slug-валидация**: доменные рефы
 живут на уровне use-case бота и реестра уведомлений.
@@ -65,10 +68,9 @@ hint, но не блокирует stable.
 
 ### 3. Зеркала консистентны
 
-- `window.ux-substrates` (мета-блок секции окна) **равен**
-  `block.ux-substrates` interface-блока `window.interface-block`
-  (строка с тем же slug в
-  `docs/projects/<project-slug>/interface/<surface>/block.md`). При
+- `window.ui-blocks` (мета-блок секции окна) **равен** блокам группы
+  `window.ui-group` (`ui-groups[].blocks` группы с тем же slug в
+  `docs/projects/<project-slug>/interface/<surface>/story-map.yaml`). При
   расхождении — политика зеркал из `interface-context.md`; нерешённое
   расхождение — `**blocker**` в state, не stable.
 - `dialog.windows` **равно** множеству секций `## <slug>` в `window.md`
@@ -133,7 +135,7 @@ command/notification — `…/<surface>/<kind>/<slug>.md`):
   перед `done`.
 
 **use-case**:
-- Мета-поля `name`, `operation` (PascalCase), `who`, `status` непусты.
+- Мета-поля `name`, `operation` (PascalCase), `carriers`, `status` непусты.
 - H3-секции `### Actor` / `### Inputs` / `### Outputs` /
   `### Dependencies` / `### Steps` / `### Errors` присутствуют;
   `### Outputs` называет исходы для `when` окон.
@@ -195,9 +197,9 @@ command/notification — `…/<surface>/<kind>/<slug>.md`):
   подтверждение.
 - **Не игнорировать `**blocker**`-вопросы** — они должны быть
   закрыты или удалены (если стали неактуальны) до stable.
-- **Не считать пункт 3 пройденным**, если зеркало
-  `window.ux-substrates` расходится с interface — даже если аналитик
-  сказал «потом разберёмся».
+- **Не считать пункт 3 пройденным**, если зеркало `window.ui-blocks`
+  расходится с группой карты — даже если аналитик сказал «потом
+  разберёмся».
 - **Не блокировать stable отсутствующим доменом** — доменные рефы
   семантические; требование фиксируется в state, сверку ведёт
   `/cross-audit`.

@@ -35,7 +35,7 @@
 | `title` | string | одна строка, что найдено |
 | `evidence` | string | конкретные доказательства: какие slug, какие поля, какой контраст |
 | `suggestion` | string | что аналитику дальше делать (текст, какую команду запустить) |
-| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`; у карты процесса — `docs/xpm/<map>/map.yaml:<id>`, id дорожки или узла; у Карты гипотез — `docs/hypothesis-map/<map>/map.yaml:<номер>`, номер элемента: Ц-1, М-2, Г-3) |
+| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`; у карты interface — `interface/<surface>/story-map.yaml:<id>` или `ia.yaml:<id>`, id записи: `РИ-<N>`, `РИ-<N>.Р<k>`, slug носителя или объекта; у карты процесса — `docs/xpm/<map>/map.yaml:<id>`, id дорожки или узла; у Карты гипотез — `docs/hypothesis-map/<map>/map.yaml:<номер>`, номер элемента: Ц-1, М-2, Г-3) |
 | `destination-refs` | array | ссылки на destination-слой — в той же форме |
 
 `project` обязателен (не `null`) у всех пар и троек; агент получает свой
@@ -50,16 +50,16 @@
 
 ```json
 {
-  "lens": "user-who",
+  "lens": "user-carrier",
   "project": "referral-network",
   "surface": "web-partner",
   "business-problem": null,
   "severity": "error",
-  "title": "who поверхности web-partner не сводимо ни к одному user (роль external-sync)",
-  "evidence": "В interface/web-partner/who.md есть who:external-sync, не соответствующий ни одному user проекта (doctor, nurse, scheduler). Системный интерес не обоснован.",
-  "suggestion": "Завести user под этот системный интерес через /project-deep-dive referral-network user, или пометить who:external-sync как намеренного системного актора в state.",
+  "title": "носитель «Координатор направлений» поверхности web-partner не сводится ни к одному user",
+  "evidence": "В interface/web-partner/story-map.yaml носитель koordinator (kind: позиция) без связи «соответствует»; по смыслу его истории (разбор входящих направлений) не относятся ни к одному user проекта (doctor, nurse).",
+  "suggestion": "Завести пользователя через /project-deep-dive referral-network user или свести роль к существующему связью «соответствует» через /interface-deep-dive referral-network web-partner carrier:koordinator.",
   "source-refs": ["docs/projects/referral-network/user.md"],
-  "destination-refs": ["docs/projects/referral-network/interface/web-partner/who.md:external-sync"]
+  "destination-refs": ["docs/projects/referral-network/interface/web-partner/story-map.yaml:koordinator"]
 }
 ```
 
@@ -174,11 +174,11 @@
   "surface": null,
   "business-problem": null,
   "severity": "hint",
-  "title": "один датум «направление» под разными slug на web и в боте",
-  "evidence": "interface/web-partner/data-items.md:referral («направление пациента»); interface/tg-bot/data-items.md:patient-ref («то же направление, другой slug»). Один бизнес-датум, разошлись имена.",
-  "suggestion": "Согласовать имена через /interface-deep-dive (раздельные записи — норма, но имя датума стоит держать единым между поверхностями).",
-  "source-refs": ["docs/projects/referral-network/interface/web-partner/data-items.md:referral"],
-  "destination-refs": ["docs/projects/referral-network/interface/tg-bot/data-items.md:patient-ref"]
+  "title": "объект «направление» на web сведён к глоссарию, а в боте — нет",
+  "evidence": "interface/web-partner/story-map.yaml:napravlenie («Направление пациента», соответствует project:object:referral-network/referral); interface/tg-bot/story-map.yaml:napravlenie-patsienta («то же направление», связи с объектом глоссария нет). Один бизнес-объект, понятие за ним на поверхностях разошлось.",
+  "suggestion": "Свести объект бота к объекту глоссария referral связью «соответствует» через /interface-deep-dive referral-network tg-bot (раздельные записи и разные имена — норма, понятие за ними одно).",
+  "source-refs": ["docs/projects/referral-network/interface/web-partner/story-map.yaml:napravlenie"],
+  "destination-refs": ["docs/projects/referral-network/interface/tg-bot/story-map.yaml:napravlenie-patsienta"]
 }
 ```
 

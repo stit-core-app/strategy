@@ -5,8 +5,8 @@ name: 'Карточка заявки'
 description: 'Одна заявка: клиент, адрес, дата замера, назначение и отметка замера'
 shell: app-shell
 blocks: [request-details]
-situations: [schedule-visit, mark-measured]
-who: [manager, surveyor]
+stories: [РИ-3, РИ-4]
+carriers: [manager, surveyor]
 route: /requests/:id
 viewport: any
 transitions-to-screen: [requests-list]

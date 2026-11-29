@@ -3,8 +3,8 @@
 slug: requests-list
 name: 'Список заявок'
 description: 'Таблица заявок с поиском, фильтром по статусу, созданием и пагинацией'
-interface-block: requests-list
-ux-substrates:
+ui-group: requests-list
+ui-blocks:
   - requests-search
   - status-filter
   - requests-table

@@ -323,7 +323,7 @@ README домена — `3d/README.md`: назначение утилит и в�
 | утилита | вид | назначение | вход | выход | зависимости |
 |---|---|---|---|---|---|
 | `project/findings.py` | module | формат находок утилит раздела: одна копия для утилит и их читателей. | `--validate ФАЙЛ` (строки JSON находок, `-` — stdin); `--selftest`; из Python — `import findings as F` | stdout | stdlib |
-| `project/layer.py` | module | чтение файлов проекта для утилит раздела: слой экранов, interface, продукт, карта решений и токены ДС, словарь компонентов. | `<slug> <surface> [--repo DIR] [--json]`; `--selftest`; из Python — `layer.Layer(slug, surface, repo)` | stdout | PyYAML |
+| `project/layer.py` | module | чтение файлов проекта для утилит раздела: слой экранов, interface (Карта реализации историй `story-map.yaml`, архитектура и сценарии `ia.yaml`), продукт, карта решений и токены ДС, словарь компонентов. | `<slug> <surface> [--repo DIR] [--json]`; `--selftest`; из Python — `layer.Layer(slug, surface, repo)` | stdout | PyYAML |
 | `project/tree.py` | utility | разбор деревьев слоя экранов по грамматике канона и проверки узлов; зовут `/screen-deep-dive`, `/screen-audit`. | `check <slug> [<surface>]` — R-STRUCT-020, -021, R-SEM-014, R-TX-001…006 и соседние; `show <slug> [<surface>]` — разобранные деревья | stdout | PyYAML |
 | `project/states.py` | utility | обязательные наборы состояний экрана и блока по правилам канона и проверка ключей `states`; зовут `/screen-deep-dive`, `/screen-audit`. | `check <slug> [<surface>]` — R-STRUCT-022, R-SEM-011, R-SEM-015 (механическая часть); `show <slug> [<surface>]` — набор: ключ, почему, покрыт ли | stdout | PyYAML |
 | `project/screen_map.py` | utility | свод `map.md` поверхности кабинета: генерируемые разделы по полям экранов и проверки карты экранов и маршрутов; зовут `/screen-deep-dive`, `/screen-audit`, `canvas_input`. | `build <slug> [<surface>]` — генерируемые разделы; `check <slug> [<surface>]` — R-RT-001…009, R-COV-003, R-STRUCT-006, -023 | `build` — `…/screens/<surface>/map.md` (`--out DIR` — `<DIR>/<surface>/map.md`) | PyYAML |
@@ -368,7 +368,8 @@ README домена — `3d/README.md`: назначение утилит и в�
 `otves-office`), `cabinet-fsd` (сервис заявок и чистая FSD-карта кабинета), `cabinet-ds`, `cabinet-demo`,
 `cabinet-texts`, `asset-plan`, `canvas`, `input-landing`, `input-site`, `input-cabinet`, `package-landing`,
 `package-cabinet`; с посеянными дефектами — `cabinet-defects`, `cabinet-freeform` (вольная запись для нормализатора),
-`cabinet-fsd-defects` (посев на каждое правило `/fsd-audit`), `cabinet-texts-defects`, `package-landing-defects`,
+`cabinet-fsd-defects` (посев на каждое правило `/fsd-audit`), `cabinet-no-interface` (кабинет без interface: ссылки
+экранов в него не сверить), `cabinet-texts-defects`, `package-landing-defects`,
 `package-cabinet-defects`, `package-defects`. Фикстуры с файлами, собранными утилитами, пересобирает `maint/fixture_gen.py`;
 `package-landing-defects` и `package-cabinet-defects` лежат целиком своими файлами и руками не правятся. Опорная дата
 фикстур — `fixture_project.today()`.

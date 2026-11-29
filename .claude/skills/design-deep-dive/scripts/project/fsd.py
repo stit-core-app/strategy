@@ -4,8 +4,9 @@
 Карта — восемь файлов `docs/projects/<slug>/fsd/<surface>/` по формам `docs/projects/_template/fsd/_template/`. Колонки
 таблиц, обязательные колонки («обяз.» в описании колонки), разделы данных и необязательные части формы («Колонка `…`
 необязательна», «Раздел «…» необязателен») утилита читает из форм, а не держит у себя; разделы формы вне данных в файле
-проекта — копия канон-прозы. Источники — слои той же поверхности и проекта (канон слоя, «Что нужно карте»): interface
-(`situation.md`, `data-items.md`), экраны (экраны, блоки, каркасы, `texts.md`), продукт (`surface.md`, `object.md`),
+проекта — копия канон-прозы. Источники — слои той же поверхности и проекта (канон слоя, «Что нужно карте»): Карта
+реализации историй interface (`story-map.yaml`: рабочие истории, объекты оперирования, носители), экраны (экраны,
+блоки, каркасы, `texts.md`), продукт (`surface.md`, `object.md`),
 сервисы (паспорт `services/<svc>/README.md`, раздел `## Exposes`; агрегат `services/<svc>/domains/<ctx>/<Name>.md`,
 раздел `## Properties`); словари — компонентов с расширениями проекта и состояний экрана.
 
@@ -20,18 +21,19 @@
   R-SURF-001    папка карты вне реестра surface.md                                        error
   R-SURF-002    папка карты у поверхности без FSD-карты                                   error
   R-SURF-003    фронтовая поверхность без папки карты                                     hint
-  R-XSURF-001   ссылка находится только в папке другой поверхности                        error
+  R-XSURF-001   ссылка только в папке другой поверхности: объект оперирования, носитель охраны, экран, блок,
+                каркас, запись карты (история вне своей карты — R-SRC-001: у номеров свой ряд)   error
   R-STRUCT-001  нет файла, заголовок не kind, нет раздела данных или колонок формы        error
   R-STRUCT-002  колонка вне формы; у сущностей колонка `поля` — перечень полей            warning
   R-STRUCT-003  копия канон-прозы формы: разделы вне данных, описания колонок             hint
   R-STRUCT-004  дубль slug или локали                                                     error
   R-STRUCT-005  status вне draft · stable; роль локали вне default · supported; default не одна   error
   R-STRUCT-006  роль охраны голым словом, а не массивом                                   warning, error у stable
-  R-SRC-001     источник в пустоту: ситуация, экран, блок, каркас, агрегат или датум      error
+  R-SRC-001     источник в пустоту: история, экран, блок, каркас, агрегат или объект оперирования   error
   R-SRC-002     путь страницы не маршрут экрана; экран без адреса                         error
   R-SRC-003     охрана страницы не доступ экрана                                          error
   R-SRC-004     ui-type вне словаря и расширений (имя из aka — с типом словаря)           error
-  R-SRC-005     датум-источник без объекта глоссария                                     warning, error у stable
+  R-SRC-005     объект оперирования-источник не связан с объектом глоссария целиком      warning, error у stable
   R-SRC-006     функции нет в Exposes паспорта сервиса                                    error
   R-SRC-007     поверхности нет в audience функции                                        warning, error у stable
   R-SRC-008     каркас экрана страницы без строки «Каркасов»                              warning
@@ -337,10 +339,15 @@ class Checker:
 
     # -- изоляция поверхностей
     def elsewhere(self, what, slug):
-        """Поверхность, у которой источник или запись карты есть, когда в своей их нет (R-XSURF-001)."""
+        """Поверхность, у которой источник или запись карты есть, когда в своей их нет (R-XSURF-001). Записи interface —
+        объекты оперирования и носители — сверяются по slug и только когда у своей поверхности карта есть: без неё
+        сверять не с чем. Истории сюда не идут: у номеров `РИ-<N>` у каждой поверхности свой ряд."""
+        if what in ("data-items", "carriers") and not self.lay.interface.map_paths:
+            return None
         for s in self.others:
-            if what in ("situation", "data-items"):
-                if slug in L.Interface(docpaths.layer(self.m.slug, "interface", s.slug, self.m.repo)).table(what):
+            if what in ("data-items", "carriers"):
+                iface = L.Interface(docpaths.layer(self.m.slug, "interface", s.slug, self.m.repo), self.m.slug, s.slug)
+                if slug in iface.records(what):
                     return s.slug
             elif what in ("screens", "blocks", "shells"):
                 if (docpaths.layer(self.m.slug, "screens", s.slug, self.m.repo) / what / slug / "index.md").is_file():
@@ -426,14 +433,15 @@ class Checker:
 
     # -- R-SRC
     def features(self):
-        sits = self.lay.interface.table("situation")
+        stories = self.lay.interface.stories
         for r in self.m.recs("features"):
-            s = r.value("situation")
-            if s and s not in sits:
-                self.void("R-SRC-001", r, "situation", "situation", s,
-                          f"ситуации {s} нет в interface/{self.m.surface}/situation.md",
-                          f"завести ситуацию — /interface-deep-dive {self.m.slug} {self.m.surface} situation; или "
-                          f"поправить ссылку — {self.deep('features:' + r.slug)}")
+            s = r.value("story")
+            if s and s not in stories:
+                self.add("R-SRC-001", "error", "features", f"{r.slug}#story",
+                         f"истории {s} нет в interface/{self.m.surface}/story-map.yaml — номер истории ищется в карте "
+                         "своей поверхности: у каждой поверхности свой ряд номеров",
+                         f"завести историю — /interface-deep-dive {self.m.slug} {self.m.surface} story; или "
+                         f"поправить ссылку — {self.deep('features:' + r.slug)}")
 
     def pages(self):
         for r in self.m.recs("pages"):
@@ -442,6 +450,14 @@ class Checker:
                 self.add("R-STRUCT-006", F.severity_for(r.status), "pages", f"{r.slug}#guard",
                          f"роль охраны голым словом «{', '.join(roles)}»: массив и для одной роли",
                          f"записать [`{'`, `'.join(roles)}`] — {self.deep('pages:' + r.slug)}")
+            if form in ("roles", "bare"):
+                for role in roles:
+                    other = None if role in self.lay.interface.carriers else self.elsewhere("carriers", role)
+                    if other:
+                        self.add("R-XSURF-001", "error", "pages", f"{r.slug}#guard",
+                                 f"носитель {role} есть только у поверхности {other}: поверхности изолированы",
+                                 "завести носителя в своей поверхности (/interface-deep-dive) или поправить охрану — "
+                                 + self.deep("pages:" + r.slug))
             scr = r.value("screen")
             if not scr:
                 continue
@@ -461,13 +477,13 @@ class Checker:
                 self.add("R-SRC-002", "error", "pages", f"{r.slug}#path", f"путь {path} ≠ маршрут экрана {scr} {route}",
                          f"путь — из маршрута экрана: {self.deep('pages:' + r.slug)}; другой маршрут задаёт "
                          f"/screen-deep-dive")
-            access, who = _scalar(fm.get("access")), _list(fm.get("who"))
+            access, carriers = _scalar(fm.get("access")), _list(fm.get("carriers"))
             if form == "empty" or access not in ACCESS_WORDS + ("roles",):
                 continue
             ok = (form == "word" and roles == [access]) if access in ACCESS_WORDS else \
-                (form in ("roles", "bare") and set(roles) == set(who))
+                (form in ("roles", "bare") and set(roles) == set(carriers))
             if not ok:
-                want = access if access in ACCESS_WORDS else f"роли [{', '.join(who)}]"
+                want = access if access in ACCESS_WORDS else f"носители [{', '.join(carriers)}]"
                 self.add("R-SRC-003", "error", "pages", f"{r.slug}#guard",
                          f"охрана {(r.row.get('guard') or '').strip()} ≠ доступ экрана {scr}: {want}",
                          f"охрана — из доступа экрана: {self.deep('pages:' + r.slug)}; другой доступ задаёт "
@@ -503,7 +519,7 @@ class Checker:
                          f"завести строку каркаса с его зонами — {self.deep('app')}")
 
     def entities(self):
-        items = self.lay.interface.table("data-items")
+        iface = self.lay.interface
         for r in self.m.recs("entities"):
             src = r.value("source")
             if not src:
@@ -525,24 +541,25 @@ class Checker:
                 self.add("R-SRC-001", "error", "entities", f"{r.slug}#source", msg,
                          fix if owners else f"завести агрегат — /domain-deep-dive {self.m.slug} {ctx}; или {fix}")
                 continue
-            row = items.get(src)
-            if row is None:
+            if src not in iface.data_items:
                 self.void("R-SRC-001", r, "source", "data-items", src,
-                          f"датума {src} нет в interface/{self.m.surface}/data-items.md",
-                          f"завести датум — /interface-deep-dive {self.m.slug} {self.m.surface} data-items; или {fix}")
+                          f"объекта оперирования {src} нет в interface/{self.m.surface}/story-map.yaml",
+                          f"завести объект оперирования — /interface-deep-dive {self.m.slug} {self.m.surface} "
+                          f"data-item; или {fix}")
                 continue
-            obj = L.cell(row.get("object"))
+            obj = iface.object_of(src)
             if not obj:
-                why = f"датум {src} не называет объект глоссария"
+                why = f"объект оперирования {src} не связан с объектом глоссария (refs рода «соответствует»)"
             elif "." in obj:
-                why = f"датум {src} называет атрибут {obj}, а не объект"
+                why = f"объект оперирования {src} связан с атрибутом {obj}, а не с объектом"
             elif obj not in self.lay.product.objects:
-                why = f"объекта {obj} датума {src} нет в object.md"
+                why = f"объекта {obj}, с которым связан объект оперирования {src}, нет в object.md"
             else:
                 continue
             self.add("R-SRC-005", F.severity_for(r.status), "entities", f"{r.slug}#source",
                      f"{why}: типам полей сущности взяться неоткуда",
-                     f"назначить датуму объект — /interface-deep-dive {self.m.slug} {self.m.surface} data-items:{src}")
+                     f"связать объект оперирования с объектом глоссария — /interface-deep-dive {self.m.slug} "
+                     f"{self.m.surface} data-item:{src}")
 
     def ui_types(self):
         comps, ext = L.components(), self.lay.design.extensions
@@ -843,7 +860,7 @@ def describe(m):
     if not m.exists:
         return {"project": m.slug, "surface": m.surface, "folder": None, "note": "карты нет"}
     svc = Services(m.slug, m.repo)
-    items = m.lay.interface.table("data-items")
+    iface = m.lay.interface
 
     def status(r):
         return r.status
@@ -856,9 +873,8 @@ def describe(m):
             origin = {"kind": "domain", "ref": src, "path": m.rel(p) if p else None}
             fields = properties(p) if p else []
         elif src:
-            row = items.get(src)
-            obj = L.cell(row.get("object")) if row else None
-            origin = {"kind": "datum", "ref": src, "object": obj}
+            obj = iface.object_of(src)
+            origin = {"kind": "data-item", "ref": src, "object": obj}
             fields = [{"name": a, "type": L.cell(x.get("type")), "required": L.cell(x.get("required"))}
                       for a, x in (m.lay.product.attributes(obj) if obj else {}).items()]
         ents.append({"slug": r.slug, "name": r.value("name"), "status": status(r), "source": origin, "fields": fields,
@@ -882,7 +898,7 @@ def describe(m):
     return {
         "project": m.slug, "surface": m.surface, "folder": m.rel(m.folder),
         "entities": ents,
-        "features": [{"slug": r.slug, "name": r.value("name"), "status": status(r), "situation": r.value("situation"),
+        "features": [{"slug": r.slug, "name": r.value("name"), "status": status(r), "story": r.value("story"),
                       "entities": r.refs("entities"), "exposes": r.refs("exposes"), "result": r.value("результат")}
                      for r in m.recs("features")],
         "pages": pages,
@@ -921,12 +937,12 @@ def print_show(d, out=None):
     for e in d["entities"]:
         src = e["source"] or {}
         where = f"агрегат {src.get('ref')}" if src.get("kind") == "domain" else \
-            f"датум {src.get('ref')} → объект {src.get('object') or '—'}"
+            f"объект оперирования {src.get('ref')} → объект {src.get('object') or '—'}"
         names = ", ".join(f["name"] for f in e["fields"]) or "—"
         print(f"    {e['slug']:<18} {where}; поля: {names}; exposes: {', '.join(e['exposes']) or '—'}", file=out)
     print("  фичи", file=out)
     for f in d["features"]:
-        print(f"    {f['slug']:<18} ситуация {f['situation'] or '—'}; exposes: {', '.join(f['exposes']) or '—'}",
+        print(f"    {f['slug']:<18} история {f['story'] or '—'}; exposes: {', '.join(f['exposes']) or '—'}",
               file=out)
     for w in d["widgets"]:
         where = f"зона каркаса {', '.join(w['zone_of'])}" if w["zone_of"] else \
@@ -972,11 +988,11 @@ def main(argv=None):
 # фикстура cabinet-fsd-defects: посев на правило — (правило, тяжесть, ref находки); других находок нет
 EXPECT_DEFECTS = [
     ("R-SURF-001", "error", "archive"), ("R-SURF-002", "error", "promo"), ("R-SURF-003", "hint", "admin"),
-    ("R-XSURF-001", "error", "mark-measured#situation"),
+    ("R-XSURF-001", "error", "approval#source"), ("R-SRC-001", "error", "mark-measured#story"),
     ("R-STRUCT-001", "error", "widgets"), ("R-STRUCT-002", "warning", "entities#поля"),
     ("R-STRUCT-003", "hint", "shared-api"), ("R-STRUCT-004", "error", "button"),
     ("R-STRUCT-005", "error", "routing#status"), ("R-STRUCT-006", "error", "plan-dashboard#guard"),
-    ("R-SRC-001", "error", "rqn#screen"), ("R-SRC-001", "error", "schedule-visit#situation"),
+    ("R-SRC-001", "error", "rqn#screen"), ("R-SRC-001", "error", "schedule-visit#story"),
     ("R-SRC-001", "error", "request#source"), ("R-SRC-002", "error", "requests-list#path"),
     ("R-SRC-002", "error", "request-card#path"), ("R-SRC-003", "error", "requests-list#guard"),
     ("R-SRC-004", "error", "form-field#ui-type"), ("R-SRC-005", "error", "plan#source"),
@@ -1020,7 +1036,7 @@ def _selftest():
            {"Критерии page", "Что page НЕ", "Тест-критерий", "Колонки"} <= set(fs["pages"].prose) and
            "Поля и форма на проводе" in fs["entities"].prose and "Контракт данных" in fs["shared-api"].prose)
     used = [(k, s, c) for k, s, c, _ in LAYER_REFS] + [
-        ("features", None, "situation"), ("pages", None, "screen"), ("pages", None, "path"), ("pages", None, "guard"),
+        ("features", None, "story"), ("pages", None, "screen"), ("pages", None, "path"), ("pages", None, "guard"),
         ("widgets", None, "block"), ("widgets", None, "pages"), ("entities", None, "source"),
         ("entities", None, "exposes"), ("features", None, "exposes"), ("shared-ui", None, "ui-type"),
         ("app", "Каркасы", "shell"), ("app", "Init-последовательность", "при падении"),
@@ -1059,7 +1075,8 @@ def _selftest():
                pg["request-card"]["path"] == "/requests/:id" and pg["request-card"]["guard"]["roles"] ==
                ["manager", "surveyor"] and pg["requests-list"]["url_state"] == ["filters", "sort", "page"] and
                pg["not-found"]["guard"]["access"] == "authenticated" and pg["plan-dashboard"]["shell"] == "app-shell")
-        check_("show: поля сущности — у источника: Properties агрегата и атрибуты объекта датума",
+        check_("show: поля сущности — у источника: Properties агрегата и атрибуты объекта, с которым связан объект "
+               "оперирования",
                en["request"]["source"]["kind"] == "domain" and [f["name"] for f in en["request"]["fields"]][:3] ==
                ["ID", "Number", "Client"] and en["plan"]["source"]["object"] == "plan" and
                [f["name"] for f in en["plan"]["fields"]] == ["month", "target", "done"] and

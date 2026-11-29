@@ -8,10 +8,11 @@ object: request
 main-task: schedule-visit
 key-action: schedule
 zone: request-card
+place: request-view
 shell: app-shell
 blocks: [request-details]
-situations: [schedule-visit, mark-measured]
-who: [manager, surveyor]
+stories: [РИ-3, РИ-4]
+carriers: [manager, surveyor]
 route: /requests/:id
 params: {id: request}
 access: roles

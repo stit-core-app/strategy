@@ -21,7 +21,7 @@
 | `docs/projects/<slug>/capability/<surface>.md` (возможности по поверхности) | `capability` (по файлу на поверхность) | `/project-deep-dive <slug>` | `/project-audit <slug>` |
 | `docs/projects/<slug>/` — файлы уровня продукта | `facts` · `voice` · `voc` | `/design-deep-dive <slug>` | `/design-audit <slug>` + `/cross-audit` |
 | `docs/projects/<slug>/site/<surface>/` (слой страницы: `web` рода `landing` · `site`) | `site-brief` · `meaning` · `hierarchy` · `site-map` · `page-plan` · `copy-deck` | `/design-deep-dive <slug> [<surface>]` | `/design-audit <slug>` |
-| `docs/projects/<slug>/interface/<surface>/` | `who` · `stage` · `situation` · `scenario` · `zone` · `block` · `ux-substrate` · `data-items` | `/interface-deep-dive <slug> [<surface>]` | `/interface-audit <slug>` |
+| `docs/projects/<slug>/interface/<surface>/` (Карта реализации историй и её дополнение — навигация и сценарии) | карта `story-map.yaml` — паспорт `map`, этапы `stages`, носители `carriers`, рабочие истории `stories`, формы реализации `realizations`, объекты оперирования `data-items`, схемы `schemes`, блоки `ui-blocks`, группы блоков `ui-groups`, пробелы `gaps`; `ia.yaml` — зоны `zones`, узлы навигации `places`, сценарии `scenarios`; читаемый `story-map.md` собирает утилита | `/interface-deep-dive <slug> [<surface>]` | `/interface-audit <slug>` |
 | `docs/projects/<slug>/services/` (топология: реестр сервисов + паспорта + платформа + architecture) | сервисы/паспорта/брокер/ресурсы | `/service-deep-dive <slug>` | `/service-audit <slug>` + `/cross-audit` |
 | `docs/projects/<slug>/services/<svc>/domains/<ctx>/` (по bounded-context, внутри сервиса-владельца, surface-агностичны) | агрегаты/события/use-case/… | `/domain-deep-dive <slug> <ctx>` | `/service-audit <slug>` + `/cross-audit` |
 | `docs/projects/infrastructure/` (ИТ-периметр бизнеса: сервера · рантаймы · общие ресурсы · джобы · размещение) | server/runtime/shared-platform/job/placement | `/infrastructure-deep-dive` | `/infrastructure-audit` + `/cross-audit` |
@@ -86,7 +86,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 | «что продукт умеет на этой поверхности (бизнес-возможность)» | `projects/<slug>` / `capability` (файл `capability/<surface>.md` — на какой поверхности?) |
 | «где торчит наружу / с чем интегрируется внешняя система / какие правила-SLA / аналоги» | `projects/<slug>` / `surface` · `integration` · `constraint` · `market` |
 | «продукт обменивается с **соседним продуктом** того же бизнеса» | `projects/<slug>` / `integration` (`target: sibling-project`, `sibling-project: <slug-соседа>`) → ребро в `projects/project-map` |
-| «как пользователь взаимодействует: сценарий задачи, ситуации, разделы навигации, блоки» (на какой поверхности?) | `projects/<slug>/interface/<surface>` / `scenario` · `who` · `situation` · `zone` · `block` · … |
+| «как пользователь работает с инструментом: шаги его деятельности — кто, когда, как и зачем, с какими вещами; какое решение под шагом, что показать и чем управлять; разделы навигации, сценарий задачи» (на какой поверхности?) | `projects/<slug>/interface/<surface>` / `story` · `realization` · `carrier` · `data-item` · `ui-block` · `ui-group` · `zone` · `place` · `scenario` · … |
 | «из каких экранов и что на экране: композиция, переходы, состояния, подписи кнопок и сообщения кабинета» (на какой поверхности?) | `projects/<slug>/screens/<surface>` / `flow` · `screen` · `block` · `shell` · `map.md` · `texts.md` |
 | «как фронт нарезан по слоям FSD: страницы, фичи, сущности, виджеты» (какая фронтовая поверхность?) | `projects/<slug>/fsd/<surface>` / `entities` · `features` · `pages` · `widgets` · `app` · `shared-ui` · `shared-api` · `shared-lib` |
 | «как бот ведёт диалог: окна, кнопки, команды, уведомления, оркестрация действий» (какая bot-поверхность?) | `projects/<slug>/telegram-bot-flow/<surface>` / фичи `features/<feature>/` (`dialog` · `window` · `use-case` бота) + `command` · `notification` |
@@ -106,7 +106,8 @@ surface-агностичны, делятся по bounded-context. Межпро�
   (`business/business-problem`): первое **питает доказательством** второе.
   Сигнал «клиенту тяжело с X» → ajtbd; «бизнес теряет деньги/время на Y» →
   business-problem.
-- **четвёрка адресатов**: `who` (участник системы, interface) ≠ `user`
+- **четвёрка адресатов**: `carrier` (носитель действия — роль, позиция,
+  группа или машина, которой отдан шаг деятельности, interface) ≠ `user`
   (пользователь продукта, project) ≠ `segment` (рынок по работам, ajtbd) ≠
   `subject` (роль, которая сама решает и меняет поведение, — Карта гипотез;
   это и сотрудник со своим выбором, а не исполнитель по приказу) — все
@@ -116,11 +117,13 @@ surface-агностичны, делятся по bounded-context. Межпро�
   `stakeholder`. Один человек обеими линзами: субъект Карты гипотез и
   пользователь продукта ссылаются на стейкхолдера сами
   (`business:stakeholder:<slug>`, род «соответствует»).
-- **процесс ≠ работы клиента ≠ сценарий интерфейса**: «как идёт процесс
+- **процесс ≠ работы клиента ≠ истории интерфейса**: «как идёт процесс
   бизнеса, кто в нём участвует, где ждут» → `xpm`; «что клиент пытается
   сделать, чем пользуется, где ему тяжело» → `ajtbd`; «как пользователь
-  действует в продукте на поверхности» → `interface`. Дорожка карты —
-  функциональная роль, не человек: люди и их кресла — `stakeholder`.
+  работает с инструментом на поверхности — шаг за шагом» → `interface`:
+  рабочая история раскрывает точку процесса шагами в инструменте.
+  Дорожка карты — функциональная роль, не человек: люди и их кресла —
+  `stakeholder`.
   Найденное картой для соседних слоёв исполнитель возвращает строкой «что
   передать»: барьер → трение сегмента, идея → гипотеза, артефакт
   проектирования → возможность, роль → стейкхолдер.
@@ -157,7 +160,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 | стыки стейкхолдеров со swot / hypothesis-map | `/cross-audit` (углы `stakeholder-subject` · `stakeholder-factor` · `stakeholder-strategy`) |
 | стыки Карты процесса-опыта с бизнесом, AJTBD, Картой гипотез и продуктом | `/cross-audit` (углы `xpm-business` · `xpm-ajtbd` · `xpm-hypothesis` · `xpm-project`) |
 | внутрипроектная консистентность продукта | `/project-audit <slug>` |
-| консистентность interface проекта | `/interface-audit <slug>` |
+| Карта реализации историй и навигация проекта — машинная проверка `sim.py` и смысловые правила | `/interface-audit <slug>` |
 | консистентность screens проекта | `/screen-audit <slug>` |
 | консистентность FSD-карты проекта (фронтовые поверхности) | `/fsd-audit <slug>` |
 | консистентность telegram-bot-flow проекта (bot-поверхности) | `/telegram-bot-flow-audit <slug>` |
@@ -226,7 +229,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 | `type` · `web-kind` | маршрут | исполнители по порядку |
 |---|---|---|
 | `web` · `landing`, `site` | минимум продукта → слой страницы → слой дизайна → пакет для `<org>/site` | `/project-deep-dive <slug>` (минимум) → `/design-deep-dive <slug> <surface>` |
-| `web` · `app`; `admin`, `desktop`, `embed` | продукт → сценарии → interface → экраны → тексты интерфейса → FSD-карта; дизайн входит дважды — после сценариев и после stable-экранов; голос продукта — до ДС и текстов интерфейса → пакет для `<org>/frontend` | `/project-deep-dive` → `/interface-deep-dive` → `/screen-deep-dive` → `/fsd-deep-dive`; облик — `/design-deep-dive <slug> <surface>`, голос продукта — `/design-deep-dive <slug>` |
+| `web` · `app`; `admin`, `desktop`, `embed` | продукт → каркасы сценариев хабов → Карта реализации историй → экраны → тексты интерфейса → FSD-карта; дизайн входит дважды — после каркасов сценариев хабов и после stable-экранов; голос продукта — до ДС и текстов интерфейса → пакет для `<org>/frontend` | `/project-deep-dive` → `/interface-deep-dive` → `/screen-deep-dive` → `/fsd-deep-dive`; облик — `/design-deep-dive <slug> <surface>`, голос продукта — `/design-deep-dive <slug>` |
 | `mobile` | поверхность и возможности с урезанием → interface поверхности → карта приложения; из дизайна — токены ДС и голос продукта | `/project-deep-dive <slug>` → `/interface-deep-dive <slug> <surface>` → `/mobile-deep-dive <slug> <surface>` |
 | `bot` | диалоги бота; из дизайна — голос продукта | `/telegram-bot-flow-deep-dive <slug> <surface>` |
 | `api`, `other` | без композиции | — |
@@ -249,9 +252,10 @@ surface-агностичны, делятся по bounded-context. Межпро�
 - **Облик кабинета.** Сигнал стиля или макета у поверхности маршрута
   кабинета ведёт в `/design-deep-dive <slug> <surface>`; вход выбирает
   исполнитель: бриф на вид, карточки стиля, дизайн-система, паспорт и
-  иконки — первый вход (после сценариев хабов), компоненты ДС, иллюстрации
-  и макет экранов — второй (после stable-экранов и свода `map.md`). Слой
-  проекта до сценариев хабов по сводке «где мы» не закрыт — оркестратор
+  иконки — первый вход (после каркасов сценариев хабов), компоненты ДС,
+  иллюстрации и макет экранов — второй (после stable-экранов и свода
+  `map.md`). Слой проекта до каркасов сценариев хабов по сводке «где мы» не
+  закрыт — оркестратор
   сразу зовёт `/project-deep-dive <slug>`; вход не готов по статусам
   файлов — исполнитель дизайна называет первый незакрытый этап слоя
   проекта и его исполнителя (`phases.md § Первый вход дизайна кабинета`,

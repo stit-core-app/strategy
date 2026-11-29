@@ -27,10 +27,10 @@ files:
   ACCEPTANCE.md: sha256:880a03ce158f437a70d9302996a8a8752c1387f3db29299853f6626368582121
   assets.md: sha256:a639c884bedb7f5b4700e4bd3596e31300b46c0c2907362cd7c79aaf88149206
   brief.yaml: sha256:9c293891fdc9e7dcf6b31005ab98f8f7e53cb5cf225539b6d02c42ee52d8ee46
-  contract.md: sha256:0dbacd12e0d58c123db1d6fb714556763b9374dd870947d9b0bbc6a9ee582fb7
+  contract.md: sha256:09c8efaeb5fffb4dfcf1c6dc6af062b6ae54dc88683cbe3605853ab07ba34e80
   copy.md: sha256:456134aab65cafd47882c90ebe6414b6e9284975c2257a982e503b0a4e5f637c
-  demo-data.json: sha256:8ad5dbea9e6ed789b5dac16dea5b10a576c3f9e175371612108095d6c7042315
-manifest: sha256:f51fe15469aadfa98b56d550e663a72eeeface8f51a3e36025df3c55ac46a711
+  demo-data.json: sha256:bb83160e90f087c3b1a67d71a8f251ae12abff651e175459924e4d230969d9d2
+manifest: sha256:c3327d4c201b52c0af9b91be016fcb5902d838db7d5cfd059390de5d9eb89111
 ---
 # Вход холста — `office` (web · app), этап `mockup`
 
@@ -52,21 +52,20 @@ manifest: sha256:f51fe15469aadfa98b56d550e663a72eeeface8f51a3e36025df3c55ac46a71
 | tokens-css | `docs/projects/otves-office/design/system.tokens.css` | — | `sha256:e34c1bda1915c887060c31548d4e3f5362bdb43688f3b05d93478e0912a29eb5` |
 | tokens | `docs/projects/otves-office/design/system.tokens.json` | — | `sha256:5434e66ced40fe63749af4d1637a9b4e593b928a45ce23b763e12209b4ee1506` |
 | system | `docs/projects/otves-office/design/system.yaml` | approved | `sha256:c96a72c9a9fd3b8f37e9a759a2751f2dd0ce82478da9c2d9da6635b091d68367` |
-| interface | `docs/projects/otves-office/interface/office/data-items.md` | — | `sha256:6c88085ea0733c5c92d04c26808c043eeffe36166939f971bc0a88585fa5b937` |
-| interface | `docs/projects/otves-office/interface/office/scenario.md` | — | `sha256:b81a16e61cb7fdbe53aa21c46c84ecb41c8645807a0d46e24c1d029ba1f8b4ac` |
-| interface | `docs/projects/otves-office/interface/office/situation.md` | — | `sha256:85a1050576f3f2c82be358944fc755ae20cfcc8c80569c8a724d2a8088bcee62` |
+| ia | `docs/projects/otves-office/interface/office/ia.yaml` | draft | `sha256:12487b17a960628547fa14a2fc5650085e664bdd42a10c0b0b48a1f3033baa10` |
+| story-map | `docs/projects/otves-office/interface/office/story-map.yaml` | draft | `sha256:7d66517df9f48a3326a0a3294e6532526d2563baf179a6754a615b8f10d4e590` |
 | object | `docs/projects/otves-office/object.md` | — | `sha256:6d6c53a8f96169e7e31b2359dff4c297f79b91897aceb71252bf0d63ea51235f` |
-| screens | `docs/projects/otves-office/screens/office/blocks/plan-tile/index.md` | stable | `sha256:59660d97ec0e1a5c194b57489527d9348756dacb4233cde7b8fc7255c9dd2618` |
-| screens | `docs/projects/otves-office/screens/office/blocks/request-details/index.md` | stable | `sha256:7e95f902994b227356d0ea89c7f350300aaf7ec4e57afe00ddccea9b3ffeb161` |
-| screens | `docs/projects/otves-office/screens/office/blocks/request-form/index.md` | stable | `sha256:cece5a38294f38b12779cece9823e071c13a98d48a96383aeb002de50a67cc80` |
-| screens | `docs/projects/otves-office/screens/office/blocks/requests-list/index.md` | stable | `sha256:d815007c267815102b0295c5e49e400cbd5589c876d429d7ce9feea57376975b` |
-| screens | `docs/projects/otves-office/screens/office/map.md` | stable | `sha256:cbe969be03dd729ffaa9884b67f756713da925455db65a9ac0022c6ae0d24513` |
-| screens | `docs/projects/otves-office/screens/office/screens` | — | `sha256:3191273c95c9f7a7019889b2f0dd2f6651566afe7674e6c7d446e417db2fa69b` |
-| screens | `docs/projects/otves-office/screens/office/screens/not-found/index.md` | stable | `sha256:ee325a74b6c3864a6a375fb4b9e5b62b71061224334fe4d585488d77241cc853` |
-| screens | `docs/projects/otves-office/screens/office/screens/plan-dashboard/index.md` | stable | `sha256:a7d35bb72de49ee22c652184ddee27694f8f4392efeb5926c6d3de2a70ccab3f` |
-| screens | `docs/projects/otves-office/screens/office/screens/request-card/index.md` | stable | `sha256:9d0b654399b504be5f389b00b108a0676ce4d2d9ac7169e2fdbe3e1756380e7e` |
-| screens | `docs/projects/otves-office/screens/office/screens/request-new/index.md` | stable | `sha256:c99e1440804db1cc7d3e3272fc4abab4faed4b933e8e03c061d41b1c1ea45fa4` |
-| screens | `docs/projects/otves-office/screens/office/screens/requests-list/index.md` | stable | `sha256:e6f15f6453e73c56d0843e7c89352a76d21aea8ce610b2655c80e0f021a60565` |
+| screens | `docs/projects/otves-office/screens/office/blocks/plan-tile/index.md` | stable | `sha256:b4c004a79ea6e266d3846d36f84978744256d6ca9088a0380c78ecae6c9acb7f` |
+| screens | `docs/projects/otves-office/screens/office/blocks/request-details/index.md` | stable | `sha256:bcbd8a6bbc167e9f530466e40e5115ed556e4b3c2663b21a11fe1faf4f836c6a` |
+| screens | `docs/projects/otves-office/screens/office/blocks/request-form/index.md` | stable | `sha256:678d1e3fba282a4b066dd28029a594d74afb58b2bbc87e5336e6055d3b0e0954` |
+| screens | `docs/projects/otves-office/screens/office/blocks/requests-list/index.md` | stable | `sha256:da6d9cc2eca41b9a9f874550d8960f510c80c86621f46e0c4110e6f333146155` |
+| screens | `docs/projects/otves-office/screens/office/map.md` | stable | `sha256:645ecc8fbae28d176ceb5df5bb8b206f635967750e79ae49928733a94c94ca26` |
+| screens | `docs/projects/otves-office/screens/office/screens` | — | `sha256:b11ea2d4da21f95efb7b618dafb6a10dcef13b4e7d25df70e38528a0fb4b3ed3` |
+| screens | `docs/projects/otves-office/screens/office/screens/not-found/index.md` | stable | `sha256:c49e0d0e6de133281cdea4439f2094e41e00289627c35e789c32a252ad78631c` |
+| screens | `docs/projects/otves-office/screens/office/screens/plan-dashboard/index.md` | stable | `sha256:3d9d34a33852a7030fcce09b4c5e0832d67a557fae175c6c5d27e15716840f3c` |
+| screens | `docs/projects/otves-office/screens/office/screens/request-card/index.md` | stable | `sha256:2f013a26c72422fb576731a495b8985cec0f88b61af810f50e1aa051e8991415` |
+| screens | `docs/projects/otves-office/screens/office/screens/request-new/index.md` | stable | `sha256:03f1ca92e92667d1e3ae4882cb05e0e9f000d0e874207b37ca4f768a1a9f455d` |
+| screens | `docs/projects/otves-office/screens/office/screens/requests-list/index.md` | stable | `sha256:6ac59faa75b995bea1f8070a9bf303aa9d9a9321b8041f83549f7a6872438fa8` |
 | screens | `docs/projects/otves-office/screens/office/shells/app-shell/index.md` | stable | `sha256:4622bacd05f72bdd7dbd3fb25207665be6624136e070e76c77afb74157b77225` |
 | screens | `docs/projects/otves-office/screens/office/texts.md` | — | `sha256:3d3c2bd1084e1cfa0faa333734834fdb497e558ced21b457e43b66859e0d3ef2` |
 | user | `docs/projects/otves-office/user.md` | — | `sha256:f833b0f658e090b60ec789f16f3b58b46f674d2477347279babddc618a359504` |

@@ -36,23 +36,24 @@ flow, screen, block, shell и `map.md`; у строк реестра `texts.md` 
   `…/screens/<surface>/texts.md`.
 
 **В interface** (interface-слой **той же поверхности** того же проекта,
-`docs/projects/<project-slug>/interface/<surface>/`):
-- `screen.situations` → строка `<slug>` в
-  `…/interface/<surface>/situation.md`;
-- `screen.who` / `flow.who` → строка `<slug>` в
-  `…/interface/<surface>/who.md`;
-- `block.interface-block` → строка `<slug>` в
-  `…/interface/<surface>/block.md`;
-- `block.ux-substrates[*]` → строка `<slug>` в
-  `…/interface/<surface>/ux-substrate.md`;
-- `data:<slug>` внутри `tree`/`slot-fills` → строка `<slug>` в
-  `…/interface/<surface>/data-items.md`;
-- `screen.zone` → строка `<slug>` в `…/interface/<surface>/zone.md`.
+`docs/projects/<project-slug>/interface/<surface>/`; истории, носители,
+группы, блоки интерфейса и объекты оперирования ищутся по всем картам
+поверхности — `story-map.yaml` и `story-map.<имя>.yaml`, ряд `РИ-<N>` у
+них общий):
+- `screen.stories` → история `РИ-<N>` в `stories[]` карт поверхности;
+- `screen.carriers` / `flow.carriers` → носитель в `carriers[]`;
+- `block.ui-group` → группа в `ui-groups[]`;
+- `block.ui-blocks[*]` → блок интерфейса в `ui-blocks[]`;
+- `data:<item>` внутри `tree`/`slot-fills`, `block.data`, `form.field`,
+  `tiles.value` → объект оперирования в `data-items[]`;
+- `screen.zone` → зона в `zones[]` `…/interface/<surface>/ia.yaml`;
+- `screen.place` → узел навигации в `places[]` `ia.yaml`.
 
 **В продуктовом слое** (`docs/projects/<project-slug>/`):
 - `screen.object`, объектный тип в `screen.params` → объект `object.md`;
-- `data:<slug>.<атрибут>` → атрибут объекта, на который ссылается
-  `data-items.object`;
+- `data:<item>.<атрибут>` → атрибут объекта глоссария, которому объект
+  оперирования соответствует (`data-items[].refs`, адрес
+  `project:object:<проект>/<объект>`);
 - `screen.main-task` → возможность `capability/<surface>.md` той же
   поверхности;
 - `screen.key-action`, атрибут `action=`, `collection.bulk`,
@@ -70,10 +71,23 @@ hint, но не блокирует stable.
 
 ### 3. Зеркала консистентны
 
-- `block.ux-substrates` (screens, frontmatter) **равен**
-  `block.ux-substrates` (interface,
-  `docs/projects/<project-slug>/interface/<surface>/block.md`, строка с
-  тем же slug). При расхождении — `**blocker**` в state, не stable.
+- `block.ui-blocks` (screens, frontmatter) **равен** составу группы
+  `ui-groups[].blocks` (interface: группа с тем же slug в карте
+  поверхности `docs/projects/<project-slug>/interface/<surface>/`). При
+  расхождении — `**blocker**` в state, не stable.
+- `screen.stories` **равен** историям блоков интерфейса в блоках экрана
+  (`blocks` → `ui-blocks` блока → `ui-blocks[].story`). История из
+  `stories` без своих блоков интерфейса на экране — `**blocker**`: у
+  истории, которая ведёт к экрану, блоки обязательны, их заводит
+  `/interface-deep-dive <project-slug> <surface> РИ-<N>`.
+- Экран с `place` **сходится** со своим узлом навигации (`ia.yaml`,
+  `places[]`): `zone` — зона узла; `carriers` — среди носителей узла,
+  когда они у узла названы; `ui-group` блоков экрана — среди групп узла.
+  При расхождении — `**blocker**` в state, не stable. Группа с пометкой
+  «отложено» (`deferred: true`) — не расхождение: её место решает экран,
+  а решение возвращается в `ia.yaml` —
+  `/interface-deep-dive <project-slug> <surface> place:<id>`; в заметке
+  экрана — пункт «Что копать дальше», не blocker.
 - `block.used-by-screens` **равен** множеству screen-slug'ов, в
   чьих `slot-fills`/`states` встречается `block:<slug>`. Скилл
   пересчитывает автоматически.
@@ -133,16 +147,17 @@ hint, но не блокирует stable.
 
 **block**:
 - `tree` содержит как минимум `block-body`.
-- Каждый объявленный `ux-substrate` представлен узлом в дереве
-  (по типу и назначению узла считается покрытым; спорные —
-  `AskUserQuestion`).
+- Каждый блок интерфейса из `ui-blocks` представлен узлом в дереве
+  (по типу блока интерфейса и назначению узла считается покрытым;
+  спорные — `AskUserQuestion`).
 - Индикаторов и состояний в `tree` нет; у блока `source: own` — раздел
   `states` с `loading-initial` и `error-load` (у коллекции — ещё
   `empty-first-run`, `empty-filtered`, `partial-few`).
-- Контракты по составу дерева заполнены: `form` — у блока с субстратом
-  `ввод` или `выбор`, `collection` с `volume` — у коллекции, `tiles` — у
-  плиток показателей (незаполненное поле плитки — названное решение
-  «не выводить»).
+- Контракты по составу блока заполнены: `form` — у блока с блоком
+  интерфейса типа `ввод` или `выбор`, который меняет атрибуты объекта
+  (поиск, фильтры и сортировка — инструменты `collection`), `collection`
+  с `volume` — у коллекции, `tiles` — у плиток показателей (незаполненное
+  поле плитки — названное решение «не выводить»).
 
 **shell**:
 - `slots` объявлены и для каждого указаны `required`, `accepts`,
@@ -195,9 +210,9 @@ hint, но не блокирует stable.
   подтверждение.
 - **Не игнорировать `**blocker**`-вопросы** — они должны быть
   закрыты или удалены (если стали неактуальны) до stable.
-- **Не считать пункт 3 пройденным**, если зеркало
-  `block.ux-substrates` расходится с interface — даже если аналитик
-  сказал «потом разберёмся».
+- **Не считать пункт 3 пройденным**, если `block.ui-blocks` расходится
+  с составом группы или экран — со своим узлом навигации, даже если
+  аналитик сказал «потом разберёмся».
 - **Не ставить «не применимо» за аналитика.** Причина, по которой
   обязательному состоянию нечего показать, — его решение; пустая строка
   набора — дыра, а не ответ.

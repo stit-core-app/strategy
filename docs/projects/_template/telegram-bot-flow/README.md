@@ -33,13 +33,16 @@ interface/<surface>/ → синтез → telegram-bot-flow/<surface>/ → ко�
                                   переходы, данные)              форк telegram-bot-template)
 ```
 
-1. В `docs/projects/<project-slug>/interface/<surface>/` заведены и
-   углублены сущности bot-поверхности (через `interface-deep-dive`;
-   канон interface един для всех типов поверхностей).
+1. В `docs/projects/<project-slug>/interface/<surface>/` заведены рабочие
+   истории bot-поверхности с носителями, объектами оперирования, формами
+   реализации, блоками и группами блоков (`story-map.yaml`); зоны, узлы
+   навигации и сценарии (`ia.yaml`) у бота — по желанию, а группа без узла
+   помечена «отложено» (`deferred: true`). Ведёт их `interface-deep-dive`,
+   канон interface един для всех типов поверхностей.
 2. На их базе через скилл `telegram-bot-flow-deep-dive <slug> [<surface>]`
    создаются артефакты в
    `docs/projects/<project-slug>/telegram-bot-flow/<surface>/` — каждый
-   ссылается на свой источник в interface той же поверхности через `slug`.
+   ссылается на свой источник в interface той же поверхности по его id.
    Консистентность слоя (зеркала, граф, контракты данных) сверяет
    `telegram-bot-flow-audit <slug>`; сквозные рёбра с interface и services —
    `/cross-audit` (углы `surface-botflow` · `botflow-domain` ·
@@ -109,7 +112,7 @@ docs/projects/<project-slug>/telegram-bot-flow/
 ```
 
 Фича — папка из трёх файлов; команда (command) и уведомление (notification)
-— плоские таблицы корня (один файл = один kind, как в interface).
+— плоские таблицы корня (один файл = один kind).
 **Изоляция двухуровневая**: поверхности изолированы между собой, а внутри
 поверхности изолированы и **фичи** — ссылки внутри `features/<feature>/`
 (окно ↔ диалог ↔ use-case) резолвятся в пределах своей фичи; между фичами —
@@ -122,20 +125,23 @@ docs/projects/<project-slug>/telegram-bot-flow/
 
 - **`dialog.md`** — один диалог: frontmatter YAML (`slug` · `name` ·
   `description` · `states-group` · `windows` · `started-by` · `launch-mode`
-  · `start-data` · `who` · `status`) + тело fenced ```yaml``` (`dialog-data`
-  · `transitions`).
+  · `start-data` · `carriers` · `status`) + тело fenced ```yaml```
+  (`dialog-data` · `transitions`).
 - **`window.md`** — все окна фичи **секциями** `## <window-slug>`: каждая —
-  мета-блок ```yaml``` (`name` · `state` · `interface-block` ·
-  `ux-substrates` · `situations` · `who` · `status`) + тело (`message` ·
-  `widgets` · `getter` · `errors`).
+  мета-блок ```yaml``` (`name` · `state` · `ui-group` · `ui-blocks` ·
+  `stories` · `carriers` · `status`) + тело (`message` · `widgets` ·
+  `getter` · `errors`).
 - **`use-case.md`** — все use-case'ы бота **секциями** `## <uc-slug>`:
-  каждая — мета-блок ```yaml``` (`name` · `operation` · `who` · `status`) +
+  каждая — мета-блок ```yaml``` (`name` · `operation` · `carriers` · `status`) +
   **H3-секции** `### Actor` · `### Inputs` · `### Outputs` ·
   `### Dependencies` · `### Steps` · `### Errors`, зеркалящие доменный
   use-case (`services/_templates/use-case.md`) без доменных-only секций.
 
 `status` — зрелость **каждой** секции/файла относительно критериев своего
-kind. Связи — слаг-рефами в бэктиках (форма ячеек — как в interface).
+kind. Связи — рефами по id в бэктиках; форма ячеек таблиц корня — канон
+продуктового слоя
+([`../project/README.md`](../project/README.md#форма-ячеек-таблиц-проекта),
+«Форма ячеек таблиц проекта»).
 
 ## Язык контракта
 
@@ -170,19 +176,19 @@ kind. Связи — слаг-рефами в бэктиках (форма яч�
 | `text-input` | свободный ввод сообщением | `id`, `value-type`, `validation`, `action`, `transition`, опц. `escalate` |
 | `calendar` | выбор даты | `id`, `action`, `transition` |
 
-Соответствие атомам interface очевидно и проверяется аудитом: `команда` →
-`button`, `ввод` → `text-input`, `выбор` → `select`/`multiselect`/
-`calendar`, `инфо`/`список` — текст сообщения и `items`. Группировка
-кнопок в ряд — узлом `row:`. Облик (эмодзи-стиль, форматирование Markdown/
-HTML) — забота кода, не артефакта.
+Соответствие типам блоков интерфейса карты (`ui-blocks[].type`) очевидно и
+проверяется аудитом: `команда` → `button`, `ввод` → `text-input`, `выбор` →
+`select`/`multiselect`/`calendar`, `инфо`/`список` — текст сообщения и
+`items`. Группировка кнопок в ряд — узлом `row:`. Облик (эмодзи-стиль,
+форматирование Markdown/HTML) — забота кода, не артефакта.
 
 `value-type` у `text-input` — `str | int | float | date | phone | email`
 (`str` — по умолчанию, поле можно опустить). `escalate` (опц.) у
 `text-input` — `start:<feature>` фичи передачи человеку: куда ведёт
 предложение человека, когда ввод не удался подряд (раздел «Путь к
 человеку»). `paginated: true` (опц.) у
-виджета с `items` — большая коллекция листается внутри окна, носитель
-инварианта «одно окно = одно сообщение». Медиа сообщения
+виджета с `items` — большая коллекция листается внутри окна: так держится
+инвариант «одно окно = одно сообщение». Медиа сообщения
 (`message.media`) — типизировано: `type` ∈ `photo | video | document |
 animation` + `source` (путь ассета `assets/<window-slug>/…` или реф
 `data:<slug>.<поле>`), либо `—`.
@@ -213,8 +219,10 @@ getter:
 - `source` — откуда значение: `use-case:<slug>` (чтение через **use-case
   бота**, тот ходит в домен), `dialog-data` (накоплено диалогом),
   `start-data` (передано при старте), `const` (статика).
-- `data` — опц. реф `data:<slug>` на словарь данных interface
-  (`data-items.md` той же поверхности); доступ к полю — `data:<slug>.<поле>`.
+- `data` — опц. реф `data:<slug>` на объект оперирования карты той же
+  поверхности (`data-items` в `story-map.yaml`); доступ к полю —
+  `data:<slug>.<поле>`, поле — атрибут объекта глоссария, с которым объект
+  оперирования связан (`refs`).
 - `empty` — обязателен у ключа-коллекции: что показывает окно, когда
   источник ответил, а данных нет, — причина пустоты и следующий шаг
   (`empty-first-run`, `empty-filtered`, `empty-cleared`; ux 06/01 §4.3).
@@ -266,7 +274,7 @@ getter:
 | `errors.backend-unavailable`, `errors.invalid-input` | S14 `error-action` |
 | исход use-case бота (`### Outputs`, `### Errors`) и переход окна по `when` | S12 `success`, S15 `partial-failure`, S17 `timeout`, S19 `locked`, S20 `archived-deleted`, S21 `limit-reached`, S23 `not-found` (объекта из `start-data` нет) |
 | исход «принято» и запись `notification.md` о завершении | S10 `in-progress-background` |
-| `who` команды, диалога и окна | S18 `no-permission` — вход закрыт; S22 `read-only` — виджетов правки нет |
+| `carriers` команды, диалога и окна | S18 `no-permission` — вход закрыт; S22 `read-only` — виджетов правки нет |
 | метка свежести в тексте сообщения | S06 `stale` — у живых данных |
 | не проектируется: рисует клиент Telegram | S07 `loading-initial`, S11 `saving` (индикатор кнопки), S16 `offline` (связь) |
 | не применимо: одно сообщение | S04 `partial-few`, S08 `loading-refresh` |
@@ -332,10 +340,10 @@ getter:
 - **`escalate` у `text-input`** — `start:<feature>` фичи передачи: после
   трёх неудачных вводов подряд окно предлагает человека, а не повторяет
   вопрос;
-- **оператор узнаёт о передаче** — запись `notification.md` с адресатом-ролью
-  оператора и доменным событием передачи или функция интеграции, когда
-  обращения принимает внешняя система поддержки (строка `integration.md`
-  проекта).
+- **оператор узнаёт о передаче** — запись `notification.md` с доменным
+  событием передачи, адресат которой — носитель-оператор карты, или функция
+  интеграции, когда обращения принимает внешняя система поддержки (строка
+  `integration.md` проекта).
 
 Бот со свободным вводом (`text-input`) или ответами ИИ без пути к человеку —
 предупреждение `/telegram-bot-flow-audit`, кнопочный бот — подсказка.
@@ -343,20 +351,34 @@ getter:
 ## Связь с `interface/<surface>/` проекта
 
 Источник синтеза — UX-слой **той же поверхности** того же проекта (канон
-interface для bot-поверхности не меняется):
+interface один для всех типов поверхностей): Карта реализации историй
+`story-map.yaml` (вторая карта поверхности — `story-map.<имя>.yaml`, ряд
+`РИ-<N>` у карт общий) и информационная архитектура `ia.yaml`.
 
 | telegram-bot-flow | → ссылается на → | interface |
 |---|---|---|
-| `dialog.who` / `window.who` | M:N | `who.md` |
-| `window.interface-block` | M:1 | `block.md` |
-| `window.ux-substrates` | M:N | `ux-substrate.md` (зеркало interface) |
-| `window.situations` | M:N | `situation.md` |
-| `getter.*.data` (`data:<slug>`) | M:1 | `data-items.md` |
+| `dialog.carriers` / `window.carriers` / `use-case.carriers` / `command.carriers` / `notification.to` | M:N | носители-люди `carriers` карты: роль, позиция, группа; не машина |
+| `window.ui-group` | M:1 | группа блоков `ui-groups` |
+| `window.ui-blocks` | M:N | блоки интерфейса `ui-blocks` (зеркало блоков группы, `ui-groups[].blocks`) |
+| `window.stories` | M:N | рабочие истории `stories` (`РИ-<N>`) |
+| `getter.*.data` (`data:<slug>`) | M:1 | объекты оперирования `data-items` |
 
-Смысловая рифма (семантическая, сверяет `/cross-audit`): зона (zone)
-interface обычно проявляется как диалог (dialog), блок (block) — как окно
-(window). Когда сущность interface удаляется — каскадно удаляются ссылки
-здесь (правило forward-only).
+Смысловая рифма (семантическая, сверяет `/cross-audit`): узел навигации
+`ia.yaml` (`places`) обычно проявляется как диалог (dialog) — его группы
+становятся окнами диалога, стартовый узел (`entry`) — диалогом главного
+меню и командой `/start`, переходы `to` и входящие зоны `from-zones` —
+кнопками `start:<feature>`; группа блоков — как окно (window).
+
+Формы реализации историй (`realizations`) бот читает через блоки и истории
+окна, своего поля у них нет: блок управления растёт из формы
+(`ui-blocks[].from`), поэтому решённая форма — кандидат «в плане» или «в
+эксплуатации» — подсказывает, что делают виджет и use-case бота; форма,
+которая называет исходящее сообщение (напоминание, статус), — кандидат в
+уведомление; приёмка — условие, по которому аналитик проверяет диалог;
+ограничение и допущение — рамка, которую окна не нарушают; отложенные и
+отклонённые формы в бот не идут; работа по форме (`work`: в работе ·
+готово) синтез не меняет — она нужна плану. Когда сущность interface
+удаляется — каскадно удаляются ссылки здесь (правило forward-only).
 
 ## Связь с `use-case` бота (внутри слоя)
 
@@ -426,12 +448,13 @@ docs отдаёт соседям`). Mini-app Telegram (WebApp) — **отдел�
   который прячет отказ источника за пустым списком.
 - ❌ Бот удерживает человека: при свободном вводе или ответах ИИ пути к
   человеку нет, просьбу соединить с человеком бот откладывает.
-- ❌ Битый slug-реф (на несуществующее окно/use-case/фичу/команду/data-item).
+- ❌ Битый реф (на несуществующее окно/use-case/фичу/команду, носителя,
+  историю, группу, блок или объект оперирования карты).
 - ❌ Ссылка из одной фичи в окно/use-case другой минуя `start:`/`command`,
   или из папки одной поверхности в сущность другой — изоляция двухуровневая
   (поверхности и фичи).
-- ❌ Расхождение зеркал interface ↔ telegram-bot-flow: если у
-  `interface-block` объявлены `ux-substrates`, тот же набор — в мета-блоке
-  соответствующего окна (window).
+- ❌ Расхождение зеркал interface ↔ telegram-bot-flow: блоки группы
+  `ui-group` карты (`ui-groups[].blocks`) — тот же набор, что `ui-blocks` в
+  мета-блоке окна (window), которое её воплощает.
 - ❌ `telegram-bot-flow/<surface>/` для поверхности, которой нет в реестре
   `surface.md` или у которой `type` не `bot`.

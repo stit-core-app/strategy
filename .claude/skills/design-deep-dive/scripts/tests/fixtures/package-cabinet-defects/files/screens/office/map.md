@@ -11,7 +11,7 @@ status: stable
 
 ## Карта экранов
 
-| screen | type | object | who | main-task | key-action | density | entry-points | independent-blocks |
+| screen | type | object | carriers | main-task | key-action | density | entry-points | independent-blocks |
 |---|---|---|---|---|---|---|---|---|
 | `not-found` | `service` | — | `` [`manager`, `surveyor`] `` | — | — | высокая | [адрес вне реестра] | — |
 | `plan-dashboard` | `dashboard` | `plan` | `` [`manager`] `` | `track-plan` | — | высокая | [старт, навигация] | `` [`plan-tile`] `` |
@@ -33,7 +33,7 @@ status: stable
 
 ## Навигация
 
-| level | element | items | who | active | narrow |
+| level | element | items | carriers | active | narrow |
 |---|---|---|---|---|---|
 | 1 | `ui:Sidebar` | `` [`requests`] `` | `` [`manager`, `surveyor`] `` | подсветка пункта и aria-current | нижняя панель вкладок |
 | 1 | `ui:Sidebar` | `` [`plan`] `` | `` [`manager`] `` | подсветка пункта и aria-current | нижняя панель вкладок |

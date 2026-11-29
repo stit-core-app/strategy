@@ -3,8 +3,8 @@
 slug: request-details
 name: 'Карточка заявки'
 description: 'Данные заявки, назначение замера и отметка проведённого замера'
-interface-block: request-details
-ux-substrates:
+ui-group: request-details
+ui-blocks:
   - request-fields
   - schedule-command
   - measured-command

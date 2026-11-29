@@ -1,0 +1,35 @@
+# Фикстура самопроверки sim.py: посев нарушений подготовки к сессии — на каждое правило PREP-… хотя бы одна находка.
+# Сколько находок ждём — ../expected.yaml; самопроверка кладёт файл в ветку state поверхности seeded.
+sim-prep: 1
+map: fx.drugaya                                     # PREP-S01: подготовка к чужой карте
+title: Посев нарушений подготовки
+
+session:
+  duration: 120                                     # PREP-T01: дольше полутора часов
+
+participants:
+  - id: p1
+    role: Кладовщик
+    session_role: носитель
+    carrier: net-nositelya                          # PREP-L01: носителя нет в картах
+    stakeholder: business:stakeholder:net-takogo    # PREP-L02: строки нет
+  - id: p1                                          # PREP-S02: id повторяется
+    role: Старший кладовщик
+    session_role: эксперт                           # PREP-C01: разработчика нет
+
+agenda:
+  - {minutes: 70, topic: Истории приёмки, phase: stories}   # PREP-T01: длиннее часа без перерыва
+
+blocks:
+  - id: b1
+    title: Приёмка
+    phase: stories
+    for: [p9]                                       # PREP-S02: адресата нет
+    stories: [РИ-99]                                # PREP-L01: истории нет
+    questions:
+      - text: Что происходит, когда приходит поставка?
+
+solutions:
+  - text: Сканер на воротах
+    from: p8                                        # PREP-S02: автора нет
+    story: РИ-98                                    # PREP-L01: истории нет

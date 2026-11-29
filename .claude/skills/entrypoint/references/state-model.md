@@ -50,7 +50,11 @@ Forward-only: закрытое **удаляется**, история живёт
     ├── _conditions.md       ← общая заметка: условия работы над продуктом
     ├── project/             ← project-deep-dive    (vision.md, <kind>/<slug>.md для surface · user · object · action · integration · boundary · constraint · market; _phase-jump.md)
     │   └── capability/<surface>/<slug>.md          возможности по поверхности
-    ├── interface/<surface>/<kind>/<slug>.md   ← interface-deep-dive (kind: who · stage · situation · scenario · zone · block · ux-substrate · data-items; _phase-jump.md)
+    ├── interface/<surface>/                   ← interface-deep-dive (по поверхности; Карта реализации историй и её дополнение)
+    │   ├── story-map.md                         заметка карты: открытые вопросы, решения о самой карте, что копать дальше
+    │   ├── prep.yaml                            подготовка к сессии по схеме скилла — из неё PDF ведущему и участникам
+    │   ├── _phase-jump.md                       заметка пропусков: фазы карты
+    │   └── transcripts/<YYYY-MM-DD>--<тема>.md  стенограмма, разбор которой не закончен в сессии
     ├── services/<kind>/<slug>.md              ← service-deep-dive (kind: service · platform · architecture)
     ├── domains/<context>/...                  ← domain-deep-dive (по bounded-context; ключ — контекст, не сервис)
     ├── screens/<surface>/<kind>/<slug>.md     ← screen-deep-dive (_phase-jump.md)
@@ -124,6 +128,15 @@ state-ветки `project-map` не держим — заметки идут в 
 Расшифровки остаются свидетелями аудита, разобранный кандидат удаляется;
 элементы карты в заметке названы номерами карты (Ц-1, Г-2).
 
+Ветка `projects/<project-slug>/interface/<surface>/` — сырьё Карты
+реализации историй поверхности: заметка карты `story-map.md`, заметка
+пропусков `…/_phase-jump.md`, подготовка к сессии `prep.yaml` по схеме
+`.claude/skills/interface-deep-dive/schemas/prep.schema.json` (из неё
+`sim.py prep-pdf` собирает PDF ведущему и PDF участникам) и стенограммы
+`transcripts/` до разбора. Самой карты в state нет: она в
+`docs/projects/<project-slug>/interface/<surface>/`, разобранная стенограмма
+удаляется.
+
 Оркестратор владеет **только** `index.md` + `threads/` — это срез и
 маршрут. Детальную per-kind проработку держат **исполнители** в своих
 ветках; оркестратор их не дублирует, а в `index.md` лишь ссылается на
@@ -165,7 +178,7 @@ Singleton-карта «где мы». По каждому слою (и кажд�
 - фаза: `surface` · vision stable · lifecycle: `mvp`
 - поверхности: `web`, `bot`, `promo` (реестр surface.md; `promo` — `web` рода `landing`)
 - capability: `web` 3 stable · `bot` 1 draft
-- interface[`web`]: who/situation заполнены, zone пусто
+- interface[`web`]: историй 7, закрыты 2 · форм реализации 9 · зон нет
 - interface[`bot`]: —
 - screens: —
 - сайт[`promo`]: бриф ✓ · факты: 12 ✓, 2 пробела · планы 1/2 · тексты: черновик
@@ -318,9 +331,13 @@ Frontmatter: `kind` (имя слоевого kind), `slug` (= slug в табли
 Карты гипотез (`hypothesis-map/<map>/<map>.md`) — так же, `ref` —
 `docs/hypothesis-map/<map>/map.yaml`; заметка анализа SWOT
 (`swot/<analysis>/<analysis>.md`) — `kind: analysis`, `ref` —
-`docs/swot/<analysis>/swot.yaml`. Заметка о машинном файле держит только то,
-чего в файле нет: роли связей, решения по ставкам и порядок анализа живут в
-`swot.yaml`.
+`docs/swot/<analysis>/swot.yaml`. Заметка Карты реализации историй
+(`projects/<project-slug>/interface/<surface>/story-map.md`) — одна на
+поверхность: `kind: story-map`, `slug` — slug поверхности, `ref` —
+`docs/projects/<project-slug>/interface/<surface>/story-map.yaml`; вопрос о
+самой деятельности в неё не идёт: это пробел карты (`gaps`). Заметка о
+машинном файле держит только то, чего в файле нет: роли связей, решения по
+ставкам и порядок анализа живут в `swot.yaml`.
 
 ### Секции (все опциональны)
 
@@ -374,7 +391,7 @@ Frontmatter — `kind: phase-jump` и `ref` — папка слоя, чьи эт
 | `<слой>/<kind>/_phase-jump.md` у верхних слоёв и периметра | фаза слоя (иллюстрация: граф работ собран до сегментации — «начали с работ, сегменты выделим позже») |
 | заметка карты или анализа метода — `hypothesis-map/<map>/<map>.md`, `xpm/<map>/<map>.md`, `swot/<analysis>/<analysis>.md` | фаза карты или анализа: у методов пропуск — строка в заметке карты или анализа, она и служит заметкой пропусков (иллюстрация: карта или анализ начаты с доски, принесённой с сессии, — сразу разбор, без подготовки) |
 | `projects/<slug>/project/_phase-jump.md` | фазы продуктового слоя — от `discovery` до `cohesion` |
-| `projects/<slug>/interface/<surface>/_phase-jump.md` | этапы interface поверхности |
+| `projects/<slug>/interface/<surface>/_phase-jump.md` | фазы Карты реализации историй поверхности и её дополнения — навигации и сценариев |
 | `projects/<slug>/screens/<surface>/_phase-jump.md` | этапы экранов и текстов интерфейса |
 | `projects/<slug>/site/<surface>/_phase-jump.md` | этапы слоя страницы; верхние слои у сайта — бизнес, AJTBD, SWOT, Карта гипотез |
 | `projects/<slug>/design/_phase-jump.md` | этапы уровня продукта в дизайне: бренд, ДС, бриф на вид, продуктовый паспорт |

@@ -209,8 +209,8 @@ fsd, design, telegram-bot-flow и mobile берут вторым аргумен�
   заказчик описывает сам через единый вход **`/entrypoint-for-business`**.
 - **`/project-audit <slug>`** — узкий аудит внутри продуктового слоя.
 - **`/interface-deep-dive <slug> [<surface>]`** → **`/interface-audit <slug>`**
-  — UX-слой по поверхности (who / stage / situation / scenario / zone / block /
-  ux-substrate / data-items в `interface/<surface>/`; у сайта и лендинга его нет).
+  — слой интерфейса по поверхности: Карта реализации историй и навигация со
+  сценариями в `interface/<surface>/`; у сайта и лендинга его нет.
 - **`/service-deep-dive <slug>`** → **`/service-audit <slug>`** — сервисная
   топология бэкенда: реестр сервисов (`service.md`), паспорта (Exposes /
   Dependencies / Resources / Messaging), платформенные ресурсы
@@ -234,7 +234,7 @@ fsd, design, telegram-bot-flow и mobile берут вторым аргумен�
   нотации семантического дерева; макет по ней собирает слой дизайна
   (`design/`).
 - **`/fsd-deep-dive <slug> [<surface>]`** → **`/fsd-audit <slug>`** — FSD-карта
-  фронтовой поверхности кабинета (`fsd/<surface>/`): слайсы из ситуаций, экранов
+  фронтовой поверхности кабинета (`fsd/<surface>/`): слайсы из историй, экранов
   и доменов — мост к коду `<org>/frontend`.
 - **`/design-deep-dive <slug> [<surface>]`** (аналитик) — факты и
   голос продукта в корне папки продукта (вызов без поверхности — и у продукта без

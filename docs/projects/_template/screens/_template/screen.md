@@ -21,15 +21,16 @@
    типу экрана и условиям: каждое обязательное состояние описано дельтой или помечено `'не применимо: причина'`.
 6. **Доступ и адрес названы.** `access` — кто имеет доступ; `params` — параметры маршрута; `url-state` — какое
    состояние экрана живёт в адресе (у `list` и `master-detail` обязателен).
-7. **Знает свои блоки, ситуации и переходы.** Frontmatter перечисляет `blocks` и `situations` — для трассировки до
-   interface; `transitions-to-screen` — куда ведут переходы, чем вызваны, что сохраняется и как вернуться.
+7. **Знает свои блоки, истории, носителей и переходы.** Frontmatter перечисляет `blocks`, `stories` и `carriers` — для
+   трассировки до interface; `place` — узел навигации `ia.yaml`, который экран реализует; `transitions-to-screen` —
+   куда ведут переходы, чем вызваны, что сохраняется и как вернуться.
 
 ## Что screen НЕ
 
 - ❌ Не block: содержимое слота — это блок (block); screen — это оркестратор слотов.
 - ❌ Не shell: каркас приложения — shell.
 - ❌ Не flow: связь desktop ↔ mobile — flow.
-- ❌ Не data-слой: контракт данных — `data:` ссылки на data-items, а реальная загрузка/хранение — в коде.
+- ❌ Не data-слой: контракт данных — `data:` ссылки на объекты оперирования, а реальная загрузка/хранение — в коде.
 - ❌ Не FSD-узел: screen не упоминает слайсы `pages` и `widgets`. FSD-структура — отдельный слой `fsd/<surface>/`,
   который читает экраны как источник.
 - ❌ Не носитель облика: вид, отступы, цвета и размеры компонентов — слой дизайна.
@@ -55,18 +56,19 @@
 | `object` | `object-slug` \| `—` | yes | объект глоссария `object.md`; `—` — с решением в `map.md` |
 | `main-task` | `capability-slug` \| `—` | yes | возможность этой поверхности, ради которой экран; у `service` — `—` |
 | `key-action` | `action-slug` \| `—` | yes | одно ключевое действие словаря `action.md`; `—` у `service` и у экрана только для чтения |
-| `zone` | `zone-slug` \| `—` | yes | зона interface: мост «зона → раздел → маршрут»; у `service` — `—` |
+| `zone` | `zone-slug` \| `—` | yes | зона `ia.yaml` (`zones[]`): мост «зона → раздел → маршрут»; у экрана с узлом — зона узла; у `service` — `—` |
+| `place` | `place-slug` \| `—` | optional | узел навигации `ia.yaml` (`places[]`), который реализует экран; на узел — один экран или несколько; `—` — экран вне узлов: оверлей, служебный |
 | `shell` | `shell-slug` | yes | каркас, чьи слоты заполняются |
 | `blocks` | `[block-slug]` | yes | блоки, которые встречаются на экране |
-| `situations` | `[situation-slug]` | yes | ситуации interface, разыгрываемые здесь |
-| `who` | `[who-slug]` | yes | роли interface, для которых экран существует |
+| `stories` | `[РИ-<N>]` \| `—` | yes | рабочие истории карт поверхности (`story-map.yaml`, `story-map.<имя>.yaml`), которые разыгрываются здесь: их блоки интерфейса стоят в блоках экрана; у `service` — `—` |
+| `carriers` | `[carrier-slug]` | yes | носители карт поверхности, для которых экран существует, — люди: роль, позиция, группа |
 | `route` | string | yes | маршрут как есть (`/studies/:id`, `modal:archive-confirm`) |
 | `params` | `{ <имя>: <тип> }` \| `—` | yes | параметры маршрута; тип — объект глоссария (параметр объекта) или тип атрибута |
-| `access` | `public \| authenticated \| roles` | yes | кто имеет доступ; `roles` — роли `who` этого экрана |
+| `access` | `public \| authenticated \| roles` | yes | кто имеет доступ; `roles` — только носители этого экрана (`carriers`) |
 | `url-state` | подмножество `[tab, page, filters, sort, view, panel]` \| `—` | yes у `list`, `master-detail` | какое состояние экрана живёт в адресе |
 | `indexed` | bool | optional | индексируется ли маршрут (по умолчанию `false`) |
 | `viewport` | `desktop \| mobile \| any` | yes | для какого вьюпорта назначен экран; ширины приёмки — `kb/common/acceptance-widths.yaml` (ключ `by_viewport`) |
-| `entrypoint` | bool | optional | стартовый экран роли (по аналогии с `block.entrypoint`) |
+| `entrypoint` | bool | optional | стартовый экран своих носителей; у стартового узла навигации (`places[].entry`) он среди экранов узла |
 | `transitions-to-screen` | `[ {to, trigger, keeps, back} ]` | optional | переходы наружу: куда; чем вызван — действие словаря или событие; что сохраняется; как вернуться или `irreversible` (между viewport одного flow не пишутся) |
 | `mobile-of` | `flow-slug` | optional | для mobile-screen-членов flow — поток-родитель |
 | `role` | string | optional | роль внутри flow (`master`, `detail`, `filters`, …) |
@@ -75,6 +77,15 @@
 
 - `params` с объектным типом делает `not-found` обязательным; `access: roles` — `no-permission`; список и
   master-detail без `url-state` теряют фильтры и страницу при переходе.
+- `place` связывает экран с узлом навигации: `zone` экрана — зона узла; `carriers` — среди носителей узла, когда они
+  у узла названы; `ui-group` блоков экрана — среди групп узла, а группу с пометкой «отложено» (`deferred: true`) экран
+  размещает сам, и решение возвращается в `ia.yaml` (`/interface-deep-dive <project-slug> <surface> place:<id>`);
+  стартовый узел, явные переходы узла (`to`) и входящие зоны (`from-zones`) экран исполняет полями `entrypoint` и
+  `transitions-to-screen` (канон слоя, «Экран и узел навигации»).
+- `stories` — истории блоков интерфейса, которые стоят в блоках экрана (`blocks` → `ui-blocks` блока →
+  `ui-blocks[].story`): их отказы входят в обязательный набор состояний, их частота решает, держать ли действие на виду.
+  У истории, которая ведёт к экрану, блоки интерфейса обязательны: история без них — сначала в
+  `/interface-deep-dive <project-slug> <surface> РИ-<N>`.
 - `transitions-to-screen.keeps` называет то, что строка раздела «Переход» `map.md` обещает пережить переход;
   `back: irreversible` — у перехода, после которого вернуться нельзя.
 - Для `stable`: `type`, `object`, `main-task`, `key-action`, `zone`, `route`, `access` заполнены (или `—` по правилам
@@ -142,10 +153,11 @@ object: study
 main-task: find-study
 key-action: create
 zone: studies
+place: studies-catalog
 shell: app-shell
 blocks: [filters-panel, studies-list, study-preview]
-situations: [browse-studies, archive-study, open-study-preview]
-who: [doctor, nurse]
+stories: [РИ-3, РИ-4, РИ-6]
+carriers: [doctor, nurse]
 route: /studies
 params: —
 access: roles
@@ -252,5 +264,8 @@ states:
 - ❌ Литерал текста в дереве `stable`-экрана — только `text:<key>` со строкой в реестре.
 - ❌ Маршрут вне реестра `map.md`; экран без `type`, `route` или `access`.
 - ❌ Расхождение `screen.blocks` и реально используемых `block:<slug>` в `slot-fills` / `states`.
-- ❌ `screen.situations`, не покрывающий ситуации (situation), чьи ux-substrates на этом экране есть.
+- ❌ `stories`, не покрывающий истории, чьи блоки интерфейса стоят на экране; носитель-машина в `carriers` — экранов у
+  машины нет.
+- ❌ Экран не в зоне своего узла навигации (`place`), носитель экрана вне названных носителей узла, блок экрана из
+  группы другого узла.
 - ❌ Один screen-slug в `desktop` и `mobile` одновременно у flow.

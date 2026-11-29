@@ -1,0 +1,240 @@
+# Иллюстрация: Карта реализации историй поверхности office демо-кабинета фикстуры cabinet — для самопроверок утилит
+# скилла дизайна, не данные проекта. Форма — .claude/skills/interface-deep-dive/schemas/story-map.schema.json.
+sim: 1
+map:
+  name: Кабинет заявок
+  tool: Кабинет заявок студии — приём заявок на замер, назначение и отметка замера, план месяца
+  modality: как будет
+  context: >-
+    Менеджер принимает заявки на бесплатный замер и назначает замеры, замерщик отмечает проведённый замер, а заявки
+    живут в одном списке со статусом вместо трёх мест
+  frame: От звонка клиента до проведённого замера и сверки с планом месяца; смета — за рамкой
+  scale: инструмент
+  depth: интерфейс
+  status: draft
+  authors: [Аналитик демо-кабинета]
+  estimate-units: дни
+
+stages:
+  - {id: Э-1, name: Приём заявки}
+  - {id: Э-2, name: Замер}
+  - {id: Э-3, name: Итоги месяца}
+
+carriers:
+  - id: manager
+    name: Менеджер по замерам
+    kind: позиция
+    refs:
+      - ref: "project:user:otves-office/manager"
+        rel: соответствует
+        why: Позиция сводится к пользователю продукта — менеджеру по замерам в офисе
+  - id: surveyor
+    name: Замерщик
+    kind: позиция
+    refs:
+      - ref: "project:user:otves-office/surveyor"
+        rel: соответствует
+        why: Позиция сводится к пользователю продукта — мастеру на выездах
+
+stories:
+  - id: РИ-1
+    alias: Поиск заявки
+    stage: Э-1
+    carrier: {ref: manager}
+    when: {text: Клиент перезвонил и спрашивает о своей заявке}
+    method: {text: "Находит заявку по фамилии, номеру или адресу, чтобы ответить, не переспрашивая клиента"}
+    objects:
+      verb: наблюдая
+      in: [{item: request, state: в общем списке}]
+    goal: {text: "Чтобы ответить клиенту о его заявке, пока он на линии"}
+    frequency: hours-daily
+    refusals: [error-load]
+    status: draft
+    refs:
+      - ref: "project:capability:otves-office/office/schedule-visit"
+        rel: воплощает
+        why: Найти заявку — первый шаг назначения замера
+
+  - id: РИ-2
+    alias: Заведение заявки
+    stage: Э-1
+    carrier: {ref: manager}
+    when: {text: Клиент позвонил с новой просьбой о замере}
+    method: {text: "Записывает имя, телефон и адрес со слов клиента, чтобы заявку не пришлось уточнять перезвоном"}
+    objects:
+      verb: преобразуя
+      in: [{item: request, state: со слов клиента}]
+      out: [{item: request, state: новая}]
+    goal: {text: Чтобы заявка попала в работу в тот же час}
+    frequency: daily
+    refusals: [error-action]
+    status: draft
+    refs:
+      - ref: "project:capability:otves-office/office/create-request"
+        rel: воплощает
+        why: Шаг воплощает возможность завести заявку, которая пришла звонком
+
+  - id: РИ-3
+    alias: Назначение замера
+    stage: Э-1
+    carrier: {ref: manager}
+    when: {text: "Заявка новая, дата замера не назначена"}
+    method: {text: "Подбирает дату и замерщика, свободного в этот день, и сразу называет дату клиенту"}
+    objects:
+      verb: преобразуя
+      in: [{item: request, state: новая}]
+      out: [{item: request, state: замер назначен}]
+    goal:
+      text: Чтобы клиент узнал дату замера, пока ещё выбирает подрядчика
+      this-way: Дата — в тот же день, иначе клиент уходит к другой студии
+    frequency: hours-daily
+    refusals: [error-action]
+    status: draft
+    refs:
+      - ref: "project:capability:otves-office/office/schedule-visit"
+        rel: воплощает
+        why: Шаг воплощает возможность назначить замер
+
+  - id: РИ-4
+    alias: Отметка замера
+    stage: Э-2
+    carrier: {ref: surveyor}
+    when: {text: Замер на объекте закончен}
+    method: {text: "Отмечает проведённый замер в заявке, не звоня в офис, чтобы офис узнал о замере сразу"}
+    objects:
+      verb: преобразуя
+      in: [{item: request, state: замер назначен}]
+      out: [{item: request, state: замер проведён}]
+    goal: {text: Чтобы офис начал смету в тот же день}
+    frequency: daily
+    refusals: [error-action, offline]
+    status: draft
+    refs:
+      - ref: "project:capability:otves-office/office/mark-measured"
+        rel: воплощает
+        why: Шаг воплощает возможность отметить замер
+
+  - id: РИ-5
+    alias: Сверка с планом
+    stage: Э-3
+    carrier: {ref: manager}
+    when: {text: Рабочий день закончился}
+    method: {text: "Сравнивает проведённые за месяц замеры с планом, чтобы увидеть отставание до конца месяца"}
+    objects:
+      verb: наблюдая
+      in: [{item: plan, state: идёт месяц}]
+    goal: {text: "Чтобы понять, успевает ли студия выполнить план месяца"}
+    frequency: daily
+    refusals: [error-load]
+    status: draft
+    refs:
+      - ref: "project:capability:otves-office/office/track-plan"
+        rel: воплощает
+        why: Шаг воплощает возможность сверить план замеров
+
+realizations:
+  - id: РИ-1.Р1
+    text: Общий список заявок с поиском по фамилии, номеру и адресу и отбором по статусу
+    kind: кандидат
+  - id: РИ-2.Р1
+    text: Бланк заявки — имя, телефон и адрес клиента
+    kind: кандидат
+  - id: РИ-3.Р1
+    text: Календарь замерщиков со свободными и занятыми днями
+    kind: кандидат
+  - id: РИ-4.Р1
+    text: Заявки замерщика на сегодня с отметкой проведённого замера
+    kind: кандидат
+  - id: РИ-5.Р1
+    text: Сводка плана месяца — проведено против плана
+    kind: кандидат
+
+data-items:
+  - id: request
+    name: Заявка
+    nature: данные
+    source: Просьба клиента приехать на замер — звонком или с сайта
+    refs:
+      - {ref: "project:object:otves-office/request", rel: соответствует, why: Заявка — объект глоссария продукта}
+  - id: plan
+    name: План месяца
+    nature: данные
+    source: План замеров, который студия берёт на месяц
+    refs:
+      - {ref: "project:object:otves-office/plan", rel: соответствует, why: План месяца — объект глоссария продукта}
+
+ui-blocks:
+  - id: requests-search
+    story: РИ-1
+    type: ввод
+    name: Фамилия, номер или адрес для поиска заявки
+    from: [request, РИ-1.Р1]
+  - id: status-filter
+    story: РИ-1
+    type: выбор
+    name: Статус заявок
+    from: [request, РИ-1.Р1]
+  - id: requests-table
+    story: РИ-1
+    type: список
+    name: "Заявки: номер, клиент, адрес, дата замера, статус"
+    from: [request, РИ-1.Р1]
+  - id: open-create
+    story: РИ-2
+    type: команда
+    name: Завести новую заявку
+    from: [РИ-2.Р1]
+  - id: client-input
+    story: РИ-2
+    type: ввод
+    name: Имя или фамилия клиента
+    from: [request]
+  - id: phone-input
+    story: РИ-2
+    type: ввод
+    name: Телефон клиента
+    from: [request]
+  - id: address-input
+    story: РИ-2
+    type: ввод
+    name: Адрес объекта
+    from: [request]
+  - id: save-request
+    story: РИ-2
+    type: команда
+    name: Создать заявку
+    from: [request, РИ-2.Р1]
+  - id: request-fields
+    story: РИ-3
+    type: инфо
+    name: "Заявка: номер, клиент, адрес, телефон, дата замера, статус"
+    from: [request]
+  - id: schedule-command
+    story: РИ-3
+    type: команда
+    name: Назначить дату и замерщика
+    from: [request, РИ-3.Р1]
+  - id: measured-command
+    story: РИ-4
+    type: команда
+    name: Отметить проведённый замер
+    from: [request, РИ-4.Р1]
+  - id: plan-progress
+    story: РИ-5
+    type: инфо
+    name: Проведено замеров против плана месяца
+    from: [plan, РИ-5.Р1]
+
+ui-groups:
+  - id: requests-list
+    name: Заявки студии
+    blocks: [requests-search, status-filter, requests-table, open-create]
+  - id: request-details
+    name: Заявка и её замер
+    blocks: [request-fields, schedule-command, measured-command]
+  - id: request-form
+    name: Новая заявка
+    blocks: [client-input, phone-input, address-input, save-request]
+  - id: plan-tile
+    name: План месяца
+    blocks: [plan-progress]

@@ -3,21 +3,23 @@
 маршрутов.
 
 Форма — `docs/projects/_template/screens/_template/map.md`. Свод — разделы «Карта экранов», «Маршруты», «Навигация»:
-их собирает утилита из полей экранов (`screens/<surface>/screens/*/index.md`), зон interface
-(`interface/<surface>/zone.md`: `parent-zone`, `order`), дерева основного каркаса (узел навигации `items=nav`), постуры
-пользователей (`user.md`) и блоков со своим источником. Решения поверхности — «Переход», «События», «Конвенции»,
-«Узкий экран», «Решения» — пишет аналитик; утилита их не трогает и только проверяет.
+их собирает утилита из полей экранов (`screens/<surface>/screens/*/index.md`), зон архитектуры interface
+(`interface/<surface>/ia.yaml`: `zones[]` — `parent`, `order`), дерева основного каркаса (узел навигации `items=nav`),
+постуры пользователей (`user.md`), к которым сводятся носители экранов, и блоков со своим источником. Решения
+поверхности — «Переход», «События», «Конвенции», «Узкий экран», «Решения» — пишет аналитик; утилита их не трогает и
+только проверяет.
 
 Выводимые колонки (форма map.md, «Свод»):
-  density           постура пользователей экрана (самая высокая плотность `user.md`, «Постура») с потолком типа:
-                    формы — не выше средней, мастер — низкая; без постуры — по типу (данные `data/screens.yaml`)
+  density           постура носителей экрана — пользователей, к которым носитель сводится связью `refs` в
+                    `story-map.yaml` (самая высокая плотность `user.md`, «Постура»), с потолком типа: формы — не выше
+                    средней, мастер — низкая; без постуры — по типу (данные `data/screens.yaml`)
   entry-points      старт (entrypoint: true), навигация (зона экрана — пункт навигации), `экран` — переход с другого
                     экрана или из потока; прочие пункты ячейки (письмо, уведомление, ссылка) — слова аналитика,
                     сборка их сохраняет
   independent-blocks  блоки экрана со своим источником (source: own)
   Навигация         пункты уровня 1 — корневые зоны с order, уровня 2 — их дочерние с order; строка — пункты одного
-                    уровня с одинаковой видимостью; who — роли экранов зоны и её дочерних; active и narrow — слова
-                    аналитика, сборка их сохраняет
+                    уровня с одинаковой видимостью; carriers — носители экранов зоны и её дочерних; active и narrow —
+                    слова аналитика, сборка их сохраняет
 
     screen_map build <slug> [<surface>] [--repo DIR] [--out DIR] [--json]   пересобрать генерируемые разделы map.md
     screen_map check <slug> [<surface>] [--repo DIR] [--json]               проверки; ничего не пишет
@@ -40,7 +42,7 @@
   R-RT-007   при N и больше экранах все одного типа; экран без объекта без строки «Решений» с его `slug`   warning
   R-RT-008   свод map.md расходится с экранами: frontmatter, разделы, строки и значения     warning, error у stable map
   R-RT-009   строка авторского раздела без решения и основания; пустой раздел у stable-свода  hint, error у stable map
-  R-COV-003  экран недостижим от стартовых экранов своих ролей (переходы, поток, навигация); нет ни одного
+  R-COV-003  экран недостижим от стартовых экранов своих носителей (переходы, поток, навигация); нет ни одного
              стартового экрана — error                                                         hint, error у stable
   R-STRUCT-006  поле экрана вне перечня: type, access, url-state, indexed, entrypoint, viewport, записи переходов
                                                                                              error
@@ -68,10 +70,10 @@ import tree as T  # noqa: E402
 SECTIONS = ("Карта экранов", "Маршруты", "Навигация", "Переход", "События", "Конвенции", "Узкий экран", "Решения")
 GENERATED = SECTIONS[:3]
 AUTHOR = SECTIONS[3:]
-MAP_COLS = ("screen", "type", "object", "who", "main-task", "key-action", "density", "entry-points",
+MAP_COLS = ("screen", "type", "object", "carriers", "main-task", "key-action", "density", "entry-points",
             "independent-blocks")
 ROUTE_COLS = ("route", "screen", "params", "access", "url-state", "indexed")
-NAV_COLS = ("level", "element", "items", "who", "active", "narrow")
+NAV_COLS = ("level", "element", "items", "carriers", "active", "narrow")
 TYPES = ("dashboard", "list", "object", "edit", "wizard", "settings", "master-detail", "canvas", "auth", "service")
 ACCESS = ("public", "authenticated", "roles")
 URL_STATE = ("tab", "page", "filters", "sort", "view", "panel")
@@ -169,7 +171,7 @@ class Derived:
     screens: dict = field(default_factory=dict)         # slug → строка «Карты экранов» (значения)
     routes: dict = field(default_factory=dict)          # slug → строка «Маршрутов»
     nav: list = field(default_factory=list)             # строки «Навигации»
-    nav_zones: dict = field(default_factory=dict)       # зона → {"level", "order", "who"}
+    nav_zones: dict = field(default_factory=dict)       # зона → {"level", "order", "carriers"}
     zone_levels: dict = field(default_factory=dict)     # зона с order → уровень (и глубже нормы)
     edges: dict = field(default_factory=dict)           # slug → [цели]
     incoming: dict = field(default_factory=dict)        # slug → {источники}
@@ -177,12 +179,11 @@ class Derived:
 
 
 def zones_tree(lay):
-    z = lay.interface.table("zone")
-    parent = {s: r.value("parent-zone") for s, r in z.items()}
-    order = {}
-    for s, r in z.items():
-        v = r.value("order")
-        order[s] = int(v) if v and re.fullmatch(r"\d+", v) else None
+    """Зоны архитектуры interface: (зоны по id, родитель зоны, order зоны или None)."""
+    z = lay.interface.zones
+    parent = {s: r.get("parent") if isinstance(r.get("parent"), str) else None for s, r in z.items()}
+    order = {s: r.get("order") if isinstance(r.get("order"), int) and not isinstance(r.get("order"), bool) else None
+             for s, r in z.items()}
     return z, parent, order
 
 
@@ -199,12 +200,7 @@ def subtree(zone, parent):
 
 
 def _density(lay, fm, spec):
-    who = _list(fm.get("who"))
-    whos = lay.interface.table("who")
-    users = []
-    for w in who:
-        row = whos.get(w)
-        users += row.refs("users") if row else []
+    users = [u for c in _list(fm.get("carriers")) for u in lay.interface.users_of(c)]
     best = 0
     for u, surf, row in lay.product.postures:
         if u in users and (surf is None or surf == lay.surface):
@@ -251,21 +247,21 @@ def derive(lay, trees=None):
             d.incoming.setdefault(t, set()).add(src)
     # навигация
     for z, lv in level.items():
-        who = set()
+        carriers = set()
         sub = subtree(z, parent)
         for slug, rec in screens.items():
             if _scalar(rec.fm.get("zone")) in sub:
-                who |= set(_list(rec.fm.get("who")))
-        d.nav_zones[z] = {"level": lv, "order": order[z], "who": who}
+                carriers |= set(_list(rec.fm.get("carriers")))
+        d.nav_zones[z] = {"level": lv, "order": order[z], "carriers": carriers}
     _, nav = T.nav_node(trees)
     d.element = f"ui:{nav.name}" if nav is not None else None
     groups = {}
     for z, info in d.nav_zones.items():
-        groups.setdefault((info["level"], frozenset(info["who"])), []).append(z)
+        groups.setdefault((info["level"], frozenset(info["carriers"])), []).append(z)
     rows = []
-    for (lv, who), zs in groups.items():
+    for (lv, carriers), zs in groups.items():
         zs.sort(key=lambda z: (d.nav_zones[z]["order"], z))
-        rows.append({"level": lv, "element": d.element, "items": zs, "who": sorted(who),
+        rows.append({"level": lv, "element": d.element, "items": zs, "carriers": sorted(carriers),
                      "_order": min(d.nav_zones[z]["order"] for z in zs)})
     rows.sort(key=lambda r: (r["level"], r["_order"], r["items"]))
     d.nav = rows
@@ -280,7 +276,7 @@ def derive(lay, trees=None):
         entry += [f"`{s}`" for s in sorted(d.incoming.get(slug, ()))]
         d.screens[slug] = {
             "screen": slug, "type": _scalar(fm.get("type")), "object": _scalar(fm.get("object")),
-            "who": _list(fm.get("who")), "main-task": _scalar(fm.get("main-task")),
+            "carriers": _list(fm.get("carriers")), "main-task": _scalar(fm.get("main-task")),
             "key-action": _scalar(fm.get("key-action")), "density": _density(lay, fm, spec), "entry-points": entry,
             "independent-blocks": [b for b in comp["blocks"] if T.is_own(trees, b)]}
         d.routes[slug] = {
@@ -380,7 +376,7 @@ def _map_body(d, old):
         s = d.screens[slug]
         authored = [x for x in entry_items(rows[slug].get("entry-points")) if not is_derived_entry(x)] \
             if slug in rows else []
-        out.append("| " + " | ".join([c(slug), c(s["type"]), c(s["object"]), clist(s["who"]), c(s["main-task"]),
+        out.append("| " + " | ".join([c(slug), c(s["type"]), c(s["object"]), clist(s["carriers"]), c(s["main-task"]),
                                       c(s["key-action"]), s["density"] or "—", cplain(s["entry-points"] + authored),
                                       clist(s["independent-blocks"])]) + " |")
     return out + [""]
@@ -404,7 +400,7 @@ def _nav_body(d, old):
         prev = rows.get(_nav_key(n["level"], n["items"]))
         active = (prev.get("active") or "").strip() if prev else ""
         narrow = (prev.get("narrow") or "").strip() if prev else ""
-        out.append("| " + " | ".join([str(n["level"]), c(n["element"]), clist(n["items"]), clist(n["who"]),
+        out.append("| " + " | ".join([str(n["level"]), c(n["element"]), clist(n["items"]), clist(n["carriers"]),
                                       active, narrow]) + " |")
     return out + [""]
 
@@ -639,10 +635,10 @@ class MapChecker:
                 continue
             if f"`{slug}`" in decisions:
                 continue
-            no_role = not _list(rec.fm.get("who"))
+            no_carrier = not _list(rec.fm.get("carriers"))
             self.sadd("R-RT-007", "warning", slug, "",
-                      "экран без объекта" + (" и без роли" if no_role else "") + f": нет строки «Решений» map.md с "
-                      f"`{slug}` и причиной")
+                      "экран без объекта" + (" и без носителей" if no_carrier else "") + ": нет строки «Решений» "
+                      f"map.md с `{slug}` и причиной")
 
     # R-RT-008
     def map_sync(self):
@@ -674,12 +670,12 @@ class MapChecker:
                 self.madd("R-RT-008", sev, f"Карта экранов/{slug}", f"нет строки экрана `{slug}`")
                 continue
             got = {"type": L.cell(r.get("type")), "object": L.cell(r.get("object")),
-                   "who": sorted(L.refs(r.get("who"))),
+                   "carriers": sorted(L.refs(r.get("carriers"))),
                    "main-task": L.cell(r.get("main-task")), "key-action": L.cell(r.get("key-action")),
                    "density": L.cell(r.get("density")),
                    "entry-points": sorted(x for x in entry_items(r.get("entry-points")) if is_derived_entry(x)),
                    "independent-blocks": sorted(L.refs(r.get("independent-blocks")))}
-            exp = dict(want, who=sorted(want["who"]), **{"entry-points": sorted(want["entry-points"]),
+            exp = dict(want, carriers=sorted(want["carriers"]), **{"entry-points": sorted(want["entry-points"]),
                                                           "independent-blocks": sorted(want["independent-blocks"])})
             diff = [f"{k}: в своде {self._show(got[k])}, у экрана {self._show(exp[k])}"
                     for k in got if got[k] != exp[k]]
@@ -720,13 +716,13 @@ class MapChecker:
             items = ", ".join(n["items"])
             if r is None:
                 self.madd("R-RT-008", sev, f"Навигация/{items}", f"нет строки навигации уровня {n['level']}: "
-                                                                 f"{items} для {', '.join(n['who']) or '—'}")
+                                                                 f"{items} для {', '.join(n['carriers']) or '—'}")
                 continue
             diff = []
             if L.cell(r.get("element")) != n["element"]:
                 diff.append(f"element: в своде {L.cell(r.get('element'))}, в каркасе {n['element']}")
-            if sorted(L.refs(r.get("who"))) != n["who"]:
-                diff.append(f"who: в своде {sorted(L.refs(r.get('who')))}, у экранов зон {n['who']}")
+            if sorted(L.refs(r.get("carriers"))) != n["carriers"]:
+                diff.append(f"carriers: в своде {sorted(L.refs(r.get('carriers')))}, у экранов зон {n['carriers']}")
             if diff:
                 self.madd("R-RT-008", sev, f"Навигация/{items}", f"строка навигации {items} — " + "; ".join(diff))
         for k in rows:
@@ -802,7 +798,7 @@ class MapChecker:
         starts = {}
         for slug, rec in screens.items():
             if rec.fm.get("entrypoint") is True:
-                for w in _list(rec.fm.get("who")):
+                for w in _list(rec.fm.get("carriers")):
                     starts.setdefault(w, []).append(slug)
         if not starts:
             self.chk.add("R-COV-003", "error", None, "", "у поверхности с экранами нет ни одного стартового экрана "
@@ -810,12 +806,12 @@ class MapChecker:
                          f"/screen-deep-dive {self.lay.slug} {self.lay.surface}")
             return
         reach = {}
-        for role, st in starts.items():
+        for carrier, st in starts.items():
             seeds = list(st)
             for slug, rec in screens.items():
                 z = _scalar(rec.fm.get("zone"))
                 info = self.d.nav_zones.get(z)
-                if info and role in info["who"] and role in _list(rec.fm.get("who")):
+                if info and carrier in info["carriers"] and carrier in _list(rec.fm.get("carriers")):
                     seeds.append(slug)
             seen, queue = set(), list(seeds)
             while queue:
@@ -824,15 +820,16 @@ class MapChecker:
                     continue
                 seen.add(s)
                 queue += [t for t in self.d.edges.get(s, []) if t not in seen]
-            reach[role] = seen
+            reach[carrier] = seen
         for slug, rec in screens.items():
             if str(rec.fm.get("type") or "") == "service":
                 continue
-            who = _list(rec.fm.get("who"))
-            if any(slug in reach.get(w, ()) for w in who):
+            carriers = _list(rec.fm.get("carriers"))
+            if any(slug in reach.get(w, ()) for w in carriers):
                 continue
-            why = "у экрана нет ролей (who)" if not who else \
-                f"обход от стартовых экранов ролей {', '.join(who)} (переходы, поток, навигация) до него не дошёл"
+            why = "у экрана нет носителей (carriers)" if not carriers else \
+                f"обход от стартовых экранов носителей {', '.join(carriers)} (переходы, поток, навигация) до него " \
+                "не дошёл"
             self.sadd("R-COV-003", F.severity_for(rec.status, draft="hint", stable="error"), slug, "",
                       f"экран недостижим: {why}")
 
@@ -912,8 +909,8 @@ def _selftest():
         check("карта: плотность по постуре и типу, пункты входа из графа", row["density"] == "высокая" and
               d.screens["request-new"]["density"] == "средняя" and START in row["entry-points"] and
               "`plan-dashboard`" in row["entry-points"])
-        check("навигация: уровни зон с order, видимость по ролям экранов",
-              [(n["level"], n["items"], n["who"]) for n in d.nav] ==
+        check("навигация: уровни зон с order, видимость по носителям экранов",
+              [(n["level"], n["items"], n["carriers"]) for n in d.nav] ==
               [(1, ["requests"], ["manager", "surveyor"]), (1, ["plan"], ["manager"])])
         import tempfile
         with tempfile.TemporaryDirectory(prefix="ddd-map-") as td:
@@ -954,11 +951,11 @@ def _selftest():
             edit(scr + "request-card/index.md", "key-action: schedule", "key-action: publish")
             edit(scr + "request-card/index.md", "  loading-initial:\n    main:\n",
                  "  loading-initial:\n    main:\n      - ui:Sidebar items=nav\n")
-            edit("interface/office/zone.md", "| `plan` | План замеров |",
-                 "| `plan-week` | Неделя | План недели | `request-card` | 1 | `plan` | `draft` |\n"
-                 "| `plan` | План замеров |")
-            edit("interface/office/zone.md", "Одна заявка: данные и замер | `requests` | — |",
-                 "Одна заявка: данные и замер | `requests` | 1 |")
+            edit("interface/office/ia.yaml", "  - {id: plan, name: План замеров, order: 2, object: plan}\n",
+                 "  - {id: plan-week, name: Неделя, parent: request-card, order: 1, object: plan}\n"
+                 "  - {id: plan, name: План замеров, order: 2, object: plan}\n")
+            edit("interface/office/ia.yaml", "{id: request-card, name: Карточка заявки, parent: requests, object",
+                 "{id: request-card, name: Карточка заявки, parent: requests, order: 1, object")
             edit("screens/office/map.md", "| экран `not-found` без объекта |", "| служебный экран без объекта |")
             edit("screens/office/map.md", "| ошибку отправки | вызвать ошибку отправки: ни одно поле не очищено |",
                  "| ошибку отправки | — |")

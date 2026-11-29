@@ -23,7 +23,7 @@ description: "Вход аналитика во все слои стратеги�
 | `docs/projects/<slug>/` (продукт: vision, роли, хребет `surface` с родом, объекты и действия, `capability/<surface>`) | `/project-deep-dive <slug>` |
 | `docs/projects/<slug>/` — файлы уровня продукта: факты, голос, слова клиента (`…/facts*.yaml`, `…/voice*.yaml`, `…/voc.yaml`) | `/design-deep-dive <slug>` |
 | `docs/projects/<slug>/site/<surface>/` (слой страницы: `web` рода `landing` · `site`) | `/design-deep-dive <slug> [<surface>]` |
-| `docs/projects/<slug>/interface/<surface>/` | `/interface-deep-dive <slug> [<surface>]` |
+| `docs/projects/<slug>/interface/<surface>/` (Карта реализации историй: рабочие истории, формы реализации, блоки; навигация и сценарии) | `/interface-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/services/` (сервисная топология) | `/service-deep-dive <slug>` |
 | `docs/projects/<slug>/services/<svc>/domains/<ctx>/` (по bounded-context) | `/domain-deep-dive <slug> <ctx>` |
 | `docs/projects/infrastructure/` (ИТ-периметр бизнеса) | `/infrastructure-deep-dive` |
@@ -150,7 +150,7 @@ state (`references/state-model.md`) + быстрый проход по `docs/`.
      зачем и для кого              закрыто (vision — stable) · стадия: первая версия (mvp)
      поверхности   ← вы здесь      кабинет, бот и лендинг «Промо» (web, bot, promo)
      что продукт умеет             кабинет: 3 возможности закрыты · бот: 1 в работе (draft)
-     как им пользуются             кабинет: участники и ситуации есть, разделов навигации нет · бот: не начато
+     как с ним работают            кабинет: рабочие истории есть, форм реализации и разделов навигации нет · бот: не начато
      экраны                        не начаты
      сайт «Промо»                  задание на страницу ✓ · факты: 12 ✓, 2 пробела · планы страниц 1 из 2 · тексты — черновик
      облик                         дизайн-система утверждена · макет «Промо»: принято 0 из 2 страниц · к сборке не готово
@@ -257,7 +257,8 @@ anti-patterns, draft→stable, каскады внутри слоя) — у ис
 └── projects/<slug>/                                ← проектные исполнители
     ├── _conditions.md                              ← общая заметка: условия работы над продуктом
     ├── project/ (vision + плоские kind + capability/<surface>/)
-    ├── interface/<surface>/ · screens/<surface>/ · fsd/<surface>/ · telegram-bot-flow/<surface>/ · mobile/<surface>/ ← по поверхности
+    ├── interface/<surface>/                        ← interface-deep-dive: заметка карты, подготовка к сессии, заметка пропусков, стенограммы
+    ├── screens/<surface>/ · fsd/<surface>/ · telegram-bot-flow/<surface>/ · mobile/<surface>/ ← по поверхности
     ├── site/ · design/                             ← design-deep-dive: слой страницы с фактами и голосом продукта; слой дизайна
     ├── services/                                   ← service-deep-dive (топология)
     └── domains/<context>/                          ← по bounded-context (ключ — контекст, не сервис)

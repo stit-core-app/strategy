@@ -7,7 +7,7 @@
   "required": ["ia", "status"],
   "additionalProperties": false,
   "properties": {
-    "ia": { "const": 1, "description": "Версия формата файла." },
+    "ia": { "const": 2, "description": "Версия формата файла." },
     "status": { "enum": ["draft", "stable"], "description": "Статус записи архитектуры: в работе или закрыта." },
     "zones": {
       "type": "array",
@@ -130,8 +130,8 @@
             "additionalProperties": false,
             "properties": {
               "outcome": {
-                "enum": ["success", "rejected", "deferred", "partial", "cancelled"],
-                "description": "Исход; совпадает с состоянием экрана: success — success, rejected — error-action, partial — partial-failure, deferred — in-progress-background; cancelled — отмена самим человеком."
+                "enum": ["успех", "отклонено", "отложено", "частично", "отменено"],
+                "description": "Исход; совпадает с состоянием экрана: успех — success, отклонено — error-action, частично — partial-failure, отложено — in-progress-background; отменено — человек отменил сам, своего состояния экрана нет."
               },
               "when": { "$ref": "#/$defs/text" },
               "show": { "$ref": "#/$defs/text", "description": "Что показываем." },

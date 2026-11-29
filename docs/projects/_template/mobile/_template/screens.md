@@ -7,8 +7,9 @@
 
 ## Критерии screen
 
-1. **Есть ситуация-источник.** `situation-ref` указывает на записи
-   `interface/<surface>/situation.md` — экран не выдумывается без шага деятельности.
+1. **Есть история-источник.** `story-ref` называет рабочие истории `РИ-<N>` карт поверхности
+   (`interface/<surface>/story-map.yaml`, вторая карта — `story-map.<имя>.yaml`) — экран не
+   выдумывается без шага деятельности.
 2. **Достижим.** Экран есть в `shell.md` (таб/корень), в `flows.md` (шаг) или в
    `entry-points.md` (`target`).
 3. **Состояния явные.** `states` ⊇ `{loading, error}` для экранов с сетью; словарь —
@@ -29,7 +30,7 @@
 
 «Сюда можно прийти по ключу навигации, у экрана есть источник в interface и явные состояния?»
 
-- «**Детали задачи**» (ситуация `view-todo`, входы: список, deep link) → `TodoDetail` ✅
+- «**Детали задачи**» (история `РИ-2` «Сверка задачи», входы: список, deep link) → `TodoDetail` ✅
 - «**Отметить задачу выполненной**» — действие → feature ❌
 - «**Шапка списка**» — часть экрана ❌
 
@@ -43,13 +44,13 @@
 - `entities` — сущности · массив ссылок → `entities` (или `—`) · опц.
 - `features` — фичи · массив ссылок → `features` (или `—`) · опц.
 - `platforms` — `all` \| `android` \| `ios` · обяз.
-- `situation-ref` — ситуации-источники · массив ссылок → `interface/<surface>/situation.md` · обяз.
+- `story-ref` — истории-источники · массив id `РИ-<N>` историй карт поверхности (`interface/<surface>/story-map.yaml`, `story-map.<имя>.yaml`) · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
-| key | name | description | entry | states | entities | features | platforms | situation-ref | status |
+| key | name | description | entry | states | entities | features | platforms | story-ref | status |
 |---|---|---|---|---|---|---|---|---|---|
-| `<Key>` | <имя> | <назначение> | `tab` \| `push` \| `modal` \| `sheet` \| `deep-link` | [`loading`, `error`, …] | [`<entity>`] \| — | [`<feature>`] \| — | `all` | [`<situation>`] | `draft` \| `stable` |
+| `<Key>` | <имя> | <назначение> | `tab` \| `push` \| `modal` \| `sheet` \| `deep-link` | [`loading`, `error`, …] | [`<entity>`] \| — | [`<feature>`] \| — | `all` | [`РИ-<N>`] | `draft` \| `stable` |
 
 > Пример: `TodoList` · «Список задач» · «Все задачи пользователя с быстрым переключением» ·
 > `tab` · `[loading, empty, populated, error, offline]` · `[todo]` · `[toggle-todo, create-todo]`
-> · `all` · `[view-todos]` · `draft`.
+> · `all` · `[РИ-1, РИ-3]` · `draft`.

@@ -15,5 +15,7 @@ unmarked:
 - files/design/_design-system/project/components/ServiceCard/README.md
 - files/design/_design-system/project/components/Steps/README.md
 - files/design/_design-system/project/design-system.json
+- files/interface/office/ia.yaml
+- files/interface/office/story-map.yaml
 layers:
 - {files: files}

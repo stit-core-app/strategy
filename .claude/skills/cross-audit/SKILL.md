@@ -31,11 +31,13 @@ description: "Сквозной семантический аудит между 
   `integration` · `boundary` · `constraint` · `market`,
   `capability/<surface>.md` и файлы уровня продукта — факты `facts.yaml` и
   голос `voice*.yaml`.
-- Внутри проекта, по поверхности: `interface/<surface>/` и композиция —
-  `screens/<surface>/`, для `web` рода `landing` и `site` — слой страницы
-  `site/<surface>/` (interface и экранов у него нет), для `type: bot` —
-  `telegram-bot-flow/<surface>/`, для `type: mobile` — `mobile/<surface>/`.
-  Любая из этих папок может отсутствовать.
+- Внутри проекта, по поверхности: `interface/<surface>/` (Карта реализации
+  историй `story-map.yaml` с её связями `refs` и навигация со сценариями
+  `ia.yaml`) и композиция — `screens/<surface>/`, для `web` рода `landing`
+  и `site` — слой страницы `site/<surface>/` (interface и экранов у него
+  нет), для `type: bot` — `telegram-bot-flow/<surface>/`, для
+  `type: mobile` — `mobile/<surface>/`. Любая из этих папок может
+  отсутствовать.
 - Облик продукта — `design/` (бренд, дизайн-система, бриф на вид кабинета)
   и `design/<surface>/` у поверхностей маршрута дизайна (`web`, `admin`,
   `desktop`, `embed`): арт-дирекция, холст, приёмка `REVIEW.md`, манифест
@@ -74,8 +76,8 @@ description: "Сквозной семантический аудит между 
 соответствует ли запись одного слоя записи другого. Адреса связей карт
 методов (`refs` с `ref`, `rel`, `why` — `.claude/rules/method-layers.md`
 §2) сверяют их утилиты — у Карты гипотез `hm.py check`, у SWOT
-`swot.py check`; угол смотрит, о том ли связь по смыслу и есть ли обратная
-сторона.
+`swot.py check`, у interface — `sim.py check`; угол смотрит, о том ли
+связь по смыслу, держит ли её пояснение `why` и есть ли обратная сторона.
 
 ## Точки входа
 
@@ -84,7 +86,7 @@ description: "Сквозной семантический аудит между 
 | `/cross-audit` | полный прогон: верхнеуровневые углы один раз + пары и тройки по каждому проекту + `dataitems-crosssurface` |
 | `/cross-audit <slug>` | один проект (его пары и тройки по его поверхностям) + верхнеуровневые углы один раз |
 | `/cross-audit <lens>` | один угол: пара — по всем проектам, тройка — по всем проектам × их поверхностям; сузить до проекта — `/cross-audit <slug> <lens>` |
-| `/cross-audit --quick` | быстрый прогон: три foundation-угла продукт ↔ interface (`user-who`, `capability-situation`, `surface-zone`) по каждому проекту × поверхности, `goal-vision` и `subject-user` по каждому проекту как быстрый upstream-чек, `addresses-problem-bizproblem` один раз |
+| `/cross-audit --quick` | быстрый прогон: три foundation-угла продукт ↔ interface (`user-carrier`, `capability-story`, `surface-zone`) по каждому проекту × поверхности, `goal-vision` и `subject-user` по каждому проекту как быстрый upstream-чек, `addresses-problem-bizproblem` один раз |
 
 ## Углы и их скоуп
 
@@ -106,8 +108,8 @@ description: "Сквозной семантический аудит между 
   лендинга против продукта).
 - **Тройки `проект × поверхность × lens`** (24): `surface-capability`,
   `mechanic-capability`, `bet-capability`, `capability-hypothesis`,
-  `capability-job`, `user-who`, `capability-situation`, `situation-job`,
-  `situation-hypothesis`, `surface-zone`, `surface-screen`,
+  `capability-job`, `user-carrier`, `capability-story`, `story-job`,
+  `story-task`, `surface-zone`, `surface-screen`,
   `surface-botflow`, `botflow-domain`, `botflow-service` (три последних —
   только `type: bot`), `surface-mobile`, `mobile-domain`, `mobile-service`,
   `mobile-web` (четыре последних — только `type: mobile`),
@@ -115,7 +117,7 @@ description: "Сквозной семантический аудит между 
   `constraint-surface`, `market-capability`, `surface-design` (только
   поверхности маршрута дизайна — `web`, `admin`, `desktop`, `embed`).
 - **Один агент на проект**: `dataitems-crosssurface` — только при ≥2
-  поверхностях с `data-items.md`.
+  поверхностях с картой `interface/<surface>/story-map.yaml`.
 
 ## Что делать при запуске
 
@@ -184,7 +186,7 @@ constraint типа `regulation` действительно применим к 
 - поверхность (`<surface>`) — только для троек;
 - пути к двум сверяемым слоям с уже подставленными `<project-slug>` и
   `<surface>` (например, `docs/projects/<slug>/capability/<surface>.md` и
-  `docs/projects/<slug>/interface/<surface>/situation.md`);
+  `docs/projects/<slug>/interface/<surface>/story-map.yaml`);
 - свой угол и промпт-добавку из его карточки в `references/angles.md`;
 - схему findings из `references/findings-format.md`;
 - для углов business-problem ↔ продукт — список проблем, которые закрывает
@@ -238,9 +240,9 @@ findings по приложенной схеме, без текста вокру�
 
 | severity | смысл | пример |
 |---|---|---|
-| `error` | Семантический тупик, ломает целостность | user без покрытия в `interface/<surface>/who.md`; поверхность реестра без возможностей (пустой `capability/<surface>.md`); поверхность без зон; интеграция к соседнему проекту без ребра в `project-map.md`; `integration.sibling-project` на несуществующий проект; `vision.addresses-problem` на несуществующую проблему; страница обещает то, что продукт намеренно не делает; закрытая композиция поверхности без единого принятого макета |
-| `warning` | Подозрительная несостыковка | возможность поверхности «впритык» по ситуациям в её `interface/<surface>/`; возможность в `capability/<surface>.md`, чьи `user` не входят в `surface.user`; ребро `project-map` без опорной integration; constraint не привязан ни к поверхности, ни к её интеграции; факт страницы старше текущего числа бизнеса о той же величине; лендинг без бэкенда без записанного решения |
-| `hint` | Гипотеза / возможная новая capability | market показывает gap — у поверхности нет возможности на эту территорию; ситуация поверхности без capability-якоря; один бизнес-датум под разными slug на разных поверхностях; проблема в `business-problem`, которую не закрывает ни один проект; награда или сертификат бизнеса, которых нет в фактах страницы |
+| `error` | Семантический тупик, ломает целостность | пользователь поверхности, к которому не сводится ни один носитель её карты `interface/<surface>/story-map.yaml`; поверхность реестра без возможностей (пустой `capability/<surface>.md`); поверхность без зон; интеграция к соседнему проекту без ребра в `project-map.md`; `integration.sibling-project` на несуществующий проект; `vision.addresses-problem` на несуществующую проблему; страница обещает то, что продукт намеренно не делает; закрытая композиция поверхности без единого принятого макета |
+| `warning` | Подозрительная несостыковка | возможность поверхности «впритык» по историям её карты; связь истории с возможностью или задачей Карты гипотез, которую пояснение по смыслу не держит; возможность в `capability/<surface>.md`, чьи `user` не входят в `surface.user`; ребро `project-map` без опорной integration; constraint не привязан ни к поверхности, ни к её интеграции; факт страницы старше текущего числа бизнеса о той же величине; лендинг без бэкенда без записанного решения |
+| `hint` | Гипотеза / возможная новая capability | market показывает gap — у поверхности нет возможности на эту территорию; история поверхности без связи с возможностью; один бизнес-объект на разных поверхностях сведён к разным объектам глоссария; проблема в `business-problem`, которую не закрывает ни один проект; награда или сертификат бизнеса, которых нет в фактах страницы |
 
 ## Решения аналитика
 
@@ -278,9 +280,11 @@ findings — решает по смыслу, не строковым совпа�
 - **Территория — кросс-слойные рёбра.** Структуру внутри слоя держат узкие
   аудиты: `/project-audit` (в т.ч. файл `capability/<surface>.md` без
   поверхности в реестре и поверхность без файла возможностей),
-  `/interface-audit` и `/screen-audit` (папка поверхности вне реестра,
-  циклы зон, битые внутрислойные slug), `/fsd-audit` (карта слайсов
-  фронтовой поверхности), `/design-audit` (слой страницы и слой дизайна:
+  `/interface-audit` (папка поверхности вне реестра; машинная проверка
+  `sim.py check` — ссылки внутри папки, циклы зон, форма адреса и род
+  связей), `/screen-audit` (папка поверхности вне реестра, битые
+  внутрислойные slug), `/fsd-audit` (карта слайсов фронтовой
+  поверхности), `/design-audit` (слой страницы и слой дизайна:
   схемы, покрытие слотов текстами, фактами и ассетами, структура фактов,
   свежесть входа холста, копий, приёмки и манифеста),
   `/telegram-bot-flow-audit`,

@@ -35,8 +35,7 @@ docs/projects/<project-slug>/screens/<surface>/assets/
 - kebab-case;
 - расширение по факту (`.png` / `.jpg` / `.svg` / `.webp`);
 - осмысленные слова о содержимом: `master-detail-figma.png`,
-  `competitor-linear-list.png`, `mobile-list-sketch.jpg`,
-  `dashboard-figma-frame-12.png`;
+  `competitor-linear-list.png`;
 - никаких хешей и uuid'ов в имени, никаких `Screenshot 2024-01-15 at
   14.32.png` — даже если такая картинка пришла. Скилл предлагает
   переименование при сохранении.
@@ -68,7 +67,7 @@ assets:
 ### Шаги
 
 1. **Прочитать картинку** — скилл описывает содержательно: что за макет,
-   какие зоны/слоты/блоки видны, какие паттерны (master/detail,
+   какие области, слоты и блоки видны, какие паттерны (master/detail,
    list+toolbar, modal, …).
 2. **Через `AskUserQuestion`** предложить аналитику что с этим
    делать — батч до 4 вопросов:
@@ -112,7 +111,7 @@ assets:
    подходящая картинка — скачать её в
    `docs/projects/<project-slug>/screens/<surface>/assets/<kind>/<slug>/<имя>.<ext>`.
    Имя — kebab-case по содержимому страницы
-   (`linear-issues-list-2024.png`).
+   (`competitor-linear-list.png`).
 4. **Edit** frontmatter сущности — добавить путь в `assets`.
 5. Если страница даёт идеи, но картинку извлечь не вышло, — добавить
    в state-заметку `## Что копать дальше` строку с URL и пометкой

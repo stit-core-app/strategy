@@ -59,6 +59,10 @@ generators:
     what: FSD-карта кабинета на фикстуре cabinet-fsd — правила реестра /fsd-audit, 0 error
     fixture: cabinet-fsd
     run: scripts/project/fsd.py check {slug} office --repo {root}
+  - id: interface-cabinet
+    what: interface фикстуры cabinet по схемам Карты реализации историй — sim.py check, 0 error
+    fixture: cabinet
+    run: ../interface-deep-dive/scripts/sim.py check {slug}/office --repo {root}
   - id: ready-landing
     what: манифест готовности лендинга — сборка и проверка на фикстуре package-landing
     fixture: package-landing

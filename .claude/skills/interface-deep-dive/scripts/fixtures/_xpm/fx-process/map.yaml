@@ -1,14 +1,51 @@
-# Фикстура самопроверки sim.py: карта КПО, в которую ведут связи фикстур clean и seeded.
-xpm: 2
+# Фикстура самопроверки sim.py: карта процесса-опыта, в которую ведут связи фикстур clean и seeded. Форма — схема
+# скилла xpm-deep-dive (.claude/skills/xpm-deep-dive/schemas/map.schema.json); id дорожки, этапа и узлов держат связи
+# фикстур Карты реализации историй и не меняются.
+xpm: 3
 map:
   name: Прокат велосипедов
+  system: Прокат велосипедов у стоек сети — выдача, залог и возврат без кассира
+  purpose: Увидеть, где арендатор теряет время между решением взять велосипед и поездкой
+  position: Владелец проката, который отвечает за выдачу и возврат
   modality: to-be
+  perspective: hero-path
+  boundary:
+    start: Арендатор решил взять велосипед
+    end: Арендатор уехал на велосипеде
   status: draft
+  authors: [Аналитик фикстуры]
+
 lanes:
-  - {id: client, name: Клиент, kind: actor}
+  - id: client
+    name: Клиент
+    kind: actor
+
 stages:
-  - {id: start, name: Начало, from: "1"}
+  - id: start
+    name: Начало
+    from: "1"
+
 nodes:
-  - {id: "1", type: point, lane: client, name: Решение взять велосипед}
-  - {id: "2", type: point, lane: client, name: Подбор велосипеда у стойки}
-  - {id: "3", type: point, lane: client, name: Внесение залога}
+  - id: "1"
+    type: point
+    lane: client
+    name: Решение взять велосипед
+    edge: start
+    in: [желание доехать, куда нужно]
+    out: [решение взять велосипед у стойки]
+  - id: "2"
+    type: point
+    lane: client
+    name: Подбор велосипеда у стойки
+    in: [свободные велосипеды у стойки]
+    out: [выбранный велосипед]
+  - id: "3"
+    type: point
+    lane: client
+    name: Внесение залога
+    in: [выбранный велосипед]
+    out: [принятый залог]
+
+links:
+  - {from: "1", to: "2", type: flow}
+  - {from: "2", to: "3", type: flow}

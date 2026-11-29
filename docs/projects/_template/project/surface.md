@@ -8,7 +8,8 @@
 > остальных слоёв. Какие слои получает поверхность, решают её `type` и род:
 >
 > - `web` рода `app`; `admin`, `desktop`, `embed` — маршрут приложения: файл возможностей `capability/<surface>.md`,
->   интерфейс `interface/<surface>/`, экраны `screens/<surface>/` и FSD-карта `fsd/<surface>/`;
+>   интерфейс — Карта реализации историй `interface/<surface>/`, экраны `screens/<surface>/` и FSD-карта
+>   `fsd/<surface>/`;
 > - `web` рода `landing` или `site` — слой страницы `site/<surface>/` на месте интерфейса, экранов и FSD-карты; файл
 >   возможностей — по желанию;
 > - `mobile` — интерфейс и карта приложения `mobile/<surface>/`; `bot` — интерфейс и диалоги

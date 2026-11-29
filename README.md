@@ -49,7 +49,7 @@ map.yaml: дорожки · этапы · каналы · точки, тригг
   • ПРОДУКТ (опционально, под ставку/гипотезу) — docs/projects/<slug>/
         vision + user / object / action / capability / boundary / surface / integration / constraint / market
         + факты и голос продукта (facts.yaml · voice*.yaml)
-        ├─ interface/          (UX: who / situation / scenario / zone — кроме сайта и лендинга)
+        ├─ interface/          (Карта реализации историй, навигация и сценарии — кроме сайта и лендинга)
         ├─ services/           (сервисы: реестр + паспорта + домены внутри)
         ├─ screens/            (карта экранов / flow / screen / block / shell / тексты интерфейса — кабинет)  →  макет — design/
         ├─ fsd/                (карта слайсов фронтовой поверхности кабинета)  →  код-репо читают
@@ -111,8 +111,8 @@ M:N (`vision.addresses-problem`). Макет собирает слой диза�
   меняют и встречаются, линии тока, где поток ждёт и рвётся, барьеры со
   средствами. Карту собирают с участниками процесса: подготовка к сессии и PDF
   к звонку → сессия → разбор расшифровки. Найденное уходит вверх — в проблемы
-  бизнеса и трения сегментов — и вниз — в возможности продукта, ситуации
-  интерфейса и сервисы; холст карты — приложение XPM-app.
+  бизнеса и трения сегментов — и вниз — в возможности продукта, рабочие
+  истории интерфейса и сервисы; холст карты — приложение XPM-app.
 - **projects/`<slug>`** (опционально) — когда исход стратегии — продукт под
   проблему(ы): vision + user / object / action / capability / boundary /
   surface / integration / constraint / market, факты и голос продукта, плюс
@@ -147,7 +147,7 @@ Claude Design) и на каждом этапе называет, каких пр
 
 | Шаблон → форк | Роль |
 |---|---|
-| `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукты (vision/surface, interface, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
+| `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукты (vision/surface, interface — Карта реализации историй, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
 | [`project-infra-template-compose`](https://github.com/stit-core/project-infra-template-compose) → `<org>/infra` | runtime проекта (docker-compose на VPS) и хаб: программы сквозных задач, выкатка тегов (`make bump`) |
 | [`go-backend-template`](https://github.com/stit-core/go-backend-template) → `<org>/backend` | Go-сервис |
 | [`spa-frontend-template`](https://github.com/stit-core/spa-frontend-template) → `<org>/frontend` | React SPA (кабинет, всё за логином) |

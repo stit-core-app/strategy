@@ -1,40 +1,57 @@
 #!/usr/bin/env python3
 """sim.py — утилита скилла interface-deep-dive: машинная проверка папки interface поверхности — Карты реализации
-историй story-map.yaml и информационной архитектуры со сценариями ia.yaml, — сборка их читаемого вида story-map.md,
-заведение папки поверхности из заготовок, реестр машинных правил и самопроверка.
+историй story-map.yaml, информационной архитектуры со сценариями ia.yaml и подготовки к сессии prep.yaml, — сборка
+читаемого вида story-map.md, заведение папки поверхности из заготовок, перевод ia.yaml на текущий формат, PDF
+подготовки к сессии, реестр машинных правил и самопроверка.
 
 Папка поверхности — docs/projects/<проект>/interface/<поверхность>/, канон — docs/projects/_template/interface/README.md:
 story-map.yaml по схеме schemas/story-map.schema.json, ia.yaml по схеме schemas/ia.schema.json, рядом — story-map.md,
 его собирает build. Вторая карта поверхности, другого масштаба, — story-map.<имя>.yaml со своим story-map.<имя>.md.
+Подготовка к сессии — .claude/skills/entrypoint/state/projects/<проект>/interface/<поверхность>/prep.yaml по схеме
+schemas/prep.schema.json; у примера и у папки вне docs/projects/ — prep.yaml рядом с картой.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/interface-deep-dive/venv/bin/python -I .claude/skills/interface-deep-dive/scripts/sim.py <команда> …
 
-  check [ПУТЬ…] [--json] [--repo PATH]   схема и машинные правила; без ПУТИ — все папки docs/projects/*/interface/*/
+  check [ПУТЬ…] [--json] [--repo PATH]   схема и машинные правила карт, архитектуры и подготовки; без ПУТИ — все
+                                         папки docs/projects/*/interface/*/
   build [ПУТЬ…] [--repo PATH]            собрать story-map.md рядом со story-map.yaml; без ПУТИ — все папки
   new ПРОЕКТ ПОВЕРХНОСТЬ [--repo PATH]   завести docs/projects/<проект>/interface/<поверхность>/ из заготовок
+  migrate [ПУТЬ…] [--repo PATH]          перевести ia.yaml на текущий формат (ia: 2); без ПУТИ — все папки
+  prep-pdf ПОДГОТОВКА [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
+                                         PDF из prep.yaml (headless Chromium): ведущему — всё и лист «Карта сейчас»;
+                                         участникам — рассылка заранее; --html — и HTML рядом
   rules [--json]                         реестр машинных правил: код, тяжесть, что проверяет
-  selftest                               check, build и new на фикстурах scripts/fixtures/ и на примерах examples/
+  selftest                               check, build, new, migrate и HTML подготовки на фикстурах scripts/fixtures/
+                                         и на примерах examples/; PDF не печатает
 
 ПУТЬ — папка поверхности или её файл, «<проект>/<поверхность>», «<проект>» (все его поверхности) или имя примера из
-examples/. Корень репозитория — --repo, иначе репозиторий, в котором лежит скилл. Связи в Карту процесса-опыта утилита
-сверяет с docs/xpm/<карта>/map.yaml (у примеров — с примерами скилла xpm-deep-dive), связи в продукт и AJTBD — с user.md,
-object.md и capability/<поверхность>.md проекта и docs/ajtbd/job.md, когда эти файлы есть; связи в Карту гипотез —
-/cross-audit. Форма связи, адреса и статус формулировки — канон слоёв методов .claude/rules/method-layers.md.
+examples/. ПОДГОТОВКА — «<проект>/<поверхность>» или «<проект>.<поверхность>» (prep.yaml в ветке state), путь к
+prep.yaml или к его папке, имя примера. Корень репозитория — --repo, иначе репозиторий, в котором лежит скилл.
+
+Связи в Карту процесса-опыта утилита сверяет с docs/xpm/<карта>/map.yaml (у примеров — с примерами скилла
+xpm-deep-dive); связи в продукт, AJTBD и бизнес — с user.md, object.md и capability/<поверхность>.md проекта,
+docs/ajtbd/job.md, docs/business/material.md и competitor.md, когда эти файлы есть; связь в историю карты крупнее — с
+другими картами своей папки поверхности; адрес стейкхолдера в claim.by и у участников подготовки — с
+docs/business/stakeholder.md, когда он есть; связи в Карту гипотез — /cross-audit. Форма связи, адреса и статус
+формулировки — канон слоёв методов .claude/rules/method-layers.md.
 
 Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, файл не проходит схему,
-самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет папки, нет PyYAML и jsonschema).
+самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет папки, нет PyYAML и jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import hashlib
+import html
 import io
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -48,12 +65,17 @@ REPO = SKILL.parents[2]
 SCHEMAS = SKILL / "schemas"
 FIXTURES = HERE / "fixtures"
 EXAMPLES = SKILL / "examples"
+PREP_ASSETS = HERE / "prep"
 XPM_EXAMPLES = SKILLS / "xpm-deep-dive" / "examples"
 STATES = SKILLS / "design-deep-dive" / "kb" / "ux" / "06-feedback-states-motion" / "screen-states.yaml"
 DOCS_PROJECTS = Path("docs") / "projects"
 DOCS_XPM = Path("docs") / "xpm"
+STAKEHOLDERS = Path("docs") / "business" / "stakeholder.md"
+STAKEHOLDER_REF = "business:stakeholder:"
+STATE_PROJECTS = Path(".claude") / "skills" / "entrypoint" / "state" / "projects"
+SKILL_OUT = Path(".claude") / "skills" / "interface-deep-dive" / "out"
 TEMPLATE = DOCS_PROJECTS / "_template" / "interface" / "_template"
-MAP_FILE, IA_FILE, MD_FILE = "story-map.yaml", "ia.yaml", "story-map.md"
+MAP_FILE, IA_FILE, MD_FILE, PREP_FILE = "story-map.yaml", "ia.yaml", "story-map.md", "prep.yaml"
 SECONDARY = re.compile(r"^story-map\.([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml$")
 IF_HOME = Path(os.environ.get("INTERFACE_HOME") or (Path.home() / ".cache" / "interface-deep-dive"))
 VENV_PY = IF_HOME / "venv" / "bin" / "python"
@@ -123,18 +145,27 @@ RULES = {   # код: (тяжесть, тяжесть у закрытой зап
     "SIM-U03": ("hint", None, "блок стоит в одной смысловой группе"),
     "SIM-U04": ("warning", None, "у группы есть узел навигации (её называет узел ia.yaml) или пометка «отложено»; "
                                  "отложенная группа не стоит в узле"),
+    "SIM-U05": ("warning", None, "источник блока — объект или решённая форма: блок не выводится из формы с решением "
+                                 "«отложено» или «отклонено»"),
     "SIM-M01": ("warning", None, "этапы: истории этапа идут подряд и в порядке этапов; когда этапы названы, у каждой "
                                  "истории есть этап"),
     "SIM-M02": ("hint", None, "у этапа и носителя есть истории; объект участвует в историях, блоках или схемах"),
     "SIM-M03": ("warning", None, "пара: история не в паре сама с собой, встречные пары согласованы"),
     "SIM-M04": ("hint", "warning", "открытые пробелы; у закрытой карты — warning"),
     "SIM-O01": ("hint", None, "у данных назван первоисточник — вещь мира, копией которой они служат"),
+    "SIM-O02": ("hint", None, "один объект — один id на поверхности: у объектов с разными id во всех картах папки нет "
+                              "одного имени и одной связи с объектом глоссария"),
     "SIM-L01": ("warning", None, "связь: адрес известного вида и по форме, сущность связывается с ним этим родом"),
     "SIM-L02": ("error", None, "рода «проверяет» у сущностей карты нет: гипотезу проверяет задача Карты гипотез"),
-    "SIM-L03": ("error", None, "возможность в связи — своего проекта и поверхности"),
+    "SIM-L03": ("error", None, "возможность и история в связи — своего проекта и поверхности"),
     "SIM-L04": ("warning", None, "связь в КПО ведёт в карту и её узел, этап или дорожку, которые есть"),
-    "SIM-L05": ("error", None, "связь в продукт и AJTBD ведёт в пользователя, возможность, объект или атрибут, работу, "
-                               "которые есть (когда их файлы есть)"),
+    "SIM-L05": ("error", None, "связь в продукт, AJTBD и бизнес ведёт в пользователя, возможность, объект или атрибут, "
+                               "работу, материал заказчика, конкурента, которые есть (когда их файлы есть); адрес "
+                               "стейкхолдера в claim.by — по форме и строкой docs/business/stakeholder.md"),
+    "SIM-L06": ("warning", None, "связь в историю ведёт в историю другой карты своей поверхности, которая есть: "
+                                 "раскрывают историю карты крупнее"),
+    "SIM-L07": ("warning", "error", "у связи есть пояснение (why): на сессии его дописывают после; у закрытой истории "
+                                    "или карты — error"),
     "IA-SCHEMA": ("error", None, "ia.yaml читается как YAML и проходит схему ia.schema.json"),
     "IA-S01": ("error", None, "id зон, узлов навигации и сценариев не повторяются"),
     "IA-S02": ("error", None, "ссылки целы: родитель зоны, зона узла, переходы, входящие зоны, носители и группы узла, "
@@ -148,6 +179,9 @@ RULES = {   # код: (тяжесть, тяжесть у закрытой зап
     "IA-Z05": ("warning", None, "имя зоны — не свалка: «Разное», «Прочее», «Другое», «Ещё», «More», «Hub», «Insights», "
                                 "«Workspace»"),
     "IA-Z06": ("warning", None, "у соседних зон одного родителя order не повторяется"),
+    "IA-Z07": ("hint", "warning", "соседние зоны — по частоте: зона не стоит раньше более частой; частота зоны — самая "
+                                  "частая история, чьи группы живут в узлах зоны и её подзон; у закрытой архитектуры — "
+                                  "warning"),
     "IA-P01": ("warning", None, "у узла навигации есть группы и носители"),
     "IA-P02": ("warning", None, "явный переход ведёт в узел другой зоны: внутри зоны узлы достижимы и так"),
     "IA-P03": ("error", None, "у поверхности с узлами навигации есть стартовый узел (entry)"),
@@ -161,6 +195,18 @@ RULES = {   # код: (тяжесть, тяжесть у закрытой зап
                               "исход невозможен"),
     "IA-N04": ("warning", None, "сценарий с двумя и больше участниками описывает, чей ход"),
     "IA-N05": ("warning", None, "носитель истории-шага — среди участников сценария"),
+    "IA-N06": ("hint", None, "у закрытого сценария истории шагов закрыты: сценарий закрывают после историй"),
+    "IA-N07": ("hint", None, "ключ ошибки шага из групп «отказ» и «доступ и правила» словаря состояний экрана — среди "
+                             "отказов истории этого шага"),
+    "PREP-SCHEMA": ("error", None, "prep.yaml читается как YAML и проходит схему prep.schema.json"),
+    "PREP-S01": ("error", None, "подготовка — к карте своей поверхности: map — «<проект>.<поверхность>» её папки"),
+    "PREP-S02": ("warning", None, "id участников и блоков не повторяются; адресаты блоков (for) и авторы решений "
+                                  "(from) — участники файла"),
+    "PREP-L01": ("warning", None, "истории и носители, на которые ссылается подготовка, есть в картах поверхности"),
+    "PREP-L02": ("warning", None, "стейкхолдер участника — строка docs/business/stakeholder.md (когда файл есть)"),
+    "PREP-C01": ("warning", None, "состав по книге: среди участников есть носитель — человек с места — и "
+                                  "разработчик"),
+    "PREP-T01": ("warning", None, "сессия — до полутора часов, план длиннее часа — с перерывом"),
 }
 SEV_ORDER = {"error": 0, "warning": 1, "hint": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "hint": "подсказка"}
@@ -187,9 +233,20 @@ SHOW_TYPES, MANAGE_TYPES = ("инфо", "список"), ("команда", "в�
 FREQ = {"hours-daily": "несколько раз в день", "daily": "ежедневно", "weekly": "еженедельно",
         "monthly": "ежемесячно", "rare": "редко", "once": "однажды"}
 DEPTH_RANK = {"истории": 0, "реализация": 1, "интерфейс": 2}
-OUTCOMES = ("success", "rejected", "deferred", "partial", "cancelled")
-OUTCOME_WORD = {"success": "успех", "rejected": "отказ", "deferred": "результат позже", "partial": "частично",
-                "cancelled": "отмена"}
+OUTCOMES = ("успех", "отклонено", "отложено", "частично", "отменено")
+IA_VERSION = 2
+IA_UPGRADE = {   # версия ia.yaml → замены значений исходов сценария при переводе на следующую версию (migrate)
+    1: {"success": "успех", "rejected": "отклонено", "deferred": "отложено", "partial": "частично",
+        "cancelled": "отменено"},
+}
+IA_UPGRADE_NOTE = {   # версия → точные замены в комментариях: перечень исходов в заготовке
+    1: (("success | rejected | deferred | partial | cancelled", "успех | отклонено | отложено | частично | отменено"),),
+}
+
+
+def old_ia(v) -> bool:
+    """Версия ia.yaml, которую переводит migrate: целое из IA_UPGRADE; true, 1.0, «1» и списки — нет."""
+    return type(v) is int and v in IA_UPGRADE
 EXPERTISE = {"novice": "новичок", "intermediate": "уверенный", "expert": "эксперт"}
 REVERSIBILITY = {"undo": "отмена действия", "soft-delete": "мягкое удаление", "confirm": "подтверждение",
                  "irreversible": "необратимо"}
@@ -225,20 +282,22 @@ LINK_KINDS = {   # вид адреса: (что это, форма id, форм�
     "hm:goal": ("цель Карты гипотез", rf"^{SLUG_RE}/\S+$", "<карта>/<id>"),
     "hm:hypothesis": ("гипотеза Карты гипотез", rf"^{SLUG_RE}/\S+$", "<карта>/<id>"),
     "hm:task": ("задача Карты гипотез", rf"^{SLUG_RE}/\S+$", "<карта>/<id>"),
-    "sim:story": ("история другой карты КРИ", rf"^{SLUG_RE}\.{SLUG_RE}/РИ-[1-9][0-9]*$", "<проект>.<поверхность>/РИ-<N>"),
+    "sim:story": ("история карты крупнее", rf"^{SLUG_RE}\.{SLUG_RE}/РИ-[1-9][0-9]*$", "<проект>.<поверхность>/РИ-<N>"),
     "ajtbd:job": ("работа AJTBD", rf"^{SLUG_RE}$", "<slug>"),
     "project:capability": ("возможность продукта", rf"^{SLUG_RE}/{SLUG_RE}/{SLUG_RE}$", "<проект>/<поверхность>/<slug>"),
     "project:user": ("пользователь продукта", rf"^{SLUG_RE}/{SLUG_RE}$", "<проект>/<slug>"),
     "project:object": ("объект глоссария", rf"^{SLUG_RE}/{SLUG_RE}(?:\.{SLUG_RE})?$", "<проект>/<объект>[.<атрибут>]"),
+    "business:material": ("материал заказчика", rf"^{SLUG_RE}$", "<slug>"),
+    "business:competitor": ("конкурент", rf"^{SLUG_RE}$", "<slug>"),
 }
 LINK_FIT = {   # сущность: {вид адреса: допустимые роды}
-    "map": {"xpm:map": ("раскрывает", "источник"), "hm:goal": ("служит", "источник"), "hm:hypothesis": ("источник",),
-            "hm:task": ("воплощает", "источник")},
+    "map": {"xpm:map": ("раскрывает",), "hm:goal": ("служит",), "hm:hypothesis": ("источник",)},
     "stage": {"xpm:stage": ("раскрывает",), "xpm:point": ("раскрывает",)},
     "carrier": {"xpm:lane": ("соответствует",), "project:user": ("соответствует",)},
     "story": {"xpm:point": ("раскрывает",), "hm:goal": ("служит",), "hm:task": ("воплощает",), "ajtbd:job": ("служит",),
-              "project:capability": ("воплощает",), "sim:story": ("раскрывает",)},
-    "realization": {"hm:task": ("воплощает",), "xpm:point": ("источник",), "project:capability": ("воплощает",)},
+              "project:capability": ("воплощает",), "sim:story": ("раскрывает",), "business:material": ("источник",)},
+    "realization": {"hm:task": ("воплощает",), "xpm:point": ("источник",), "project:capability": ("воплощает",),
+                    "business:material": ("источник",), "business:competitor": ("источник",)},
     "data-item": {"project:object": ("соответствует",)},
     "gap": {"hm:hypothesis": ("возвращает",), "hm:goal": ("возвращает",), "xpm:map": ("возвращает",),
             "xpm:point": ("возвращает",)},
@@ -297,7 +356,7 @@ def load_yaml(path: Path):
         mark = getattr(e, "problem_mark", None)
         where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
         problem = getattr(e, "problem", None) or str(e).splitlines()[0]
-        return None, f"не читается как YAML{where}: {problem}"
+        return None, f"не читается как YAML{where}: {problem} — поправьте синтаксис"
 
 
 def _canon(x):
@@ -446,8 +505,14 @@ def schema_message(e) -> str:
             return f"«{inst}» — не id этапа: Э-<N>"
         if pat.startswith("^[a-z][a-z-]*:"):
             return f"«{inst}» — не адрес связи: <код метода или слой>:<вид>:<id>, например xpm:point:<карта>/<узел>"
+        if pat.startswith("^business:stakeholder:"):
+            return f"«{inst}» — не адрес стейкхолдера: business:stakeholder:<slug строки docs/business/stakeholder.md>"
         if "[0-9]{4}" in pat:
             return f"«{inst}» — не дата: ГГГГ-ММ-ДД"
+        if "\\." in pat and last == "map":
+            return f"«{inst}» — не имя карты: <проект>.<поверхность>, например clinic.patient-web"
+        if "А-Я" in pat:
+            return f"«{inst}» — не id: буквы, цифры, точка, дефис и подчёркивание, первая — буква или цифра"
         return f"«{inst}» — не slug: латиница, цифры и дефисы (kebab-case)"
     if v == "uniqueItems":
         return "в списке повторы — оставьте по одному"
@@ -462,7 +527,7 @@ def schema_message(e) -> str:
 
 
 def schema_errors(kind: str, data):
-    """→ [(путь, сообщение)] по схеме kind (story-map · ia)."""
+    """→ [(путь, сообщение)] по схеме kind (story-map · ia · prep)."""
     errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
     return [(list(e.absolute_path), schema_message(e)) for e in errs]
 
@@ -660,6 +725,18 @@ class Folder:
     def ia_path(self) -> Path:
         return self.path / IA_FILE
 
+    def prep_path(self) -> Path:
+        """prep.yaml поверхности: у папки проекта — в её ветке state, у примера и папки вне docs/projects/ — рядом с
+        картой."""
+        if self.project:
+            return self.repo / STATE_PROJECTS / self.project / "interface" / self.surface / PREP_FILE
+        return self.path / PREP_FILE
+
+    @property
+    def map_address(self) -> str | None:
+        """Имя карты в адресе: <проект>.<поверхность>; у примера и папки вне docs/projects/ его нет."""
+        return f"{self.project}.{self.surface}" if self.project else None
+
 
 def folder_for(path: Path, repo: Path) -> Folder:
     p = path.resolve()
@@ -741,6 +818,7 @@ class Checker:
                     dest.setdefault(i, (mf, x))
         self._product = {}
         self._xpm = {}
+        self.prep_file = folder.prep_path() if folder.prep_path().is_file() else None
 
     # --- служебное
 
@@ -756,10 +834,14 @@ class Checker:
         for mf in self.maps:
             self.check_map(mf)
         self.cross_maps()
+        self.cross_items()
         if self.ia_file:
             self.check_ia()
+        if self.prep_file:
+            self.check_prep()
         order = {mf.name: k for k, mf in enumerate(self.maps)}
         order[IA_FILE] = len(order)
+        order[PREP_FILE] = len(order)
         return sorted(self.items, key=lambda f: (SEV_ORDER[f.severity], order.get(f.file, 99)))
 
     def xpm_map(self, map_slug: str):
@@ -780,16 +862,17 @@ class Checker:
 
     def check_map(self, mf: MapFile):
         if mf.error:
-            self.add("SIM-SCHEMA", mf.name, f"{mf.name} {mf.error} — поправьте синтаксис")
+            self.add("SIM-SCHEMA", mf.name, f"файл {mf.error}; пока он не читается, остальные проверки карты молчат")
             return
         if not isinstance(mf.data, dict):
-            self.add("SIM-SCHEMA", mf.name, f"{mf.name} пуст или не словарь — нужна карта по схеме "
+            self.add("SIM-SCHEMA", mf.name, "файл пуст или не словарь — карты в нём нет: нужна карта по схеме "
                                             "story-map.schema.json (заготовка — sim.py new)")
             return
         for path, msg in schema_errors("story-map", mf.data):
             self.add("SIM-SCHEMA", mf.name, f"{fmt_path(path)}: {msg}")
         for rule in (self.k_s01, self.k_s02, self.k_s03, self.k_s04, self.k_cards, self.k_c02_c03_d01, self.k_c04,
-                     self.k_real, self.k_ui, self.k_m01, self.k_m02, self.k_m03, self.k_m04, self.k_o01, self.k_links):
+                     self.k_real, self.k_ui, self.k_m01, self.k_m02, self.k_m03, self.k_m04, self.k_o01, self.k_links,
+                     self.k_by):
             rule(mf)
 
     def k_s01(self, mf: MapFile):
@@ -1010,11 +1093,7 @@ class Checker:
                     self.add("SIM-C04", f, f"история {m.word(s)} закрыта, а в ней есть допущения — "
                                            f"{', '.join(where)}: подтвердите у владельца формулировки или верните "
                                            "историю в работу", item=i)
-        holders = [(f"история {m.word(s)}, карточка {CARD_GEN[k]}", card(s, k)) for s in m.stories for k in CARDS]
-        holders += [(f"форма {sid(r.get('id'))}", r) for r in m.c["realizations"]]
-        for _, word, _, x in entity_links(m):
-            holders += [(f"{word}, связь {txt(as_dict(ln).get('ref'))}", ln) for ln in as_list(x.get("refs"))]
-        for word, x in holders:
+        for word, x in claim_holders(m):
             for c in claims_of(x):
                 if c.get("state") == "подтверждено" and not txt(c.get("by")):
                     self.add("SIM-C04", f, f"{word}: «подтверждено», а кем — не названо: допишите by — без него "
@@ -1063,6 +1142,12 @@ class Checker:
                 if x in m.by["realizations"] and real_story(x) != sid(b.get("story")):
                     self.add("SIM-U02", f, f"блок «{name}»: форма {x} — другой истории: источник блока — формы его "
                                            "истории", item=bid)
+                dec = as_dict(m.by["realizations"].get(x)).get("decision")
+                if dec in ("отложено", "отклонено"):
+                    self.add("SIM-U05", f, f"блок «{name}»: источник — форма «{x}» с решением «{dec}» — блок уйдёт в "
+                                           "экраны, бот и мобильное приложение, хотя строить его не решили: выведите "
+                                           "блок из объекта или решённой формы («в эксплуатации», «в плане») или "
+                                           "смените решение формы", item=bid)
             gs = m.groups_of.get(bid, [])
             if len(gs) != 1:
                 self.add("SIM-U03", f, f"блок «{name}»: " + ("не стоит ни в одной группе — по шагу «группы с именами» "
@@ -1156,12 +1241,30 @@ class Checker:
                                        "копией которой они служат (у виртуального объекта — «виртуальный»)",
                          item=sid(x.get("id")))
 
+    def link_closed(self, m: StoryMap, ent: str, x: dict) -> bool:
+        """Связь у закрытой записи: карта закрыта, или закрыта история — своя или формы реализации."""
+        if m.passport.get("status") == "stable":
+            return True
+        if ent == "story":
+            return x.get("status") == "stable"
+        if ent == "realization":
+            return as_dict(m.by["stories"].get(real_story(sid(x.get("id"))))).get("status") == "stable"
+        return False
+
     def k_links(self, mf: MapFile):
         m, f = mf.m, mf.name
         for ent, word, i, x in entity_links(m):
             for ln in as_list(x.get("refs")):
                 ln = as_dict(ln)
                 ref, rel = txt(ln.get("ref")), ln.get("rel")
+                if ln and "why" not in ln:
+                    closed = self.link_closed(m, ent, x)
+                    self.add("SIM-L07", f, f"{word}: у связи «{ref or '?'}» нет пояснения (why) — по ней не понять, "
+                                           "почему связаны и что что дополняет: "
+                                           + ("у закрытой записи пояснение обязательно — допишите его словами "
+                                              "аналитика или верните запись в работу" if closed else
+                                              "связь ставят на сессии сразу, а пояснение дописывают после — "
+                                              "допишите его словами аналитика"), item=i, stable=closed)
                 mt = REF.match(ref)
                 if not mt:
                     continue                                    # форму адреса держит схема
@@ -1196,8 +1299,10 @@ class Checker:
                     continue
                 if kind.startswith("xpm:"):
                     self.check_xpm(f, word, i, kind, rest)
-                if (kind.startswith("project:") or kind == "ajtbd:job") and not self.f.example:
+                if kind.split(":")[0] in ("project", "ajtbd", "business") and not self.f.example:
                     self.check_strategy(f, word, i, kind, rest)
+                if kind == "sim:story":
+                    self.check_sim(mf, word, i, rest)
 
     def check_xpm(self, f, word, i, kind, rest):
         map_slug, _, node = rest.partition("/")
@@ -1212,6 +1317,27 @@ class Checker:
             what = {"point": "узла", "stage": "этапа", "lane": "дорожки"}[sub]
             self.add("SIM-L04", f, f"{word}: у карты КПО «{map_slug}» нет {what} «{node}» — поправьте адрес", item=i)
 
+    def check_sim(self, mf: MapFile, word, i, rest):
+        """Связь в историю карты крупнее: своя поверхность, история — в другой карте её папки (story-map.<имя>.yaml).
+        Поверхности изолированы, поэтому чужих папок утилита не читает; у примера проект не сверяется."""
+        f = mf.name
+        where, _, story = rest.partition("/")
+        if self.f.map_address and where != self.f.map_address:
+            self.add("SIM-L03", f, f"{word}: история «{rest}» — другого проекта или поверхности: поверхности "
+                                   "изолированы, и связь в чужую карту их смешивает — раскрывают историю карты крупнее "
+                                   "своей поверхности, общее с другой поверхностью сводит /cross-audit", item=i)
+            return
+        hit = self.u_stories.get(story)
+        if hit is None:
+            self.add("SIM-L06", f, f"{word}: в картах поверхности нет истории «{story}» — связь ведёт в пустоту, и по "
+                                   "ней не дойти до истории крупнее: поправьте номер или заведите историю в карте "
+                                   "крупнее (story-map.<имя>.yaml)", item=i)
+        elif hit[0] is mf:
+            same = "саму себя" if story == i else f"историю «{story}» той же карты"
+            self.add("SIM-L06", f, f"{word}: связь «раскрывает» ведёт в {same} — раскрывают историю другой карты, "
+                                   "крупнее, а внутри одной карты связь путает масштабы: уберите связь или вынесите "
+                                   "историю крупнее во вторую карту (story-map.<имя>.yaml)", item=i)
+
     def product(self, project: str, surface: str) -> dict:
         key = (project, surface)
         if key not in self._product:
@@ -1219,10 +1345,10 @@ class Checker:
         return self._product[key]
 
     def check_strategy(self, f, word, i, kind, rest):
-        """Связь в продукт или AJTBD: запись есть в файле слоя, когда файл есть."""
+        """Связь в продукт, AJTBD или бизнес (материал, конкурент): запись есть в файле слоя, когда файл есть."""
         sub = kind.split(":", 1)[1]
-        if kind == "ajtbd:job":
-            path = self.f.repo / "docs" / "ajtbd" / "job.md"
+        if kind == "ajtbd:job" or kind.startswith("business:"):
+            path = self.f.repo / "docs" / kind.split(":")[0] / f"{sub}.md"
             known, key = (table_slugs(path, ("slug",)) if path.is_file() else None), rest
         elif sub == "capability":
             project, surface, key = rest.split("/")
@@ -1251,6 +1377,25 @@ class Checker:
             self.add("SIM-L05", f, f"{word}: «{key}» нет в {show(path, self.f.repo)} — заведите запись или поправьте "
                                    "адрес", item=i)
 
+    def k_by(self, mf: MapFile):
+        """claim.by — кресло словами или адрес стейкхолдера business:stakeholder:<slug>: имени человека в слое нет, его
+        читают код-репо. Адрес сверяется по форме и, когда есть docs/business/stakeholder.md, со строкой в нём."""
+        known = stakeholder_slugs(self.f)
+        for word, x in claim_holders(mf.m):
+            for c in claims_of(x):
+                by = txt(c.get("by"))
+                if not by.startswith(STAKEHOLDER_REF):
+                    continue
+                slug = by[len(STAKEHOLDER_REF):]
+                if not SLUG.match(slug):
+                    self.add("SIM-L05", mf.name, f"{word}: «{by}» — не адрес стейкхолдера: business:stakeholder:<slug> — "
+                                                 "по нему кресло не найти: поставьте slug строки "
+                                                 f"{STAKEHOLDERS.as_posix()} или назовите кресло словами")
+                elif known is not None and slug not in known:
+                    self.add("SIM-L05", mf.name, f"{word}: подтвердил «{by}», а строки «{slug}» нет в "
+                                                 f"{STAKEHOLDERS.as_posix()} — подтверждение не проследить до кресла: "
+                                                 "поправьте адрес или заведите строку через /business-deep-dive")
+
     def cross_maps(self):
         seen = {}
         for mf in self.maps:
@@ -1260,16 +1405,54 @@ class Checker:
                                                  "поверхность: дайте одной из них другой id", item=i)
                 seen.setdefault(i, mf.name)
 
+    def cross_items(self):
+        """SIM-O02: один объект деятельности — один id на всю поверхность. Объекты с разными id — во всех картах
+        папки — не носят одного имени и не ведут в один объект глоссария (project:object); тот же id в другой карте —
+        тот же объект."""
+        names, links = {}, {}
+        risk = "блоки и экраны возьмут данные из двух источников, которые разойдутся — слейте записи каскадом"
+        for mf in self.maps:
+            for x in mf.m.c["data-items"]:
+                i, name, key = sid(x.get("id")), txt(x.get("name")), norm(x.get("name"))
+                if i is None:
+                    continue
+                refs = [txt(as_dict(ln).get("ref")) for ln in as_list(x.get("refs"))]
+                refs = list(dict.fromkeys(r for r in refs if r.startswith("project:object:")))
+                first = names.get(key) if key else None
+                hit = next((links[r] + (r,) for r in refs if r in links and links[r][1] != i), None)
+                if first and first[1] != i:
+                    where = f" в {first[0].name}" if first[0] is not mf else ""
+                    self.add("SIM-O02", mf.name, f"объект «{first[2]}» заведён двумя записями — «{first[1]}»{where} и "
+                                                 f"«{i}»: {risk} (/interface-deep-dive)", item=i)
+                elif hit:
+                    where = f" в {hit[0].name}" if hit[0] is not mf else ""
+                    self.add("SIM-O02", mf.name, f"объекты «{hit[2]}» («{hit[1]}»){where} и «{name}» («{i}») "
+                                                 f"соответствуют одному объекту глоссария «{hit[3]}» — один объект "
+                                                 f"заведён двумя записями: {risk} (/interface-deep-dive) или поправьте "
+                                                 "связь", item=i)
+                if key:
+                    names.setdefault(key, (mf, i, name))
+                for r in refs:
+                    links.setdefault(r, (mf, i, name))
+
     # --- информационная архитектура
 
     def check_ia(self):
         f = IA_FILE
         if self.ia_error:
-            self.add("IA-SCHEMA", f, f"{f} {self.ia_error} — поправьте синтаксис")
+            self.add("IA-SCHEMA", f, f"файл {self.ia_error}; пока он не читается, правила архитектуры и сценариев "
+                                     "молчат")
             return
         if not isinstance(self.ia_data, dict):
-            self.add("IA-SCHEMA", f, f"{f} пуст или не словарь — нужен файл по схеме ia.schema.json (заготовка — "
-                                     "sim.py new)")
+            self.add("IA-SCHEMA", f, "файл пуст или не словарь — архитектуры в нём нет: нужен файл по схеме "
+                                     "ia.schema.json (заготовка — sim.py new)")
+            return
+        ver = self.ia_data.get("ia")
+        if old_ia(ver):
+            self.add("IA-SCHEMA", f, f"формат ia: {ver}, а текущий — ia: {IA_VERSION}: пока файл старый, правила "
+                                     "архитектуры и сценариев (IA-…) не работают и story-map.md не собирается — "
+                                     f"переведите его: sim.py migrate {self.f.label}, затем sim.py build "
+                                     f"{self.f.label}")
             return
         for path, msg in schema_errors("ia", self.ia_data):
             self.add("IA-SCHEMA", f, f"{fmt_path(path)}: {msg}")
@@ -1416,6 +1599,57 @@ class Checker:
                     where = f"у зоны «{txt(as_dict(ia.zone.get(parent)).get('name'))}»" if parent else "у корня"
                     self.add("IA-Z06", f, f"{where} {c} дочерних зоны с order {o} — порядок в навигации неоднозначен: "
                                           "разведите номера по частоте")
+        rank, scale = self.zone_freq(), list(FREQ)
+        stable = self.ia_data.get("status") == "stable"
+        sibs = {}
+        for z in ia.zones:
+            if isinstance(z.get("order"), int) and sid(z.get("id")) is not None and sid(z.get("id")) in rank:
+                sibs.setdefault(sid(z.get("parent")), []).append(z)
+
+        def zone_word(z) -> str:
+            return f"«{txt(z.get('name')) or sid(z.get('id'))}» ({FREQ[scale[rank[sid(z.get('id'))]]]})"
+
+        for zs in sibs.values():
+            for a in zs:
+                ra = rank[sid(a.get("id"))]
+                more = sorted((b for b in zs if b["order"] > a["order"] and rank[sid(b.get("id"))] < ra),
+                              key=lambda b: b["order"])
+                if not more:
+                    continue
+                than = "более частой" if len(more) == 1 else "более частых"
+                self.add("IA-Z07", f, f"зона {zone_word(a)} стоит раньше {than} — "
+                                      f"{', '.join(zone_word(b) for b in more)}: частое прячется, редкое мешает — "
+                                      "поставьте частую зону раньше (order); частота зоны — по самой частой истории, "
+                                      "чьи группы живут в её узлах и узлах её подзон", item=sid(a.get("id")),
+                         stable=stable)
+
+    def zone_freq(self) -> dict:
+        """Частота зоны: {id зоны: место в шкале FREQ, 0 — самая частая} — самая частая история, чьи блоки стоят в
+        группах узлов зоны и её подзон; зоны без историй с частотой в ответе нет."""
+        scale, own = list(FREQ), {}
+        for p in self.ia.places:
+            for g in as_list(p.get("groups")):
+                mf, grp = self.u_groups.get(sid(g), (None, None))
+                for b in as_list(as_dict(grp).get("blocks")) if mf else []:
+                    st = mf.m.by["stories"].get(sid(as_dict(mf.m.by["ui-blocks"].get(sid(b))).get("story")))
+                    fr = as_dict(st).get("frequency")
+                    if isinstance(fr, str) and fr in FREQ:
+                        z = sid(p.get("zone"))
+                        own[z] = min(own.get(z, len(scale)), scale.index(fr))
+        out = {}
+        for zid in self.ia.zone:
+            seen, todo, best = set(), [zid], None
+            while todo:
+                x = todo.pop()
+                if x in seen:
+                    continue
+                seen.add(x)
+                if x in own:
+                    best = own[x] if best is None else min(best, own[x])
+                todo += self.ia.children.get(x, [])
+            if best is not None:
+                out[zid] = best
+        return out
 
     def i_places(self):
         ia, f = self.ia, IA_FILE
@@ -1471,6 +1705,7 @@ class Checker:
 
     def i_scenarios(self):
         f = IA_FILE
+        refusal_keys = (screen_states() or ((), ()))[1]
         for sc in self.ia.scenarios:
             sid_, name = sid(sc.get("id")), txt(sc.get("name")) or sid(sc.get("id"))
             w = f"сценарий «{name}»"
@@ -1491,14 +1726,23 @@ class Checker:
                     self.add("IA-N02", f, f"{w}: у шагов {', '.join(bare)} нет строки ошибок — ошибки описывают на "
                                           "каждом шаге", item=sid_)
                 outs = {as_dict(o).get("outcome"): as_dict(o) for o in as_list(sc.get("outcomes"))}
-                lost = [OUTCOME_WORD[o] + f" ({o})" for o in OUTCOMES if o not in outs]
+                lost = [o for o in OUTCOMES if o not in outs]
                 if lost:
                     self.add("IA-N03", f, f"{w}: нет исходов — {', '.join(lost)}: у каждого исхода — что дальше или "
                                           "«не применимо» с причиной (na)", item=sid_)
                 for o, x in outs.items():
                     if o in OUTCOMES and not texts(x.get("next")) and not txt(x.get("na")):
-                        self.add("IA-N03", f, f"{w}: у исхода «{OUTCOME_WORD[o]}» нет ни действий дальше (next), ни "
+                        self.add("IA-N03", f, f"{w}: у исхода «{o}» нет ни действий дальше (next), ни "
                                               "причины, почему он невозможен (na)", item=sid_)
+                work = {}
+                for k, step in enumerate(steps, 1):
+                    hit = self.u_stories.get(sid(step.get("story")))
+                    if hit and hit[1].get("status") != "stable":
+                        work.setdefault(sid(step.get("story")), f"шаг {k} — история {hit[0].m.word(hit[1])}")
+                if work:
+                    self.add("IA-N06", f, f"{w} закрыт, а истории его шагов в работе: {'; '.join(work.values())} — "
+                                          "экраны строят по шагам, которые ещё поменяются: закройте истории или "
+                                          "верните сценарий в работу (status: draft) — решает аналитик", item=sid_)
             if len(carriers) >= 2 and not as_list(sc.get("turns")):
                 self.add("IA-N04", f, f"{w}: участников {len(carriers)}, а «чей ход» не описан — для шагов назовите, у "
                                       "кого объект, что видят остальные и что при бездействии (turns)", item=sid_)
@@ -1513,6 +1757,130 @@ class Checker:
                 if carriers and cid is not None and cid not in carriers:
                     self.add("IA-N05", f, f"{w}, шаг {k}: носитель истории «{txt(car.get('name'))}» не среди участников "
                                           "сценария — добавьте его в carriers или поправьте шаг", item=sid_)
+            for e in as_list(sc.get("errors")):
+                e = as_dict(e)
+                at, key = e.get("at"), e.get("state")
+                if type(at) is not int or not 1 <= at <= len(steps) or not isinstance(key, str) \
+                        or key not in refusal_keys:
+                    continue                                  # не отказ шага: процесс, данные или ключ вне словаря
+                hit = self.u_stories.get(sid(steps[at - 1].get("story")))
+                if not hit:
+                    continue
+                mf, s = hit
+                named = [x for x in as_list(s.get("refusals")) if isinstance(x, str)]
+                if key in named:
+                    continue
+                has = ("«отказов нет»" if s.get("refusals") == [] else f"отказы: {', '.join(named)}" if named
+                       else "отказы не названы")
+                self.add("IA-N07", f, f"{w}, шаг {at}: ошибка «{key}», а у истории {mf.m.word(s)} {has} — экран "
+                                      f"получит состояния из двух источников, которые спорят: допишите «{key}» в "
+                                      "отказы истории (refusals) или поправьте ключ ошибки", item=sid_)
+
+
+    # --- подготовка к сессии
+
+    def check_prep(self):
+        f = PREP_FILE
+        data, err = load_yaml(self.prep_file)
+        if err:
+            self.add("PREP-SCHEMA", f, f"файл {err}; пока он не читается, подготовку не проверить и PDF не собрать")
+            return
+        if not isinstance(data, dict):
+            self.add("PREP-SCHEMA", f, "файл пуст или не словарь — подготовки в нём нет: нужен файл по схеме "
+                                       "prep.schema.json (образец — examples/clinic/prep.yaml скилла)")
+            return
+        errs = schema_errors("prep", data)
+        for path, msg in errs:
+            self.add("PREP-SCHEMA", f, f"{fmt_path(path)}: {msg}")
+        if errs:
+            return
+        for code, msg, item in prep_rules(data, self.f.map_address, self.u_stories, self.u_carriers,
+                                          stakeholder_slugs(self.f)):
+            self.add(code, f, msg, item=item)
+
+
+def stakeholder_slugs(folder: Folder) -> set | None:
+    """slug строк docs/business/stakeholder.md репозитория папки; у примера и без файла — None: сверки нет."""
+    path = folder.repo / STAKEHOLDERS
+    if folder.example or not path.is_file():
+        return None
+    return table_slugs(path, ("slug",))
+
+
+def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, stakeholders: set | None) -> list:
+    """Машинные правила подготовки PREP-… поверх схемы → [(код, сообщение, id записи)]. address — имя карты папки
+    «<проект>.<поверхность>» (у примера — None); stories и carriers — записи карт поверхности по id; stakeholders —
+    slug строк docs/business/stakeholder.md или None, когда сверять не с чем."""
+    out = []
+    mp = sid(prep.get("map"))
+    if address and mp != address:
+        out.append(("PREP-S01", f"подготовка к карте «{mp}», а лежит в ветке поверхности «{address}» — проверка и PDF "
+                                "возьмут не ту карту: поставьте map: " + address + " или перенесите файл в ветку своей "
+                                "поверхности", None))
+    people = [as_dict(x) for x in as_list(prep.get("participants"))]
+    blocks = [as_dict(x) for x in as_list(prep.get("blocks"))]
+    sols = [as_dict(x) for x in as_list(prep.get("solutions"))]
+    for what, items in (("участника", people), ("блока", blocks)):
+        for i, n in Counter(sid(x.get("id")) for x in items).items():
+            if i is not None and n > 1:
+                out.append(("PREP-S02", f"id {what} «{i}» повторяется — ссылка на него неоднозначна: дайте одной из "
+                                        "записей другой id", i))
+    pids = {sid(x.get("id")) for x in people}
+    for b in blocks:
+        for x in as_list(b.get("for")):
+            if sid(x) not in pids:
+                out.append(("PREP-S02", f"блок «{txt(b.get('title'))}»: адресата «{sid(x)}» нет среди участников — "
+                                        "вопросы некому задать: поправьте for или допишите участника",
+                            sid(b.get("id"))))
+    for s in sols:
+        if sid(s.get("from")) is not None and sid(s.get("from")) not in pids:
+            out.append(("PREP-S02", f"решение «{short(s.get('text'), 50)}»: автора «{sid(s.get('from'))}» нет среди "
+                                    "участников — раскручивать решение не с кем: поправьте from или допишите "
+                                    "участника", None))
+    for b in blocks:
+        for x in as_list(b.get("stories")):
+            if sid(x) not in stories:
+                out.append(("PREP-L01", f"блок «{txt(b.get('title'))}»: истории «{sid(x)}» нет в картах поверхности — "
+                                        "блок углубляет пустое место: поправьте номер или заведите историю "
+                                        "заготовкой", sid(b.get("id"))))
+    for s in sols:
+        if sid(s.get("story")) is not None and sid(s.get("story")) not in stories:
+            out.append(("PREP-L01", f"решение «{short(s.get('text'), 50)}»: истории «{sid(s.get('story'))}» нет в "
+                                    "картах поверхности — решению не найти места под чертой: поправьте номер или "
+                                    "заведите историю заготовкой", None))
+    for p in people:
+        c = sid(p.get("carrier"))
+        if c is not None and c not in carriers:
+            out.append(("PREP-L01", f"участник «{txt(p.get('name')) or txt(p.get('role'))}»: носителя «{c}» нет в картах "
+                                    "поверхности — не видно, за чьи истории он говорит: поправьте id или заведите "
+                                    "носителя", sid(p.get("id"))))
+    if stakeholders is not None:
+        for p in people:
+            ref = txt(p.get("stakeholder"))
+            if ref and ref.rsplit(":", 1)[-1] not in stakeholders:
+                out.append(("PREP-L02", f"участник «{txt(p.get('name')) or txt(p.get('role'))}»: строки "
+                                        f"«{ref.rsplit(':', 1)[-1]}» нет в {STAKEHOLDERS.as_posix()} — человек не связан "
+                                        "с картой стейкхолдеров: поправьте адрес или заведите строку через "
+                                        "/business-deep-dive", sid(p.get("id"))))
+    roles = {p.get("session_role") for p in people}
+    if "носитель" not in roles:
+        out.append(("PREP-C01", "среди участников нет носителя — человека с места, который сам делает эту работу: без "
+                                "него истории выйдут выдумкой — позовите тех, кто делает шаги карты, или будущих "
+                                "потребителей изменений", None))
+    if "разработчик" not in roles:
+        out.append(("PREP-C01", "среди участников нет разработчика — команда, которая не писала карту вместе со всеми, "
+                                "требования не возьмёт: позовите её на сессию", None))
+    session = as_dict(prep.get("session"))
+    agenda = [as_dict(x) for x in as_list(prep.get("agenda"))]
+    total = sum(a["minutes"] for a in agenda if type(a.get("minutes")) is int)
+    dur = session.get("duration") if type(session.get("duration")) is int else 0
+    if max(dur, total) > 90:
+        out.append(("PREP-T01", f"сессия — {max(dur, total)} минут, дольше полутора часов: к концу люди устают и "
+                                "пишут хуже — разбейте её на две, не больше двух сессий в день", None))
+    if total > 60 and not any(a.get("break") is True for a in agenda):
+        out.append(("PREP-T01", f"план — {total} минут без перерыва: внимание падает, а записывать надо при людях — "
+                                "поставьте перерыв строкой плана (break: true)", None))
+    return out
 
 
 def entity_links(m: StoryMap):
@@ -1528,6 +1896,15 @@ def entity_links(m: StoryMap):
             else:
                 word = f"{ENTITY_WORD[ent]} «{txt(x.get('name')) or sid(x.get('id'))}»"
             yield ent, word, sid(x.get("id")), x
+
+
+def claim_holders(m: StoryMap):
+    """Записи со статусом формулировки: карточки историй, формы реализации, связи — (имя словами, запись)."""
+    out = [(f"история {m.word(s)}, карточка {CARD_GEN[k]}", card(s, k)) for s in m.stories for k in CARDS]
+    out += [(f"форма {sid(r.get('id'))}", r) for r in m.c["realizations"]]
+    for _, word, _, x in entity_links(m):
+        out += [(f"{word}, связь {txt(as_dict(ln).get('ref'))}", ln) for ln in as_list(x.get("refs"))]
+    return out
 
 
 def check_folder(folder: Folder) -> list[Finding]:
@@ -2023,8 +2400,7 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
                      lambda e: (e.get("at"), e.get("what"), f"`{e.get('state')}` — {txt(e.get('see'))}".rstrip(" —"),
                                 e.get("exit"))),
                     ("Конечные состояния", "outcomes", ("исход", "когда", "что показываем", "что дальше"),
-                     lambda o: (f"{OUTCOME_WORD.get(o.get('outcome'), o.get('outcome'))} (`{o.get('outcome')}`)",
-                                o.get("when"), o.get("show"),
+                     lambda o: (o.get("outcome"), o.get("when"), o.get("show"),
                                 "; ".join(texts(o.get("next"))) or (f"не применимо: {txt(o.get('na'))}"
                                                                      if txt(o.get("na")) else ""))),
                     ("Чей ход", "turns", ("шаг", "у кого объект", "что видят остальные", "при бездействии"),
@@ -2069,8 +2445,12 @@ def build_folder(folder: Folder) -> int:
         return EXIT_FINDINGS
     ia_file = folder.ia_path() if folder.ia_path().is_file() else None
     ia_data, ia_err = load_yaml(ia_file) if ia_file else (None, None)
+    if isinstance(ia_data, dict) and old_ia(ia_data.get("ia")):
+        print(f"не собран: {show(ia_file, folder.repo)} в формате ia: {ia_data.get('ia')} — сначала sim.py migrate "
+              f"{folder.label}")
+        return EXIT_FINDINGS
     if ia_file and (ia_err or not isinstance(ia_data, dict) or schema_errors("ia", ia_data)):
-        print(f"не собран: {show(ia_file, folder.repo)} не проходит схему — сначала sim.py check")
+        print(f"не собран: {show(ia_file, folder.repo)} не проходит схему — сначала sim.py check {folder.label}")
         return EXIT_FINDINGS
     for p in paths:
         data, err = load_yaml(p)
@@ -2080,7 +2460,7 @@ def build_folder(folder: Folder) -> int:
             continue
         errs = schema_errors("story-map", data)
         if errs:
-            print(f"не собран: {show(p, folder.repo)} не проходит схему — сначала sim.py check:")
+            print(f"не собран: {show(p, folder.repo)} не проходит схему — сначала sim.py check {folder.label}:")
             for pth, msg in errs[:20]:
                 print(f"  {fmt_path(pth)}: {msg}")
             if len(errs) > 20:
@@ -2162,6 +2542,815 @@ def cmd_new(project: str, surface: str, repo: Path) -> int:
     return EXIT_OK
 
 
+# ------------------------------------------------------------------ migrate
+
+IA_VERSION_LINE = re.compile(r"^(﻿?)ia:[ \t]*(\d+)(?=[ \t]*(?:#|\r?$))", re.M)
+IA_OUTCOME_VALUE = re.compile(r"(\boutcome:[ \t]*)([\"']?)([^\s\"',{}\[\]#]+)\2(?=[ \t]*(?:[,}#]|\r?$))", re.M)
+
+
+def upgrade_ia_text(text: str, ver: int) -> tuple[str, bool]:
+    """Текст ia.yaml версии ver → текущей версии заменой в тексте: комментарии, концы строк, BOM, порядок и вид записей
+    остаются. → (текст, нашлась ли строка версии «ia: N» в начале строки)."""
+    while old_ia(ver):
+        table = IA_UPGRADE[ver]
+        text = IA_OUTCOME_VALUE.sub(lambda m: m.group(1) + m.group(2) + table[m.group(3)] + m.group(2)
+                                    if m.group(3) in table else m.group(0), text)
+        for a, b in IA_UPGRADE_NOTE.get(ver, ()):
+            text = re.sub(r"(#[^\r\n]*?)" + re.escape(a), lambda m: m.group(1) + b, text)
+        ver += 1
+    text, found = IA_VERSION_LINE.subn(lambda m: f"{m.group(1)}ia: {ver}", text, count=1)
+    return text, found == 1
+
+
+def upgrade_ia_data(data: dict) -> dict:
+    """Разобранный ia.yaml → каким он должен стать после перевода: по нему сверяется замена в тексте."""
+    d = copy.deepcopy(data)
+    ver = d.get("ia")
+    while old_ia(ver):
+        for sc in as_list(d.get("scenarios")):
+            for o in as_list(as_dict(sc).get("outcomes")):
+                v = as_dict(o).get("outcome")
+                if isinstance(v, str) and v in IA_UPGRADE[ver]:
+                    o["outcome"] = IA_UPGRADE[ver][v]
+        ver += 1
+    d["ia"] = ver
+    return d
+
+
+def changed_outcomes(before: dict, after: dict) -> int:
+    """Сколько исходов сценариев меняет перевод — по данным, а не по совпадениям в тексте с комментариями."""
+    n = 0
+    for sb, sa in zip(as_list(before.get("scenarios")), as_list(after.get("scenarios"))):
+        for ob, oa in zip(as_list(as_dict(sb).get("outcomes")), as_list(as_dict(sa).get("outcomes"))):
+            n += as_dict(ob).get("outcome") != as_dict(oa).get("outcome")
+    return n
+
+
+def write_atomic(p: Path, data: bytes):
+    """Запись через временный файл рядом и os.replace: прерванная запись не оставит полфайла; права — как у файла."""
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        if p.exists():
+            shutil.copymode(p, tmp)
+        os.replace(tmp, p)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+def cmd_migrate(folders: list[Folder]) -> int:
+    if not folders:
+        print("папок interface нет: в docs/projects/*/interface/ нет папок со story-map.yaml или ia.yaml")
+        return EXIT_OK
+    rc, done = EXIT_OK, []
+    for folder in folders:
+        p = folder.ia_path()
+        where = show(p, folder.repo)
+        if not p.is_file():
+            print(f"без ia.yaml: {folder.label} — переводить нечего")
+            continue
+        data, err = load_yaml(p)
+        if err or not isinstance(data, dict):
+            print(f"не переведён: {where} {err or 'пуст или не словарь — поправьте файл'}")
+            rc = EXIT_FINDINGS
+            continue
+        ver = data.get("ia")
+        if type(ver) is int and ver == IA_VERSION:
+            print(f"без изменений: {where} — уже ia: {IA_VERSION}")
+            continue
+        if not old_ia(ver):
+            shown = json.dumps(_canon(ver), ensure_ascii=False, default=str)
+            what = "нет ключа ia" if "ia" not in data else f"«ia: {shown}» — этот формат migrate не переводит"
+            print(f"не переведён: {where} — {what}: это находка схемы — sim.py check {folder.label}")
+            rc = EXIT_FINDINGS
+            continue
+        table = ", ".join(f"{a} → {b}" for a, b in IA_UPGRADE[ver].items())
+        by_hand = (f"переведите исходы по таблице {table} и поставьте ia: {IA_VERSION}, затем sim.py check "
+                   f"{folder.label}")
+        new, found = upgrade_ia_text(p.read_bytes().decode("utf-8"), ver)
+        if not found:
+            print(f"не переведён: {where} — строки «ia: {ver}» цифрами в начале строки нет: корень записан одной "
+                  f"строкой, с отступом или версия не цифрами, и замену в тексте не сделать; {by_hand}")
+            rc = EXIT_FINDINGS
+            continue
+        want = upgrade_ia_data(data)
+        try:
+            same = source_hash(yaml.safe_load(new)) == source_hash(want)
+        except yaml.YAMLError:
+            same = False
+        if not same:
+            print(f"не переведён: {where} — замена в тексте разошлась с разбором файла: исход записан необычно — в "
+                  f"несколько строк, с тегом или внутри текста; {by_hand}")
+            rc = EXIT_FINDINGS
+            continue
+        write_atomic(p, new.encode("utf-8"))
+        done.append(folder.label)
+        print(f"переведён: {where} — ia: {ver} → ia: {IA_VERSION}, исходов: {changed_outcomes(data, want)}")
+    if done:
+        print(f"дальше: sim.py check {' '.join(done)} и sim.py build {' '.join(done)} — читаемый вид собирается заново")
+    return rc
+
+
+# ------------------------------------------------------------------ prep-pdf: подготовка к сессии
+
+AUDIENCES = ("facilitator", "participants")
+SESSION_KIND = {"картирование": "сессия картирования", "проверка": "проверка карты"}
+SESSION_ROLE = {"носитель": "носитель — человек с места", "эксперт": "эксперт предметной области",
+                "заказчик": "заказчик", "разработчик": "команда разработки"}
+PHASES = {   # id фазы → имя по references/phases.md; ключи — перечень phase схемы prep.schema.json
+    "passport": "Паспорт и старт", "hub-frames": "Каркасы сценариев хабов", "stories": "Истории над чертой",
+    "stages": "Этапы, носители, пары", "objects": "Объекты «было → стало»", "realizations": "Формы реализации",
+    "cleanup": "Чистка от ложных требований", "ui": "Блоки и группы", "ia": "Навигация и сценарии",
+    "readiness": "Чтение вслух и готовность"}
+FILLS = {    # код части карты → (слово, класс цвета слоя); ключи — перечень fills схемы prep.schema.json
+    "map": ("паспорт", "n"), "goal": ("Ц — цель", "g"), "carrier": ("Н — носитель", "c"),
+    "when": ("С — ситуация", "w"), "method": ("Д — способ", "m"), "objects": ("О — объекты", "o"),
+    "stages": ("этапы", "n"), "pair": ("пара", "n"), "frequency": ("частота", "n"), "refusals": ("отказы", "n"),
+    "data-items": ("объекты оперирования", "o"), "schemes": ("схемы объектов", "o"),
+    "realizations": ("Р — формы реализации", "r"), "ui-blocks": ("блоки", "u"), "ui-groups": ("группы", "u"),
+    "gaps": ("пробелы", "n"), "zones": ("зоны", "n"), "places": ("узлы навигации", "n"), "scenarios": ("сценарии", "n")}
+LAYER = {"goal": "g", "carrier": "c", "when": "w", "method": "m", "objects": "o", "real": "r", "ui": "u"}
+ASK = {"goal": "зачем?", "carrier": "кем? чем?", "when": "когда?", "method": "как делается?",
+       "objects": "с чем? было → стало", "real": "с помощью чего?", "ui": "как организовано?"}
+DECISION_CLS = {"в эксплуатации": "live", "в плане": "plan", "отложено": "later", "отклонено": "no"}
+SHEET_COLS = 8      # столбцов историй на альбомном листе; последний лист — с пустыми столбцами и отдельный бланк
+SHEET_ROWS = ("stage", "head", "goal", "gap", "carrier", "when", "method", "gap2", "objects", "line", "real", "ui")
+ROW = {k: n for n, k in enumerate(SHEET_ROWS, 1)}
+KIND_LEAD = {
+    "картирование":
+        "На встрече мы запишем рабочие истории — шаги работы, ради которых меняется инструмент: кто делает шаг, когда, "
+        "как по сути, с чем и зачем, — а под чертой — чем это будет сделано. Карта — общий взгляд группы на то, что "
+        "строим: чего на ней не записали при всех, того нет.",
+    "проверка":
+        "На встрече карту прочитают вслух полным составом, вместе с теми, кто делает эту работу: всё ли верно, нет ли "
+        "ложных целей и пропущенных шагов. После проверки по карте строят.",
+}
+KIND_TALK = {
+    "картирование":
+        "Начнём с того, с чего всё начинается, и пойдём по ходу работы. Каждый шаг ведущий записывает при вас, на "
+        "общем экране, и пересказывает своими словами — поправляйте, если записано не так. Рассказывайте, как есть, "
+        "случаями из жизни. Прозвучало решение — «нужна кнопка», «пусть придёт СМС» — его запишем под чертой и вместе "
+        "выясним, зачем оно. «Не знаю» — нормальный ответ: такое место останется открытым, и мы назовём, кто ответит. "
+        "Ошибаться можно — из ошибок и рождается разговор. Встреча — до полутора часов с перерывом; ведётся запись, "
+        "чтобы ничего не потерять.",
+    "проверка":
+        "Ведущий читает историю за историей: кто, когда, как, с чем и зачем делает шаг и что под чертой — чем это "
+        "сделано. Слушайте, всё ли верно про вашу работу, и останавливайте, если формулировка неточна, цель ложная или "
+        "чего-то не хватает. Неясное запишем открытым вопросом с тем, кто ответит. Встреча — до полутора часов с "
+        "перерывом; ведётся запись.",
+}
+HOW_WE_WRITE = (
+    "Каждый шаг работы записываем рабочей историей: кто его делает (Н — носитель), когда (С — ситуация), как по сути "
+    "(Д — способ действия), с чем работает и что меняется (О — объекты) и зачем это всей работе (Ц — цель). Это пять "
+    "карточек над чертой — задача. Под чертой — решение: чем шаг сделан в инструменте (Р — формы реализации) и как это "
+    "собрано в интерфейсе. Читаем историю так: «Н, когда С, делает Д с О, чтобы Ц».")
+
+
+def esc(s) -> str:
+    return html.escape(" ".join(str(s).split()) if s is not None else "", quote=True)
+
+
+def css_string(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
+
+
+def minutes(m: int) -> str:
+    return f"{m // 60}:{m % 60:02d}"
+
+
+def find_chrome() -> str | None:
+    env = os.environ.get("CHROME")
+    if env:
+        return shutil.which(env) or (env if Path(env).is_file() else None)
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
+        p = shutil.which(name)
+        if p:
+            return p
+    return None
+
+
+VOWELS = set("аеёиоуыэюяaeiouy")
+LONG_WORD = re.compile(r"[А-Яа-яЁё]{13,}")       # длиннее, чем помещается в узкую ячейку и карточку листа
+
+
+def hyphen_points(w: str) -> list[int]:
+    """Места переноса: после гласной перед слогом «согласная + гласная» или между согласными; в обеих частях —
+    гласная и не меньше двух букв; ь, ъ и й не отрываются от предыдущей буквы."""
+    low, pts = w.lower(), []
+    for k in range(2, len(w) - 1):
+        left, right = low[:k], low[k:]
+        a, b = left[-1], right[0]
+        if not (a.isalpha() and b.isalpha()) or b in "ьъй" or b in VOWELS:
+            continue
+        if not (VOWELS & set(left) and VOWELS & set(right)):
+            continue
+        if (a in VOWELS and right[1] in VOWELS) or a not in VOWELS:
+            pts.append(k)
+    return pts
+
+
+def soft(s: str) -> str:
+    """Мягкие переносы в длинных русских словах: узкая ячейка переносит слово по слогу, а не рвёт его."""
+    def put(mt):
+        w, out, last = mt.group(0), [], 0
+        for k in hyphen_points(w):
+            out.append(w[last:k])
+            last = k
+        out.append(w[last:])
+        return "\u00ad".join(out)
+    return LONG_WORD.sub(put, s)
+
+
+def hyphenate_html(doc: str) -> str:
+    return re.sub(r">([^<]+)<", lambda mt: ">" + soft(mt.group(1)) + "<", doc)
+
+
+def cells_atomic(doc: str) -> str:
+    """Содержимое ячейки — неразрывный блок: строка таблицы целиком переходит на следующий лист."""
+    return re.sub(r"<td([^>]*)>(.*?)</td>", r'<td\1><div class="cell">\2</div></td>', doc, flags=re.S)
+
+
+def html_ul(items, cls="list") -> str:
+    items = [x for x in items if x]
+    return f'<ul class="{cls}">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>" if items else ""
+
+
+def html_check(items) -> str:
+    return ('<ul class="check">' + "".join(f'<li><span class="box"></span><span>{x}</span></li>' for x in items) +
+            "</ul>") if items else ""
+
+
+def kv_grid(pairs, cls="kv-grid", skip_empty=False) -> str:
+    cells = []
+    for k, v in pairs:
+        if skip_empty and not v:
+            continue
+        val = esc(v) if v else '<span class="muted">—</span>'
+        cells.append(f'<div class="kv"><div class="k">{esc(k)}</div><div class="v">{val}</div></div>')
+    return f'<div class="{cls}">' + "".join(cells) + "</div>" if cells else ""
+
+
+def swatches() -> str:
+    """Пять цветов карточек над чертой — метка документов подготовки."""
+    return '<span class="sws">' + "".join(f'<i class="sw sw-{c}"></i>' for c in "gcwmo") + "</span>"
+
+
+def blank_strip() -> str:
+    """Бланк истории полосой: Ц | Н С Д встык | О, черта и что под ней — как столбец карты, повёрнутый набок."""
+    def cardlet(key, letter):
+        return (f'<div class="bk bk-{LAYER[key]}"><b>{letter}</b><span>{esc(ASK[key])}</span></div>')
+    return ('<div class="blank">' + cardlet("goal", "Ц") + '<div class="bk-gap"></div>' + cardlet("carrier", "Н") +
+            cardlet("when", "С") + cardlet("method", "Д") + '<div class="bk-gap"></div>' + cardlet("objects", "О") +
+            '<div class="bk-line"></div>' + cardlet("real", "Р") + '<div class="bk-gap"></div>' + cardlet("ui", "📍") +
+            '<div class="bk-cap bk-cap-up">над чертой — задача: шаг работы</div>'
+            '<div class="bk-cap bk-cap-down">под чертой — решение</div></div>')
+
+
+class Prep:
+    """prep.yaml и карта к нему — общее для обоих документов."""
+
+    def __init__(self, prep: dict, m: StoryMap | None, map_rel: str, extra: int = 0):
+        self.prep, self.m, self.map_rel, self.extra = prep, m, map_rel, extra
+        self.session, self.passport = as_dict(prep.get("session")), as_dict(prep.get("passport"))
+        self.mp = m.passport if m is not None else {}
+        self.participants = [as_dict(x) for x in as_list(prep.get("participants"))]
+        self.pid = {sid(p.get("id")): p for p in self.participants}
+        self.kind = self.session.get("kind") if self.session.get("kind") in SESSION_KIND else "картирование"
+        self.title = txt(prep.get("title")) or "Подготовка к сессии"
+        self.map_name = txt(self.mp.get("name"))
+
+    def pp(self, key) -> str:
+        """Поле паспорта: из подготовки, иначе из паспорта карты."""
+        return txt(self.passport.get(key)) or txt(self.mp.get(key))
+
+    @staticmethod
+    def person(p) -> str:
+        return " — ".join(x for x in (txt(p.get("role")), txt(p.get("name"))) if x)
+
+    def people(self, xs) -> str:
+        return ", ".join(self.person(self.pid[sid(x)]) if sid(x) in self.pid else f"{sid(x)} (нет среди участников)"
+                         for x in as_list(xs))
+
+    def story_word(self, i) -> str:
+        s = as_dict(self.m.by["stories"].get(sid(i))) if self.m is not None else {}
+        return f"{i} «{txt(s.get('alias'))}»" if s else f"{i} (нет на карте)"
+
+    def carrier_word(self, c) -> str:
+        if not c:
+            return ""
+        x = as_dict(self.m.by["carriers"].get(c)) if self.m is not None else {}
+        return txt(x.get("name")) if x else f"{c} (нет на карте)"
+
+    def meeting(self):
+        s = self.session
+        return [("Встреча", SESSION_KIND[self.kind]), ("Когда", txt(s.get("when"))),
+                ("Длительность", f"{s['duration']} минут" if type(s.get("duration")) is int else ""),
+                ("Формат", txt(s.get("format"))), ("Ведущий", txt(s.get("facilitator"))),
+                ("Кто записывает", txt(s.get("scribe"))), ("Что должно получиться", txt(s.get("goal")))]
+
+    def frame(self):
+        return [("Проектируемый инструмент", self.pp("tool")), ("Модальность", self.pp("modality")),
+                ("Контекст изменений", self.pp("context")), ("Рамка шага развития", self.pp("frame")),
+                ("Масштаб историй", self.pp("scale")), ("Глубина проработки", self.pp("depth"))]
+
+    def agenda_table(self, full: bool) -> str:
+        agenda = [as_dict(x) for x in as_list(self.prep.get("agenda"))]
+        if not agenda:
+            return ""
+        t, trs = 0, []
+        for a in agenda:
+            mins = a.get("minutes") if type(a.get("minutes")) is int else 0
+            cells = [f'<td class="num-cell">{minutes(t)}–{minutes(t + mins)}</td>', f'<td class="num-cell">{mins}</td>',
+                     f'<td class="strong">{esc(a.get("topic"))}</td>']
+            if full:
+                cells += [f'<td class="muted">{esc(PHASES.get(a.get("phase"), ""))}</td>',
+                          f'<td class="muted">{esc(a.get("goal"))}</td>']
+            trs.append(f'<tr{" class=brk" if a.get("break") is True else ""}>{"".join(cells)}</tr>')
+            t += mins
+        dur = self.session.get("duration") if type(self.session.get("duration")) is int else None
+        note = f"Всего {t} мин" + (f" из {dur}" if dur else "")
+        if dur and dur != t:
+            note += f" — план {'длиннее' if t > dur else 'короче'} встречи на {abs(t - dur)} мин"
+        cols = ('<col style="width:13%"><col style="width:6%"><col style="width:30%"><col style="width:20%">'
+                '<col style="width:31%">' if full else
+                '<col style="width:16%"><col style="width:9%"><col style="width:75%">')
+        head = "<th>время</th><th>мин</th><th>тема</th>" + ("<th>фаза карты</th><th>что получится</th>" if full else "")
+        return (f'<table class="tbl agenda"><colgroup>{cols}</colgroup><thead><tr>{head}</tr></thead><tbody>'
+                f'{"".join(trs)}</tbody></table><div class="muted small after">{esc(note)}</div>')
+
+    def talk(self) -> str:
+        t = self.prep.get("talk")
+        return t.strip() if isinstance(t, str) and t.strip() else KIND_TALK[self.kind]
+
+
+def map_summary(m: StoryMap) -> str:
+    """Что на карте сейчас — по этапам: истории, закрытые, карточки «не выяснено»; формы, блоки, пробелы."""
+    rows = []
+    for st, items in stage_groups(m):
+        closed = sum(1 for _, s in items if s.get("status") == "stable")
+        unknown = [f"{sid(s.get('id'))} {LETTER[k]}" for _, s in items for k in CARDS
+                   if card_state(card(s, k)) in ("нет", "не выяснено")]
+        line = f"историй {len(items)}, закрыто {closed}" + (f"; не выяснено: {', '.join(unknown)}" if unknown else "")
+        rows.append(f'<li><span class="strong">{esc(txt(st.get("name")) if st else "Без этапа")}</span>'
+                    f'<div class="muted">{esc(line)}</div></li>')
+    dec = Counter(r.get("decision") or "предложена" for r in m.c["realizations"])
+    tail = (f"Форм реализации {len(m.c['realizations'])}" + (": " + ", ".join(f"{k} — {v}" for k, v in dec.items())
+                                                            if dec else "") +
+            f"; блоков {len(m.c['ui-blocks'])}, групп {len(m.c['ui-groups'])}; пробелов {len(m.c['gaps'])}.")
+    gaps = [f'{esc(g.get("kind"))}: {esc(g.get("text"))}' +
+            (f' <span class="muted">— отвечает {esc(g.get("owner"))}</span>' if txt(g.get("owner")) else "")
+            for g in m.c["gaps"]]
+    body = f'<h3>На карте сейчас</h3><ul class="list">{"".join(rows) or "<li>историй пока нет</li>"}</ul>'
+    body += f'<p class="muted after">{esc(tail)}</p>'
+    if gaps:
+        body += '<h3>Открытые пробелы — спросить на встрече</h3>' + html_check(gaps)
+    refs = [f'<li>{esc(as_dict(ln).get("rel"))} → <span class="mono">{esc(as_dict(ln).get("ref"))}</span>'
+            f'<div class="muted">{esc(as_dict(ln).get("why"))}</div></li>' for ln in as_list(m.passport.get("refs"))]
+    if refs:
+        body += f'<h3>На что опирается карта</h3><ul class="list">{"".join(refs)}</ul>'
+    return body
+
+
+def card_cell(m: StoryMap, n: int, s: dict, key: str, col: int) -> str:
+    """Карточка элемента истории на листе: цвет слоя; не выяснено — пунктир с заполнителем; опущена — пустое место."""
+    area = f"grid-area:{ROW[key]}/{col}"
+    c = card(s, key)
+    state = card_state(c)
+    if state in ("нет", "не выяснено"):
+        note = txt(as_dict(c).get("text"))
+        return (f'<div class="cd cd-{LAYER[key]} cd-open" style="{area}"><div class="cd-t"><span class="ph">'
+                f'{esc(PLACEHOLDER[key])}</span>{" " + esc(note) if note else ""}</div></div>')
+    if state == "опущена":
+        word = "всегда" if key == "when" else "↖ как слева"
+        return f'<div class="cd cd-skip" style="{area}"><div class="cd-t">{word}</div></div>'
+    text, sub = card_text(m, n, s, key, compact=True), ""
+    if key == "goal" and txt(c.get("this-way")):
+        sub = txt(c.get("this-way"))
+    elif key == "method" and txt(c.get("instead")):
+        sub = "вместо: " + txt(c.get("instead"))
+    elif key == "carrier":
+        kind = txt(as_dict(m.by["carriers"].get(sid(c.get("ref")))).get("kind"))
+        sub = kind if kind == "машина" else ""
+    mark = ' <span class="as">допущение</span>' if any(x.get("state") == "допущение" for x in claims_of(c)) else ""
+    return (f'<div class="cd cd-{LAYER[key]}" style="{area}"><div class="cd-t">{esc(text)}{mark}</div>'
+            + (f'<div class="cd-s">{esc(sub)}</div>' if sub else "") + "</div>")
+
+
+def real_cell(m: StoryMap, i, col: int) -> str:
+    """Под чертой: формы реализации истории с решением — в эксплуатации, в плане, отложено, отклонено."""
+    area = f"grid-area:{ROW['real']}/{col}"
+    rs = m.reals.get(i, [])
+    if not rs:
+        return f'<div class="rs" style="{area}"><div class="r r-none">форм пока нет</div></div>'
+    items = []
+    for r in rs[:3]:
+        dec = r.get("decision")
+        num = (sid(r.get("id")) or "").rsplit(".", 1)[-1]
+        var = f" · вариант {r['variant']}" if type(r.get("variant")) is int else ""
+        items.append(f'<div class="r"><div class="r-h"><b>{esc(num)}</b> {esc(r.get("kind"))}{esc(var)}'
+                     f'<span class="dec dec-{DECISION_CLS.get(dec, "none")}">{esc(dec or "предложена")}</span></div>'
+                     f'<div class="r-t">{esc(r.get("text"))}</div></div>')
+    more = f'<div class="more">и ещё {len(rs) - 3} — в story-map.md</div>' if len(rs) > 3 else ""
+    return f'<div class="rs" style="{area}">{"".join(items)}{more}</div>'
+
+
+def ui_cell(m: StoryMap, i, col: int) -> str:
+    """Структура интерфейса истории: смысловые группы 📍 и их блоки — 👀 показ, 🕹 управление."""
+    area = f"grid-area:{ROW['ui']}/{col}"
+    bs = m.blocks.get(i, [])
+    if not bs:
+        return f'<div class="ui ui-none" style="{area}">блоков нет</div>'
+    by_group = {}
+    for b in bs:
+        by_group.setdefault((m.groups_of.get(sid(b.get("id"))) or [None])[0], []).append(b)
+    rows = []
+    for g, blist in by_group.items():
+        name = txt(as_dict(m.by["ui-groups"].get(g)).get("name")) if g else "вне групп"
+        icons = "".join("👀" if b.get("type") in SHOW_TYPES else "🕹" for b in blist)
+        rows.append(f'<div class="g"><b>📍 {esc(name)}</b> <span class="ic">{icons}</span></div>')
+    return f'<div class="ui" style="{area}">{"".join(rows)}</div>'
+
+
+def empty_cells(col: int) -> list[str]:
+    """Пустой столбец: заготовка новой истории — карточки с вопросами слоёв, черта, место под формы."""
+    out = [f'<div class="hd hd-new" style="grid-area:{ROW["head"]}/{col}"><b>РИ-…</b> новая история</div>']
+    for key in ("goal", "carrier", "when", "method", "objects"):
+        out.append(f'<div class="cd cd-{LAYER[key]} cd-new" style="grid-area:{ROW[key]}/{col}"><div class="cd-t">'
+                   f'{esc(ASK[key])}</div></div>')
+    out.append(f'<div class="rs rs-new" style="grid-area:{ROW["real"]}/{col}"><div class="r r-none">'
+               f'{esc(ASK["real"])}</div></div>')
+    out.append(f'<div class="ui ui-new" style="grid-area:{ROW["ui"]}/{col}">{esc(ASK["ui"])}</div>')
+    return out
+
+
+def sheet_legend() -> str:
+    chips = [("g", "Ц — цель"), ("c", "Н — носитель"), ("w", "С — ситуация"), ("m", "Д — способ действия"),
+             ("o", "О — объекты"), ("r", "Р — формы реализации"), ("u", "📍 структура: 👀 показ, 🕹 управление")]
+    out = "".join(f'<span class="lg"><i class="sw sw-{c}"></i>{esc(w)}</span>' for c, w in chips)
+    out += '<span class="lg"><i class="lg-line"></i>черта: над ней задача, под ней решение</span>'
+    out += '<span class="lg"><i class="sw sw-open"></i>⟨…⟩ — не выяснено; ↖ — как слева</span>'
+    out += "".join(f'<span class="lg"><i class="dec dec-{c}"></i>{esc(w)}</span>' for w, c in DECISION_CLS.items())
+    return f'<div class="sheet-legend">{out}</div>'
+
+
+def sheet_html(pr: Prep, items: list, sheet_no: int, sheets: int) -> str:
+    """Альбомный лист в нотации карты: столбцы историй — Ц | Н С Д встык | О, черта, формы и структура; items — пары
+    (номер столбца в карте, история); пустой items — бланк для новых историй."""
+    m, blank = pr.m, not items
+    cells = [f'<div class="lab lab-{LAYER[k]}" style="grid-area:{ROW[k]}/1">{w}</div>'
+             for k, w in (("goal", "Ц"), ("carrier", "Н"), ("when", "С"), ("method", "Д"), ("objects", "О"),
+                          ("real", "Р"), ("ui", "📍"))]
+    run = []
+    for col, (_, s) in enumerate(items, 2):
+        st = sid(s.get("stage"))
+        if run and run[-1][0] == st:
+            run[-1][2] = col
+        else:
+            run.append([st, col, col])
+    for st, a, b in run:
+        name = txt(as_dict(m.by["stages"].get(st)).get("name")) if st else ""
+        if name:
+            cells.append(f'<div class="stage" style="grid-area:{ROW["stage"]}/{a}/{ROW["stage"] + 1}/{b + 1}">'
+                         f'{esc(name)}</div>')
+    for col in range(2, SHEET_COLS + 2):
+        k = col - 2
+        if k < len(items):
+            n, s = items[k]
+            i = sid(s.get("id"))
+            done = ' <span class="ok">закрыта</span>' if s.get("status") == "stable" else ""
+            cells.append(f'<div class="hd" style="grid-area:{ROW["head"]}/{col}"><b>{esc(i)}</b> '
+                         f'{esc(s.get("alias"))}{done}</div>')
+            cells += [card_cell(m, n, s, key, col) for key in ("goal", "carrier", "when", "method", "objects")]
+            cells += [real_cell(m, i, col), ui_cell(m, i, col)]
+        else:
+            cells += empty_cells(col)
+    cells.append(f'<div class="line" style="grid-area:{ROW["line"]}/1/{ROW["line"] + 1}/-1"></div>')
+    if blank:
+        title, sub = "Бланк историй", "новые истории — по ходу разговора: пять карточек над чертой, решение — под черту"
+    else:
+        sub = " · ".join(x for x in (f"«{pr.map_name}»" if pr.map_name else "", pr.pp("modality"),
+                                     f"глубина «{pr.pp('depth')}»" if pr.pp("depth") else "",
+                                     f"лист {sheet_no} из {sheets}") if x)
+        title = "Карта сейчас"
+    if pr.extra and not blank:
+        sub += f" · вторых карт поверхности: {pr.extra} — в их story-map.<имя>.md"
+    return (f'<section class="sheet"><div class="sheet-head"><div class="sheet-title">{title}</div>'
+            f'<div class="sheet-sub">{esc(sub)}</div></div><div class="board">{"".join(cells)}</div>'
+            f'{sheet_legend()}</section>')
+
+
+def map_sheets(pr: Prep) -> list[str]:
+    """Листы «Карта сейчас» по восемь историй — последний добран пустыми столбцами — и бланк историй."""
+    stories = list(enumerate(pr.m.stories)) if pr.m is not None else []
+    chunks = [stories[k:k + SHEET_COLS] for k in range(0, len(stories), SHEET_COLS)]
+    out = [sheet_html(pr, ch, k, len(chunks)) for k, ch in enumerate(chunks, 1)]
+    return out + [sheet_html(pr, [], 0, 0)]
+
+
+def prep_html(pr: Prep) -> str:
+    """Документ ведущему: всё из prep.yaml, что на карте сейчас, и альбомные листы в нотации карты."""
+    prep, m = pr.prep, pr.m
+    blocks = [as_dict(x) for x in as_list(prep.get("blocks"))]
+    sols = [as_dict(x) for x in as_list(prep.get("solutions"))]
+    nq = sum(len(as_list(b.get("questions"))) for b in blocks)
+    toc, B = [], []
+
+    def sec(title_, body):
+        toc.append(title_)
+        return f'<section class="sec"><h2><span class="num">{len(toc)}</span>{esc(title_)}</h2>{body}</section>'
+
+    body = kv_grid(pr.frame())
+    if m is not None:
+        body += map_summary(m)
+    else:
+        body += '<p class="muted after">Карты ещё нет: паспорт подтверждают первым, истории начинают с вопроса «С ' \
+                'чего всё начинается?».</p>'
+    B.append(sec("Рамка карты", body))
+
+    bz = as_dict(prep.get("business"))
+    body = f'<p class="lead">{esc(bz.get("summary"))}</p>' if txt(bz.get("summary")) else ""
+    facts = [as_dict(x) for x in as_list(bz.get("facts"))]
+    if facts:
+        body += ('<h3>Что знаем</h3><table class="tbl"><colgroup><col style="width:64%"><col style="width:36%">'
+                 '</colgroup><thead><tr><th>факт</th><th>откуда</th></tr></thead><tbody>' +
+                 "".join(f'<tr><td>{esc(f.get("text"))}</td><td class="muted">{esc(f.get("source"))}</td></tr>'
+                         for f in facts) + "</tbody></table>")
+    if texts(bz.get("gaps")):
+        body += '<h3>Чего не знаем — спросить до встречи или в её начале</h3>' + html_check(
+            [esc(x) for x in texts(bz.get("gaps"))])
+    if body:
+        B.append(sec("Что знаем о бизнесе и чего не знаем", body))
+
+    if pr.participants:
+        trs = []
+        for p in pr.participants:
+            who = f'<div class="strong">{esc(p.get("role"))}</div>' + (
+                f'<div class="muted">{esc(p.get("name"))}</div>' if txt(p.get("name")) else "")
+            trs.append(f'<tr><td>{who}</td><td>{esc(SESSION_ROLE.get(p.get("session_role"), ""))}</td>'
+                       f'<td>{esc(pr.carrier_word(sid(p.get("carrier"))))}</td><td>{esc(p.get("area"))}</td>'
+                       f'<td>{html_ul([esc(x) for x in texts(p.get("ask"))])}</td>'
+                       f'<td>{html_ul([esc(x) for x in texts(p.get("dig"))])}</td></tr>')
+        B.append(sec("Участники", '<table class="tbl people"><colgroup><col style="width:15%"><col style="width:12%">'
+                                  '<col style="width:11%"><col style="width:16%"><col style="width:24%">'
+                                  '<col style="width:22%"></colgroup><thead><tr><th>кто</th><th>роль на сессии</th>'
+                                  '<th>носитель карты</th><th>что знает</th><th>что спросить</th><th>куда копать</th>'
+                                  '</tr></thead><tbody>' + "".join(trs) + "</tbody></table>"))
+    if pr.agenda_table(True):
+        B.append(sec("План по минутам", pr.agenda_table(True)))
+
+    if blocks:
+        body = ""
+        for k, b in enumerate(blocks, 1):
+            qs = []
+            for j, q in enumerate([as_dict(x) for x in as_list(b.get("questions"))], 1):
+                probes = "".join(f"<li>{esc(x)}</li>" for x in texts(q.get("probes")))
+                tags = "".join(f'<span class="tag tag-{FILLS[f][1]}">{esc(FILLS[f][0])}</span>'
+                               for f in as_list(q.get("fills")) if f in FILLS)
+                meta = []
+                if tags:
+                    meta.append(f'<span class="muted">закрывает:</span> {tags}')
+                if txt(q.get("why")):
+                    meta.append(f'<span class="q-why">зачем: {esc(q.get("why"))}</span>')
+                meta_html = f'<div class="q-meta">{"<span class=q-sep></span>".join(meta)}</div>' if meta else ""
+                qs.append(f'<li class="q"><div class="q-head"><span class="box"></span><span class="q-n">{k}.{j}</span>'
+                          f'<span class="q-text">{esc(q.get("text"))}</span></div>'
+                          f'{"<ul class=probes>" + probes + "</ul>" if probes else ""}{meta_html}</li>')
+            sub = []
+            if as_list(b.get("for")):
+                sub.append(f"кому: {esc(pr.people(b.get('for')))}")
+            if as_list(b.get("stories")):
+                sub.append("истории: " + esc(", ".join(pr.story_word(sid(x)) for x in as_list(b.get("stories")))))
+            body += (f'<div class="block"><div class="block-head"><span class="phase">'
+                     f'{esc(PHASES.get(b.get("phase"), ""))}</span><span class="block-title">{esc(b.get("title"))}'
+                     f'</span></div>' + "".join(f'<div class="block-for">{x}</div>' for x in sub) +
+                     f'<ol class="qs">{"".join(qs)}</ol></div>')
+        B.append(sec("Вопросы по фазам карты", body))
+
+    if sols:
+        trs = "".join(f'<tr><td><span class="chip chip-r">Р</span> <span class="strong">{esc(s.get("text"))}</span>'
+                      '</td>'
+                      f'<td class="muted">{esc(pr.people([s.get("from")])) if sid(s.get("from")) else "—"}</td>'
+                      f'<td class="muted">{esc(pr.story_word(sid(s.get("story")))) if sid(s.get("story")) else "—"}'
+                      f'</td><td>{html_ul([esc(x) for x in texts(s.get("probes"))])}</td></tr>' for s in sols)
+        B.append(sec("Решения заказчика — под черту и вверх",
+                     '<p class="muted after-0">Решение не оспаривают: его кладут формой под черту и раскручивают '
+                     'вверх — с чем оно работает, что по сути делается, чтобы что, — а когда цель ясна, проверяют, '
+                     'держит ли оно способ.</p><table class="tbl"><colgroup><col style="width:32%">'
+                     '<col style="width:17%"><col style="width:17%"><col style="width:34%"></colgroup><thead><tr>'
+                     '<th>решение</th><th>чьё</th><th>история</th><th>как раскрутить вверх</th></tr></thead>'
+                     f'<tbody>{trs}</tbody></table>'))
+    if texts(prep.get("materials")):
+        B.append(sec("Что попросить заранее", html_check([esc(x) for x in texts(prep.get("materials"))])))
+    B.append(sec("Как пройдёт разговор — так сказано участникам", f'<div class="talk">{esc(pr.talk())}</div>'))
+    if texts(prep.get("memo")):
+        B.append(sec("Памятка ведущему", '<ol class="memo">' + "".join(f"<li>{esc(x)}</li>"
+                                                                       for x in texts(prep.get("memo"))) + "</ol>"))
+    sheets = map_sheets(pr)
+    sub = [f"Карта «{esc(pr.map_name)}»" if pr.map_name else f"Карта {esc(sid(prep.get('map')) or '')}"]
+    sub += [esc(x) for x in (pr.pp("modality"), f"глубина «{pr.pp('depth')}»" if pr.pp("depth") else "") if x]
+    items = "".join(f'<li><span class="toc-n">{n_}</span><span>{esc(t_)}</span></li>' for n_, t_ in enumerate(toc, 1))
+    items += ('<li><span class="toc-n">—</span><span>' + ("Карта сейчас и бланк историй" if m is not None and m.stories
+                                                         else "Бланк историй") + ' — альбомные листы</span></li>')
+    counts = (f"Участников {len(pr.participants)} · блоков вопросов {len(blocks)} · вопросов {nq} · решений заказчика "
+              f"{len(sols)} · историй на карте {len(m.stories) if m is not None else 0}")
+    cover = (f'<section class="cover"><div class="kicker">{swatches()}<span>Подготовка к встрече · '
+             f'{esc(SESSION_KIND[pr.kind])} · Карта реализации историй</span></div><h1>{esc(pr.title)}</h1>'
+             f'<div class="cover-sub">{" · ".join(sub)}</div>{blank_strip()}{kv_grid(pr.meeting(), "cover-grid")}'
+             f'<div class="cover-toc"><div class="k">в документе</div><ol>{items}</ol></div>'
+             f'<div class="cover-foot"><div>{esc(counts)}</div><div class="muted">Карта — {esc(pr.map_rel)}. Только '
+             'ведущему: участникам — отдельный документ (prep-pdf --for participants).</div></div></section>')
+    return cover + "\n" + "\n".join(B + sheets)
+
+
+def participants_html(pr: Prep) -> str:
+    """Документ участникам — рассылают заранее: встреча, зачем она, как записывают шаг работы, кто участвует, план, что
+    принести, как пройдёт разговор. Вопросов, решений заказчика, памятки и того, что известно о бизнесе, в нём нет."""
+    s = pr.session
+    facts = [("Когда", txt(s.get("when"))), ("Формат", txt(s.get("format"))),
+             ("Сколько длится", f"{s['duration']} минут" if type(s.get("duration")) is int else "")]
+    B = [f'<section class="lead-block"><div class="kicker">{swatches()}<span>Участникам встречи · '
+         f'{esc(SESSION_KIND[pr.kind])} · Карта реализации историй</span></div>'
+         f'<h1 class="doc-title">{esc(pr.title)}</h1>{kv_grid(facts, "facts-row", skip_empty=True)}</section>']
+    num = 0
+
+    def sec(title_, body):
+        nonlocal num
+        num += 1
+        return f'<section class="sec"><h2><span class="num">{num}</span>{esc(title_)}</h2>{body}</section>'
+
+    body = f'<p class="lead">{esc(KIND_LEAD[pr.kind])}</p>'
+    pairs = [("Что должно получиться", txt(s.get("goal"))), ("Что проектируем", pr.pp("tool")),
+             ("Где граница изменений", pr.pp("frame"))]
+    body += kv_grid(pairs, "bounds", skip_empty=True)
+    B.append(sec("Зачем встречаемся и что получится", body))
+    B.append(sec("Как мы записываем шаг работы", f'{blank_strip()}<p class="after">{esc(HOW_WE_WRITE)}</p>'))
+    if pr.participants:
+        trs = "".join(f'<tr><td><div class="strong">{esc(p.get("role"))}</div>'
+                      f'{"<div class=muted>" + esc(p.get("name")) + "</div>" if txt(p.get("name")) else ""}</td>'
+                      f'<td>{esc(SESSION_ROLE.get(p.get("session_role"), ""))}</td><td>{esc(p.get("area"))}</td></tr>'
+                      for p in pr.participants)
+        B.append(sec("Кто участвует", '<table class="tbl"><colgroup><col style="width:34%"><col style="width:24%">'
+                                      '<col style="width:42%"></colgroup><thead><tr><th>кто</th><th>роль на встрече'
+                                      f'</th><th>что знает</th></tr></thead><tbody>{trs}</tbody></table>'))
+    if pr.agenda_table(False):
+        B.append(sec("План встречи", pr.agenda_table(False)))
+    if texts(pr.prep.get("materials")):
+        B.append(sec("Что подготовить и принести",
+                     '<p class="muted after-0">Если что-то из списка есть под рукой — пришлите заранее или возьмите на '
+                     'встречу.</p>' + html_check([esc(x) for x in texts(pr.prep.get("materials"))])))
+    B.append(sec("Как пройдёт разговор", f'<div class="talk">{esc(pr.talk())}</div>'))
+    return "\n".join(B)
+
+
+def render_prep(prep: dict, m: StoryMap | None, map_rel: str, audience: str = "facilitator", extra: int = 0) -> str:
+    pr = Prep(prep, m, map_rel, extra)
+    template = (PREP_ASSETS / "prep.html").read_text(encoding="utf-8")
+    css = (PREP_ASSETS / "prep.css").read_text(encoding="utf-8")
+    running = short(pr.title, 90)
+    page_css = (f"@page {{ @bottom-left {{ content: {css_string(running)}; }} "
+                f"@bottom-right {{ content: \"стр. \" counter(page) \" из \" counter(pages); }} }}\n"
+                f"@page sheet {{ @bottom-left {{ content: {css_string(running)}; }} "
+                f"@bottom-right {{ content: \"стр. \" counter(page) \" из \" counter(pages); }} }}\n")
+    if audience == "participants":
+        body = participants_html(pr)
+    else:
+        body = prep_html(pr)
+        page_css += "@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }"
+    body = hyphenate_html(cells_atomic(body))
+    out = template
+    for key, val in (("title", esc(pr.title)), ("css", css), ("page_css", page_css), ("body", body)):
+        out = out.replace("{{" + key + "}}", val)
+    return out.replace('<main class="prep">', f'<main class="prep prep-{audience}">')
+
+
+class PrepError(Exception):
+    def __init__(self, lines):
+        super().__init__("\n".join(lines))
+        self.lines = lines
+
+
+def state_address(path: Path, repo: Path) -> str | None:
+    """Имя карты по месту prep.yaml в ветке state: …/state/projects/<проект>/interface/<поверхность>/prep.yaml."""
+    try:
+        rel = path.resolve().relative_to((repo / STATE_PROJECTS).resolve()).parts
+    except ValueError:
+        return None
+    if len(rel) == 4 and rel[1] == "interface" and rel[3] == PREP_FILE and SLUG.match(rel[0]) and SLUG.match(rel[2]):
+        return f"{rel[0]}.{rel[2]}"
+    return None
+
+
+def resolve_prep(arg: str, repo: Path) -> Path:
+    """ПОДГОТОВКА → prep.yaml: файл или папка с ним; «<проект>/<поверхность>» или «<проект>.<поверхность>» — ветка
+    state поверхности; имя примера — prep.yaml рядом с его картой."""
+    for c in (Path(arg), repo / arg):
+        if c.is_file():
+            return c.resolve()
+        if c.is_dir() and (c / PREP_FILE).is_file():
+            return (c / PREP_FILE).resolve()
+    mt = re.fullmatch(rf"({SLUG_RE})[./]({SLUG_RE})", arg.strip("/"))
+    if mt:
+        p = repo / STATE_PROJECTS / mt.group(1) / "interface" / mt.group(2) / PREP_FILE
+        if p.is_file():
+            return p.resolve()
+    if SLUG.match(arg) and (EXAMPLES / arg / PREP_FILE).is_file():
+        return (EXAMPLES / arg / PREP_FILE).resolve()
+    where = (repo / STATE_PROJECTS / mt.group(1) / "interface" / mt.group(2) / PREP_FILE) if mt else EXAMPLES / arg
+    raise UsageError(f"подготовка «{arg}» не найдена: нет файла {arg}, папки с prep.yaml и {show(where, repo)}")
+
+
+def prep_folder(path: Path, prep: dict, repo: Path) -> Folder:
+    """Папка поверхности подготовки: рядом с prep.yaml лежит карта — она (пример, папка вне docs/projects/); иначе —
+    по map: docs/projects/<проект>/interface/<поверхность>/, даже если её ещё не завели."""
+    if is_surface_dir(path.parent):
+        return folder_for(path.parent, repo)
+    project, _, surface = (sid(prep.get("map")) or "").partition(".")
+    return folder_for(repo / DOCS_PROJECTS / project / "interface" / surface, repo)
+
+
+def load_prep(path: Path, repo: Path):
+    """→ (prep, главная карта поверхности или None, путь карты для титула, вторых карт, предупреждения); файл не
+    проходит схему — PrepError. Предупреждения — находки правил PREP-… и нечитаемая карта."""
+    data, err = load_yaml(path)
+    if err or not isinstance(data, dict):
+        raise PrepError([f"{show(path, repo)} {err or 'пуст или не словарь'}"])
+    errs = schema_errors("prep", data)
+    if errs:
+        raise PrepError([f"{fmt_path(p)}: {msg}" for p, msg in errs])
+    folder = prep_folder(path, data, repo)
+    ck = Checker(folder)
+    main = next((mf for mf in ck.maps if mf.main), None)
+    warn = []
+    if main is not None and (main.error or not isinstance(main.data, dict)):
+        warn.append(f"карта {show(main.path, repo)} не читается — лист «Карта сейчас» без неё: sim.py check "
+                    f"{folder.label}")
+        main = None
+    elif main is not None and schema_errors("story-map", main.data):
+        warn.append(f"карта {show(main.path, repo)} не проходит схему — лист по тому, что читается: sim.py check "
+                    f"{folder.label}")
+    map_rel = show(main.path, repo) if main is not None else f"{show(folder.path / MAP_FILE, repo)} (ещё не заведена)"
+    address = state_address(path, repo) or folder.map_address
+    warn += [f"{msg} ({code})" for code, msg, _ in prep_rules(data, address, ck.u_stories, ck.u_carriers,
+                                                               stakeholder_slugs(folder))]
+    extra = sum(1 for mf in ck.maps if not mf.main)
+    return data, (main.m if main is not None else None), map_rel, extra, warn
+
+
+def default_pdf_path(repo: Path, name: str, audience: str = "facilitator") -> Path:
+    """../local/interface/ у корня проекта (у родителя репозитория есть local/), иначе out/ скилла (в .gitignore)."""
+    fname = f"{name}-prep.pdf" if audience == "facilitator" else f"{name}-prep-{audience}.pdf"
+    local = repo.resolve().parent / "local"
+    if local.is_dir():
+        return local / "interface" / fname
+    return repo / SKILL_OUT / fname
+
+
+def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audience: str = "facilitator") -> int:
+    path = resolve_prep(arg, repo)
+    try:
+        prep, m, map_rel, extra, warn = load_prep(path, repo)
+    except PrepError as e:
+        print(f"PDF не собран: {show(path, repo)} не проходит схему prep.schema.json:")
+        for line in e.lines:
+            print(f"  {line}")
+        return EXIT_FINDINGS
+    for w in warn:
+        print(f"внимание: {w}", file=sys.stderr)
+    target = Path(out).resolve() if out else default_pdf_path(repo, sid(prep.get("map")) or path.parent.name, audience)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    doc = render_prep(prep, m, map_rel, audience, extra)
+    chrome = find_chrome()
+    if keep_html or not chrome:
+        target.with_suffix(".html").write_text(doc, encoding="utf-8")
+    if not chrome:
+        print("нет Chromium: задайте CHROME или поставьте chromium (chromium-browser, google-chrome) — HTML лежит "
+              f"здесь: {target.with_suffix('.html')}", file=sys.stderr)
+        return EXIT_USAGE
+    with tempfile.TemporaryDirectory(prefix="sim-prep-") as td:
+        src = Path(td) / "prep.html"
+        src.write_text(doc, encoding="utf-8")
+        tmp_pdf = Path(td) / "prep.pdf"
+        cmd = [chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--disable-extensions", "--disable-background-networking", "--disable-sync", "--mute-audio",
+               f"--user-data-dir={Path(td) / 'profile'}", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+               f"--print-to-pdf={tmp_pdf}", src.as_uri()]
+        try:
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
+        except subprocess.TimeoutExpired:
+            print(f"Chromium не уложился в 180 с: {chrome}", file=sys.stderr)
+            return EXIT_USAGE
+        if not tmp_pdf.is_file() or tmp_pdf.stat().st_size < 1000:
+            tail = (res.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-3:]
+            print(f"Chromium не напечатал PDF ({chrome}, код {res.returncode}): {' / '.join(tail)}", file=sys.stderr)
+            return EXIT_USAGE
+        shutil.copyfile(tmp_pdf, target)
+    print(str(target))
+    return EXIT_OK
+
+
 # ------------------------------------------------------------------ rules
 
 def cmd_rules(as_json: bool) -> int:
@@ -2209,8 +3398,13 @@ def selftest() -> int:
         proj = root / DOCS_PROJECTS / "fx"
         shutil.copytree(FIXTURES / "_project", proj)
         shutil.copytree(FIXTURES / "_xpm", root / DOCS_XPM)
-        for name in as_dict(expected.get("check")):
-            shutil.copytree(FIXTURES / name, proj / "interface" / name)
+        shutil.copytree(FIXTURES / "_business", (root / STAKEHOLDERS).parent)
+        for name in as_dict(expected.get("check")):     # prep.yaml фикстуры — в ветку state её поверхности
+            shutil.copytree(FIXTURES / name, proj / "interface" / name, ignore=shutil.ignore_patterns(PREP_FILE))
+            if (FIXTURES / name / PREP_FILE).is_file():
+                dst = root / STATE_PROJECTS / "fx" / "interface" / name / PREP_FILE
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(FIXTURES / name / PREP_FILE, dst)
 
         def fo(name):
             return folder_for(proj / "interface" / name, root)
@@ -2248,7 +3442,8 @@ def selftest() -> int:
         p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         compare("clean после правки ia.yaml", check_folder(fo("clean")), {"SIM-S04": 1})
 
-        # закрытые карта и архитектура: пробелы и недостижимый узел — тяжелее
+        # закрытые карта и архитектура: пробелы, недостижимый узел, связь без пояснения и зона раньше более частой —
+        # тяжелее
         stable = proj / "interface" / "seeded-stable"
         shutil.copytree(proj / "interface" / "seeded", stable)
         for fname, key in ((MAP_FILE, ("map", "status")), (IA_FILE, ("status",))):
@@ -2257,15 +3452,20 @@ def selftest() -> int:
             (d[key[0]] if len(key) == 2 else d)[key[-1]] = "stable"
             q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         items = check_folder(fo("seeded-stable"))
-        for code in ("SIM-M04", "IA-P04"):
+        for code in ("SIM-M04", "IA-P04", "SIM-L07", "IA-Z07"):
             sev = {x.severity for x in items if x.code == code}
             if sev != {RULES[code][1]}:
                 problems.append(f"seeded со status: stable — {code} должна быть {RULES[code][1]}, а не {sev or 'нет'}")
 
-        # вторая карта поверхности: свой story-map.<имя>.md и общий счёт id историй
+        # вторая карта поверхности: свой story-map.<имя>.md, общий счёт id историй, связь в историю основной карты и
+        # один id объекта на всю поверхность — тот же объект под другим id найдётся по имени из основной карты
         extra = proj / "interface" / "clean" / "story-map.detail.yaml"
         d = yaml.safe_load((proj / "interface" / "clean" / MAP_FILE).read_text(encoding="utf-8"))
         d["map"]["name"] += ": подробнее"
+        d["stories"][0].setdefault("refs", []).append(
+            {"ref": "sim:story:fx.clean/РИ-2", "rel": "раскрывает", "why": "Шаг подробнее раскрывает историю основной "
+                                                                             "карты"})
+        d["data-items"].append({"id": "velosiped-detail", "name": "Велосипед", "nature": "вещь"})
         extra.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         rc, out = quiet(build_folder, fo("clean"))
         if not (proj / "interface" / "clean" / "story-map.detail.md").is_file():
@@ -2274,6 +3474,108 @@ def selftest() -> int:
         if got["SIM-S01"] != len(d["stories"]):
             problems.append(f"вторая карта: SIM-S01 — ждём {len(d['stories'])} (id историй те же), нашлось "
                             f"{got['SIM-S01']}")
+        if any(code.startswith("SIM-L") for code in got):
+            problems.append(f"вторая карта: связь в историю основной карты — ждём без находок связей, нашлось "
+                            f"{sorted(c for c in got if c.startswith('SIM-L'))}")
+        if got["SIM-O02"] != 1:
+            problems.append(f"вторая карта: объект «Велосипед» под другим id — ждём SIM-O02 1, нашлось "
+                            f"{got['SIM-O02']}")
+
+        # migrate: чистая фикстура в формате 1 — check и build отсылают к migrate, перевод возвращает файл как был
+        prev = proj / "interface" / "clean-ia1"
+        shutil.copytree(FIXTURES / "clean", prev, ignore=shutil.ignore_patterns(PREP_FILE))
+        q = prev / IA_FILE
+        now = q.read_text(encoding="utf-8")
+        back = {b: a for a, b in IA_UPGRADE[1].items()}
+
+        def to_v1(text: str) -> str:
+            text = IA_OUTCOME_VALUE.sub(lambda m: m.group(1) + m.group(2) + back.get(m.group(3), m.group(3)) +
+                                        m.group(2), text)
+            for a, b in IA_UPGRADE_NOTE[1]:
+                text = text.replace(b, a)
+            return IA_VERSION_LINE.sub(lambda m: f"{m.group(1)}ia: 1", text, count=1)
+
+        v1 = to_v1(now)
+        q.write_text(v1, encoding="utf-8")
+        got = [x for x in check_folder(fo("clean-ia1")) if x.code.startswith("IA-")]
+        if [x.code for x in got] != ["IA-SCHEMA"] or "sim.py migrate" not in got[0].message:
+            problems.append(f"ia: 1 — ждём одну находку IA-SCHEMA с подсказкой migrate, нашлось: "
+                            f"{[x.code for x in got]}")
+        rc, out = quiet(build_folder, fo("clean-ia1"))
+        if rc == EXIT_OK or "sim.py migrate" not in out:
+            problems.append(f"build при ia: 1 — ждём отказ с подсказкой migrate: {out.strip()}")
+        rc, out = quiet(cmd_migrate, [fo("clean-ia1")])
+        if rc != EXIT_OK or q.read_text(encoding="utf-8") != now or f"исходов: {len(OUTCOMES)}" not in out:
+            problems.append(f"migrate: перевод ia: 1 не вернул ia.yaml чистой фикстуры — {out.strip()}")
+        rc, out = quiet(cmd_migrate, [fo("clean-ia1")])
+        if rc != EXIT_OK or "без изменений" not in out:
+            problems.append(f"migrate: повторный перевод меняет файл — {out.strip()}")
+        odd = IA_VERSION_LINE.sub("ia: 1", now.replace("outcome: успех", "outcome: !!str success", 1), count=1)
+        q.write_text(odd, encoding="utf-8")
+        rc, out = quiet(cmd_migrate, [fo("clean-ia1")])
+        if rc == EXIT_OK or "разошлась" not in out or q.read_text(encoding="utf-8") != odd:
+            problems.append(f"migrate: исход, записанный необычно, — ждём отказ и файл без правки: {out.strip()}")
+
+        # migrate: другие записи файла — каждая в своей папке рядом с картой чистой фикстуры
+        def mig(name: str, raw: bytes):
+            d_ = proj / "interface" / name
+            d_.mkdir()
+            shutil.copyfile(FIXTURES / "clean" / MAP_FILE, d_ / MAP_FILE)
+            (d_ / IA_FILE).write_bytes(raw)
+            rc_, out_ = quiet(cmd_migrate, [fo(name)])
+            return rc_, out_, (d_ / IA_FILE).read_bytes()
+
+        block = ("ia: 1   # версия формата\nstatus: draft\nscenarios:\n  - id: sc\n    name: Взять велосипед\n"
+                 "    outcomes:\n      - outcome: \"success\"   # главный исход\n        when: Замок открыт\n"
+                 "      - {outcome: 'rejected', when: Залог не принят}\n      - { outcome: deferred }\n"
+                 "      - outcome: partial\n      - outcome: cancelled\n")
+        rc, out, new = mig("mig-block", block.encode("utf-8"))
+        res = as_dict(yaml.safe_load(new.decode("utf-8")))
+        if rc != EXIT_OK or [as_dict(o).get("outcome") for o in res["scenarios"][0]["outcomes"]] != list(OUTCOMES) \
+                or 'outcome: "успех"   # главный исход' not in new.decode("utf-8") \
+                or "ia: 2   # версия формата" not in new.decode("utf-8") or f"исходов: {len(OUTCOMES)}" not in out:
+            problems.append(f"migrate: блочная запись, кавычки и комментарий в строке — {out.strip()}")
+        rc, out, new = mig("mig-crlf", ("﻿" + v1.replace("\n", "\r\n")).encode("utf-8"))
+        if rc != EXIT_OK or new != ("﻿" + now.replace("\n", "\r\n")).encode("utf-8"):
+            problems.append(f"migrate: CRLF и BOM — ждём те же концы строк и BOM, а файл как у чистой фикстуры: "
+                            f"{out.strip()}")
+        rc, out, new = mig("mig-bom", "﻿ia: 1\nstatus: draft\nscenarios:\n  - id: sc\n    outcomes:\n"
+                                      "      - {outcome: success}\n".encode("utf-8"))
+        if rc != EXIT_OK or not new.decode("utf-8").startswith("﻿ia: 2\n") or "{outcome: успех}" not in \
+                new.decode("utf-8"):
+            problems.append(f"migrate: BOM перед «ia:» — {out.strip()}")
+        rc, out, new = mig("mig-date", "ia: 1\nstatus: draft\nscenarios:\n  - id: sc\n    note:\n"
+                                       "      2026-11-20: разбор на встрече\n    outcomes:\n"
+                                       "      - {outcome: success}\n".encode("utf-8"))
+        if rc != EXIT_OK or "{outcome: успех}" not in new.decode("utf-8") or "исходов: 1" not in out:
+            problems.append(f"migrate: ключ-дата в данных — {out.strip()}")
+        tpl_path = REPO / TEMPLATE / IA_FILE
+        if tpl_path.is_file():
+            tpl = tpl_path.read_text(encoding="utf-8")
+            rc, out, new = mig("mig-template", to_v1(tpl).encode("utf-8"))
+            if to_v1(tpl) == tpl or rc != EXIT_OK or new.decode("utf-8") != tpl or "исходов: 0" not in out:
+                problems.append(f"migrate: заготовка ia.yaml в формате 1 — ждём её текущий текст и «исходов: 0», "
+                                f"комментарии тоже переведены: {out.strip()}")
+        flow = "{ia: 1, status: draft, scenarios: [{id: sc, outcomes: [{outcome: success}]}]}\n"
+        rc, out, new = mig("mig-flow", flow.encode("utf-8"))
+        if rc == EXIT_OK or "строки «ia: 1»" not in out or new.decode("utf-8") != flow:
+            problems.append(f"migrate: корень одной строкой — ждём отказ с причиной «нет строки версии»: {out.strip()}")
+        for k, ver in enumerate(("[1]", "{}", "true", "1.0", '"1"')):
+            name, text = f"mig-ver{k}", f"ia: {ver}\nstatus: draft\nscenarios: []\n"
+            try:
+                rc, out, new = mig(name, text.encode("utf-8"))
+                codes = {x.code for x in check_folder(fo(name)) if x.code.startswith("IA-")}
+                rcb, outb = quiet(build_folder, fo(name))
+            except Exception as e:    # noqa: BLE001 — сбой утилиты и есть находка самопроверки
+                problems.append(f"ia: {ver} — сбой {type(e).__name__}: {e}")
+                continue
+            if rc != EXIT_FINDINGS or "находка схемы" not in out or new.decode("utf-8") != text \
+                    or codes != {"IA-SCHEMA"} or rcb == EXIT_OK:
+                problems.append(f"ia: {ver} — ждём находку схемы в check, отказ build и migrate без правки файла: "
+                                f"migrate — {out.strip()}; check — {sorted(codes)}; build — {outb.strip()}")
+        rc, out = quiet(cmd_migrate, [])
+        if rc != EXIT_OK or "папок interface нет" not in out:
+            problems.append(f"migrate без папок: ждём «папок interface нет» — {out.strip()}")
 
         # new: папка из заготовок, повтор и сайт — отказ
         repo2 = root / "repo"
@@ -2302,13 +3604,60 @@ def selftest() -> int:
             except UsageError:
                 pass
 
-    # примеры
+        # подготовка к сессии: ветка state по адресу поверхности, HTML чистой фикстуры с её картой
+        state_prep = (root / STATE_PROJECTS / "fx" / "interface" / "clean" / PREP_FILE).resolve()
+        for arg in ("fx/clean", "fx.clean"):
+            try:
+                if resolve_prep(arg, root) != state_prep:
+                    problems.append(f"prep-pdf {arg}: ждём prep.yaml ветки state поверхности")
+            except UsageError as e:
+                problems.append(f"prep-pdf {arg}: {e}")
+        try:
+            prep, m, map_rel, extra, warn = load_prep(state_prep, root)
+            doc = render_prep(prep, m, map_rel, "facilitator", extra)
+            if warn or "Карта сейчас" not in doc or "Бланк историй" not in doc or "РИ-3" not in doc:
+                problems.append(f"подготовка чистой фикстуры: ждём лист «Карта сейчас» с её историями и бланк без "
+                                f"предупреждений — {warn}")
+        except PrepError as e:
+            problems.append(f"подготовка чистой фикстуры не проходит схему: {'; '.join(e.lines)}")
+
+    # перечни схемы подготовки — те же, что знает утилита
+    sch = json.loads((SCHEMAS / "prep.schema.json").read_text(encoding="utf-8"))
+    q_fills = sch["properties"]["blocks"]["items"]["properties"]["questions"]["items"]["properties"]["fills"]
+    p_props = sch["properties"]["participants"]["items"]["properties"]
+    for what, got, want in (("phase", sch["$defs"]["phase"]["enum"], PHASES),
+                            ("fills", q_fills["items"]["enum"], FILLS),
+                            ("session_role", p_props["session_role"]["enum"], SESSION_ROLE),
+                            ("session.kind", sch["properties"]["session"]["properties"]["kind"]["enum"], SESSION_KIND)):
+        if set(got) != set(want):
+            problems.append(f"prep.schema.json: перечень {what} расходится с утилитой — {sorted(set(got) ^ set(want))}")
+
+    # примеры: проверка папки с подготовкой и HTML обоих документов подготовки — без печати PDF
     for name, want in as_dict(expected.get("example")).items():
         path = EXAMPLES / name
         if not is_surface_dir(path):
             problems.append(f"пример {name}: нет {show(path)}")
             continue
         compare(f"пример {name}", check_folder(folder_for(path, REPO)), want)
+        if not (path / PREP_FILE).is_file():
+            problems.append(f"пример {name}: нет prep.yaml")
+            continue
+        try:
+            if resolve_prep(name, REPO) != (path / PREP_FILE).resolve():
+                problems.append(f"prep-pdf {name}: ждём prep.yaml примера")
+            prep, m, map_rel, extra, warn = load_prep(path / PREP_FILE, REPO)
+        except (PrepError, UsageError) as e:
+            problems.append(f"подготовка примера {name}: {e}")
+            continue
+        problems += [f"подготовка примера {name}: {w}" for w in warn]
+        docs = {aud: re.sub(r"<style>.*?</style>", "", render_prep(prep, m, map_rel, aud, extra), flags=re.S)
+                .replace("­", "") for aud in AUDIENCES}
+        for side, keep in (("in", True), ("out", False)):
+            for aud, needles in as_dict(as_dict(expected.get("prep")).get(side)).items():
+                for needle in as_list(needles):
+                    if (needle in docs.get(aud, "")) != keep:
+                        problems.append(f"HTML {aud} подготовки примера {name}: {'нет' if keep else 'лишнее'} "
+                                        f"«{needle}»")
 
     lost = sorted(set(RULES) - seen)
     if lost:
@@ -2343,9 +3692,21 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("new", parents=[common], help="завести папку поверхности из заготовок")
     p.add_argument("project", metavar="ПРОЕКТ")
     p.add_argument("surface", metavar="ПОВЕРХНОСТЬ")
+    p = sub.add_parser("migrate", parents=[common], help="перевести ia.yaml на текущий формат (ia: 2)")
+    p.add_argument("paths", nargs="*", metavar="ПУТЬ")
+    p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
+    p.add_argument("prep", metavar="ПОДГОТОВКА",
+                   help="«<проект>/<поверхность>» или «<проект>.<поверхность>» (prep.yaml в ветке state), путь к "
+                        "prep.yaml или его папке, имя примера")
+    p.add_argument("--for", dest="audience", choices=AUDIENCES, default="facilitator",
+                   help="кому документ: ведущему (по умолчанию — всё, лист «Карта сейчас» и бланк историй) или "
+                        "участникам (рассылают заранее: когда, зачем, как записывают шаг, кто, план, что принести)")
+    p.add_argument("--out", metavar="PATH", help="куда положить PDF")
+    p.add_argument("--html", dest="html", action="store_true",
+                   help="сохранить рядом с PDF и HTML, из которого он напечатан")
     p = sub.add_parser("rules", help="реестр машинных правил")
     p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
-    sub.add_parser("selftest", help="самопроверка на фикстурах и примерах")
+    sub.add_parser("selftest", help="самопроверка на фикстурах и примерах; PDF не печатает")
     return ap
 
 
@@ -2365,6 +3726,10 @@ def main(argv=None) -> int:
             return cmd_build(resolve_folders(a.paths, repo))
         if a.cmd == "new":
             return cmd_new(a.project, a.surface, repo)
+        if a.cmd == "migrate":
+            return cmd_migrate(resolve_folders(a.paths, repo))
+        if a.cmd == "prep-pdf":
+            return cmd_prep_pdf(a.prep, a.out, a.html, repo, a.audience)
         if a.cmd == "rules":
             return cmd_rules(a.json)
         if a.cmd == "selftest":

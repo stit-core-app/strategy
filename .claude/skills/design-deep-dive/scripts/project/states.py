@@ -16,8 +16,9 @@
   строки компонентов            типы с ключом screen_states словаря компонентов в блоках экрана
   no-permission                 access: roles (у строк матрицы — только при этом условии: «база для систем с ролями»)
   not-found                     параметр маршрута с типом-объектом глоссария (params)
-  отказы ситуаций               refusals ситуаций экрана (interface/<surface>/situation.md)
-  in-progress-background        main-task или возможность ситуации экрана с duration: background в паспорте
+  отказы историй                refusals рабочих историй экрана (stories экрана, interface/<surface>/story-map.yaml)
+  in-progress-background        main-task или возможность, которую воплощает история экрана (refs), с duration:
+                                background в паспорте
 Блоки со своим источником (`source: own`) в условия экрана не входят: у такого блока свой набор — loading-initial,
 error-load, у коллекции ещё empty-first-run, empty-filtered, partial-few. Работа без сети (`offline`) и живые данные
 (`stale`) — решения поверхности в разделе «Решения» `map.md`, их утилита показывает для чтения («по решению
@@ -158,7 +159,9 @@ def input_synonyms(readme=None):
         keys = re.findall(r"`([a-z-]+)`", r.get(key_col) or "")
         target = r.get("состояния словаря") or ""
         to = re.findall(r"S\d\d\s+`([a-z-]+)`", target)
-        kind = "state" if to else ("ideal" if "идеальн" in target else "app")
+        # строку, которая начинается с идеального состояния, ведёт оно: ключи словаря после него — оговорки того же
+        # ключа (у `populated` — S22 `read-only` по состоянию объекта), а не его перевод
+        kind = "ideal" if target.lstrip().startswith("идеальн") else ("state" if to else "app")
         for k in keys:
             out[k] = {"kind": kind, "to": to}
     return out
@@ -370,23 +373,22 @@ def screen_set(lay, slug, trees=None):
     op = _object_param(lay, fm.get("params"))
     if op:
         acc.add("not-found", f"у маршрута параметр объекта ({op[0]}: {op[1]})")
-    # отказы ситуаций
-    sits = lay.interface.table("situation")
-    for s in _fm_list(fm.get("situations")):
-        row = sits.get(s)
-        for key in row.refs("refusals") if row else []:
+    # отказы историй
+    iface = lay.interface
+    stories = _fm_list(fm.get("stories"))
+    for s in stories:
+        for key in iface.refusals(s):
             if key in d.key2id:
-                acc.add(key, f"отказ ситуации {s}")
+                acc.add(key, f"отказ истории {s}")
             else:
-                res.notes.append(f"отказ `{key}` ситуации {s} вне словаря")
+                res.notes.append(f"отказ `{key}` истории {s} вне словаря")
     # длительность возможностей
     caps = []
     mt = fm.get("main-task")
     if isinstance(mt, str) and not L.is_empty(mt):
         caps.append(mt.strip())
-    for s in _fm_list(fm.get("situations")):
-        row = sits.get(s)
-        caps += row.refs("capabilities") if row else []
+    for s in stories:
+        caps += iface.capabilities_of(s)
     for c in dict.fromkeys(caps):
         pas = lay.product.passports.get(c) or {}
         if str(pas.get("duration") or "").strip() == "background":
@@ -621,15 +623,14 @@ def _selftest():
     def extra(check, fx, lay):
         res = screen_set(lay, "requests-list")
         keys = [i.key for i in res.items]
-        check("набор списка: строка типа, коллекция, фильтр, роли, отказы ситуаций",
+        check("набор списка: строка типа, коллекция, фильтр, роли, отказы историй",
               keys == ["empty-first-run", "empty-filtered", "partial-few", "overflow-many", "loading-initial",
                        "loading-refresh", "error-load", "error-action", "no-permission"])
         why = {i.key: i.reasons for i in res.items}
         check("причины: «почему в наборе»", any("коллекция" in r for r in why["empty-first-run"]) and
-              any("ролями" in r for r in why["no-permission"]) and any("create-request" in r
-                                                                      for r in why["error-action"]))
+              any("ролями" in r for r in why["no-permission"]) and any("РИ-2" in r for r in why["error-action"]))
         card = {i.key: i for i in screen_set(lay, "request-card").items}
-        check("карточка: not-found по параметру объекта, offline по отказу ситуации",
+        check("карточка: not-found по параметру объекта, offline по отказу истории",
               "not-found" in card and "offline" in card and card["not-found"].covered == "delta")
         dash = [i.key for i in screen_set(lay, "plan-dashboard").items]
         check("дашборд: строка «Дашборд и плитка показателя»; плитка своего источника — свой набор",

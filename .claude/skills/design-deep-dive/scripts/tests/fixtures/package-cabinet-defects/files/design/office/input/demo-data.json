@@ -9,7 +9,7 @@
  "window": 50,
  "sources": [
   "docs/projects/otves-office/object.md",
-  "docs/projects/otves-office/interface/office/data-items.md",
+  "docs/projects/otves-office/interface/office/story-map.yaml",
   "docs/projects/otves-office/screens/office/blocks/requests-list/index.md",
   "docs/projects/otves-office/screens/office/texts.md"
  ],

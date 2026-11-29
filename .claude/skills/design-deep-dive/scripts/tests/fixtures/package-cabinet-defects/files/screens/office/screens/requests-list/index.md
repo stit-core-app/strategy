@@ -8,10 +8,11 @@ object: request
 main-task: schedule-visit
 key-action: create
 zone: requests
+place: requests-home
 shell: app-shell
 blocks: [requests-list]
-situations: [find-request, create-request]
-who: [manager, surveyor]
+stories: [РИ-1, РИ-2]
+carriers: [manager, surveyor]
 route: /requests
 params: —
 access: roles

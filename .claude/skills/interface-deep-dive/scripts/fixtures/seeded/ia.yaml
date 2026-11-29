@@ -1,5 +1,5 @@
 # Фикстура самопроверки sim.py: посев нарушений архитектуры и сценариев; ожидаемые числа — ../expected.yaml.
-ia: 1
+ia: 2
 status: draft
 
 zones:
@@ -16,6 +16,8 @@ zones:
   - {id: z-l5, name: Уровень пять, parent: z-l4}           # IA-Z03
   - {id: z-o1, name: Порядок А, parent: z-l1, order: 1}
   - {id: z-o2, name: Порядок Б, parent: z-l1, order: 1}    # IA-Z06
+  - {id: z-q1, name: Редкий раздел, parent: z-l1, order: 2}   # IA-Z07: редкая зона раньше частой z-q2
+  - {id: z-q2, name: Частый раздел, parent: z-l1, order: 3}
   # IA-Z04: корневых разделов в навигации больше 25
   - {id: r05, name: Раздел 5, order: 5}
   - {id: r06, name: Раздел 6, order: 6}
@@ -62,6 +64,8 @@ places:
     zone: z-net3                    # IA-S02; IA-P04: недостижим
     carriers: [chelovek]
     groups: [g2]
+  - {id: p5, name: Редкий узел, zone: z-q1, carriers: [chelovek], groups: [g3]}   # группа истории РИ-6 — редко
+  - {id: p6, name: Частый узел, zone: z-q2, carriers: [chelovek], groups: [g4]}   # группа истории РИ-1 — ежедневно
 
 scenarios:
   - id: sc1
@@ -70,7 +74,7 @@ scenarios:
     capability: net-vozmozhnosti    # IA-S03
     carriers: [chelovek, robot]     # IA-N04: «чей ход» не описан
     goal: Поставка на полках
-    steps:
+    steps:                          # IA-N06: сценарий закрыт, а истории шагов 1 и 3 в работе
       - {story: РИ-1}
       - {story: РИ-42}        # IA-S02
       - {story: РИ-4}      # IA-N05: носитель шага не среди участников
@@ -78,10 +82,10 @@ scenarios:
       - {condition: Нет поставки, at: 1, to: РИ-2, to-step: 2}    # IA-S02: две цели
       - {condition: Брак, at: 9, to: РИ-43}                     # IA-S02 ×2: истории нет, шага 9 нет
     errors:                         # IA-N02: у шагов 2 и 3 нет строк ошибок
-      - {at: 1, what: Не сошлось, state: error-action}
+      - {at: 1, what: Не сошлось, state: error-action}                 # IA-N07: у РИ-1 отказы не названы
       - {at: 7, what: Сбой, state: ne-sostoyanie}                      # IA-S02 ×2: шага 7 нет, ключа нет
     outcomes:                       # IA-N03 ×2: нет четырёх исходов; у успеха нет «что дальше»
-      - {outcome: success, when: Поставка принята}
+      - {outcome: успех, when: Поставка принята}
   - id: sc2
     name: Второй сценарий
     status: draft
@@ -90,3 +94,14 @@ scenarios:
       - {story: РИ-1}
     turns:
       - {at: 3, holder: net-nositelya2}                                # IA-S02 ×2: шага 3 нет, носителя нет
+  - id: sc3
+    name: Сверить остатки
+    status: draft
+    carriers: [chelovek]
+    steps:
+      - {story: РИ-3}
+      - {story: РИ-7}
+    errors:
+      - {at: 1, what: Остатки не загрузились, state: error-load}       # IA-N07: у РИ-3 «отказов нет»
+      - {at: 2, what: Запись не прошла, state: error-action}           # IA-N07: у РИ-7 отказы — ne-klyuch
+      - {at: 2, what: Остатки устарели, state: stale}                  # не отказ — IA-N07 молчит
