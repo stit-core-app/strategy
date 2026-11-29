@@ -8,8 +8,8 @@
 - **реестр-хребет** `surface.md` — поверхности продукта с типом и родом веб-поверхности. Его slug'и — **ключи
   партиционирования**: каждая поверхность получает свой файл возможностей и свои папки слоёв по типу и роду (раздел
   «Поверхность — хребет продукта»).
-- **папка возможностей** `capability/<surface>.md` — реестр возможностей одной поверхности с паспортами и урезанием (по
-  файлу на поверхность).
+- **папка возможностей** `capability/<surface>.md` — реестр возможностей одной поверхности со связями вверх,
+  паспортами и урезанием (по файлу на поверхность).
 - **7 плоских кросс-поверхностных таблиц** `user.md` (пользователи и их постура), `object.md` (глоссарий объектов),
   `action.md` (словарь действий), `integration.md`, `boundary.md`, `constraint.md`, `market.md`.
 - **файлы уровня продукта** — машинные файлы по схемам базы текстов: факты, голос, голос клиента (раздел «Файлы уровня
@@ -99,8 +99,8 @@ docs/projects/<slug>/
 |---|---|---|
 | [`vision.md`](vision.md) | singleton: имя, проблема, пользователи, позиционирование, принципы опыта, голос, успех, MVP, устройства и доступность, ограничения, non-goals, допущения | 12 разделов (минимум сайта и лендинга — `Name` · `Problem` · `Users` · `Success` · `Non-goals` + `Assumptions`) + оси (audience · intent · market-maturity · lifecycle) + addresses-problem + статус |
 | [`surface.md`](surface.md) | реестр-хребет поверхностей продукта | slug · name · description · type · lives-at · user · web-kind · status |
-| [`capability.md`](capability.md) | форма одного файла `capability/<surface>.md` — возможности поверхности | реестр: slug · name · description · value · user · object · action · priority · trace · status; `## Паспорта`; `## Урезание` |
-| [`user.md`](user.md) | пользователь продукта и его постура | slug · name · description · context · jobs · pains · success · segments · status; `## Постура`: user · surface · hours · return · main-work · posture · density · accelerators · learning |
+| [`capability.md`](capability.md) | форма одного файла `capability/<surface>.md` — возможности поверхности | реестр: slug · name · description · value · user · object · action · priority · status; `## Связи`; `## Паспорта`; `## Урезание` |
+| [`user.md`](user.md) | пользователь продукта и его постура | slug · name · description · context · jobs · pains · success · status; `## Связи`; `## Постура`: user · surface · hours · return · main-work · posture · density · accelerators · learning |
 | [`object.md`](object.md) | глоссарий объектов продукта | slug · name · description · examples · purpose · statuses · aliases · creates · deletes · status; `## Атрибуты`; `## Представления` |
 | [`action.md`](action.md) | словарь действий продукта | slug · name · description · verb · past · banned · reversibility · objects · status |
 | [`integration.md`](integration.md) | внешняя система или соседний проект, с которым обмениваемся | slug · name · description · direction · payload · owner · surface · target · sibling-project · status |
@@ -145,8 +145,8 @@ docs/projects/<slug>/
 
 Зеркалит канон `docs/projects/_template/interface/`. Один файл — один kind (vision — singleton). Табличный файл держит
 основную таблицу своего kind; где форма это называет, рядом живут подтаблицы и секции того же kind: провайдеры и
-функции `integration.md`, постура `user.md`, атрибуты и представления `object.md`, паспорта и урезание
-`capability.md`. Структура табличного файла:
+функции `integration.md`, связи и постура `user.md`, атрибуты и представления `object.md`, связи, паспорта и
+урезание `capability.md`. Структура табличного файла:
 
 ```markdown
 # <имя файла>
@@ -178,7 +178,7 @@ H1 = имя файла = kind. Frontmatter не нужен — kind опреде
 |---|---|---|
 | одиночный slug-реф | в бэктиках | `` `analyst` `` |
 | массив slug-рефов | питон-стиль с бэктиками внутри | `` [`analyst`, `business-owner`] `` |
-| ссылка в чужой слой или на другую поверхность | префикс и slug в бэктиках | `` `job:<slug>` ``, `` `web:send-referral` `` |
+| ссылка в чужой слой, метод или на другую поверхность | адрес или префикс и slug в бэктиках | `` `hm:metric:growth/М-1` ``, `` `web:send-referral` `` |
 | пустое опциональное поле | em-dash | `—` |
 | enum (`type`, `web-kind`, `priority`, `posture`, `reversibility`, `direction`, `kind`, `target`, `status`) | в бэктиках | `` `web` `` |
 | свободный текст | без кавычек, одна строка | «снижение времени до первой ценности» |
@@ -201,9 +201,9 @@ H1 = имя файла = kind. Frontmatter не нужен — kind опреде
 ## Связи
 
 Внутри продуктового слоя структурно проверяются поверхность и ссылки ядра: `/project-audit` ловит файлы и папки для
-поверхностей вне реестра, неразрешённые `user`, `object`, `action` возможности, `integration.surface` в пустоту. Смысл
-связей и связи с другими слоями — **семантические**: их сверяет `/cross-audit` роем агентов, а не ссылочной
-целостностью.
+поверхностей вне реестра, неразрешённые `user`, `object`, `action` возможности, `integration.surface` в пустоту, а у
+связей вверх пользователей и возможностей — форму: адрес, род, пояснение. Смысл связей и связи с другими слоями —
+**семантические**: их сверяет `/cross-audit` роем агентов, а не ссылочной целостностью.
 
 **Поверхность — структурная ось.** Файл `capability/<surface>.md` и папки `interface/<surface>/`,
 `screens/<surface>/`, `fsd/<surface>/`, `site/<surface>/`, `telegram-bot-flow/<surface>/`, `mobile/<surface>/`,
@@ -243,10 +243,17 @@ H1 = имя файла = kind. Frontmatter не нужен — kind опреде
 общих слоях стратегии):
 
 - `vision.addresses-problem` ↔ `business/business-problem.md` — какие проблемы закрывает продукт (M:N; авторская
-  сторона связи — здесь); `Success` целит в метрики `hypothesis-map/metric.md`.
-- `user.segments` → `ajtbd/segment.md` — пользователь сводится к сегменту(ам) рынка (опц.; авторски здесь).
-- `capability.trace` → `ajtbd/job.md` (`job:<slug>`) и `hypothesis-map/hypothesis.md` (`hypothesis:<slug>`) —
-  возможность целит в работу сегмента и реализует гипотезу (опц.; авторски здесь).
+  сторона связи — здесь).
+- `Success` vision → Карта гипотез (`docs/hypothesis-map/<map>/map.yaml`) — строка успеха служит карте: метрика —
+  адрес `hm:metric:<карта>/М-<n>`, цель, которую строка раскрывает, — `hm:goal:<карта>/Ц-<n>` (опц.; авторски здесь).
+- `user` → раздел «Связи» `user.md` — список `refs` по форме `.claude/rules/method-layers.md` §2: субъект Карты
+  гипотез `hm:subject:<карта>/С-<n>`, сегмент рынка `ajtbd:segment:<slug>`, конкретное лицо бизнеса
+  `business:stakeholder:<slug>` — все с родом «соответствует» и пояснением `why`; субъект карты не обязан стать
+  пользователем (опц.; авторски здесь).
+- `capability` → раздел «Связи» файла возможностей — список `refs` по форме `.claude/rules/method-layers.md` §2:
+  задача Карты гипотез `hm:task:<карта>/З-<n>` (воплощает), гипотеза `hm:hypothesis:<карта>/Г-<n>` (источник),
+  работа сегмента `ajtbd:job:<slug>` (служит), точка Карты процесса-опыта `xpm:point:<карта>/<id>` (источник), у
+  каждой — пояснение `why`; метрика паспорта `metric` — `hm:metric:<карта>/М-<n>` (опц.; авторски здесь).
 - `user` ↔ `<slug>/interface/<surface>/who` — каждая роль в `interface` должна семантически соответствовать одной из
   user проекта (авторски `who.users`); постуру роль берёт у пользователя.
 - `capability/<surface>` ↔ `<slug>/interface/<surface>/situation` и `scenario` / `<slug>/screens/<surface>` (поле

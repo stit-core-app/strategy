@@ -32,7 +32,7 @@
 | [`current-metric.md`](current-metric.md) | текущий KPI бизнеса — baseline-кандидат | slug · name · description · value · as-of · source · from-project · status |
 | [`material.md`](material.md) | источник, из которого сложен профиль | slug · name · kind · uri · status |
 | [`business-problem.md`](business-problem.md) | реестр проблем бизнеса + граница гарантии и таргета | slug · name · statement · guarantee · target · out-of-control · scope · served · from-project · status |
-| [`stakeholder.md`](stakeholder.md) | человек, принимающий решение в бизнесе заказчика (конкретное лицо) | slug · name · description · unit · deal-role · power · interest · attitude · motivation · win · strategic-stance · objections · reports-to · manifests-as · status |
+| [`stakeholder.md`](stakeholder.md) | человек, принимающий решение в бизнесе заказчика (конкретное лицо) | slug · name · description · unit · deal-role · power · interest · attitude · motivation · win · strategic-stance · objections · reports-to · status |
 | [`stakeholder-map.md`](stakeholder-map.md) | сборка по инициативе: сетка власть/интерес, граф связей, путь вовлечения | slug · name · scope · business-problem · members · grid · influence-edges · engagement-path · strategy · risks · status |
 
 ## Принципы оформления
@@ -76,11 +76,17 @@ Frontmatter не нужен. Русское слово-перевод строг
 
 - `business.profile` / `competitor` → `swot.factor` —
   сильные/слабые стороны и тренды/угрозы вырастают из картины бизнеса.
-- `business.current-metric` → `hypothesis-map.metric.current` — текущий
-  KPI становится baseline целевой метрики.
-- `business-problem` ← `swot` / `hypothesis-map` /
-  `projects/<slug>/vision.addresses-problem` — реестр проблем, на который
-  ссылаются SWOT, Карта гипотез и продукты (M:N через колонку `business-problem`).
+- `business.current-metric` ← метрика Карты гипотез — текущий KPI
+  становится базой (baseline) метрики карты, снятой тем же расчётом;
+  ссылку держит карта: `business:current-metric:<slug>`, род «источник».
+- `business-problem` ← `swot` / `projects/<slug>/vision.addresses-problem` —
+  реестр проблем, на который ссылаются SWOT и продукты (M:N через колонку
+  `business-problem`).
+- `business-problem` ← верхняя цель Карты гипотез — цель раскрывает
+  проблему в признаки успеха; ссылку держит карта:
+  `business:business-problem:<slug>`, род «служит». Метрики, субъекты,
+  гипотезы и задачи карты относятся к проблеме через свою верхнюю цель;
+  строка реестра без цели повисла.
 - `business.offering` / `current-metric` / `business-problem` ← дозревший
   продукт (`*.from-project`) — провенанс восходящего потока.
 - `business.offering` / `competitor` ↔ `ajtbd/solution` — собственный офер
@@ -89,14 +95,17 @@ Frontmatter не нужен. Русское слово-перевод строг
 - `stakeholder` → `business-problem` — кто проблему **чувствует /
   приоритизирует** и кто согласовал границу гарантия/таргет
   (`stakeholder-map.business-problem` тегирует карту проблемой).
-- `stakeholder` ↔ `hypothesis-map/subject` — внутр. субъект; властный
-  `blocker` ≈ `negative`-субъект; мотивации согласованы (через
-  `manifests-as`).
-- `stakeholder` ↔ `projects/<slug>/user` · `interface/who` — стейкхолдер,
-  ставший пользователем/актором продукта (через `manifests-as`).
+- `stakeholder` ← субъект Карты гипотез — человек бизнеса в роли субъекта:
+  один человек, один портрет мотивов; ссылку держит карта:
+  `business:stakeholder:<slug>`, род «соответствует». Властный `blocker`
+  ещё не негативный субъект: негативному нужен умысел против наших
+  субъектов или нас.
+- `stakeholder` ← `projects/<slug>/user` — стейкхолдер, ставший
+  пользователем продукта; ссылку держит пользователь:
+  `business:stakeholder:<slug>`, род «соответствует».
 - `stakeholder` → `swot/factor` — властный `champion` = сила, властный
   `skeptic`/`blocker` = слабость/угроза (человек-как-фактор).
-- `stakeholder.strategic-stance` ↔ `swot/bet` · `hypothesis-map/goal` —
+- `stakeholder.strategic-stance` ↔ `swot/bet` · цели Карты гипотез —
   стратегия не должна противоречить стойке властного лица; ставка/цель,
   бьющая в стойку, — стратегический риск (ловит `/cross-audit`
   `stakeholder-strategy`).
@@ -143,7 +152,9 @@ promotion в `competitor.md` / `current-metric.md` — только через
   `offering`/`channel`.
 - ❌ Путать `stakeholder` (человек-решатель **внутри** заказчика) с
   `segment`/`user`/`who`/`subject` (люди **снаружи** — рынок, адресат,
-  актор, носитель поведения). Один человек обеими линзами — `manifests-as`.
+  актор, носитель поведения). Один человек обеими линзами — разные
+  сущности: субъект Карты гипотез и пользователь продукта ссылаются на
+  стейкхолдера сами.
 - ❌ Стейкхолдер как абстрактная роль («руководство») там, где лицо
   известно. Это единственное место для конкретных лиц.
 - ❌ Журнал отношения стейкхолдера («был против, стал за»). Только текущее

@@ -30,7 +30,7 @@ files:
   contract.md: sha256:0dbacd12e0d58c123db1d6fb714556763b9374dd870947d9b0bbc6a9ee582fb7
   copy.md: sha256:456134aab65cafd47882c90ebe6414b6e9284975c2257a982e503b0a4e5f637c
   demo-data.json: sha256:8ad5dbea9e6ed789b5dac16dea5b10a576c3f9e175371612108095d6c7042315
-manifest: sha256:080f733b8e6166eb8b03ca3588c765548e0743e86b5bd925e5dbe47c2e994a5b
+manifest: sha256:f51fe15469aadfa98b56d550e663a72eeeface8f51a3e36025df3c55ac46a711
 ---
 # Вход холста — `office` (web · app), этап `mockup`
 
@@ -43,7 +43,7 @@ manifest: sha256:080f733b8e6166eb8b03ca3588c765548e0743e86b5bd925e5dbe47c2e994a5
 | документ | путь | статус | отпечаток |
 |---|---|---|---|
 | action | `docs/projects/otves-office/action.md` | — | `sha256:42b81e17beec1f006327da6d298c8d8908f5c0d42a3c675f0c1a57b651985da0` |
-| capability | `docs/projects/otves-office/capability/office.md` | — | `sha256:5d0868c88cd752e22a40af5505ec4d1d6172a1e4a287f05013318b3cfc1ea654` |
+| capability | `docs/projects/otves-office/capability/office.md` | — | `sha256:588558311a9ac2039338e514111d3406991c6807b685ebc84db5473f399db557` |
 | artifacts | `docs/projects/otves-office/design/ARTIFACTS.md` | — | `sha256:0235540e7eee25558895bc618d85132faa27cf40dec7d95a62472c97d20b566a` |
 | design-md | `docs/projects/otves-office/design/DESIGN.md` | — | `sha256:980e7fe3f24016bce4ab20e8f587a60960c55f1e0740930686e9f77133b2ddbe` |
 | ds-project | `docs/projects/otves-office/design/_design-system/project` | — | `sha256:93c9fd471cdb7d3ecf400a3c53999e842144114d1bc0617d2699af0ca89d1433` |
@@ -69,7 +69,7 @@ manifest: sha256:080f733b8e6166eb8b03ca3588c765548e0743e86b5bd925e5dbe47c2e994a5
 | screens | `docs/projects/otves-office/screens/office/screens/requests-list/index.md` | stable | `sha256:e6f15f6453e73c56d0843e7c89352a76d21aea8ce610b2655c80e0f021a60565` |
 | screens | `docs/projects/otves-office/screens/office/shells/app-shell/index.md` | stable | `sha256:4622bacd05f72bdd7dbd3fb25207665be6624136e070e76c77afb74157b77225` |
 | screens | `docs/projects/otves-office/screens/office/texts.md` | — | `sha256:3d3c2bd1084e1cfa0faa333734834fdb497e558ced21b457e43b66859e0d3ef2` |
-| user | `docs/projects/otves-office/user.md` | — | `sha256:f6a3d8a78c812a87cb1f62e4673ec8329d5cee88c9a0a5ec97aefc1827958e84` |
+| user | `docs/projects/otves-office/user.md` | — | `sha256:f833b0f658e090b60ec789f16f3b58b46f674d2477347279babddc618a359504` |
 | vision | `docs/projects/otves-office/vision.md` | draft | `sha256:fe81774f1e9ad71dfff632bd52ef7afab2f2b37a1cf93d00e0b42c56ee930a5d` |
 | acceptance-criteria | `kb/common/acceptance-criteria.yaml` | база | `sha256:a889792f43d90332f785af1511f323b6f32b99918173cf342717aac4162346fd` |
 | acceptance-widths | `kb/common/acceptance-widths.yaml` | база | `sha256:d4526b119a7da5391670c82cbd16e7458455c5fd7b84cf72c11bb0add78a2d7c` |

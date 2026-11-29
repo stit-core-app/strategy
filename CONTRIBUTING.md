@@ -12,8 +12,9 @@ deep-dive-скиллы чище и понятнее — не когда он з�
 - Прочитай `README.md` (карта репозитория и воркфлоу) и `CLAUDE.md` (роль репо,
   роутер слоёв, принципы). Каноны формы — в `docs/projects/_template/` и README
   каждого слоя.
-- Сборки здесь нет — артефакты это чистая аналитика: markdown, а у слоёв страницы и
-  дизайна — YAML и JSON по схемам базы скилла `design-deep-dive`. «Запуск» репозитория —
+- Сборки здесь нет — артефакты это чистая аналитика: markdown, у слоёв страницы и
+  дизайна — YAML и JSON по схемам базы скилла `design-deep-dive`, у слоёв методов —
+  YAML по схемам их скиллов (`.claude/rules/method-layers.md`). «Запуск» репозитория —
   это прохождение слоёв через оркестратор `/entrypoint` или напрямую deep-dive-скиллы
   (`/business-deep-dive`, `/swot-deep-dive`, `/hypothesis-map-deep-dive`,
   `/project-deep-dive <slug>`, и т.д.).
@@ -31,7 +32,8 @@ deep-dive-скиллы чище и понятнее — не когда он з�
   вне покрытия — вопрос человеку, не угадывание.
 - **Метрика — best-effort таргет, не гарантия.** Гарантируем доставку проекта по
   scope; на метрику целимся совместно с бизнесом.
-- **Связи между слоями семантические**, не slug-валидируемые. Расхождения ловит
+- **Связи между слоями семантические**, не slug-валидируемые: адреса связей карт
+  методов сверяют утилиты их слоёв (`hm.py check`), а смысл и обратную сторону —
   `/cross-audit` (рой агентов), не grep.
 - **Forward-only.** Все артефакты — «что есть сейчас и куда идём», без changelog'ов в
   prose, дат, «было/стало». История живёт в `git log`.
@@ -61,14 +63,16 @@ deep-dive-скиллы чище и понятнее — не когда он з�
 - узкий аудит каждого тронутого слоя — по таблице слоёв в `CLAUDE.md` §2
   (`/project-audit <slug>`, `/interface-audit <slug>`, `/screen-audit <slug>`,
   `/fsd-audit <slug>`, `/design-audit <slug>`, `/telegram-bot-flow-audit <slug>`,
-  `/mobile-audit <slug>`, `/service-audit <slug>`, `/infrastructure-audit`; `/swot-audit` ·
-  `/hypothesis-map-audit` — по каждой проблеме, `/ajtbd-audit` — по каждому сегменту);
+  `/mobile-audit <slug>`, `/service-audit <slug>`, `/infrastructure-audit`; `/swot-audit` —
+  по каждой проблеме, `/hypothesis-map-audit` — машинная проверка `hm.py check` и
+  смысловые лучи по каждой карте с находками по проблемам бизнеса, `/ajtbd-audit` — по
+  каждому сегменту);
 - `/cross-audit` — сквозная семантика между всеми слоями и проектами (прогнать,
   если трогал несколько слоёв).
 
 - **Conventional Commits** (конвенция формата; git-хук не поставляется): `<type>(<scope>)?: <subject>`,
   subject ≤72. Типы: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `meta`.
-  Пример: `docs(canon): clarify hypothesis-map metric attribution`.
+  Пример: `docs(canon): clarify hypothesis-map check card criterion`.
 
 ## Стиль
 

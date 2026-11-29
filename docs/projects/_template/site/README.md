@@ -267,7 +267,8 @@ text 10/01 §8).
 `state-model.md § Особый случай: _phase-jump.md`).
 
 Связи смысловые и авторятся здесь, снизу вверх; ссылка вверх — в поле основания: `basis.ref` смысла — путь
-`docs/<слой>/<файл>.md#<slug>`, у факта — `source.document`; slug не валидируется (`docs/README.md § Связи между слоями`).
+`docs/<слой>/<файл>.md#<slug>`, у факта — `source.document`, у метрики воронки — адрес метрики Карты гипотез в
+`business.kpi[].source`; slug и адрес не валидируются (`docs/README.md § Связи между слоями`).
 
 | источник | поле слоя страницы |
 |---|---|
@@ -277,15 +278,16 @@ text 10/01 §8).
 | `docs/business/current-metric.md` | `business.kpi[].current` брифа |
 | `docs/business/material.md` | источник факта, `intake.raw_ref` брифа |
 | `docs/ajtbd/segment.md`, `job.md`, `segment-problem.md`, `user.md` проекта | `meaning.audience`, возражения |
-| `docs/hypothesis-map/metric.md` | `business.kpi[]` брифа |
+| метрики Карты гипотез — `metrics` в `docs/hypothesis-map/<map>/map.yaml` | `business.kpi[]` брифа |
 | `integration.md` проекта | `constraints.integrations`, `analytics.crm`, получатели форм |
 | `constraint.md` проекта | `constraints.jurisdiction`, `constraints.legal_intake` |
 | `boundary.md`, `capability/<surface>.md` проекта | `meaning.boundaries`: страница обещает только то, что продукт делает |
 
 **Метрика воронки — совместная цель, а не гарантия** (CLAUDE.md §3). Есть Карта гипотез и лендинг целит в метрику
-проблемы проекта — `business.kpi[]` берёт метрику и цель из `docs/hypothesis-map/metric.md` (формула, источник истины,
-атрибуция живут там), текущее значение — из `docs/business/current-metric.md`; главное действие плана и события его
-меряют. Карты нет — метрику называет заказчик ответом на вопрос брифа, `kpi[].source` — система (CRM, Метрика), а не
+проблемы проекта — `business.kpi[]` берёт имя метрики и желаемое из метрики карты (`metrics` в
+`docs/hypothesis-map/<map>/map.yaml`: расчёт, источник истины и атрибуция живут там), в `kpi[].source` — её адрес
+`hm:metric:<карта>/М-<n>`, текущее значение — из `docs/business/current-metric.md`; главное действие плана и события
+его меряют. Карты нет — метрику называет заказчик ответом на вопрос брифа, `kpi[].source` — система (CRM, Метрика), а не
 память; долг «сверить с Картой гипотез» — в заметке пропусков. Главная метрика воронки — заявка и её качество,
 страхующие — отписки, жалобы, ошибки формы, скорость (site 05/03 §6.4).
 

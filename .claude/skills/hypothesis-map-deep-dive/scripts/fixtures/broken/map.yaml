@@ -1,0 +1,81 @@
+# Фикстура самопроверки hm.py: карта не проходит схему — номера латиницей и не того вида, поля не своего вида и лишние,
+# даты, адреса, ссылки и происхождение формулировки не по форме; дата без кавычек читается строкой и ошибкой не
+# считается.
+hm: 1
+issued: {goal: 1, metric: 2, subject: 1, desire: 1, hypothesis: 2, task: 1}
+
+map:
+  name: Сломанная карта пекарен
+  kind: бизнес
+  status: draft
+  owner: Мария Белова, управляющая сетью
+
+goals:
+  - id: Ц-1
+    text: Гость возвращается к нам каждую неделю
+    priority: 1
+    deadline: "2027-13-01"
+    claims:
+      deadline: {state: допущение, by: агент, at: "2026-11-20"}
+
+metrics:
+  - id: М-1
+    goal: Ц-1
+    name: Доля вернувшихся гостей
+    role: основная
+    relation: запаздывающая
+    unit: "%"
+    direction: вверх
+    base: {value: "34,5", at: 2026-09-30, source: выгрузка программы лояльности}
+    target: 45
+    bound: {op: "<=", value: 50}
+    claim: {state: подтверждено, by: Мария Белова, at: "2026-10-05", origin: факт}
+  - id: М-2
+    goal: Ц-1
+    name: Списание выпечки
+    role: балансирующая
+    bound: {op: "<=", value: 6}
+
+subjects:
+  - id: C-1
+    name: Гость по пути на работу
+    deflects: [С-2]
+    targets: [М-1]
+    weight: 5
+    motives:
+      - id: Ж-1
+        kind: боль
+        text: Стою в очереди и опаздываю
+
+hypotheses:
+  - id: Г-1
+    form: прямая
+    if: Если ставить вторую закладку к восьми,
+    then: то витрина не пустеет,
+    because: потому что выпечка кончается к восьми,
+    subjects: [С-1]
+    goal: Ц-1
+    effects:
+      - metric: М-1
+        direction: вверх
+        change: -3
+    check:
+      refs:
+        - ref: swot-bet-1
+          rel: источник
+          why: Ставка про утро
+  - id: Г-2
+    form: через субъекта
+    if: Если давать предзаказ,
+    then: то гость заказывает заранее,
+    because: потому что ему не нужно стоять в очереди,
+    goal: Ц-1
+    effects:
+      - {metric: М-1, direction: вверх}
+
+tasks:
+  - id: З-1
+    text: Предзаказ в приложении
+    hypotheses: [Г-2]
+    url: tracker/BAKE-1
+    execution: начата

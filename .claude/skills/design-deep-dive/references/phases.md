@@ -381,7 +381,8 @@ S2–S3 цепочки текстов; `site-map` — `step:site-map`; `page-pla
 ### `funnel` — воронка
 
 - **Вход.** Бриф, факты, смысл (осведомлённость по источникам); `integration.md` проекта;
-  `docs/hypothesis-map/metric.md`, `docs/business/current-metric.md`, `docs/business/channel.md` — если есть.
+  метрики Карты гипотез (`docs/hypothesis-map/<map>/map.yaml`), `docs/business/current-metric.md`,
+  `docs/business/channel.md` — если есть.
 - **Выход.** В брифе — `conversion` (действие, цель кнопки, каналы, вторая цель, срок ответа — фактом, «спасибо»),
   `traffic.sources[]`, `offer`, `analytics`, `business.kpi[]`, `search`, `pages.list[]` (действие и главные источники
   каждой страницы); получатели заявок — в брифе (`conversion.channels`, `analytics.crm`, `constraints.integrations`);
@@ -391,7 +392,8 @@ S2–S3 цепочки текстов; `site-map` — `step:site-map`; `page-pla
   `/service-deep-dive` (`docs/projects/_template/site/README.md § Бэкенд и внешние системы`); пока строки нет — долг в
   заметке этапа и предложение соседа, утверждение брифа её не ждёт.
 - **Метрика воронки — совместная цель, а не гарантия** (`CLAUDE.md` §3). Есть Карта гипотез и лендинг целит в метрику
-  проблемы проекта — `business.kpi[]` берёт метрику и цель из `docs/hypothesis-map/metric.md`, текущее значение — из
+  проблемы проекта — `business.kpi[]` берёт имя метрики и желаемое из метрики карты (`metrics` в
+  `docs/hypothesis-map/<map>/map.yaml`), в `kpi[].source` — её адрес `hm:metric:<карта>/М-<n>`, текущее значение — из
   `docs/business/current-metric.md`. Карты нет — метрику называет заказчик, `kpi[].source` — система (CRM, счётчик), в
   заметку пропусков — долг «сверить с Картой гипотез». Главная метрика и страхующие — site 05/03 §6.4.
 - **Проверка.** `site_validate.py` — все разделы брифа на статусах `proposed` и `approved`; у каждого получателя есть

@@ -31,7 +31,11 @@ Forward-only: закрытое **удаляется**, история живёт
 │       ├── transcripts/<YYYY-MM-DD>--<HH-MM>--<тема>.md
 │       └── candidates/<тема>-<ts>.md
 ├── swot/<kind>/<slug>.md    ← swot-deep-dive            (factor · bet)
-├── hypothesis-map/<kind>/<slug>.md  ← hypothesis-map-deep-dive  (goal · metric · subject · hypothesis · task)
+├── hypothesis-map/<map>/    ← hypothesis-map-deep-dive (папка на карту docs/hypothesis-map/<map>/)
+│   ├── <map>.md                 (заметка карты)
+│   ├── prep.yaml                (подготовка к встрече по схеме скилла — из неё PDF ведущему и участникам)
+│   ├── transcripts/<YYYY-MM-DD>--<тема>.md
+│   └── candidates/<YYYY-MM-DD>--<тема>.md
 ├── xpm/<map>/               ← xpm-deep-dive            (папка на карту docs/xpm/<map>/)
 │   ├── <map>.md                 (заметка карты)
 │   ├── prep.yaml                (подготовка к сессии по схеме скилла — из неё PDF к звонку)
@@ -98,6 +102,15 @@ state-ветки `project-map` не держим — заметки идут в 
 Самой карты в state нет: подтверждённое исполнитель переносит в `map.yaml`,
 разобранный кандидат удаляется.
 
+Ветка `hypothesis-map/<map>/` устроена так же — сырьё Карты гипотез, папка на
+карту `docs/hypothesis-map/<map>/`: подготовка к встрече — обучающей,
+стратсессии или каденции — `prep.yaml` по схеме
+`.claude/skills/hypothesis-map-deep-dive/schemas/prep.schema.json` (из неё
+утилита скилла собирает PDF ведущему и PDF участникам), расшифровки встреч
+`transcripts/`, кандидаты разбора `candidates/` и заметка карты `<map>.md`.
+Расшифровки остаются свидетелями аудита, разобранный кандидат удаляется;
+элементы карты в заметке названы номерами карты (Ц-1, Г-2).
+
 Оркестратор владеет **только** `index.md` + `threads/` — это срез и
 маршрут. Детальную per-kind проработку держат **исполнители** в своих
 ветках; оркестратор их не дублирует, а в `index.md` лишь ссылается на
@@ -128,7 +141,7 @@ Singleton-карта «где мы». По каждому слою (и кажд�
 - детально: `swot/`
 
 ## hypothesis-map
-- метрики по 3 проблемам · цель `retain-paid` без метрики
+- карта `vozvrat-pacientov` draft: цели у 3 проблем из 5 · Ц-2 без метрики · ветка в проверке 1 · каденция 2026-12-15
 - детально: `hypothesis-map/`
 
 ## xpm
@@ -185,14 +198,14 @@ opened-from: транскрипт созвона с клиникой, 2026-06-06
 
 ## Маршрут (ждут разбора)
 - чанк «платные не возвращаются» → business / business-problem — ждёт
-- чанк «отток 8% за Q1» → hypothesis-map / metric (baseline ← current-metric) — ждёт
+- чанк «отток 8% за Q1» → hypothesis-map[`vozvrat-pacientov`] / метрика (база ← current-metric) — ждёт
 - чанк «напоминания в боте» → projects/? / capability[поверхность `bot`?] — ждёт уточнения проекта и поверхности
 
 ## Открытые нити (смежные слои не потерять)
-- субъект влияния (на кого целим возврат) — после metric завести в hypothesis-map/subject
+- субъект (чьё поведение двигает возврат) — после метрики завести на карте `vozvrat-pacientov`
 
 ## Что дальше
-- начать с business-problem (корень), затем метрика поверх current-metric
+- начать с business-problem (корень), затем цель и метрика карты поверх current-metric
 ```
 
 Frontmatter: `kind: thread`, `slug`, `opened-from`. Секции (любая
@@ -271,7 +284,7 @@ ref: docs/swot/bet.md#online-booking-push
 
 ## Открытые вопросы
 - (**blocker**) До какой цели доводим — удержание или конверсия? От этого
-  зависит promoted-to.
+  зависит, в какую карту гипотез переносим ставку.
 
 ## Доменные решения
 - Решение по ставке: перенести в Карту гипотез — опора на обе стороны
@@ -280,7 +293,8 @@ ref: docs/swot/bet.md#online-booking-push
   клинику; спрос на онлайн-запись (trend) делает ставку своевременной.
 
 ## Что копать дальше
-- После заведения goal в Карте гипотез — проставить promoted-to.
+- После переноса — сверить, что гипотеза карты ссылается на ставку
+  (`swot:bet:…`, род «источник») и взяла её принцип в «если».
 ```
 
 Frontmatter: `kind` (имя слоевого kind), `slug` (= slug в таблице
@@ -289,7 +303,9 @@ Frontmatter: `kind` (имя слоевого kind), `slug` (= slug в табли
 файлу, `slug` — id страницы у файла на страницу, slug поверхности у
 файла-одиночки поверхности и slug проекта у заметки уровня продукта.
 Заметка карты процесса (`xpm/<map>/<map>.md`) — тоже о машинном файле:
-`kind: map`, `slug` — slug карты, `ref` — `docs/xpm/<map>/map.yaml`.
+`kind: map`, `slug` — slug карты, `ref` — `docs/xpm/<map>/map.yaml`; заметка
+Карты гипотез (`hypothesis-map/<map>/<map>.md`) — так же, `ref` —
+`docs/hypothesis-map/<map>/map.yaml`.
 
 ### Секции (все опциональны)
 
@@ -341,6 +357,7 @@ Frontmatter — `kind: phase-jump` и `ref` — папка слоя, чьи эт
 | заметка (от корня дерева) | что пропущено |
 |---|---|
 | `<слой>/<kind>/_phase-jump.md` у верхних слоёв и периметра | фаза слоя (иллюстрация: ставка SWOT заведена до факторов — «начали со ставки, факторы до-насытим позже») |
+| заметка карты метода — `hypothesis-map/<map>/<map>.md`, `xpm/<map>/<map>.md` | фаза карты: у карт методов пропуск — строка в заметке карты, она и служит заметкой пропусков (иллюстрация: карта начата с принесённой доски — сразу разбор, без подготовки) |
 | `projects/<slug>/project/_phase-jump.md` | фазы продуктового слоя — от `discovery` до `cohesion` |
 | `projects/<slug>/interface/<surface>/_phase-jump.md` | этапы interface поверхности |
 | `projects/<slug>/screens/<surface>/_phase-jump.md` | этапы экранов и текстов интерфейса |

@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/hypothesis-map/map.schema.json",
+  "title": "Карта гипотез",
+  "description": "Файл карты docs/hypothesis-map/<map>/map.yaml: элементы Карты гипотез и связи между ними, без координат и цветов — облик и раскладку строит приложение по нотации. Slug карты — имя папки. Номера элементов — номера автора, постоянные; связь внутри карты — поле нижнего элемента, связь с другими методами и слоями — refs. Ключи английские; тексты и значения закрытых списков — по-русски, словами автора метода, латиницей — статус карты (draft, stable); даты — строки YYYY-MM-DD.",
+  "type": "object",
+  "required": ["hm", "issued", "map", "goals"],
+  "additionalProperties": false,
+  "properties": {
+    "hm": { "const": 1, "description": "Версия формата файла." },
+    "issued": { "$ref": "#/$defs/issued" },
+    "map": { "$ref": "#/$defs/passport" },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Цели и миссии карты, по номерам.",
+      "items": { "$ref": "#/$defs/goal" }
+    },
+    "metrics": {
+      "type": "array",
+      "description": "Метрики целей — основные и балансирующие, по номерам.",
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "subjects": {
+      "type": "array",
+      "description": "Субъекты с мотивацией, по номерам; негативные — здесь же.",
+      "items": { "$ref": "#/$defs/subject" }
+    },
+    "hypotheses": {
+      "type": "array",
+      "description": "Гипотезы, по номерам; отработанные ветки с итогом остаются.",
+      "items": { "$ref": "#/$defs/hypothesis" }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "Задачи, по номерам: проверка и воплощение гипотез, парковка, обязательства, исследования.",
+      "items": { "$ref": "#/$defs/task" }
+    },
+    "blockers": {
+      "type": "array",
+      "description": "Блокеры: что мешает прорабатывать дальше — неизвестное, а не догадка.",
+      "items": { "$ref": "#/$defs/blocker" }
+    },
+    "notes": {
+      "type": "array",
+      "description": "Заметки: контекст без формата, поисковые вопросы, возражения, сигналы.",
+      "items": { "$ref": "#/$defs/note" }
+    },
+    "groups": {
+      "type": "array",
+      "description": "Группы элементов одного вида — имя набора; связь с группой записывают связями с её членами.",
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "Решения каденций по веткам, которые в силе: одно на гипотезу, история решений — в git.",
+      "items": { "$ref": "#/$defs/decision" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Дата YYYY-MM-DD." },
+    "weight": { "type": "integer", "minimum": 1, "maximum": 3, "description": "Сила влияния на соседа слева: 1 — сильнее, 3 — слабее." },
+    "counter": { "type": "integer", "minimum": 0 },
+
+    "goalId": { "type": "string", "pattern": "^Ц-[1-9][0-9]*$" },
+    "metricId": { "type": "string", "pattern": "^(М|БМ)-[1-9][0-9]*$" },
+    "mainMetricId": { "type": "string", "pattern": "^М-[1-9][0-9]*$" },
+    "balancingId": { "type": "string", "pattern": "^БМ-[1-9][0-9]*$" },
+    "subjectId": { "type": "string", "pattern": "^С-[1-9][0-9]*$" },
+    "motiveId": { "type": "string", "pattern": "^(Б|Ж)-[1-9][0-9]*$" },
+    "painId": { "type": "string", "pattern": "^Б-[1-9][0-9]*$" },
+    "desireId": { "type": "string", "pattern": "^Ж-[1-9][0-9]*$" },
+    "hypothesisId": { "type": "string", "pattern": "^Г-[1-9][0-9]*$" },
+    "taskId": { "type": "string", "pattern": "^З-[1-9][0-9]*$" },
+    "blockerId": { "type": "string", "pattern": "^БЛ-[1-9][0-9]*$" },
+    "noteId": { "type": "string", "pattern": "^ЗМ-[1-9][0-9]*$" },
+    "decisionId": { "type": "string", "pattern": "^Р-[1-9][0-9]*$" },
+    "groupId": { "type": "string", "pattern": "^ГР-[1-9][0-9]*$" },
+    "targetId": { "type": "string", "pattern": "^(Ц|М|БМ)-[1-9][0-9]*$", "description": "Цель или метрика." },
+    "contentId": { "type": "string", "pattern": "^(Ц|М|БМ|С|Б|Ж|Г|З)-[1-9][0-9]*$", "description": "Элемент цепочки: цель, метрика, субъект, мотив, гипотеза, задача." },
+    "noteAboutId": { "type": "string", "pattern": "^(Ц|М|БМ|С|Б|Ж|Г|З|БЛ)-[1-9][0-9]*$" },
+    "parentElementId": { "type": "string", "pattern": "^(З|Г)-[1-9][0-9]*$", "description": "Задача или гипотеза верхней карты." },
+
+    "address": {
+      "type": "string",
+      "description": "Адрес сущности вне карты (.claude/rules/method-layers.md): у метода — <код>:<вид>:<карта>/<id>, у записи слоя стратегии — <слой>:<вид>:<slug>. Карта гипотез — hm:map:<карта> и hm:<вид>:<карта>/<номер>; SWOT — swot:bet:… и swot:factor:…, id после вида — формат слоя SWOT; Карта процесса-опыта и Карта реализации историй — xpm:<вид>:<id>, sim:<вид>:<id>; слои стратегии — business:<вид>:<slug> и ajtbd:<вид>:<slug>, вид — имя файла слоя; возможность продукта — project:capability:<проект>/<поверхность>/<slug>.",
+      "pattern": "^(hm:map:[a-z0-9]+(-[a-z0-9]+)*|hm:(goal|metric|subject|motive|hypothesis|task|blocker|note|decision|group):[a-z0-9]+(-[a-z0-9]+)*/(Ц|М|БМ|С|Б|Ж|Г|З|БЛ|ЗМ|Р|ГР)-[1-9][0-9]*|swot:(bet|factor):\\S+|(xpm|sim):[a-z][a-z0-9-]*:\\S+|(business|ajtbd):[a-z][a-z0-9-]*:[a-z0-9]+(-[a-z0-9]+)*|project:capability:[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*)$"
+    },
+    "claim": {
+      "type": "object",
+      "description": "Статус формулировки: допущение (предложено, не утверждено) или подтверждено — кем и когда. Без статуса формулировка — слова её владельца или участника. Числа, даты и имена допущением не бывают: у них источник.",
+      "required": ["state", "by", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["допущение", "подтверждено"] },
+        "by": { "$ref": "#/$defs/text", "description": "Кто предложил допущение или кто подтвердил." },
+        "at": { "$ref": "#/$defs/date" },
+        "origin": { "enum": ["слова", "материал", "эксперт", "агент"], "description": "Откуда формулировка: слова участника или владельца, материалы заказчика, суждение аналитика или эксперта, предложение агента." }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "description": "Связь с сущностью другого метода или слоя стратегии. Живёт у сущности ниже по потоку — той, что опирается на другую.",
+      "required": ["ref", "rel"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/$defs/address" },
+        "rel": {
+          "enum": ["источник", "раскрывает", "соответствует", "служит", "проверяет", "воплощает", "возвращает"],
+          "description": "Род связи: источник — отсюда пришло; раскрывает — подробнее о том же; соответствует — та же роль в другом методе; служит — работает на цель; проверяет — даёт данные о гипотезе; воплощает — воплощает задачу или возможность; возвращает — итог проверки обратно в анализ."
+        },
+        "why": { "$ref": "#/$defs/text", "description": "Почему связаны: что что дополняет, что перенесено, почему так решено. На сессии связь ставят сразу, пояснение дописывают после: без него — находка HM-S07, у stable — ошибка." },
+        "claim": { "$ref": "#/$defs/claim", "description": "Статус пояснения: допущение или подтверждено — кем и когда." }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+
+    "issued": {
+      "type": "object",
+      "description": "Последний выданный номер каждого вида: новый элемент получает следующий, номер удалённого не возвращается.",
+      "additionalProperties": false,
+      "properties": {
+        "goal": { "$ref": "#/$defs/counter", "description": "Ц" },
+        "metric": { "$ref": "#/$defs/counter", "description": "М" },
+        "balancing": { "$ref": "#/$defs/counter", "description": "БМ" },
+        "subject": { "$ref": "#/$defs/counter", "description": "С" },
+        "pain": { "$ref": "#/$defs/counter", "description": "Б" },
+        "desire": { "$ref": "#/$defs/counter", "description": "Ж" },
+        "hypothesis": { "$ref": "#/$defs/counter", "description": "Г" },
+        "task": { "$ref": "#/$defs/counter", "description": "З" },
+        "blocker": { "$ref": "#/$defs/counter", "description": "БЛ" },
+        "note": { "$ref": "#/$defs/counter", "description": "ЗМ" },
+        "decision": { "$ref": "#/$defs/counter", "description": "Р" },
+        "group": { "$ref": "#/$defs/counter", "description": "ГР" }
+      }
+    },
+
+    "passport": {
+      "type": "object",
+      "description": "Паспорт карты: что за карта, чья стратегия, кто её ведёт и как часто сверяем. Даты правок — в истории git.",
+      "required": ["name", "kind", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text", "description": "Название карты." },
+        "kind": {
+          "enum": ["организационный", "командный", "личный", "семейный", "общественный"],
+          "description": "Контур стратегии."
+        },
+        "status": { "enum": ["draft", "stable"], "description": "Зрелость карты: draft — собирается, stable — принятая стратегия контура." },
+        "owner": { "$ref": "#/$defs/text", "description": "Владелец карты — роль и имя: бюджет, целостность, каденции, запросы на изменение." },
+        "contour": {
+          "type": "object",
+          "description": "Рамка стратегии — до карты.",
+          "additionalProperties": false,
+          "properties": {
+            "decides": { "$ref": "#/$defs/text", "description": "Чья стратегия и кто решает о цели и ресурсе." },
+            "horizon": { "$ref": "#/$defs/text", "description": "Горизонт: на какой срок цель и прогноз." },
+            "resource": { "$ref": "#/$defs/text", "description": "Ресурс контура: люди, деньги, время." },
+            "boundary": { "$ref": "#/$defs/text", "description": "Граница: что вне карты и ею не меняется." }
+          }
+        },
+        "parent": {
+          "type": "object",
+          "description": "Родитель нижней карты: задача верхней карты (по умолчанию) или её гипотеза; нижняя карта её раскрывает.",
+          "required": ["map", "element"],
+          "additionalProperties": false,
+          "properties": {
+            "map": { "$ref": "#/$defs/slug", "description": "Верхняя карта: папка docs/hypothesis-map/<map>/." },
+            "element": { "$ref": "#/$defs/parentElementId" },
+            "why": { "$ref": "#/$defs/text", "description": "Что раскрывает нижняя карта." }
+          }
+        },
+        "cadence": {
+          "type": "object",
+          "description": "Стратегическая каденция: сверка карты с реальностью и решения по веткам.",
+          "required": ["rhythm"],
+          "additionalProperties": false,
+          "properties": {
+            "rhythm": { "enum": ["неделя", "месяц", "квартал", "свой"], "description": "Ритм по циклу деятельности; свой — пояснить в note." },
+            "note": { "$ref": "#/$defs/text", "description": "Пояснение ритма: длительность, состав, почему так." },
+            "last": { "$ref": "#/$defs/date", "description": "Последняя прошедшая каденция." },
+            "next": { "$ref": "#/$defs/date", "description": "Следующая каденция." }
+          }
+        },
+        "authors": { "$ref": "#/$defs/texts", "description": "Кто строил карту: роли и имена." },
+        "context": { "$ref": "#/$defs/text", "description": "Контекст для читателя без сессий: бизнес, как сейчас, что болит." },
+        "refs": { "$ref": "#/$defs/refs" },
+        "claims": {
+          "type": "object",
+          "description": "Статус полей паспорта, которые предложил агент: поле → статус.",
+          "propertyNames": { "enum": ["name", "contour", "context"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      }
+    },
+
+    "goal": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/goalId" },
+        "kind": { "enum": ["цель", "миссия"], "default": "цель", "description": "Цель или миссия: у миссии метрик нет, она задаёт направление целям." },
+        "name": { "$ref": "#/$defs/text", "description": "Короткое имя для списков и пикеров." },
+        "text": { "$ref": "#/$defs/text", "description": "Признаки, по которым поймём, что успех достигнут: результат вне деятельности, без чисел — числа в метриках." },
+        "deadline": { "$ref": "#/$defs/date" },
+        "parent": { "$ref": "#/$defs/goalId", "description": "Цель выше по иерархии или миссия, на которую работает эта цель." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Проблема бизнеса, которой служит верхняя цель (business:business-problem:<slug>); ставка SWOT, если ставка — результат, а не способ." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["name", "text"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      }
+    },
+
+    "observation": {
+      "type": "object",
+      "description": "Замер — датированный факт, не план и не эффект.",
+      "required": ["at", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/date" },
+        "value": { "type": "number" },
+        "source": { "$ref": "#/$defs/text", "description": "Откуда число." },
+        "segment": { "$ref": "#/$defs/text", "description": "Срез: клиники, канал, группа — без него замер по всему контуру." },
+        "quality": { "$ref": "#/$defs/text", "description": "Оговорки о качестве данных." }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["id", "goal", "name", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/metricId" },
+        "goal": { "$ref": "#/$defs/goalId", "description": "Цель, которую метрика прямо мерит." },
+        "name": { "$ref": "#/$defs/text", "description": "Параметр: что меряем." },
+        "role": { "enum": ["основная", "балансирующая"], "description": "Основная — двигаем к желаемому; балансирующая — удерживаем границу, чтобы не стало хуже." },
+        "relation": { "enum": ["запаздывающая", "опережающая"], "description": "Запаздывающая — итог; опережающая — ранний сигнал названного итога: по связи с ним, а не по частоте замера." },
+        "leads": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/metricId" },
+          "uniqueItems": true,
+          "description": "У опережающей — итоговые метрики, о которых она сигналит."
+        },
+        "unit": { "$ref": "#/$defs/text", "description": "Единица: %, мин, ₽, звонков за смену. Сдвиг доли — в процентных пунктах." },
+        "direction": { "enum": ["вверх", "вниз", "удержание"], "description": "У основной — куда двигаем: вверх, вниз или удержание достигнутого." },
+        "base": {
+          "type": "object",
+          "description": "База — «сейчас» на момент постановки желаемого: от неё считаем шаг. Нет базы — блокер и замер, не ноль.",
+          "required": ["value", "at", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": "number" },
+            "at": { "$ref": "#/$defs/date" },
+            "source": { "$ref": "#/$defs/text", "description": "Откуда число: система, отчёт, выгрузка." }
+          }
+        },
+        "target": { "type": "number", "description": "Желаемое значение основной метрики — ориентир, не гарантия." },
+        "basis": { "$ref": "#/$defs/text", "description": "Основание желаемого или границы: расчёт, норма, решение заказчика." },
+        "bound": {
+          "type": "object",
+          "description": "Граница балансирующей: оператор и порог.",
+          "required": ["op", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "enum": ["<=", "<", ">=", ">", "="] },
+            "value": { "type": "number" }
+          }
+        },
+        "reaction": {
+          "type": "object",
+          "description": "Реакция балансирующей: что делаем у границы и при нарушении, кто вправе остановить ветку.",
+          "additionalProperties": false,
+          "properties": {
+            "warn_at": { "type": "number", "description": "Порог предупреждения — с безопасной стороны границы." },
+            "warn": { "$ref": "#/$defs/text", "description": "Что делаем, когда замер дошёл до порога предупреждения." },
+            "breach": { "$ref": "#/$defs/text", "description": "Что делаем при нарушении границы." },
+            "stop": { "$ref": "#/$defs/text", "description": "Кто вправе остановить ветку." }
+          }
+        },
+        "passport": {
+          "type": "object",
+          "description": "Паспорт измерения.",
+          "additionalProperties": false,
+          "properties": {
+            "meaning": { "$ref": "#/$defs/text", "description": "Какой признак цели мерит метрика." },
+            "calc": { "$ref": "#/$defs/text", "description": "Расчёт: числитель, знаменатель, источник истины." },
+            "frequency": { "$ref": "#/$defs/text", "description": "Частота замера." },
+            "owner": { "$ref": "#/$defs/text", "description": "Кто снимает число и отвечает за него." },
+            "quality": { "$ref": "#/$defs/text", "description": "Качество данных: пропуски, склейки, оговорки." }
+          }
+        },
+        "agreement": { "enum": ["ориентир", "обязательство"], "description": "Договорённость о числе в контуре: ориентир или обязательство самого контура. Гарантией студии метрика не бывает: гарантируем доставку по scope." },
+        "weight": { "$ref": "#/$defs/weight", "description": "Приоритет метрики для цели: 1 — важнее." },
+        "observations": {
+          "type": "array",
+          "description": "Ряд замеров по датам.",
+          "items": { "$ref": "#/$defs/observation" }
+        },
+        "refs": { "$ref": "#/$defs/refs", "description": "Текущая метрика бизнеса — источник базы (business:current-metric:<slug>)." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["name", "relation", "leads", "unit", "direction", "passport", "reaction"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["role"], "properties": { "role": { "const": "основная" } } },
+          "then": {
+            "properties": { "id": { "$ref": "#/$defs/mainMetricId" } },
+            "not": { "anyOf": [ { "required": ["bound"] }, { "required": ["reaction"] } ] }
+          }
+        },
+        {
+          "if": { "required": ["role"], "properties": { "role": { "const": "балансирующая" } } },
+          "then": {
+            "properties": { "id": { "$ref": "#/$defs/balancingId" } },
+            "not": { "anyOf": [ { "required": ["base"] }, { "required": ["target"] }, { "required": ["direction"] } ] }
+          }
+        }
+      ]
+    },
+
+    "motive": {
+      "type": "object",
+      "required": ["id", "kind", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/motiveId" },
+        "kind": { "enum": ["боль", "желание"], "description": "Боль или желание." },
+        "text": { "$ref": "#/$defs/text", "description": "Глазами субъекта: почему он сам сменит поведение; один мотив на пункт." },
+        "weight": { "$ref": "#/$defs/weight", "description": "Приоритет мотива для субъекта." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Работа или трение AJTBD — источник, только подтверждённое." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["kind", "text"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      },
+      "allOf": [
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "боль" } } }, "then": { "properties": { "id": { "$ref": "#/$defs/painId" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "желание" } } }, "then": { "properties": { "id": { "$ref": "#/$defs/desireId" } } } }
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/subjectId" },
+        "name": { "$ref": "#/$defs/text", "description": "Роль с общим контекстом решения — тот, кто сам меняет поведение; не «клиенты» и не компания." },
+        "negative": { "type": "boolean", "default": false, "description": "Негативный субъект: намеренно уводит наших субъектов или нас. Помеха без умысла — блокер." },
+        "situation": { "$ref": "#/$defs/text", "description": "В какой ситуации решает; у негативного — что он делает против нас." },
+        "decision": { "enum": ["ЛПР", "ЛВР"], "description": "В B2B: ЛПР — решает, ЛВР — влияет на решение." },
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/targetId" },
+          "uniqueItems": true,
+          "description": "Цели или метрики, которые двигает его поведение."
+        },
+        "deflects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/subjectId" },
+          "uniqueItems": true,
+          "description": "У негативного — каких наших субъектов он уводит; без списка — уводит нас."
+        },
+        "weight": { "$ref": "#/$defs/weight" },
+        "motives": {
+          "type": "array",
+          "description": "Мотивация: боли и желания.",
+          "items": { "$ref": "#/$defs/motive" }
+        },
+        "refs": { "$ref": "#/$defs/refs", "description": "Сегмент AJTBD — источник (ajtbd:segment:<slug>); стейкхолдер — соответствует (business:stakeholder:<slug>)." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["name", "negative", "situation", "decision", "targets", "deflects"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      },
+      "allOf": [
+        { "if": { "required": ["deflects"] }, "then": { "required": ["negative"], "properties": { "negative": { "const": true } } } }
+      ]
+    },
+
+    "effect": {
+      "type": "object",
+      "description": "Эффект «тогда» на одну метрику — потенциал при срабатывании, не прогноз и не обязательство.",
+      "required": ["metric", "direction"],
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "$ref": "#/$defs/metricId" },
+        "direction": { "enum": ["вверх", "вниз", "удержание"], "description": "Сдвинет вверх, вниз или удержит; на балансирующую — удержание." },
+        "change": { "type": "number", "exclusiveMinimum": 0, "description": "На сколько сдвинет, в единицах метрики, без знака. Без основания числа нет — пока направление." },
+        "reach": { "$ref": "#/$defs/text", "description": "Охват: кого или что затронет." },
+        "period": { "$ref": "#/$defs/text", "description": "За какой срок проявится." },
+        "basis": { "$ref": "#/$defs/text", "description": "Основание числа: расчёт, данные, пилот." }
+      }
+    },
+    "check": {
+      "type": "object",
+      "description": "Карточка проверки текущей версии гипотезы — до старта. Критерий после старта не правят: иначе новая версия.",
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "$ref": "#/$defs/metricId", "description": "По какой метрике виден эффект в окне." },
+        "base": { "$ref": "#/$defs/text", "description": "База до воздействия: значение, дата, источник." },
+        "min_effect": { "$ref": "#/$defs/text", "description": "Минимально значимый эффект: меньше — не оправдает шаг." },
+        "window": { "$ref": "#/$defs/text", "description": "Окно: с какого дня и сколько смотрим." },
+        "exposure": { "$ref": "#/$defs/text", "description": "Экспозиция: кто на деле получил воздействие." },
+        "evidence": {
+          "enum": ["наблюдение", "своя база", "сравнение сегментов", "поэтапное внедрение", "контролируемый опыт"],
+          "description": "Доказательность по цене решения — от наблюдения до контролируемого опыта."
+        },
+        "criterion": { "$ref": "#/$defs/text", "description": "Критерий решения: при каком результате что решаем." },
+        "alternatives": { "$ref": "#/$defs/texts", "description": "Иные причины того же сдвига." },
+        "budget": { "$ref": "#/$defs/text", "description": "Ресурс проверки." },
+        "owner": { "$ref": "#/$defs/text", "description": "Владелец вывода." },
+        "start": { "$ref": "#/$defs/date", "description": "Старт проверки: с этой даты критерий не правят." },
+        "result": { "$ref": "#/$defs/text", "description": "Что увидели: было → стало, охват, помехи, границы." },
+        "at": { "$ref": "#/$defs/date", "description": "Когда подведён итог." },
+        "refs": {
+          "type": "array",
+          "description": "Итог обратно в анализ: фактор или ставка SWOT — род «возвращает».",
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/ref" },
+              { "properties": { "rel": { "const": "возвращает" } } }
+            ]
+          }
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": ["id", "form"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/hypothesisId" },
+        "name": { "$ref": "#/$defs/text", "description": "Короткое имя для списков и пикеров." },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Версия формулировки и карточки проверки: растёт, когда после старта проверки меняют часть или критерий. Гипотезу с итогом не переписывают — новая идея получает новый номер."
+        },
+        "form": {
+          "enum": ["через субъекта", "прямая"],
+          "description": "Через субъекта: «то» — перемена его поведения, «потому что» — механизм на его мотиве. Прямая: эффект через процесс или систему без чужого выбора; «то» — следствие, «потому что» — причинная связь."
+        },
+        "if": { "$ref": "#/$defs/text", "description": "«Если»: наш принцип воздействия, не задача и не готовая форма решения." },
+        "then": { "$ref": "#/$defs/text", "description": "«То»: что субъект начнёт делать иначе; у прямой — следствие." },
+        "because": { "$ref": "#/$defs/text", "description": "«Потому что»: механизм на мотиве субъекта; у прямой — причинная связь." },
+        "subjects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/subjectId" },
+          "uniqueItems": true,
+          "description": "Чьё поведение меняет гипотеза; несколько — составная, одно «если» на нескольких субъектов."
+        },
+        "motives": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/motiveId" },
+          "uniqueItems": true,
+          "description": "Мотивы её субъектов, на которые опирается «потому что»."
+        },
+        "goal": { "$ref": "#/$defs/goalId", "description": "У прямой — цель, в которую она бьёт." },
+        "effects": {
+          "type": "array",
+          "description": "«Тогда»: сдвиг основных метрик и удержание балансирующих.",
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "downside": { "$ref": "#/$defs/text", "description": "Негативный эффект: что может ухудшиться." },
+        "weight": { "$ref": "#/$defs/weight" },
+        "cost": { "type": "integer", "minimum": 1, "maximum": 3, "description": "Стоимость проверки: 1 — дорого, 3 — дёшево." },
+        "apply_cost": { "$ref": "#/$defs/text", "description": "Цена применения целиком, если проверка подтвердит, — отдельно от стоимости проверки." },
+        "resource": {
+          "enum": ["кандидат", "выбрана", "приостановлена", "закрыта"],
+          "default": "кандидат",
+          "description": "Решение о ресурсе."
+        },
+        "verification": {
+          "enum": ["не спроектирована", "сбор данных", "подтверждена", "опровергнута", "неразличимо"],
+          "default": "не спроектирована",
+          "description": "Проверка; подтверждена — в условиях проверки, а не вообще."
+        },
+        "confidence": {
+          "enum": ["не проверена", "слабый сигнал", "несколько свидетельств", "воспроизведена"],
+          "description": "Уверенность словами, а не цветом и не баллом."
+        },
+        "conclusion": { "$ref": "#/$defs/text", "description": "Вывод: за счёт чего итог — механизм, исполнение или данные; словами владельца." },
+        "check": { "$ref": "#/$defs/check" },
+        "refs": { "$ref": "#/$defs/refs", "description": "Ставка SWOT — источник (swot:bet:…); точка Карты процесса-опыта — источник (xpm:point:…)." },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["name", "form", "if", "then", "because", "subjects", "motives", "goal", "effects", "downside", "check"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["form"], "properties": { "form": { "const": "прямая" } } },
+          "then": { "not": { "anyOf": [ { "required": ["subjects"] }, { "required": ["motives"] } ] } }
+        },
+        {
+          "if": { "required": ["form"], "properties": { "form": { "const": "через субъекта" } } },
+          "then": { "not": { "required": ["goal"] } }
+        }
+      ]
+    },
+
+    "task": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/taskId" },
+        "text": { "$ref": "#/$defs/text", "description": "Действие — коротко." },
+        "hypotheses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hypothesisId" },
+          "uniqueItems": true,
+          "description": "Гипотезы, которые задача проверяет или воплощает."
+        },
+        "work": {
+          "enum": ["проверка", "воплощение", "поддержание", "обязательство", "исследование", "кандидат в ставку", "без объяснённой ценности", "другой контур"],
+          "default": "проверка",
+          "description": "Тип работы: проверка гипотезы, воплощение подтверждённой, поддержание способа, обязательство (закон, договор, безопасность), исследование под блокер, кандидат в ставку, работа без объяснённой ценности, работа другого контура."
+        },
+        "parked": { "type": "boolean", "default": false, "description": "На парковке: ветки нет, ресурса нет; задачу не удаляют." },
+        "blocker": { "$ref": "#/$defs/blockerId", "description": "Блокер, который снимает исследование." },
+        "basis": { "$ref": "#/$defs/text", "description": "Основание: у обязательства и поддержания — закон, договор, способ; у задачи на парковке — почему у неё нет ветки." },
+        "executor": { "$ref": "#/$defs/text", "description": "Исполнитель." },
+        "deadline": { "$ref": "#/$defs/date" },
+        "spend": { "$ref": "#/$defs/text", "description": "Расход ресурса." },
+        "url": { "type": "string", "pattern": "^https?://\\S+$", "description": "Задача в трекере." },
+        "execution": {
+          "enum": ["не начато", "в работе", "завершено", "заблокировано"],
+          "default": "не начато",
+          "description": "Исполнение задачи. Завершённая задача гипотезу не подтверждает."
+        },
+        "refs": { "$ref": "#/$defs/refs" },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["text", "work"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      }
+    },
+
+    "blocker": {
+      "type": "object",
+      "required": ["id", "about", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/blockerId" },
+        "about": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/contentId" },
+          "uniqueItems": true,
+          "description": "Элементы, проработку которых держит блокер."
+        },
+        "reason": { "$ref": "#/$defs/text", "description": "Чего не знаем или что мешает." },
+        "actions": { "$ref": "#/$defs/texts", "description": "Что сделать, чтобы снять блокер." },
+        "owner": { "$ref": "#/$defs/text", "description": "Ответственный." },
+        "deadline": { "$ref": "#/$defs/date" },
+        "claim": { "$ref": "#/$defs/claim" },
+        "claims": {
+          "type": "object",
+          "propertyNames": { "enum": ["reason", "actions"] },
+          "additionalProperties": { "$ref": "#/$defs/claim" }
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/noteId" },
+        "about": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/noteAboutId" },
+          "uniqueItems": true,
+          "description": "К чему заметка; два номера — о связи между ними; без списка — о карте."
+        },
+        "kind": {
+          "enum": ["контекст", "поисковый вопрос", "возражение", "сигнал"],
+          "default": "контекст",
+          "description": "Контекст; поисковый вопрос ветки; возражение — что не так, основание, решение; сигнал — изменилось основание."
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "claim": { "$ref": "#/$defs/claim" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "name", "members"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/groupId" },
+        "name": { "$ref": "#/$defs/text" },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/contentId" },
+          "uniqueItems": true,
+          "description": "Члены группы — элементы одного вида."
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["id", "about", "what", "basis", "by", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/decisionId" },
+        "about": { "$ref": "#/$defs/hypothesisId", "description": "Ветка, о которой решение." },
+        "version": { "type": "integer", "minimum": 1, "description": "Версия гипотезы, к которой относится решение." },
+        "what": {
+          "enum": ["масштабировать", "продолжить", "изменить", "остановить", "отложить"],
+          "description": "Что решили по ветке."
+        },
+        "basis": { "$ref": "#/$defs/text", "description": "На каких данных: замеры, итог проверки, сигнал." },
+        "by": { "$ref": "#/$defs/text", "description": "Кто решил." },
+        "at": { "$ref": "#/$defs/date" },
+        "occasion": { "enum": ["каденция", "сигнал"], "default": "каденция", "description": "Повод: плановая каденция или внеплановая — по сигналу." }
+      }
+    }
+  }
+}

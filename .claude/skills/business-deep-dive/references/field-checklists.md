@@ -69,15 +69,16 @@ out-of-control → scope → served → from-project.
 клиента; агрегированные трения клиента из `ajtbd/segment-problem` (read-only)
 служат ей доказательством. Перенос смысла трения в формулировку — через
 `AskUserQuestion`, не выдумывать.
-**Дополнительный инвариант (ловит `/hypothesis-map-audit`):** у каждой
-строки `business-problem` есть ≥1 `goal` в `docs/hypothesis-map/` —
+**Дополнительный инвариант (ловит `/hypothesis-map-audit`):** на каждую
+строку `business-problem` ссылается ≥1 верхняя цель карты в
+`docs/hypothesis-map/` (`business:business-problem:<slug>`, род «служит») —
 иначе проблема повисла.
 
 ## stakeholder (строгий kind, конкретные лица)
 
 Колонки: `slug · name · description · unit · deal-role · power · interest ·
 attitude · motivation · win · strategic-stance · objections · reports-to ·
-manifests-as · status`.
+status`.
 **Для stable:** `unit`, `deal-role` (enum), `power`/`interest` (enum),
 `attitude` (enum), `motivation` (личные драйверы/страхи), `win` (личная
 победа).
@@ -86,11 +87,11 @@ manifests-as · status`.
 стратегии. Отлично от `motivation` (психология) и `win` (личный успех).
 Ровно необходимое про взгляды (не биография, не вкусы) — чтобы сверить
 стратегию с людьми. Заполняется для **властных** лиц (`power: high`);
-сверяется с `swot/bet` / `hypothesis-map/goal` (`/cross-audit`
+сверяется с `swot/bet` / целями Карты гипотез (`/cross-audit`
 `stakeholder-strategy`).
 **Порядок:** идентичность (name/кресло/unit) → роль (deal-role) → позиция
 (power/interest/attitude) → драйверы (motivation/win/objections) → связи
-(reports-to/manifests-as).
+(reports-to).
 **Главная проверка:** конкретное лицо (не абстрактная роль там, где лицо
 известно); `deal-role` (формальная позиция) ≠ `attitude` (стойка) — «ЛПР со
 skeptic» валиден; влияние на судьбу проекта наблюдаемо.
@@ -100,9 +101,9 @@ skeptic» валиден; влияние на судьбу проекта наб
 **`deal-role`:** `lpr` · `budget-holder` · `lvr` · `recommender` ·
 `gatekeeper` · `end-user` · `sponsor`. **`attitude`:** `champion` ·
 `supporter` · `neutral` · `skeptic` · `blocker`.
-**`manifests-as`:** тот же человек в соседних слоях с префиксом kind
-(`subject:`/`user:`/`who:`) — связь авторская (business → соседний слой),
-не дублировать портрет.
+**Тот же человек в соседних слоях:** субъект Карты гипотез и пользователь
+продукта ссылаются на стейкхолдера сами (`business:stakeholder:<slug>`, род
+«соответствует») — связь авторская на их стороне; портрет не дублировать.
 **Forward-only:** только текущее состояние стойки; «был против — стал за»
 — перезапись, не журнал.
 

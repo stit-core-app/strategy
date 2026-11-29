@@ -30,13 +30,13 @@
 | `lens` | string | имя угла (как в angles.md) — для группировки в отчёте |
 | `project` | string \| null | slug проекта, к которому относится finding (для пар и троек); у верхнеуровневых — `null`, кроме находки про конкретный проект (например, `addresses-problem-bizproblem` ставит проект-источник) |
 | `surface` | string \| null | slug поверхности из `surface.md`, к которой относится finding (для троек `проект × поверхность × lens`); `null` для пар, верхнеуровневых и `dataitems-crosssurface` (охватывает все поверхности сразу) |
-| `business-problem` | string \| null | slug проблемы из реестра `business-problem`, если finding касается конкретной проблемы (углы business-problem ↔ продукт, `addresses-problem-bizproblem`); иначе `null` |
+| `business-problem` | string \| null | slug проблемы из реестра `business-problem`, если finding касается конкретной проблемы (углы business-problem ↔ продукт, `addresses-problem-bizproblem`; у элемента Карты гипотез — проблема его верхней цели по цепочке); иначе `null` |
 | `severity` | enum | `error` / `warning` / `hint` — уровень тяжести |
 | `title` | string | одна строка, что найдено |
 | `evidence` | string | конкретные доказательства: какие slug, какие поля, какой контраст |
 | `suggestion` | string | что аналитику дальше делать (текст, какую команду запустить) |
-| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`; у карты процесса — `docs/xpm/<map>/map.yaml:<id>`, id дорожки или узла) |
-| `destination-refs` | array | ссылки на destination-слой |
+| `source-refs` | array | ссылки на source-слой (file или file:slug; пути уже несут `docs/projects/<slug>/...` и для троек — per-surface `capability/<surface>.md`, `interface/<surface>/...`, `screens/<surface>/...`; у карты процесса — `docs/xpm/<map>/map.yaml:<id>`, id дорожки или узла; у Карты гипотез — `docs/hypothesis-map/<map>/map.yaml:<номер>`, номер элемента: Ц-1, М-2, Г-3) |
+| `destination-refs` | array | ссылки на destination-слой — в той же форме |
 
 `project` обязателен (не `null`) у всех пар и троек; агент получает свой
 `<project-slug>` в промпте и проставляет его. `surface` обязателен (не
@@ -140,11 +140,11 @@
   "surface": null,
   "business-problem": "paid-churn",
   "severity": "hint",
-  "title": "текущий KPI no-show-rate не стал ни одной целевой метрикой",
-  "evidence": "business/current-metric.md:no-show-rate = 18% (as-of 2026-Q1). В hypothesis-map/metric.md нет целевой метрики, чей baseline опирался бы на этот KPI.",
-  "suggestion": "Решить через /hypothesis-map-deep-dive: возможно, no-show-rate — кандидат в целевую метрику для проблемы paid-churn.",
+  "title": "текущий показатель no-show-rate не стал базой ни одной метрики карт",
+  "evidence": "business/current-metric.md:no-show-rate = 18% (as-of 2026-03-31). На карте vozvrat-pacientov у цели Ц-1 — основная метрика М-1 «доля вернувшихся платных пациентов»; ни одна метрика карт не ссылается на business:current-metric:no-show-rate и не берёт из него базу.",
+  "suggestion": "Решить через /hypothesis-map-deep-dive vozvrat-pacientov: возможно, неявки — кандидат в метрику цели Ц-1 (основную или балансирующую) для проблемы paid-churn.",
   "source-refs": ["docs/business/current-metric.md:no-show-rate"],
-  "destination-refs": ["docs/hypothesis-map/metric.md"]
+  "destination-refs": ["docs/hypothesis-map/vozvrat-pacientov/map.yaml:Ц-1"]
 }
 ```
 

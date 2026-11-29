@@ -10,7 +10,7 @@
     репозитория, в скилле, `docs/`, `.claude/` или `client-onboarding/`. В текстах вне `kb/` путь ищется ещё от папок
     слоёв с их формами (короткий адрес `_templates/service-readme.md`), а шаблон раскладки проекта, у которого папка до
     первого `*` есть у слоя (`jobs/*.md`, `services/*/domains/`), совпадений не требует;
-  • адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `hypothesis-map/metric.current`,
+  • адрес вида артефакта слоя `<слой>/<вид>[.поле]` (`business/profile`, `business/current-metric.value`,
     `interface/story-map`) — верен, когда у слоя есть файл вида; слой есть, вида нет — битый адрес;
   • не ссылки, когда файла по пути нет: расширение файла (`.glb`); домен с путём (`cdn.example.net/npm/`); тип
     содержимого (`text/plain`, `model/gltf-binary`); часовой пояс (`Europe/Moscow`); пакет npm со скоупом
@@ -455,7 +455,7 @@ def selftest() -> int:
             "Вызов: `ФАЙЛ.md … [--json ОТЧЁТ]`, `SHEET.svg OUT_DIR --grid 4x2`, `OUT_DIR/_source/`; "
             "битые: `ПЛАН-ПРОБЫ.md`, `scripts/nope-tool.py --selftest`.",
             "Пояс `Europe/Moscow`; битый: `Europe/nope.md`.",
-            "Виды слоёв: `business/profile`, `hypothesis-map/metric.current`, `swot/bet.promoted-to = goal:...`, "
+            "Виды слоёв: `business/profile`, `business/current-metric.value`, `swot/bet.promoted-to = goal:...`, "
             "`interface/story-map`; битый: `business/nope-kind`.",
             "Короткий адрес слоя `_templates/service-readme.md`, раскладка `jobs/*.md`, `services/*/domains/`; "
             "битые: `_templates/nope.md`, `jobs-nope/*.md`.",

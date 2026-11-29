@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/hypothesis-map/prep.schema.json",
+  "title": "Подготовка к стратсессии (Карта гипотез)",
+  "description": "Файл .claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml: рамка стратегии, кто придёт и с какой веткой, как приоритизируем, месяц подготовки, домашка, что принести, вопросы и план встречи. По нему утилита собирает два PDF: ведущему — всё; участникам — встреча, рамка, люди, способ приоритизации, план, месяц, домашка, что принести и подготовить, как пройдёт разговор. Только ведущему: business, blocks, objections, politics, memo. Ключи английские; тексты и значения закрытых списков — по-русски, словами автора метода, латиницей — коды частей карты в fills: они называют ключи файла карты.",
+  "type": "object",
+  "required": ["hm-prep", "map", "title", "participants", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "hm-prep": { "const": 1, "description": "Версия формата файла." },
+    "map": { "$ref": "#/$defs/slug", "description": "Карта, под которую встреча: папка docs/hypothesis-map/<map>/." },
+    "title": { "$ref": "#/$defs/text" },
+    "session": {
+      "type": "object",
+      "description": "Встреча: какая, когда, кто ведёт.",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["обучающая встреча", "стратсессия", "каденция"],
+          "description": "Обучающая встреча — нотация на ветке заказчика и ЭКГ до валидной цепочки; стратсессия; каденция — сверка карты с пакетом свидетельств."
+        },
+        "when": { "$ref": "#/$defs/text", "description": "Когда — словами." },
+        "duration": { "type": "integer", "minimum": 15, "description": "Длительность в минутах." },
+        "format": { "enum": ["очно", "удалённо"], "description": "Очно или удалённо." },
+        "facilitator": { "$ref": "#/$defs/text", "description": "Фасилитатор-технолог: ведёт форму, не подменяя содержание." },
+        "technologist": { "$ref": "#/$defs/text", "description": "Технолог: рисует карту на доске по ходу." },
+        "customer": { "$ref": "#/$defs/text", "description": "Заказчик: цели, метрики и их цена." },
+        "owner": { "$ref": "#/$defs/text", "description": "Владелец карты — назначен к сессии." }
+      }
+    },
+    "contour": {
+      "type": "object",
+      "description": "Рамка стратегии до сессии; уходит в паспорт карты.",
+      "additionalProperties": false,
+      "properties": {
+        "decides": { "$ref": "#/$defs/text", "description": "Чья стратегия и кто решает о цели и ресурсе." },
+        "goal": { "$ref": "#/$defs/text", "description": "Цель или кандидаты в цель — словами заказчика." },
+        "why_now": { "$ref": "#/$defs/text", "description": "Почему сейчас и что даст отсрочка." },
+        "horizon": { "$ref": "#/$defs/text" },
+        "resource": { "$ref": "#/$defs/text" },
+        "boundary": { "$ref": "#/$defs/text", "description": "Что за границей карты." }
+      }
+    },
+    "business": {
+      "type": "object",
+      "description": "Что известно к сессии и чего не хватает. Только ведущему.",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "$ref": "#/$defs/text" },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/text" },
+              "source": { "$ref": "#/$defs/text", "description": "Откуда факт: файл слоя стратегии, материал клиента, ответ владельца." }
+            }
+          }
+        },
+        "gaps": { "$ref": "#/$defs/texts", "description": "Чего не знаем: люди, данные, доступы — закрыть до сессии." }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Кто придёт, в какой роли и с какой веткой.",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "session_role"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/text" },
+          "stakeholder": { "$ref": "#/$defs/stakeholder" },
+          "role": { "$ref": "#/$defs/text", "description": "Роль в бизнесе." },
+          "session_role": {
+            "enum": ["заказчик", "владелец", "эксперт", "фасилитатор-технолог", "технолог", "исполнитель"],
+            "description": "Роль на сессии: заказчик — цели, метрики и их цена; владелец — Владелец карты; эксперт — предмет, данные, мотивы субъектов; фасилитатор-технолог — ведёт форму, не подменяя содержание; технолог — рисует карту; исполнитель — будет проверять гипотезы."
+          },
+          "branch": { "$ref": "#/$defs/text", "description": "Ветка, которую он растит: цель, метрика или субъект." },
+          "ask": { "$ref": "#/$defs/texts", "description": "Что у него спросить." },
+          "dig": { "$ref": "#/$defs/texts", "description": "Куда копать с ним." }
+        }
+      }
+    },
+    "prioritization": {
+      "type": "object",
+      "description": "Способ приоритизации — договорён до сессии, а не на ней.",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": ["голосование", "расчёт", "решает заказчик", "решает эксперт"],
+          "description": "Голосование, расчёт со смыслом, решает заказчик или решает эксперт."
+        },
+        "rule": { "$ref": "#/$defs/text", "description": "Как именно: шкала силы и стоимости, порядок, что при равенстве." },
+        "who": { "$ref": "#/$defs/text", "description": "Кто приоритизирует." }
+      }
+    },
+    "month": {
+      "type": "array",
+      "description": "План месяца подготовки: шаги по неделям — пример, а не регламент.",
+      "items": {
+        "type": "object",
+        "required": ["week", "focus"],
+        "additionalProperties": false,
+        "properties": {
+          "week": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "focus": { "$ref": "#/$defs/text", "description": "Что делаем на неделе." },
+          "outcome": { "$ref": "#/$defs/text", "description": "Что должно быть к концу недели." }
+        }
+      }
+    },
+    "homework": {
+      "type": "array",
+      "description": "Домашка между обучающей встречей и сессией: руководителю — цифры, остальным — свои цепочки на общей карте.",
+      "items": {
+        "type": "object",
+        "required": ["for", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "for": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "Участники." },
+          "text": { "$ref": "#/$defs/text" },
+          "branch": { "$ref": "#/$defs/text", "description": "К какой ветке." },
+          "due": { "$ref": "#/$defs/text", "description": "К какому сроку — словами." }
+        }
+      }
+    },
+    "pack": {
+      "type": "array",
+      "description": "Что принести на сессию: карта с источниками, ряды метрик с границами, сверка действий и ресурса, потенциал и цена проверки, сигналы, варианты решений с ответственными.",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "$ref": "#/$defs/text" },
+          "who": { "$ref": "#/$defs/text", "description": "Кто готовит." }
+        }
+      }
+    },
+    "agenda": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["minutes", "topic"],
+        "additionalProperties": false,
+        "properties": {
+          "minutes": { "type": "integer", "minimum": 1 },
+          "topic": { "$ref": "#/$defs/text" },
+          "goal": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Вопросы по шагам и веткам. Только ведущему.",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "questions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "for": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Участники, кому эти вопросы." },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "$ref": "#/$defs/text" },
+                "probes": { "$ref": "#/$defs/texts", "description": "Уточнения: куда копать глубже." },
+                "why": { "$ref": "#/$defs/text", "description": "Что ответ даст карте." },
+                "fills": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["contour", "goals", "metrics", "balancing", "observations", "subjects", "motives", "hypotheses", "effects", "tasks", "checks", "priorities", "blockers", "decisions"] },
+                  "description": "Какие части карты закрывает ответ: коды называют разделы и поля файла карты."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "objections": {
+      "type": "array",
+      "description": "Ожидаемые возражения и как с ними работать. Только ведущему.",
+      "items": {
+        "type": "object",
+        "required": ["text", "plan"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "$ref": "#/$defs/text", "description": "Возражение." },
+          "from": { "$ref": "#/$defs/id", "description": "Чьё — участник." },
+          "plan": { "$ref": "#/$defs/text", "description": "Что делаем: исследовать факт, иная реализация, к цели и полномочиям." }
+        }
+      }
+    },
+    "politics": { "$ref": "#/$defs/texts", "description": "Настоящий заказчик, интересы, напряжения. Только ведущему." },
+    "materials": { "$ref": "#/$defs/texts", "description": "Что попросить заранее: отчёты, выгрузки, регламенты." },
+    "talk": { "$ref": "#/$defs/text", "description": "Как пройдёт разговор — для участников своими словами; без него утилита берёт стандартный абзац." },
+    "memo": { "$ref": "#/$defs/texts", "description": "Памятка ведущему." }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" },
+    "stakeholder": {
+      "type": "string",
+      "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Строка docs/business/stakeholder.md — адрес business:stakeholder:<slug>."
+    }
+  }
+}

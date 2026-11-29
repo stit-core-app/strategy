@@ -18,7 +18,7 @@ description: "Вход аналитика во все слои стратеги�
 | `docs/business/` (профиль + реестр проблем + стейкхолдеры) | `/business-deep-dive` |
 | `docs/ajtbd/` (сегменты + граф работ) | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` |
 | `docs/swot/` (LinkedSWOT) | `/swot-deep-dive` |
-| `docs/hypothesis-map/` (Карта гипотез) | `/hypothesis-map-deep-dive` |
+| `docs/hypothesis-map/<map>/` (Карта гипотез: папка на карту) | `/hypothesis-map-deep-dive` |
 | `docs/xpm/<map>/` (Карта процесса-опыта: папка на процесс) | `/xpm-deep-dive` |
 | `docs/projects/<slug>/` (продукт: vision, роли, хребет `surface` с родом, объекты и действия, `capability/<surface>`) | `/project-deep-dive <slug>` |
 | `docs/projects/<slug>/` — файлы уровня продукта: факты, голос, слова клиента (`…/facts*.yaml`, `…/voice*.yaml`, `…/voc.yaml`) | `/design-deep-dive <slug>` |
@@ -144,7 +144,7 @@ state (`references/state-model.md`) + быстрый проход по `docs/`.
    Бизнес                          профиль закрыт · проблем 5: закрыты 4, в работе 1
    Клиенты и их работы (AJTBD)     3 группы клиентов закрыты · граф работ собран у 2 из 3
    Стороны и ставки (SWOT)         факторы по 4 проблемам · 1 проблема без ставок
-   Цель и число (Карта гипотез)    показатели по 3 проблемам · 1 цель без показателя
+   Цель и число (Карта гипотез)    карта «Возврат пациентов» — в работе: цели у 3 проблем из 5, ветка в проверке 1 · 1 цель без показателя
    Процесс (Карта процесса-опыта)  «Запись к врачу», как есть — в работе: скелет собран, 2 барьера без средства
    Продукт «Клиника удержания» (clinic)
      зачем и для кого              закрыто (vision — stable) · стадия: первая версия (mvp)
@@ -249,7 +249,8 @@ anti-patterns, draft→stable, каскады внутри слоя) — у ис
 ├── index.md                 ← оркестратор: срез по слоям/проектам
 ├── threads/<slug>.md        ← оркестратор: открытая нить (маршрут)
 ├── _conditions.md           ← общая заметка: условия работы, названные человеком
-├── business/ · ajtbd/ · swot/ · hypothesis-map/   ← исполнители верхних слоёв
+├── business/ · ajtbd/ · swot/                      ← исполнители верхних слоёв
+├── hypothesis-map/<map>/                           ← hypothesis-map-deep-dive: подготовка к стратсессии, расшифровки, кандидаты, заметка карты
 ├── xpm/<map>/                                      ← xpm-deep-dive: подготовка к сессии, расшифровки, кандидаты, заметка карты
 ├── infrastructure/                                 ← infrastructure-deep-dive
 └── projects/<slug>/                                ← проектные исполнители

@@ -44,7 +44,7 @@ Desktop — комплект `client-onboarding/`), форк склониров�
 | «кто принимает решение по проекту — кто за/против, бюджет, влияние» | `references/stakeholders.md` | `../business-deep-dive/references/` |
 | «кто мои клиенты — на кого делятся, за что платят» | `references/clients-segments.md` | `../segment-deep-dive/references/` |
 | «что клиенты делают, чем пользуются, где им тяжело» | `references/clients-jobs.md` | `../job-graph-deep-dive/references/` |
-| «стороны/идеи/цель/число/на кого влияем/ставки/проверка» | `references/swot-hypothesis-map.md` | методичка внутри призмы |
+| «стороны/идеи/цель/число/на кого влияем/ставки/проверка» | `references/swot-hypothesis-map.md` | методичка внутри призмы; у цели, числа и ставок — ещё `../hypothesis-map-deep-dive/references/` (`methodology.md`, `questions.md`) |
 | «как у нас идёт процесс — кто участвует, где ждут, что мешает» | призмы нет: оркестратор слушает рассказ, карту строит аналитик (`references/routing-business.md`) | `../xpm-deep-dive/references/guide.md` |
 | «про продукт — зачем он и для кого» | `references/product.md` | `../project-deep-dive/references/` |
 | «сайт и как всё выглядит — задача страницы, что можно утверждать, фирменный стиль, варианты, картинки, тексты, макет» | `references/site-and-look.md` | `../design-deep-dive/references/` и схемы базы скилла |
