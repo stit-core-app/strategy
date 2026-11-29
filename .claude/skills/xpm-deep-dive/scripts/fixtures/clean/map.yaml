@@ -1,15 +1,15 @@
 # Фикстура самопроверки xpm.py: чистая карта — после build ни одной находки. Имена, трудные для эвристики глагола:
 # «Печать накладной» — существительное, «Хочу вернуть» — мысль покупателя на дорожке актора. Связи — на каждом месте
-# таблицы связей слоя: карта, дорожки, канал, ключевая точка актора, участник совместной точки.
-xpm: 3
+# таблицы связей слоя: карта, дорожки, канал, ключевая точка актора, участник совместной точки, узел с материалом.
+xpm: 4
 map:
   name: Возврат товара
   system: Возврат товаров интернет-магазина — сайт, поддержка, склад, служба доставки и платёжный шлюз
   purpose: Найти, где покупатель бросает возврат
   position: Руководитель клиентского сервиса
-  modality: as-is
+  modality: как есть
   pair: clean-to-be
-  perspective: hero-path
+  perspective: путь героя
   boundary:
     start: Покупатель решил вернуть товар
     end: Деньги вернулись покупателю
@@ -27,7 +27,7 @@ map:
 lanes:
   - id: buyer
     name: Покупатель
-    kind: actor
+    kind: актор
     refs:
       - ref: ajtbd:segment:pokupatel-odezhdy
         rel: соответствует
@@ -40,22 +40,22 @@ lanes:
         channel: web
   - id: support
     name: Оператор поддержки
-    kind: agent
+    kind: агент
     refs:
       - ref: business:stakeholder:rukovoditel-podderzhki
         rel: соответствует
         why: Роль оператора поддержки ведёт руководитель поддержки — он говорит за неё на сессии
   - id: courier
     name: Служба доставки
-    kind: agent
+    kind: агент
     external: true
   - id: stock
     name: Кладовщик
-    kind: agent
+    kind: агент
   - id: pay
     name: Платёжный шлюз
-    kind: agent
-    form: machine
+    kind: агент
+    form: машина
     external: true
 
 stages:
@@ -70,12 +70,12 @@ channels:
   - {id: chat, name: Чат}
 
 nodes:
-  - {id: С1, type: event, role: start, lane: buyer, name: Товар не подошёл}
+  - {id: С1, type: event, role: старт, lane: buyer, name: Товар не подошёл}
   - id: "1"
     type: point
     lane: buyer
     name: Хочу вернуть
-    edge: start
+    edge: начало
     in: ["товар, который не подошёл"]
     out: [решение вернуть]
   - {id: Т1, type: trigger, lane: buyer, name: "Через сайт?"}
@@ -92,8 +92,8 @@ nodes:
       - text: «Не нахожу, где оформить возврат»
         remedies:
           - ссылка на возврат в письме о доставке
-          - {text: подсказка оператора в чате, status: exists}
-        basis: research
+          - {text: подсказка оператора в чате, status: есть}
+        basis: исследование
     refs:
       - ref: ajtbd:job:vernut-nepodoshedshiy-tovar
         rel: раскрывает
@@ -102,6 +102,9 @@ nodes:
         rel: раскрывает
         why: Барьер «Не нахожу, где оформить возврат» — то же трение сегмента в точке заявки
         claim: {state: подтверждено, by: Руководитель клиентского сервиса, at: "2026-11-20", origin: слова}
+      - ref: business:material:intervyu-pokupateley
+        rel: источник
+        why: Барьер точки — со слов покупательницы на интервью; [12:40] — «не нашла, где оформить возврат»
   - id: "7"
     type: point
     lane: buyer
@@ -116,9 +119,9 @@ nodes:
     in: [заявка или вопрос]
     out:
       - одобренная заявка
-      - {text: акт возврата, nature: info}
+      - {text: акт возврата, nature: данные}
     means:
-      - {text: учётная система магазина, status: exists}
+      - {text: учётная система магазина, status: есть}
   - id: Т2
     type: trigger
     lane: support
@@ -128,12 +131,12 @@ nodes:
       rows:
         - {cells: [в порядке, цел], to: "4"}
         - {cells: [нет чека, —], to: "3"}
-  - {id: С2, type: event, role: milestone, lane: buyer, name: Заявка одобрена, attach: "3"}
+  - {id: С2, type: event, role: веха, lane: buyer, name: Заявка одобрена, attach: "3"}
   - id: "4"
     type: point
     lane: courier
     name: Печать накладной
-    control: out
+    control: вне контроля
     control_reason: Служба доставки внешняя — её процесс не меняем
     in: [одобренная заявка]
     out: [накладная]
@@ -150,7 +153,7 @@ nodes:
             rel: соответствует
             why: Приёмку проверяет начальник склада — он и стоит за ролью контролёра
     in:
-      - {text: товар от курьера, nature: physical}
+      - {text: товар от курьера, nature: вещь}
     out: [товар на складе]
   - id: "6"
     type: point
@@ -170,22 +173,22 @@ nodes:
     out: [деньги на карте]
 
 links:
-  - {from: С1, to: "1", type: flow}
-  - {from: "1", to: Т1, type: flow}
-  - {from: Т1, to: "2", type: flow, label: Да}
-  - {from: Т1, to: "7", type: flow, label: Нет, style: dashed}
-  - {from: "2", to: "3", type: flow}
-  - {from: "7", to: "3", type: interaction, direction: both, channel: chat}
-  - {from: "3", to: Т2, type: flow}
-  - {from: Т2, to: "4", type: flow, label: Да}
-  - {from: Т2, to: "3", type: flow, back: true, label: Нет}
-  - {from: "4", to: "5", type: flow, style: dashed, label: курьер везёт до трёх дней}
+  - {from: С1, to: "1", type: ток}
+  - {from: "1", to: Т1, type: ток}
+  - {from: Т1, to: "2", type: ток, label: Да}
+  - {from: Т1, to: "7", type: ток, label: Нет, style: штриховая}
+  - {from: "2", to: "3", type: ток}
+  - {from: "7", to: "3", type: взаимодействие, direction: синхронное, channel: chat}
+  - {from: "3", to: Т2, type: ток}
+  - {from: Т2, to: "4", type: ток, label: Да}
+  - {from: Т2, to: "3", type: ток, back: true, label: Нет}
+  - {from: "4", to: "5", type: ток, style: штриховая, label: курьер везёт до трёх дней}
   - from: "5"
     to: "3"
-    type: interaction
+    type: взаимодействие
     delay: {time: до суток, reason: склад отмечает приёмку вечером}
-  - {from: "5", to: "6", type: flow}
-  - {from: "6", to: "8", type: flow}
+  - {from: "5", to: "6", type: ток}
+  - {from: "6", to: "8", type: ток}
 
 legend:
   - {sign: ↩, meaning: возврат товара на склад}

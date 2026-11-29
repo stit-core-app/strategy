@@ -10,7 +10,7 @@ map.md, заведение новой карты, PDF подготовки к с
 
   check [MAP…] [--json] [--repo PATH]     схема и машинные правила; без MAP — все docs/xpm/*/map.yaml
   build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
-  new NAME [--modality as-is|to-be|hybrid] [--actor ИМЯ] [--repo PATH]
+  new NAME [--modality "как есть"|"как будет"|гибрид] [--actor ИМЯ] [--repo PATH]
                                           завести docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                           PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
@@ -52,6 +52,7 @@ PREP_ASSETS = HERE / "prep"
 FIXTURES = HERE / "fixtures"
 EXAMPLES = SKILL / "examples"
 DOCS_XPM = Path("docs") / "xpm"
+MATERIALS = Path("docs") / "business" / "material.md"
 STATE_XPM = Path(".claude") / "skills" / "entrypoint" / "state" / "xpm"
 SKILL_OUT = Path(".claude") / "skills" / "xpm-deep-dive" / "out"
 XPM_HOME = Path(os.environ.get("XPM_HOME") or (Path.home() / ".cache" / "xpm-deep-dive"))
@@ -93,7 +94,7 @@ RULES = {   # код: (тяжесть, что проверяет)
     "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id и линии не повторяются"),
     "XPM-S04": ("warning", "дорожка-машина помечена внешней"),
     "XPM-S06": ("error", "взаимодействие связывает ключевые точки разных дорожек"),
-    "XPM-S07": ("warning", "у точки есть вход: входящая линия, связь от старт-события или edge: start; висячая точка"),
+    "XPM-S07": ("warning", "у точки есть вход: входящая линия, связь от старт-события или edge: начало; висячая точка"),
     "XPM-S08": ("warning", "у точки есть линии тока, а не только взаимодействия"),
     "XPM-S09": ("warning", "парная карта есть и она другой модальности"),
     "XPM-C01": ("warning", "имя точки не начинается с глагола; мысль потребителя — не находка"),
@@ -110,37 +111,71 @@ RULES = {   # код: (тяжесть, что проверяет)
     "XPM-F04": ("warning", "у задержки есть время и причина"),
     "XPM-F05": ("info", "штриховая линия — не знак условия: подпись-ответ без слов об ожидании"),
     "XPM-F06": ("info", "открытые серые зоны и белые пятна; у карты stable — warning"),
-    "XPM-F08": ("info", "на карте отмечено начало: edge: start или старт-событие"),
+    "XPM-F08": ("info", "на карте отмечено начало: edge: начало или старт-событие"),
     "XPM-F09": ("warning", "map.md собран из текущего map.yaml"),
     "XPM-F11": ("warning", "у опциональной точки есть условие (condition)"),
     "XPM-F12": ("warning", "нет лишнего узла завершения: «Конец», «Процесс завершён» без исходящих линий"),
     "XPM-F13": ("info", "у возврата есть условие: ветка триггера или подпись"),
     "XPM-L01": ("error", "связь по форме канона: адрес вида, на который карта ссылается, без ссылок вниз и между картами; "
-                         "пояснение не пустое; связь с адресом и родом у сущности одна"),
+                         "связь с адресом и родом у сущности одна"),
     "XPM-L02": ("warning", "связь на своём месте и своего рода: вид адреса держит та сущность и тем родом, что в таблице "
                            "связей слоя"),
     "XPM-L03": ("info", "пояснение связи — допущение: владелец его не подтвердил; у карты stable — warning"),
+    "XPM-L05": ("warning", "у связи есть пояснение (why): на сессии его дописывают после; у карты stable — error"),
 }
-STABLE_WARNING = {"XPM-F06", "XPM-L03"}     # у карты stable эти находки — предупреждения
+STABLE_SEVERITY = {"XPM-F06": "warning", "XPM-L03": "warning", "XPM-L05": "error"}   # тяжесть у карты stable
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
 
-MODALITY = {"as-is": "как есть", "to-be": "как будет", "hybrid": "гибрид"}
-PERSPECTIVE = {"hero-path": "путь героя", "value-conveyor": "конвейер ценности", "time-cycle": "временной цикл"}
+# Значения закрытых списков — слова автора метода (.claude/rules/method-layers.md §1): map.md и PDF подготовки пишут
+# их без пересказа. Порядок — как в схемах, сверку держит selftest (ENUMS). Латиницей — статус записи и вид узла (он
+# же вид адреса xpm:point · trigger · event): для человека у них — слова STATUS и TYPE_WORD.
+MODALITY = ("как есть", "как будет", "гибрид")
+PERSPECTIVE = ("путь героя", "конвейер ценности", "временной цикл")
+LANE_KIND = ("актор", "агент")
+FORM = ("человек", "машина")
+EDGE = ("начало", "продолжение")
+CONTROL = ("под контролем", "вне контроля")
+NODE_BASIS = ("решение", "изменение", "контакт")
+ROLE = ("старт", "веха", "управляющее", "зарубка", "внешний сигнал")
+NATURE = ("данные", "вещь")
+MEANS_STATUS = ("есть", "строим", "кандидат")
+BARRIER_BASIS = ("исследование", "гипотеза", "допущение")
+LINK_TYPE = ("ток", "взаимодействие")
+LINK_STYLE = ("сплошная", "штриховая")
+DIRECTION = ("направленное", "синхронное")
+ZONE_KIND = ("серая зона", "белое пятно")
+FORMAT = ("очно", "удалённо")
+DEPTH = ("обзор", "детальная проработка")
+SESSION_ROLE = ("выгодополучатель", "эксперт", "решающий", "проектировщик")
+ENUMS = (   # (схема, путь к списку в ней, список утилиты) — selftest сверяет их
+    ("map", "#/$defs/passport/properties/modality", MODALITY),
+    ("map", "#/$defs/passport/properties/perspective", PERSPECTIVE),
+    ("map", "#/$defs/lane/properties/kind", LANE_KIND),
+    ("map", "#/$defs/lane/properties/form", FORM),
+    ("map", "#/$defs/participant/oneOf/1/properties/form", FORM),
+    ("map", "#/$defs/node/properties/edge", EDGE),
+    ("map", "#/$defs/node/properties/control", CONTROL),
+    ("map", "#/$defs/node/properties/basis", NODE_BASIS),
+    ("map", "#/$defs/node/properties/role", ROLE),
+    ("map", "#/$defs/item/oneOf/1/properties/nature", NATURE),
+    ("map", "#/$defs/meansStatus", MEANS_STATUS),
+    ("map", "#/$defs/barrier/properties/basis", BARRIER_BASIS),
+    ("map", "#/$defs/link/properties/type", LINK_TYPE),
+    ("map", "#/$defs/link/properties/style", LINK_STYLE),
+    ("map", "#/$defs/link/properties/direction", DIRECTION),
+    ("map", "#/$defs/zone/properties/kind", ZONE_KIND),
+    ("prep", "#/properties/session/properties/format", FORMAT),
+    ("prep", "#/properties/frame/properties/depth", DEPTH),
+    ("prep", "#/properties/frame/properties/modality", MODALITY),
+    ("prep", "#/properties/frame/properties/perspective", PERSPECTIVE),
+    ("prep", "#/properties/participants/items/properties/session_role", SESSION_ROLE),
+)
 STATUS = {"draft": "в работе", "stable": "закрыта"}
-KIND = {"actor": "актор", "agent": "агент"}
-FORM = {"human": "человек", "machine": "машина"}
 TYPE_WORD = {"point": "точка", "trigger": "триггер", "event": "событие"}
 TYPE_CASES = {"point": ("точка", "точки", "точке"), "trigger": ("триггер", "триггера", "триггеру"),
               "event": ("событие", "события", "событию"), None: ("узел", "узла", "узлу")}
 EMPTY_CELLS = {"—", "–", "-"}
-ROLE = {"start": "старт цепочки", "milestone": "веха", "control": "управляющее", "notch": "зарубка",
-        "signal": "внешний сигнал"}
-NODE_BASIS = {"decision": "решение", "change": "изменение", "contact": "контакт"}
-BARRIER_BASIS = {"research": "исследование", "hypothesis": "гипотеза", "assumption": "допущение"}
-NATURE = {"info": "данные", "physical": "вещь"}
-MEANS_STATUS = {"exists": "есть", "build": "строим", "candidate": "кандидат"}
-ZONE_KIND = {"grey": "серая зона", "white": "белое пятно"}
 # связи — по .claude/rules/method-layers.md §1–3, таблица связей слоя — docs/xpm/README.md § Связи
 ADDRESS = re.compile(r"^([a-z]+):([a-z][a-z0-9-]*)(?::(\S+))?$")     # та же форма, что address в схеме
 HM_ID = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*)/([А-ЯЁ]+)-([1-9][0-9]*)$")
@@ -153,6 +188,7 @@ LINKS = {   # вид адреса: (с чем связь, кто её держи
     "ajtbd:segment": ("с сегментом", ("actor",), ("соответствует",)),
     "business:stakeholder": ("со стейкхолдером", ("lane", "participant"), ("соответствует",)),
     "business:channel": ("с каналом бизнеса", ("channel",), ("соответствует",)),
+    "business:material": ("с материалом", ("node",), ("источник",)),
     "ajtbd:job": ("с работой сегмента", ("actor-point",), ("раскрывает",)),
     "ajtbd:segment-problem": ("с трением сегмента", ("actor-point",), ("раскрывает",)),
 }
@@ -166,13 +202,9 @@ PLACE_FIX = {"actor": "у агента: сегмент держит дорожк
                             "триггеров и событий их нет — перенесите связь на точку актора или уберите её"}
 CLAIM_ORIGIN = {"слова": "слова участника", "материал": "материалы заказчика", "эксперт": "суждение эксперта",
                 "агент": "предложение агента"}
-FORMAT = {"online": "онлайн", "offline": "очно"}
-SESSION_ROLE = {"beneficiary": "выгодополучатель", "expert": "знающий", "decider": "решающий",
-                "designer": "проектировщик"}
 FILLS = {"lanes": "дорожки", "points": "точки", "links": "линии", "in": "входы", "out": "выходы",
          "channels": "каналы", "actions": "действия", "barriers": "барьеры", "means": "средства",
          "events": "события", "triggers": "триггеры", "stages": "этапы", "zones": "зоны"}
-DEPTH = {"overview": "обзор", "detailed": "детальная проработка"}
 HYP_KIND = {"point": "точка", "barrier": "барьер", "lane": "дорожка", "channel": "канал", "link": "линия",
             "event": "событие"}
 FORBIDDEN = {"point": ("role", "source", "code", "attach"),
@@ -236,6 +268,11 @@ def txt(x) -> str:
     return " ".join(x.split()) if isinstance(x, str) else ""
 
 
+def known(x, allowed, default: str = "") -> str:
+    """Значение закрытого списка, если оно из списка, иначе default: битый файл не роняет ни сборку, ни проверки."""
+    return x if isinstance(x, str) and x in allowed else default
+
+
 def sid(x):
     """id как строка: число из YAML без кавычек приводится к строке (схема его всё равно отметит)."""
     if x is None or isinstance(x, bool):
@@ -264,7 +301,7 @@ def item_texts(x, key: str = "text") -> list[str]:
 def remedy_status(r) -> str:
     """Пометка средства барьера: строка — кандидат."""
     st = r.get("status") if isinstance(r, dict) else None
-    return st if st in MEANS_STATUS else "candidate"
+    return st if st in MEANS_STATUS else "кандидат"
 
 
 def empty(x) -> bool:
@@ -384,8 +421,15 @@ def schema_message(e) -> str:
         extra = ", ".join(f"«{x}»" for x in re.findall(r"'([^']+)'", tail))
         return f"лишнее поле {extra} — в схеме такого нет: уберите его или назовите по схеме"
     if v == "enum":
-        allowed = ", ".join(str(x) for x in e.validator_value)
+        allowed = ", ".join(f"«{x}»" for x in e.validator_value)
         return f"значение {json.dumps(inst, ensure_ascii=False)} не из списка — возьмите одно из: {allowed}"
+    if v == "const" and list(e.absolute_path) in (["xpm"], ["xpm-prep"]) and isinstance(inst, int) \
+            and not isinstance(inst, bool):
+        want = e.validator_value
+        if inst < want:
+            return (f"формат {inst}, нужен {want} — утилиты перевода нет: приведите файл к схеме формата {want}, а что "
+                    "не сходится, называют остальные находки схемы")
+        return f"формат {inst}, а скилл знает формат {want} — обновите скилл из шаблона"
     if v == "const":
         return f"здесь должно быть {json.dumps(e.validator_value, ensure_ascii=False)}, а стоит " \
                f"{json.dumps(inst, ensure_ascii=False, default=str)}"
@@ -402,6 +446,12 @@ def schema_message(e) -> str:
     if v == "minItems":
         return f"список пуст — нужен хотя бы {e.validator_value} элемент"
     if v == "pattern":
+        if str(e.validator_value).startswith("^business:material:"):
+            return (f"«{inst}» — не адрес материала: business:material:<slug>, где slug — строка "
+                    "docs/business/material.md")
+        if str(e.validator_value).startswith("^business:stakeholder:"):
+            return (f"«{inst}» — не адрес стейкхолдера: business:stakeholder:<slug>, где slug — строка "
+                    "docs/business/stakeholder.md")
         if str(e.validator_value).startswith("^[a-z]+:"):
             return (f"«{inst}» — не адрес связи: запись слоя — <слой>:<вид>:<slug>, элемент метода — "
                     "<код>:<вид>:<карта>/<id>, например business:business-problem:<slug> или hm:goal:<карта>/Ц-1")
@@ -446,6 +496,14 @@ def schema_message(e) -> str:
     return e.message
 
 
+def schema_at(kind: str, pointer: str):
+    """Узел схемы kind по указателю «#/…»: по нему selftest сверяет списки утилиты со схемой."""
+    node = validator(kind).schema
+    for part in pointer.removeprefix("#/").split("/"):
+        node = node[int(part)] if isinstance(node, list) else node[part]
+    return node
+
+
 def schema_errors(kind: str, data):
     """→ [(путь, сообщение)] по схеме kind (map · prep)."""
     errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
@@ -458,10 +516,10 @@ def schema_errors(kind: str, data):
 class Link:
     src: str | None
     dst: str | None
-    type: str
-    style: str = "solid"
+    type: str                     # ток · взаимодействие
+    dashed: bool = False          # штриховая линия тока: переход пока не обеспечен
     back: bool = False
-    direction: str = "forward"
+    sync: bool = False            # синхронное взаимодействие; иначе — направленное
     label: str = ""
     channel: str | None = None
     delay: dict | None = None
@@ -470,7 +528,11 @@ class Link:
 
     @property
     def flow(self) -> bool:
-        return self.type == "flow"
+        return self.type == "ток"
+
+    @property
+    def interaction(self) -> bool:
+        return self.type == "взаимодействие"
 
     @property
     def ref(self) -> str:
@@ -506,8 +568,8 @@ class Model:
                 continue
             self.links.append(Link(
                 src=sid(x.get("from")), dst=sid(x.get("to")), type=x.get("type") if isinstance(x.get("type"), str)
-                else "", style="dashed" if x.get("style") == "dashed" else "solid", back=x.get("back") is True,
-                direction="both" if x.get("direction") == "both" else "forward", label=txt(x.get("label")),
+                else "", dashed=x.get("style") == "штриховая", back=x.get("back") is True,
+                sync=x.get("direction") == "синхронное", label=txt(x.get("label")),
                 channel=sid(x.get("channel")), delay=x.get("delay") if isinstance(x.get("delay"), dict) else None,
                 idx=k))
         have = {(x.src, x.dst) for x in self.links if x.flow}
@@ -521,7 +583,7 @@ class Model:
                     continue
                 have.add((nid, to))
                 cells = [c for c in texts(as_dict(r).get("cells")) if c not in EMPTY_CELLS]
-                self.links.append(Link(src=nid, dst=to, type="flow", label=" · ".join(cells), implicit=True))
+                self.links.append(Link(src=nid, dst=to, type="ток", label=" · ".join(cells), implicit=True))
         self.out, self.inc = {}, {}
         for x in self.links:
             self.out.setdefault(x.src, []).append(x)
@@ -567,13 +629,13 @@ class Model:
         participant; места — что сущность держит по таблице связей: у актора и его ключевых точек их больше."""
         out = [("map", self.passport, {"map"}, None, as_list(self.passport.get("refs")))]
         for lane in self.lanes:
-            places = {"lane"} | ({"actor"} if lane.get("kind") == "actor" else set())
+            places = {"lane"} | ({"actor"} if lane.get("kind") == "актор" else set())
             out.append(("lane", lane, places, None, as_list(lane.get("refs"))))
         for c in self.channels:
             out.append(("channel", c, {"channel"}, None, as_list(c.get("refs"))))
         for n in self.nodes:
             nid = sid(n.get("id"))
-            actor = as_dict(self.lane.get(sid(n.get("lane")))).get("kind") == "actor"
+            actor = as_dict(self.lane.get(sid(n.get("lane")))).get("kind") == "актор"
             places = {"node"} | ({"actor-point"} if n.get("type") == "point" and actor else set())
             out.append(("node", n, places, nid, as_list(n.get("refs"))))
             for p in as_list(n.get("joint")):
@@ -595,7 +657,7 @@ class Model:
 
     def is_start_event(self, nid) -> bool:
         n = as_dict(self.node.get(nid))
-        return n.get("type") == "event" and n.get("role") == "start"
+        return n.get("type") == "event" and n.get("role") == "старт"
 
     def points(self):
         return [n for n in self.nodes if n.get("type") == "point"]
@@ -677,7 +739,7 @@ class Checker:
         self.schema()
         for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.c01, self.c02,
                      self.c05, self.c06, self.c07, self.c08, self.f01, self.f02, self.f03, self.f04, self.f05,
-                     self.f06, self.f08, self.f09, self.f11, self.f12, self.f13, self.l01_l02, self.l03):
+                     self.f06, self.f08, self.f09, self.f11, self.f12, self.f13, self.l01_l02, self.l03, self.l05):
             rule()
         return self.sorted_items()
 
@@ -705,8 +767,7 @@ class Checker:
             ("purpose", "цель картирования", p.get("purpose"), "напишите, зачем нужна карта и что по ней решат"),
             ("position", "мыслительная позиция", p.get("position"),
              "запишите, как кто смотрим на процесс — со стороны, а не изнутри"),
-            ("modality", "модальность", p.get("modality"),
-             "выберите: как есть (as-is), как будет (to-be) или гибрид (hybrid)"),
+            ("modality", "модальность", p.get("modality"), "выберите: как есть, как будет или гибрид"),
             ("boundary.start", "граница — начало", b.get("start"), "запишите, с чего процесс начинается"),
             ("boundary.end", "граница — конец", b.get("end"), "запишите, чем процесс кончается"),
             ("authors", "авторы", p.get("authors"), "перечислите, кто строит карту"),
@@ -717,15 +778,15 @@ class Checker:
 
     def s02(self):
         lanes = self.m.lanes
-        if not any(x.get("kind") == "actor" for x in lanes):
-            self.add("XPM-S02", "на карте нет актора (kind: actor) — без того, кто волен сойти с пути, карта "
+        if not any(x.get("kind") == "актор" for x in lanes):
+            self.add("XPM-S02", "на карте нет актора (kind: актор) — без того, кто волен сойти с пути, карта "
                                 "описывает механизм, а не опыт: заведите дорожку актора и поставьте её наверх — "
                                 "потребителя, получателя главной ценности или того, кто стартует процесс; у "
                                 "внутреннего процесса это служащий, чья воля важна")
         for i, lane in enumerate(lanes):
-            if lane.get("kind") != "agent":
+            if lane.get("kind") != "агент":
                 continue
-            actors = [self.m.lane_name(x) for x in lanes[i + 1:] if x.get("kind") == "actor"]
+            actors = [self.m.lane_name(x) for x in lanes[i + 1:] if x.get("kind") == "актор"]
             if actors:
                 self.add("XPM-S02", f"дорожка-агент «{self.m.lane_name(lane)}» стоит выше "
                                     f"{plural(len(actors), 'актора ', 'акторов ', 'акторов ')}"
@@ -802,7 +863,7 @@ class Checker:
             no_channel(f"линия {x.src} → {x.dst}", x.channel, link=x.ref)
         self.s03_duplicates()
         for z in m.zones:
-            zw = f"{ZONE_KIND.get(z.get('kind'), 'зона')} «{sid(z.get('id'))}»"
+            zw = f"{known(z.get('kind'), ZONE_KIND, 'зона')} «{sid(z.get('id'))}»"
             for key in ("from", "to"):
                 v = sid(z.get(key))
                 if v is not None and v not in m.node:
@@ -827,7 +888,7 @@ class Checker:
                 self.add("XPM-S03", f"линия тока {a} → {b} повторяется {c} {plural(c, 'раз', 'раза', 'раз')} — между "
                                     "парой узлов в одну сторону идёт одна линия: оставьте одну, подпись и вид "
                                     "соберите в ней", link=f"{a}→{b}")
-        pairs = Counter(frozenset((x.src, x.dst)) for x in own if x.type == "interaction")
+        pairs = Counter(frozenset((x.src, x.dst)) for x in own if x.interaction)
         for pair, c in pairs.items():
             if c > 1:
                 a, b = sorted(pair) if len(pair) == 2 else (next(iter(pair)),) * 2
@@ -845,8 +906,8 @@ class Checker:
 
     def s04(self):
         for lane in self.m.lanes:
-            if lane.get("form") == "machine" and lane.get("external") is not True:
-                self.add("XPM-S04", f"дорожка «{self.m.lane_name(lane)}» — машина (form: machine) и не помечена "
+            if lane.get("form") == "машина" and lane.get("external") is not True:
+                self.add("XPM-S04", f"дорожка «{self.m.lane_name(lane)}» — машина (form: машина) и не помечена "
                                     "внешней — разрабатываемую систему на дорожку не ставят: опишите её в каналах, "
                                     "средствах, входах и выходах и действиях точек; дорожка остаётся внешнему "
                                     "сервису или API, который не меняем (external: true)")
@@ -855,7 +916,7 @@ class Checker:
         """Взаимодействие — стык разных участников в одной ситуации: оба конца — ключевые точки, дорожки разные."""
         m = self.m
         for x in m.links:
-            if x.type != "interaction":
+            if not x.interaction:
                 continue
             a, b = m.node.get(x.src), m.node.get(x.dst)
             if a is None or b is None:
@@ -872,20 +933,20 @@ class Checker:
             if la is not None and la == sid(b.get("lane")):
                 self.add("XPM-S06", f"взаимодействие {x.src} ⋮ {x.dst} связывает точки одной дорожки "
                                     f"«{m.lane_name(la)}» — взаимодействие идёт между разными участниками: смена "
-                                    "ряда или канала у одного участника — линия тока (type: flow)", link=x.ref)
+                                    "ряда или канала у одного участника — линия тока (type: ток)", link=x.ref)
 
     def s07_s08(self):
         """Нужен только вход: входящая линия любого рода (и синхронное взаимодействие с любой стороны), связь от
-        старт-события или edge: start. Выход не нужен — точка без исходящих линий обычный конец ветки; edge: end
-        значит лишь, что карта здесь обрезана, а процесс идёт дальше. Точка без единой линии — висячая."""
+        старт-события или edge: начало. Выход не нужен — точка без исходящих линий обычный конец ветки; edge:
+        продолжение значит лишь, что карта здесь обрезана, а процесс идёт дальше. Точка без единой линии — висячая."""
         m = self.m
         for n in m.points():
             nid = sid(n.get("id"))
             if nid is None:
                 continue
             ins, outs = m.inc.get(nid, []), m.out.get(nid, [])
-            sync = [x for x in ins + outs if x.type == "interaction" and x.direction == "both"]
-            has_in = n.get("edge") == "start" or bool(ins) or bool(sync)
+            sync = [x for x in ins + outs if x.interaction and x.sync]
+            has_in = n.get("edge") == "начало" or bool(ins) or bool(sync)
             w = m.who(n)
             if not ins and not outs:
                 self.add("XPM-S07", f"{w}: висячая точка — к ней не подходит и от неё не отходит ни одной линии: "
@@ -893,11 +954,11 @@ class Checker:
                                     "линией тока или взаимодействием, а лишнюю точку уберите", node=nid)
             elif not has_in:
                 self.add("XPM-S07", f"{w}: нет входа — в точку не входит ни одна линия, нет связи от старт-события и "
-                                    "границы edge: start: непонятно, что её запускает — свяжите линией, добавьте "
-                                    "старт-событие или отметьте edge: start, если процесс входит в карту здесь",
+                                    "границы edge: начало: непонятно, что её запускает — свяжите линией, добавьте "
+                                    "старт-событие или отметьте edge: начало, если процесс входит в карту здесь",
                          node=nid)
             both = ins + outs
-            if any(x.type == "interaction" for x in both) and not any(x.flow for x in both):
+            if any(x.interaction for x in both) and not any(x.flow for x in both):
                 self.add("XPM-S08", f"{w}: у точки только линии взаимодействия, линий тока нет — не видна "
                                     "последовательность участника: свяжите точки дорожки линиями тока", node=nid)
 
@@ -914,9 +975,8 @@ class Checker:
         theirs = as_dict(as_dict(data).get("map")).get("modality")
         mine = self.m.passport.get("modality")
         if not err and mine and theirs == mine:
-            self.add("XPM-S09", f"паспорт: парная карта «{pair}» той же модальности — {MODALITY.get(mine, mine)} "
-                                f"({mine}): пара — это как есть и как будет — поправьте pair или модальность одной "
-                                "из карт")
+            self.add("XPM-S09", f"паспорт: парная карта «{pair}» той же модальности — «{mine}»: пара — это как есть "
+                                "и как будет — поправьте pair или модальность одной из карт")
 
     # --- смысловые эвристики по форме
 
@@ -992,9 +1052,10 @@ class Checker:
 
     def c07(self):
         for n in self.m.points():
-            if n.get("control") == "out" and not txt(n.get("control_reason")):
-                self.add("XPM-C07", f"{self.m.who(n)}: точка вне контроля (control: out) без причины — допишите "
-                                    "control_reason: почему не можем или не намерены влиять на ближайшем шаге",
+            if n.get("control") == "вне контроля" and not txt(n.get("control_reason")):
+                self.add("XPM-C07", f"{self.m.who(n)}: точка вне контроля (control: вне контроля) без причины — "
+                                    "допишите control_reason: почему не можем или не намерены влиять на ближайшем "
+                                    "шаге",
                          node=sid(n.get("id")))
 
     def c08(self):
@@ -1002,7 +1063,7 @@ class Checker:
         if not pos:
             return
         for lane in self.m.lanes:
-            if lane.get("kind") == "actor" and pos == norm(lane.get("name")):
+            if lane.get("kind") == "актор" and pos == norm(lane.get("name")):
                 self.add("XPM-C08", f"паспорт: мыслительная позиция совпадает с актором «{self.m.lane_name(lane)}» "
                                     "— составитель смотрит изнутри процесса и действует, а не наблюдает: запишите "
                                     "позицию со стороны — как кто смотрим (например, руководитель сервиса)")
@@ -1052,10 +1113,10 @@ class Checker:
             if "?" in txt(n.get("name")):
                 self.add("XPM-F02", f"{w}: в имени события вопрос — событие называют в прошедшем времени; вопрос с "
                                     "ветками — это триггер (type: trigger)", node=nid)
-            if n.get("role") == "start" and not m.out.get(nid):
+            if n.get("role") == "старт" and not m.out.get(nid):
                 self.add("XPM-F02", f"{w}: у старт-события нет исходящей линии — оно ничего не запускает: проведите "
                                     "линию к первой точке цепочки", node=nid)
-            if n.get("role") == "milestone" and sid(n.get("attach")) is None:
+            if n.get("role") == "веха" and sid(n.get("attach")) is None:
                 self.add("XPM-F02", f"{w}: у вехи нет пристыковки (attach) — укажите точку, где завершились её "
                                     "операции", node=nid)
 
@@ -1085,7 +1146,7 @@ class Checker:
         """Штрих — разрыв или ожидание, а не знак условия: штриховая линия тока с подписью-ответом («да», «нет»,
         «если…») и без слов об ожидании — повод спросить, где здесь разрыв."""
         for x in self.m.links:
-            if not (x.flow and x.style == "dashed" and not x.back and x.label):
+            if not (x.flow and x.dashed and not x.back and x.label):
                 continue
             if as_dict(self.m.node.get(x.src)).get("type") == "trigger":
                 continue        # у ветки триггера подпись — ответ, условие уже задал ромб; штрих — разрыв после него
@@ -1100,7 +1161,7 @@ class Checker:
     def f06(self):
         stable = self.m.passport.get("status") == "stable"
         for z in self.m.zones:
-            kind = ZONE_KIND.get(z.get("kind"), "зона")
+            kind = known(z.get("kind"), ZONE_KIND, "зона")
             span = f"{sid(z.get('from'))}–{sid(z.get('to'))}"
             note = txt(z.get("note")).rstrip(".")
             what = f"{kind} «{sid(z.get('id'))}» на участке {span}" + (f" («{note}»)" if note else "")
@@ -1113,13 +1174,13 @@ class Checker:
                                     "проясните участок на сессии и уберите зону", node=sid(z.get("from")))
 
     def f08(self):
-        if not any(n.get("edge") == "start" or (n.get("type") == "event" and n.get("role") == "start")
+        if not any(n.get("edge") == "начало" or (n.get("type") == "event" and n.get("role") == "старт")
                    for n in self.m.nodes):
-            self.add("XPM-F08", "на карте не отмечено начало — нет ни edge: start, ни старт-события: не видно, где "
-                                "процесс входит в карту и откуда её читать — отметьте edge: start у точки, с которой "
-                                "процесс входит в карту, или поставьте перед ней старт-событие; edge: end — там, где "
-                                "карта обрезана и процесс идёт дальше, конец ветки без исходящих линий отмечать не "
-                                "нужно")
+            self.add("XPM-F08", "на карте не отмечено начало — нет ни edge: начало, ни старт-события: не видно, где "
+                                "процесс входит в карту и откуда её читать — отметьте edge: начало у точки, с которой "
+                                "процесс входит в карту, или поставьте перед ней старт-событие; edge: продолжение — "
+                                "там, где карта обрезана и процесс идёт дальше, конец ветки без исходящих линий "
+                                "отмечать не нужно")
 
     def f11(self):
         for n in self.m.points():
@@ -1137,7 +1198,8 @@ class Checker:
             if words and len(words) <= 3 and END_WORDS & set(words) and set(words) <= END_WORDS | END_FILLERS:
                 self.add("XPM-F12", f"{m.who(n)}: лишний узел завершения — он ничего не меняет в процессе, а только "
                                     "отмечает конец: кончите карту последней содержательной точкой, а если карта "
-                                    "здесь обрезана и процесс идёт дальше, отметьте у этой точки edge: end", node=nid)
+                                    "здесь обрезана и процесс идёт дальше, отметьте у этой точки edge: продолжение",
+                         node=nid)
 
     def f13(self):
         """Цикл законен, но у возврата есть условие: он выходит из ветки триггера или подписан."""
@@ -1187,8 +1249,8 @@ class Checker:
                 "hm — <слой>:<вид>:<slug> или hm:<вид>:<карта>/<номер>")
 
     def l01_l02(self):
-        """Форма связи (L01) и её место и род по таблице связей слоя (L02). Адрес не в форме канона и пропущенные поля
-        ловит схема."""
+        """Форма связи (L01) и её место и род по таблице связей слоя (L02). Адрес не в форме канона и пропущенные ref и
+        rel ловит схема, связь без пояснения — L05."""
         m = self.m
         for kind, obj, places, nid, refs in m.ref_holders():
             who = m.holder_word(kind, obj, nid)
@@ -1204,10 +1266,6 @@ class Checker:
                 key = f"{code}:{vid}"
                 inst = LINKS[key][0] if key in LINKS else ""
                 what = f"связь {inst + ' ' if inst else ''}{addr}"
-                if isinstance(r.get("why"), str) and not txt(r.get("why")):
-                    self.add("XPM-L01", f"{who}: {what} без пояснения — в why одни пробелы: связь без пояснения не "
-                                        "читается — напишите, почему связаны, что что дополняет и откуда идёт",
-                             node=nid)
                 if (addr, rel) in seen:
                     self.add("XPM-L01", f"{who}: {what} родом «{rel or '?'}» повторяется — у сущности одна такая "
                                         "связь: пояснения соберите в одной, лишнюю уберите", node=nid)
@@ -1248,6 +1306,31 @@ class Checker:
                     self.add("XPM-L03", f"{what} — владелец его не подтвердил: покажите пояснение владельцу; подтвердит "
                                         "— claim.state: подтверждено, кем и когда, отклонит — поправьте пояснение или "
                                         "уберите связь", node=nid)
+
+    def l05(self):
+        """Пояснение связи: на живой сессии связь ставят сразу, а пояснение дописывают после
+        (.claude/rules/method-layers.md §2) — у карты draft это предупреждение, у stable пояснение обязательно."""
+        stable = self.m.passport.get("status") == "stable"
+        for kind, obj, _, nid, refs in self.m.ref_holders():
+            who = self.m.holder_word(kind, obj, nid)
+            for r in refs:
+                if not isinstance(r, dict):
+                    continue
+                why = r.get("why")
+                if why is not None and not (isinstance(why, str) and not why.strip()):
+                    continue                    # пояснение есть; не строка — находка схемы
+                addr = txt(r.get("ref")) or "?"
+                mt = ADDRESS.match(addr)
+                key = f"{mt.group(1)}:{mt.group(2)}" if mt else ""
+                what = f"связь {LINKS[key][0] + ' ' if key in LINKS else ''}{addr}"
+                if stable:
+                    self.add("XPM-L05", f"{who}: {what} без пояснения (why) — карта закрыта (stable), а почему "
+                                        "связаны, не написано: допишите пояснение или верните карту в работу (draft)",
+                             node=nid, severity="error")
+                else:
+                    self.add("XPM-L05", f"{who}: {what} без пояснения (why) — связь поставлена, а почему связаны, не "
+                                        "написано: допишите, что что дополняет и откуда идёт; у закрытой карты "
+                                        "(stable) пояснение обязательно", node=nid)
 
     def f09(self):
         md = self.path.parent / "map.md"
@@ -1326,15 +1409,15 @@ def link_words(m: Model, x: Link, incoming: bool = False) -> str:
     """Линия словами: «→ 2», «⇢ 3 (не обеспечен)», «⋮ 7 (взаимодействие синхронное, канал: Телефон)»."""
     other = x.src if incoming else x.dst
     attrs = []
-    if x.type == "interaction":
+    if x.interaction:
         sign = "⋮"
-        attrs.append("взаимодействие " + ("синхронное" if x.direction == "both" else "направленное"))
+        attrs.append("взаимодействие " + ("синхронное" if x.sync else "направленное"))
     elif x.back:
         sign = "↶"
         attrs.append("возврат")
-        if x.style == "dashed":
+        if x.dashed:
             attrs.append("не обеспечен")
-    elif x.style == "dashed":
+    elif x.dashed:
         sign = "⇠" if incoming else "⇢"
         attrs.append("не обеспечен")
     else:
@@ -1355,7 +1438,7 @@ def link_words(m: Model, x: Link, incoming: bool = False) -> str:
 def sign_line(m: Model, n: dict) -> str:
     t = n.get("type")
     if t == "point":
-        out_ = n.get("control") == "out"
+        out_ = n.get("control") == "вне контроля"
         head = ("○ точка вне контроля" if out_ else "● ключевая точка")
         mods = []
         if n.get("optional") is True:
@@ -1370,7 +1453,7 @@ def sign_line(m: Model, n: dict) -> str:
     elif t == "trigger":
         head = "◇ триггер" + (", с таблицей решений" if as_list(as_dict(n.get("table")).get("rows")) else "")
     elif t == "event":
-        role = ROLE.get(n.get("role"))
+        role = known(n.get("role"), ROLE)
         head = "◇ событие" + (f" — {role}" if role else "")
     else:
         head = "узел"
@@ -1381,12 +1464,12 @@ def sign_line(m: Model, n: dict) -> str:
     if row_id:
         rname = txt(m.row(lane_id, row_id).get("name"))
         parts.append(f"ряд «{rname}»" if rname else f"ряд `{row_id}`")
-    if n.get("edge") == "start":
+    if n.get("edge") == "начало":
         parts.append("граница: процесс входит в карту")
-    elif n.get("edge") == "end":
+    elif n.get("edge") == "продолжение":
         parts.append("граница: карта обрезана, процесс идёт дальше")
-    if n.get("basis") in NODE_BASIS:
-        parts.append(f"основание: {NODE_BASIS[n['basis']]}")
+    if known(n.get("basis"), NODE_BASIS):
+        parts.append(f"основание: {n['basis']}")
     return " · ".join(parts)
 
 
@@ -1395,8 +1478,8 @@ def item_words(m: Model, a) -> str:
     if not isinstance(a, dict):
         return txt(a)
     attrs = []
-    if a.get("nature") in NATURE:
-        attrs.append(NATURE[a["nature"]])
+    if known(a.get("nature"), NATURE):
+        attrs.append(a["nature"])
     if sid(a.get("channel")):
         attrs.append(f"канал «{m.channel_name(sid(a.get('channel')))}»")
     return txt(a.get("text")) + (f" — {', '.join(attrs)}" if attrs else "")
@@ -1405,21 +1488,21 @@ def item_words(m: Model, a) -> str:
 def means_words(m: Model, a: dict) -> str:
     """Средство точки: «расписание в МИС — есть, канал «Телефон»»."""
     a = as_dict(a)
-    attrs = [MEANS_STATUS.get(a.get("status"), "пометки нет")]
+    attrs = [known(a.get("status"), MEANS_STATUS, "пометки нет")]
     if sid(a.get("channel")):
         attrs.append(f"канал «{m.channel_name(sid(a.get('channel')))}»")
     return txt(a.get("text")) + f" — {', '.join(attrs)}"
 
 
 def remedies_words(b: dict) -> str:
-    rem = [f"{item_text(r)} ({MEANS_STATUS[remedy_status(r)]})" for r in as_list(b.get("remedies")) if item_text(r)]
+    rem = [f"{item_text(r)} ({remedy_status(r)})" for r in as_list(b.get("remedies")) if item_text(r)]
     return "; ".join(rem)
 
 
 def barrier_words(b: dict) -> str:
     s = txt(b.get("text")) + " → " + (remedies_words(b) or "средств пока нет")
-    if b.get("basis") in BARRIER_BASIS:
-        s += f" (основа: {BARRIER_BASIS[b['basis']]})"
+    if known(b.get("basis"), BARRIER_BASIS):
+        s += f" (основа: {b['basis']})"
     return s
 
 
@@ -1442,8 +1525,7 @@ def ref_words(r) -> str:
     """Связь словами: «раскрывает `ajtbd:job:…`: пояснение _(допущение — агент, ГГГГ-ММ-ДД)_»."""
     r = as_dict(r)
     s = f"{txt(r.get('rel')) or '?'} `{txt(r.get('ref')) or '?'}`"
-    if txt(r.get("why")):
-        s += f": {txt(r.get('why'))}"
+    s += f": {txt(r.get('why'))}" if txt(r.get("why")) else " — пояснения пока нет"
     cw = claim_words(r.get("claim"))
     return s + (f" _({cw})_" if cw else "")
 
@@ -1484,7 +1566,7 @@ def node_md(m: Model, n: dict, level: str) -> list[str]:
         items.append("- **Входят:** " + " · ".join(ins))
     if n.get("optional") is True or txt(n.get("condition")):
         item("Когда бывает", [txt(n.get("condition")) or "условие не записано"])
-    if n.get("control") == "out":
+    if n.get("control") == "вне контроля":
         item("Почему вне контроля", [txt(n.get("control_reason")) or "причина не записана"])
     item("Каналы", [", ".join(m.channel_name(sid(c)) for c in as_list(n.get("channels")))])
     ins_ = [item_words(m, a) for a in as_list(n.get("in")) if item_text(a)]
@@ -1569,8 +1651,8 @@ LEGEND_SIGNS = (
     ("⇢", "линия тока с разрывом: переход пока не обеспечен — может прерваться или затянуться"),
     ("↶", "возврат к более ранней точке"),
     ("⋮", "линия взаимодействия между ключевыми точками разных дорожек: синхронное или направленное"),
-    ("граница", "процесс входит в карту (edge: start, стрелка слева) или карта обрезана, а процесс идёт дальше "
-                "(edge: end, стрелка справа); точка без исходящих линий — обычный конец ветки"),
+    ("граница", "процесс входит в карту (edge: начало, стрелка слева) или карта обрезана, а процесс идёт дальше "
+                "(edge: продолжение, стрелка справа); точка без исходящих линий — обычный конец ветки"),
 )
 
 
@@ -1582,8 +1664,8 @@ def render_md(m: Model, slug: str, h: str) -> str:
     L.append(f"# {name}")
     L.append("")
     head = ["Карта процесса-опыта"]
-    if p.get("modality") in MODALITY:
-        head.append(f"{MODALITY[p['modality']]} (`{p['modality']}`)")
+    if known(p.get("modality"), MODALITY):
+        head.append(p["modality"])
     if p.get("status") in STATUS:
         head.append(f"{STATUS[p['status']]} (`{p['status']}`)")
     L.append(" · ".join(head))
@@ -1596,10 +1678,8 @@ def render_md(m: Model, slug: str, h: str) -> str:
     b = as_dict(p.get("boundary"))
     rows = [("Процесс", txt(p.get("name"))), ("Целевая система", txt(p.get("system"))),
             ("Цель картирования", txt(p.get("purpose"))), ("Мыслительная позиция", txt(p.get("position"))),
-            ("Модальность", f"{MODALITY.get(p.get('modality'), '')} (`{p.get('modality')}`)"
-             if p.get("modality") in MODALITY else ""),
-            ("Перспектива", f"{PERSPECTIVE[p['perspective']]} (`{p['perspective']}`)"
-             if p.get("perspective") in PERSPECTIVE else None),
+            ("Модальность", known(p.get("modality"), MODALITY)),
+            ("Перспектива", known(p.get("perspective"), PERSPECTIVE) or None),
             ("Граница — начало", txt(b.get("start"))), ("Граница — конец", txt(b.get("end"))),
             ("Парная карта", f"`{p['pair']}`" if isinstance(p.get("pair"), str) and p.get("pair") else None),
             ("Статус", f"{STATUS[p['status']]} (`{p['status']}`)" if p.get("status") in STATUS else ""),
@@ -1624,7 +1704,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
     L += ["## Дорожки", "", "Сверху вниз: наверху актор, каждая следующая дорожка обслуживает ту, что выше.", "",
           "| дорожка | кто | ряды | связи | заметка |", "|---|---|---|---|---|"]
     for lane in m.lanes:
-        who = [KIND.get(lane.get("kind"), "?"), FORM.get(lane.get("form") or "human", "?")]
+        who = [known(lane.get("kind"), LANE_KIND, "?"), known(lane.get("form") or "человек", FORM, "?")]
         if lane.get("external") is True:
             who.append("внешний")
         rows_ = []
@@ -1681,7 +1761,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
         for n, b in brs:
             L.append(f"| {md_cell(m.who(n))} | {md_cell(b.get('text'))} | "
                      f"{md_cell(remedies_words(b)) if remedies_words(b) else 'средств пока нет'} | "
-                     f"{BARRIER_BASIS.get(b.get('basis'), '—')} |")
+                     f"{known(b.get('basis'), BARRIER_BASIS, '—')} |")
     else:
         L.append("Барьеров на карте нет.")
     L += ["", "## Зоны", ""]
@@ -1691,7 +1771,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
         for z in m.zones:
             span = f"от {m.who(sid(z.get('from')), 'gen')} до {m.who(sid(z.get('to')), 'gen')}"
             lanes_ = [m.lane_name(sid(x)) for x in as_list(z.get("lanes"))]
-            L.append(f"| `{sid(z.get('id'))}` | {ZONE_KIND.get(z.get('kind'), '?')} | {md_cell(span)} | "
+            L.append(f"| `{sid(z.get('id'))}` | {known(z.get('kind'), ZONE_KIND, '?')} | {md_cell(span)} | "
                      f"{md_list(lanes_) if lanes_ else 'все'} | {md_cell(z.get('note'))} |")
     else:
         L.append("Серых зон и белых пятен нет.")
@@ -1710,7 +1790,8 @@ def render_md(m: Model, slug: str, h: str) -> str:
         L += ["Карта держит связи вверх: связь живёт у сущности ниже по потоку, а тех, кто ссылается на карту сам, "
               "показывают аудит и приложение. Без статуса пояснение — слова владельца или участника.", "",
               "| у кого | род | адрес | пояснение | статус |", "|---|---|---|---|---|"]
-        L += [f"| {md_cell(whom)} | {md_cell(r.get('rel'))} | `{md_cell(r.get('ref'))}` | {md_cell(r.get('why'))} | "
+        L += [f"| {md_cell(whom)} | {md_cell(r.get('rel'))} | `{md_cell(r.get('ref'))}` | "
+              f"{md_cell(r.get('why')) if txt(r.get('why')) else 'пояснения пока нет'} | "
               f"{md_cell(claim_words(r.get('claim')))} |" for whom, r in links_]
     else:
         L.append("Связей с другими слоями и методами нет.")
@@ -1770,7 +1851,7 @@ def new_map_text(name: str, modality: str, actor: str) -> str:
     actor_id = slugify(actor, 24).replace("-", "_") or "actor"
     return f"""# Карта процесса-опыта: узлы и связи по схеме .claude/skills/xpm-deep-dive/schemas/map.schema.json.
 # Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение XPM-app.
-xpm: 3
+xpm: 4
 map:
   name: {yq(name)}
   modality: {modality}
@@ -1789,7 +1870,7 @@ map:
 lanes:
   - id: {actor_id}
     name: {yq(actor)}
-    kind: actor
+    kind: актор
 nodes: []
 """
 
@@ -1922,13 +2003,13 @@ def layout_columns(m: Model) -> dict:
         col[i] = at if isinstance(at, int) and not isinstance(at, bool) and at >= 0 else 0
     fwd = [(x.src, x.dst) for x in m.links if x.flow and not x.back and x.src in col and x.dst in col
            and x.src != x.dst]
-    sync = [(x.src, x.dst) for x in m.links if x.type == "interaction" and x.delay is None and x.src in col
+    sync = [(x.src, x.dst) for x in m.links if x.interaction and x.delay is None and x.src in col
             and x.dst in col and x.src != x.dst]
-    lag = [(x.src, x.dst) for x in m.links if x.type == "interaction" and x.delay is not None and x.src in col
+    lag = [(x.src, x.dst) for x in m.links if x.interaction and x.delay is not None and x.src in col
            and x.dst in col and x.src != x.dst]
     corr = [(sid(c.get("event")), sid(c.get("from"))) for c in m.corridors
             if sid(c.get("event")) in col and sid(c.get("from")) in col]
-    strip = {i for i in ids if m.node[i].get("type") == "event" and m.node[i].get("role") == "milestone"
+    strip = {i for i in ids if m.node[i].get("type") == "event" and m.node[i].get("role") == "веха"
              and sid(m.node[i].get("attach")) in col}
     cap = len(ids) + 2
 
@@ -2017,19 +2098,19 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
             lid = sid(ln.get("id"))
             rows = [(sid(as_dict(r).get("id")), txt(as_dict(r).get("name"))) for r in as_list(ln.get("rows"))
                     if sid(as_dict(r).get("id"))] or [(None, "")]
-            sub = [KIND.get(ln.get("kind"), "")]
-            if ln.get("form") == "machine":
+            sub = [known(ln.get("kind"), LANE_KIND)]
+            if ln.get("form") == "машина":
                 sub.append("машина")
             if ln.get("external") is True:
                 sub.append("внешний")
             lanes.append({"id": lid, "name": m.lane_name(ln), "sub": ", ".join(x for x in sub if x),
                           "rows": rows, "people": by_lane.get(lid, [])})
-    known = {x["id"] for x in lanes}
+    on_sheet = {x["id"] for x in lanes}
     extra = []
     for p in parts:                                  # дорожки участников, которых на карте нет (или карты нет)
         ln = sid(p.get("lane"))
-        if ln and ln not in known:
-            known.add(ln)
+        if ln and ln not in on_sheet:
+            on_sheet.add(ln)
             extra.append({"id": ln, "name": txt(p.get("role")) or ln, "sub": "нет на карте" if lanes else "",
                           "rows": [(None, "")], "people": by_lane.get(ln, [])})
     lanes += extra
@@ -2042,7 +2123,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
 
     cols = layout_columns(m) if m is not None else {}
     ncol = (max(cols.values()) + 1) if cols else 0
-    has_strip = bool(m is not None and (m.stages or any(n.get("role") == "milestone" for n in m.nodes)))
+    has_strip = bool(m is not None and (m.stages or any(n.get("role") == "веха" for n in m.nodes)))
     strip_h = 13.0 if has_strip else 4.0           # ряд этапов, под ним — ряд вех
     units = sum(len(x["rows"]) for x in lanes)
     unit_h = max(13.0, min(38.0, (H - strip_h) / max(units, 1)))   # мало дорожек — больше места рисовать
@@ -2117,11 +2198,11 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
             for j, line in enumerate(wrap_label(name.upper(), max(3, int((span - 1.6) / 1.45)), 2)):
                 out.append(f'<text class="sv-stagename" x="{xx + 1.2:.2f}" y="{3.6 + j * 2.5:.2f}" font-size="2.3">'
                            f'{esc(line)}</text>')
-        drawn = [i for i in cols if cy(i) is not None or m.node[i].get("role") == "milestone"]
+        drawn = [i for i in cols if cy(i) is not None or m.node[i].get("role") == "веха"]
         pos = {}
         for i in drawn:
             n = m.node[i]
-            if n.get("type") == "event" and n.get("role") == "milestone" and sid(n.get("attach")) in cols:
+            if n.get("type") == "event" and n.get("role") == "веха" and sid(n.get("attach")) in cols:
                 pos[i] = (cx(i), strip_h - 3.0)
             elif cy(i) is not None:
                 pos[i] = (cx(i), cy(i))
@@ -2144,18 +2225,18 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 continue
             (x1, y1), (x2, y2) = pos[x.src], pos[x.dst]
             ra, rb = rad(x.src) + GAP, rad(x.dst) + GAP
-            if x.type == "interaction":                 # примыкает сверху и снизу: у опциональной — над «шляпкой»
+            if x.interaction:                           # примыкает сверху и снизу: у опциональной — над «шляпкой»
                 ra = max(ra, R_OPT_ARC + GAP) if m.node[x.src].get("optional") is True else ra
                 rb = max(rb, R_OPT_ARC + GAP) if m.node[x.dst].get("optional") is True else rb
                 dist = max(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5, 0.01)
                 ux, uy = (x2 - x1) / dist, (y2 - y1) / dist
                 if dist <= ra + rb:
                     continue
-                mark = ' marker-end="url(#ar)"' if x.direction == "forward" else ""
+                mark = ' marker-end="url(#ar)"' if not x.sync else ""
                 out.append(f'<line class="sv-inter" x1="{x1 + ux * ra:.2f}" y1="{y1 + uy * ra:.2f}" '
                            f'x2="{x2 - ux * rb:.2f}" y2="{y2 - uy * rb:.2f}"{mark}/>')
                 continue
-            cls = "sv-flow sv-dash" if x.style == "dashed" else "sv-flow"
+            cls = "sv-flow sv-dash" if x.dashed else "sv-flow"
             mark = ' marker-end="url(#ar)"'               # стрелка на каждом входе в узел
             branch = m.node[x.src].get("type") == "trigger" and x.label
             r = 0.5 * D
@@ -2222,7 +2303,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
         for i, (x0, y0) in pos.items():               # ножки вех к точкам: точечные, без стрелки
             n = m.node[i]
             att = sid(n.get("attach"))
-            if n.get("role") == "milestone" and att in pos and att != i:
+            if n.get("role") == "веха" and att in pos and att != i:
                 ax, ay = pos[att]
                 top = ay - rad(att) - GAP - (R_OPT_ARC - R_POINT if m.node[att].get("optional") is True else 0)
                 out.append(f'<line class="sv-inter" x1="{x0:.2f}" y1="{y0 + R_EVENT + GAP:.2f}" x2="{ax:.2f}" '
@@ -2238,7 +2319,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                                f'0 0 1 {x0 + R_OPT_ARC:.2f},{y0:.2f}"/>')
                 if n.get("wip") is True:
                     out.append(f'<circle class="sv-wip" cx="{x0:.2f}" cy="{y0:.2f}" r="{R_WIP:.2f}"/>')
-                cls = "sv-point-out" if n.get("control") == "out" else "sv-point"
+                cls = "sv-point-out" if n.get("control") == "вне контроля" else "sv-point"
                 out.append(f'<circle class="{cls}" cx="{x0:.2f}" cy="{y0:.2f}" r="{rad(i):.2f}"/>')
             else:
                 r = rad(i)
@@ -2246,16 +2327,16 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                            f'L{x0:.2f},{y0 + r:.2f} L{x0 - r:.2f},{y0:.2f} z"/>')
             out.append(f'<text class="sv-id" x="{x0 - rad(i) - 0.5:.2f}" y="{y0 - rad(i) - 0.6:.2f}" font-size="1.9" '
                        f'text-anchor="end">{esc(i)}</text>')
-            if n.get("edge") == "start":                # граница: процесс входит в карту — стрелка 1,5 d слева
+            if n.get("edge") == "начало":               # граница: процесс входит в карту — стрелка 1,5 d слева
                 xe = x0 - rad(i) - GAP
                 out.append(f'<line class="sv-flow sv-edge" x1="{xe - 1.5 * D:.2f}" y1="{y0:.2f}" x2="{xe:.2f}" '
                            f'y2="{y0:.2f}" marker-end="url(#ar)"/>')
-            elif n.get("edge") == "end":                # граница: карта обрезана — стрелка 1,5 d справа за точкой
+            elif n.get("edge") == "продолжение":        # граница: карта обрезана — стрелка 1,5 d справа за точкой
                 xe = x0 + rad(i) + GAP
                 out.append(f'<line class="sv-flow sv-edge" x1="{xe:.2f}" y1="{y0:.2f}" x2="{xe + 1.5 * D:.2f}" '
                            f'y2="{y0:.2f}" marker-end="url(#ar)"/>')
             ly = y0 + max(rad(i), R_POINT) + 3.0
-            if t == "event" and n.get("role") == "milestone" and y0 < strip_h:
+            if t == "event" and n.get("role") == "веха" and y0 < strip_h:
                 lines = wrap_label(txt(n.get("name")), chars + 4, 1)
                 for line in lines:
                     out.append(f'<text class="sv-mname" x="{x0 + 2.8:.2f}" y="{y0 + 0.8:.2f}" font-size="1.9">'
@@ -2269,7 +2350,31 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
     return "\n".join(out)
 
 
-def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
+def material_names(repo: Path) -> dict:
+    """Имена материалов из docs/business/material.md, slug → name: PDF называет материал словами, адрес — под ним.
+    Файла или строки нет — пусто, и PDF показывает адрес."""
+    try:
+        lines = (repo / MATERIALS).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return {}
+    out, cols = {}, None
+    for line in lines:
+        if not line.lstrip().startswith("|"):
+            cols = None
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if cols is None:
+            cols = [c.strip("` ").lower() for c in cells]
+            continue
+        if "slug" not in cols or "name" not in cols or len(cells) != len(cols) or set("".join(cells)) <= set("-: "):
+            continue
+        slug, name = cells[cols.index("slug")].strip("` "), txt(cells[cols.index("name")]).replace("\\|", "|")
+        if SLUG.match(slug) and name and not name.startswith("<"):
+            out[slug] = name
+    return out
+
+
+def prep_html(prep: dict, m: Model | None, map_rel: str, materials: dict | None = None) -> str:
     frame = as_dict(prep.get("frame"))
     session = as_dict(prep.get("session"))
     passport = m.passport if m is not None else {}
@@ -2309,18 +2414,18 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
     B = []
     # титул
     facts = [("Цель карты", fr("purpose")),
-             ("Модальность", f"{MODALITY.get(modality, modality)}" if modality else ""),
+             ("Модальность", known(modality, MODALITY)),
              ("Мыслительная позиция", fr("position")),
              ("Целевая система", fr("system")),
              ("Ведущий участник", txt(frame.get("lead"))),
              ("Чей опыт подробно", txt(frame.get("detail"))),
-             ("Глубина", DEPTH.get(frame.get("depth"), "")),
-             ("Перспектива", PERSPECTIVE.get(perspective, perspective or "")),
+             ("Глубина", known(frame.get("depth"), DEPTH)),
+             ("Перспектива", known(perspective, PERSPECTIVE)),
              ("Граница — начало", txt(fb.get("start")) or txt(pb.get("start"))),
              ("Граница — конец", txt(fb.get("end")) or txt(pb.get("end"))),
              ("Когда", txt(session.get("when"))),
              ("Длительность", f"{session['duration']} минут" if isinstance(session.get("duration"), int) else ""),
-             ("Формат", FORMAT.get(session.get("format"), "")),
+             ("Формат", known(session.get("format"), FORMAT)),
              ("Ведущий", txt(session.get("facilitator"))),
              ("Картограф", txt(session.get("cartographer")))]
     grid = "".join(f'<div class="kv"><div class="k">{esc(k)}</div><div class="v">{esc(v) if v else "<span class=muted>—</span>"}</div></div>'
@@ -2330,8 +2435,8 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
         sub.append(f"Карта «{esc(map_name)}»")
     else:
         sub.append(f"Карта {esc(sid(prep.get('map')) or '')}")
-    if modality in MODALITY:
-        sub.append(esc(MODALITY[modality]))
+    if known(modality, MODALITY):
+        sub.append(esc(modality))
     counts = (f"Участников {len(participants)} · блоков вопросов {len(blocks)} · вопросов {nq} · "
               f"гипотез {len(as_list(prep.get('hypotheses')))}")
     toc = []
@@ -2362,9 +2467,13 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
         body += f'<p class="lead">{esc(bz.get("summary"))}</p>'
     fl = [as_dict(x) for x in as_list(bz.get("facts"))]
     if fl:
+        def source_cell(addr):                       # материал — именем из реестра, адрес — под ним
+            name = as_dict(materials).get(addr.rsplit(":", 1)[-1]) if isinstance(addr, str) else None
+            return (f'{esc(name)}<div class="muted small">{esc(addr)}</div>' if name
+                    else f'<span class="muted">{esc(addr)}</span>')
         body += ('<h3>Что знаем</h3><table class="tbl facts"><colgroup><col style="width:66%"><col style="width:34%">'
                  '</colgroup><thead><tr><th>факт</th><th>откуда</th></tr></thead><tbody>' +
-                 "".join(f'<tr><td>{esc(f.get("text"))}</td><td class="muted">{esc(f.get("source"))}</td></tr>'
+                 "".join(f'<tr><td>{esc(f.get("text"))}</td><td>{source_cell(f.get("source"))}</td></tr>'
                          for f in fl) + "</tbody></table>")
     gaps = texts(bz.get("gaps"))
     if gaps:
@@ -2402,7 +2511,7 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
             role = f'<div class="strong">{esc(p.get("role"))}</div>'
             if txt(p.get("name")):
                 role += f'<div class="muted">{esc(p.get("name"))}</div>'
-            srole = SESSION_ROLE.get(p.get("session_role"), "")
+            srole = known(p.get("session_role"), SESSION_ROLE)
             trs.append(f'<tr><td>{role}</td><td>{lane_word(sid(p.get("lane")))}</td><td>{esc(p.get("area"))}</td>'
                        f'<td>{esc(srole) or "—"}</td><td>{ul([esc(x) for x in texts(p.get("ask"))], "list tight")}'
                        f'</td><td>{ul([esc(x) for x in texts(p.get("dig"))], "list tight")}</td></tr>')
@@ -2489,8 +2598,8 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
         sheet_sub.append(f"по карте «{esc(map_name)}»: её дорожки и узлы")
     else:
         sheet_sub.append("карты ещё нет: дорожки — по участникам")
-    if modality in MODALITY:
-        sheet_sub.append(esc(MODALITY[modality]))
+    if known(modality, MODALITY):
+        sheet_sub.append(esc(modality))
     others = [person(p) for p in participants if not sid(p.get("lane"))]
     if others:
         sheet_sub.append("на сессии также: " + esc(", ".join(others)))
@@ -2514,9 +2623,9 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
 
 
 AUDIENCES = ("facilitator", "participants")
-MODALITY_RESULT = {"as-is": "как процесс идёт сейчас — на деле, а не по регламенту",
-                   "to-be": "каким процесс станет после изменений",
-                   "hybrid": "как процесс идёт сейчас и что в нём поменяем"}
+MODALITY_RESULT = {"как есть": "как процесс идёт сейчас — на деле, а не по регламенту",
+                   "как будет": "каким процесс станет после изменений",
+                   "гибрид": "как процесс идёт сейчас и что в нём поменяем"}
 METHOD_TALK = (
     "Мы вместе нарисуем процесс шаг за шагом — от первого обращения до результата: кто в нём участвует, где люди "
     "встречаются и принимают решения, что передают друг другу и что мешает на каждом шаге. Рассказывайте, как есть, "
@@ -2536,7 +2645,7 @@ def participants_html(prep: dict, m: Model | None) -> str:
     purpose = txt(frame.get("purpose")) or txt(passport.get("purpose"))
     start, end = txt(fb.get("start")) or txt(pb.get("start")), txt(fb.get("end")) or txt(pb.get("end"))
     facts = [("Когда", txt(session.get("when"))),
-             ("Формат", FORMAT.get(session.get("format"), "")),
+             ("Формат", known(session.get("format"), FORMAT)),
              ("Сколько длится", f"{session['duration']} минут" if isinstance(session.get("duration"), int) else "")]
     grid = "".join(f'<div class="kv"><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>'
                    for k, v in facts if v)
@@ -2611,7 +2720,8 @@ def cells_atomic(doc: str) -> str:
     return re.sub(r"<td([^>]*)>(.*?)</td>", r'<td\1><div class="cell">\2</div></td>', doc, flags=re.S)
 
 
-def render_prep(prep: dict, m: Model | None, map_rel: str, audience: str = "facilitator") -> str:
+def render_prep(prep: dict, m: Model | None, map_rel: str, audience: str = "facilitator",
+                materials: dict | None = None) -> str:
     template = (PREP_ASSETS / "prep.html").read_text(encoding="utf-8")
     css = (PREP_ASSETS / "prep.css").read_text(encoding="utf-8")
     title = txt(prep.get("title")) or "Подготовка к сессии"
@@ -2623,7 +2733,7 @@ def render_prep(prep: dict, m: Model | None, map_rel: str, audience: str = "faci
     if audience == "participants":
         body = participants_html(prep, m)
     else:
-        body = prep_html(prep, m, map_rel)
+        body = prep_html(prep, m, map_rel, materials)
         page_css += "@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }"
     body = hyphenate_html(cells_atomic(body))
     out = template
@@ -2712,7 +2822,7 @@ def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audienc
     slug = sid(prep.get("map")) or path.parent.name
     target = Path(out).resolve() if out else default_pdf_path(repo, slug, audience)
     target.parent.mkdir(parents=True, exist_ok=True)
-    doc = render_prep(prep, m, map_rel, audience)
+    doc = render_prep(prep, m, map_rel, audience, material_names(repo))
     chrome = find_chrome()
     if keep_html or not chrome:
         target.with_suffix(".html").write_text(doc, encoding="utf-8")
@@ -2756,7 +2866,7 @@ def selftest() -> int:
                 problems.append(f"{label}: {code} — ждём {want[code]}, нашлось {got[code]}")
         for f in items:
             base = RULES[f.code][0]
-            if f.severity != base and not (f.code in STABLE_WARNING and f.severity == "warning"):
+            if f.severity not in (base, STABLE_SEVERITY.get(f.code)):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
     def quiet(fn, *a):
@@ -2778,6 +2888,12 @@ def selftest() -> int:
         for name, want in as_dict(expected.get("check")).items():
             compare(f"фикстура {name}", check_map(fx / name / "map.yaml", root), want)
 
+        # версия формата не та — находка словами «формат N, нужен M»
+        old = as_dict(yaml.safe_load((fx / "broken" / "map.yaml").read_text(encoding="utf-8"))).get("xpm")
+        need = f"формат {old}, нужен {schema_at('map', '#/properties/xpm')['const']}"
+        if not any(need in f.message for f in check_map(fx / "broken" / "map.yaml", root) if f.code == "XPM-SCHEMA"):
+            problems.append(f"фикстура broken: нет находки «{need}» о версии формата")
+
         # map.md клона после правки map.yaml — F09
         p = fx / "clean-to-be" / "map.yaml"
         d = yaml.safe_load(p.read_text(encoding="utf-8"))
@@ -2785,7 +2901,7 @@ def selftest() -> int:
         p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         compare("clean-to-be после правки map.yaml", check_map(p, root), {"XPM-F09": 1})
 
-        # закрытая карта с зоной и связью-допущением — F06 и L03 предупреждениями
+        # закрытая карта с зоной, связью-допущением и связью без пояснения — F06 и L03 предупреждениями, L05 ошибкой
         seeded = fx / "seeded" / "map.yaml"
         stable = fx / "seeded-stable"
         stable.mkdir()
@@ -2793,10 +2909,10 @@ def selftest() -> int:
         d["map"]["status"] = "stable"
         (stable / "map.yaml").write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
         found = check_map(stable / "map.yaml", root)
-        for code in sorted(STABLE_WARNING):
+        for code, sev in sorted(STABLE_SEVERITY.items()):
             got = [f for f in found if f.code == code]
-            if not got or any(f.severity != "warning" for f in got):
-                problems.append(f"seeded со status: stable — {code} должна быть warning")
+            if not got or any(f.severity != sev for f in got):
+                problems.append(f"seeded со status: stable — {code} должна быть {sev}")
 
         # сборка снимает F09 у посева, остальное на месте
         want = dict(as_dict(as_dict(expected.get("check")).get("seeded")))
@@ -2817,10 +2933,12 @@ def selftest() -> int:
                        "◇ триггер", "◇ событие", "Таблица решений:", "Таблица решений внутри точки:", "| вердикт |",
                        "**Когда бывает:**", "**Барьеры:**", "**Средства:**", "**Вход:**", "**Выход:**",
                        "**Вход:** выход точки ", " — есть", "(кандидат)", "(есть)", " — вещь",
-                       "граница: процесс входит в карту", "| у кого | род | адрес | пояснение | статус |",
+                       "граница: процесс входит в карту", "| Модальность | как есть |",
+                       "| Перспектива | путь героя |", "| актор, человек |", "| агент, машина, внешний |",
+                       "| у кого | род | адрес | пояснение | статус |",
                        "| карта | служит | `business:business-problem:", "соответствует `ajtbd:segment:",
                        "| канал | связи | заметка |", "**Связи:**", "раскрывает `ajtbd:job:", "участник «",
-                       "_(подтверждено — ", "; слова участника"):
+                       "источник `business:material:", "_(подтверждено — ", "; слова участника"):
             if needle not in md:
                 problems.append(f"map.md чистой фикстуры: нет «{needle}»")
 
@@ -2828,7 +2946,7 @@ def selftest() -> int:
         repo2 = root / "repo"
         (repo2 / DOCS_XPM).mkdir(parents=True)
         for k in (1, 2):
-            rc, out = quiet(cmd_new, "Запись к врачу", "to-be", "Пациент", repo2)
+            rc, out = quiet(cmd_new, "Запись к врачу", "как будет", "Пациент", repo2)
             slug = "zapis-k-vrachu" + ("" if k == 1 else "-2")
             if f"завожу как `{slug}`" not in out or not (repo2 / DOCS_XPM / slug / "map.yaml").is_file():
                 problems.append(f"new: ждём «завожу как `{slug}`» и файл — вывод: {out.strip()}")
@@ -2837,6 +2955,15 @@ def selftest() -> int:
             compare("новая карта", check_map(newmap, repo2), expected.get("new"))
         if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
             problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
+
+    # списки значений утилиты — те же, что в схемах, и в том же порядке
+    for kind, pointer, values in ENUMS:
+        try:
+            got = tuple(as_dict(schema_at(kind, pointer)).get("enum", ()))
+        except (KeyError, IndexError, TypeError, ValueError):
+            got = None
+        if got != values:
+            problems.append(f"схема {kind}, {pointer}: в схеме {got}, у утилиты {values}")
 
     # пример
     for name, want in as_dict(expected.get("example")).items():
@@ -2919,7 +3046,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("maps", nargs="*", metavar="MAP")
     p = sub.add_parser("new", parents=[common], help="завести docs/xpm/<slug>/map.yaml")
     p.add_argument("name", metavar="NAME", help="название процесса словами")
-    p.add_argument("--modality", choices=("as-is", "to-be", "hybrid"), default="as-is")
+    p.add_argument("--modality", choices=MODALITY, default="как есть",
+                   help="модальность карты: «как есть» (по умолчанию), «как будет» или «гибрид»")
     p.add_argument("--actor", default="Потребитель", help="роль дорожки-актора (по умолчанию «Потребитель»)")
     p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
     p.add_argument("map", metavar="MAP")

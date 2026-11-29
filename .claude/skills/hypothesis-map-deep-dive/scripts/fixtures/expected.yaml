@@ -4,7 +4,8 @@
 
 today: "2026-11-29"          # дата сверки сроков (HM-R06) — фиксированная
 
-layers:                      # строки слоёв стратегии во временном репозитории: файл слоя → slug строк
+layers:                      # строки слоёв стратегии во временном репозитории: файл слоя → строки — slug или
+                             # {slug, колонка: значение}, когда правилу нужна колонка строки
   business/business-problem: [poteri-utrennego-potoka, dolgaya-ochered-na-vydache]
   business/current-metric: [vozvrat-gostey]
   ajtbd/segment: [gost-po-puti-na-rabotu]
@@ -61,6 +62,22 @@ check:
 
 all:                         # прогон всех карт: строка реестра без цели
   HM-S06: 1
+
+registry:                    # подслучаи HM-S06: свои строки реестра проблем вместо строк из layers → находки прогона
+                             # всех карт; dolgaya-ochered-na-vydache ни одна цель не раскрывает
+  - name: решение не браться
+    rows: [poteri-utrennego-potoka,
+           {slug: dolgaya-ochered-na-vydache,
+            deferred: "Не в этом горизонте: сначала утренний поток; до 2027-03; решила Мария Белова"}]
+    expect: {}
+  - name: решение не браться ещё не спросили
+    rows: [poteri-utrennego-potoka, {slug: dolgaya-ochered-na-vydache, deferred: "<уточнить>"}]
+    expect: {HM-S06: 1}
+  - name: берёмся — прочерк, «|» в тексте строки
+    rows: [poteri-utrennego-potoka,
+           {slug: dolgaya-ochered-na-vydache, statement: "Гости ждут выдачи дольше пяти минут | часть уходит",
+            deferred: "—"}]
+    expect: {HM-S06: 1}
 
 cases:                       # подслучаи правил: правка чистой карты (или base) → точные находки
   - name: последний замер за границей

@@ -1,20 +1,20 @@
 # Фикстура самопроверки xpm.py: файл не проходит схему — находки схемы словами и устойчивость правил к битым данным.
-xpm: 2                          # должно быть 3
+xpm: 3                          # формат 3, а нужен 4
 map:
   name: ""                      # пустая строка
-  modality: as-was              # не из списка
+  modality: как было            # не из списка
   status: draft
   pair: no-such-pair            # XPM-S09: парной карты нет
   colour: red                   # лишнее поле
   refs: {goal: [dostupnost-zapisi]}     # связи — списком {ref, rel, why}, а не словарём по видам
 lanes:
-  - {id: a, name: Агент, kind: agent, stakeholder: starshiy-administrator}   # XPM-S02: актора нет; лишнее поле
+  - {id: a, name: Агент, kind: агент, stakeholder: starshiy-administrator}   # XPM-S02: актора нет; лишнее поле
 nodes:
   - id: 5                       # число без кавычек
     type: point
     lane: a
     name: Точка
-    role: start                 # у точки не бывает role
+    role: старт                 # у точки не бывает role
     in:
       - {text: паспорт, kind: документ}     # пункт входа не по форме: лишнее поле
     means:
@@ -24,7 +24,7 @@ nodes:
       rows:
         - {cells: [да], to: "6"}
     refs:
-      - {ref: goal-dostupnost, rel: связан}  # не адрес; род не из списка; нет why
+      - {ref: goal-dostupnost, rel: связан}  # не адрес; род не из списка; нет why — XPM-L05
       - ref: ajtbd:job:zapis                 # XPM-L02: работа сегмента — у точки актора
         rel: раскрывает
         why: Точка — момент работы

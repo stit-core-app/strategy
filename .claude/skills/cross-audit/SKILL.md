@@ -93,7 +93,7 @@ description: "Сквозной семантический аудит между 
 Карточка каждого угла (source, destination, «применим если», что искать,
 промпт-добавка) и сводная карта углов — `references/angles.md`.
 
-- **Верхнеуровневые** (19): `factor-business`, `currentmetric-metric`,
+- **Верхнеуровневые** (20): `factor-business`, `currentmetric-metric`, `material-refs`,
   `addresses-problem-bizproblem` (M:N над всеми проектами),
   `segmentproblem-bizproblem`, `segment-subject`, `solution-business`,
   `business-segment`, `prospective-consistency`, `provenance-upstream`,

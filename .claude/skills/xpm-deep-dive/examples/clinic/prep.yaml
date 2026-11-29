@@ -1,14 +1,14 @@
 # Пример подготовки к сессии картирования для карты «Запись к врачу» (map.yaml рядом), вымышленная сеть клиник.
 # Форма — ../../schemas/prep.schema.json. В проекте файл лежит в .claude/skills/entrypoint/state/xpm/<map>/prep.yaml;
 # PDF к звонку собирает xpm.py prep-pdf.
-xpm-prep: 2
+xpm-prep: 3
 map: clinic
 title: Запись к врачу — как пациент попадает на приём и получает результат
 
 session:
   when: вторник, 10:00–11:30
   duration: 90
-  format: online
+  format: удалённо
   facilitator: Мария Лебедева, аналитик
   cartographer: Павел Орлов, дизайнер сервиса
 
@@ -16,13 +16,13 @@ frame:
   purpose: >-
     Увидеть, где сеть теряет пациентов между желанием попасть к врачу и заключением на руках, и выбрать
     участки для переделки записи
-  modality: as-is
+  modality: как есть
   position: Руководитель сети, который отвечает за доступность врачей
   system: Запись и приём пациентов сети из 12 клиник вместе с анализами у лаборатории-партнёра
   lead: Пациент — его точки ставим первыми, его дорожка наверху
   detail: Опыт пациента — подробно; администратор, врач и лаборатория — стыками с пациентом и передачей результата
-  depth: overview
-  perspective: hero-path
+  depth: обзор
+  perspective: путь героя
   boundary:
     start: У пациента появились симптомы, и он решил обратиться в клинику
     end: У пациента на руках заключение врача и рекомендации
@@ -34,13 +34,13 @@ business:
     дозвон, неявки и результаты, которые доходят до врача с задержкой.
   facts:
     - text: Сеть из 12 клиник; выручка — ОМС (60%) и платные приёмы (40%)
-      source: docs/business/profile.md
+      source: business:material:pitch-q1
     - text: Запись — через сайт и единый номер колл-центра; колл-центр работает с 8 до 20
-      source: материалы клиента — регламент записи
+      source: business:material:reglament-zapisi
     - text: Анализы делает лаборатория-партнёр, курьер забирает пробы раз в день
-      source: ответ главного врача на вводной встрече
+      source: business:material:vvodnaya-vstrecha
     - text: Неявки на записанный приём заметны, точного числа нет
-      source: ответ директора по развитию на вводной встрече
+      source: business:material:vvodnaya-vstrecha
   gaps:
     - Сколько записей приходит с сайта и сколько по телефону
     - Доля неявок по клиникам и по специальностям
@@ -60,11 +60,11 @@ onion:
 participants:
   - id: p1
     name: Ирина Соколова
-    stakeholder: starshiy-administrator
+    stakeholder: business:stakeholder:starshiy-administrator
     role: Старший администратор
     lane: admin
     area: Колл-центр, расписание и регистратура во всех клиниках сети
-    session_role: expert
+    session_role: эксперт
     ask:
       - Как проходит звонок от первого гудка до записи в МИС
       - Что делают, когда удобного окна нет
@@ -74,11 +74,11 @@ participants:
       - Как узнают об отмене и что делают с освободившимся окном
   - id: p2
     name: Андрей Волков
-    stakeholder: glavnyy-vrach
+    stakeholder: business:stakeholder:glavnyy-vrach
     role: Главный врач
     lane: doctor
     area: Приём, назначения и работа с результатами анализов
-    session_role: decider
+    session_role: решающий
     ask:
       - Что врачу нужно знать о пациенте до приёма
       - Как решают, какие анализы назначить и платные ли они
@@ -87,11 +87,11 @@ participants:
       - Что происходит, когда результат тревожный
   - id: p3
     name: Елена Миронова
-    stakeholder: laboratoriya-partner
+    stakeholder: business:stakeholder:laboratoriya-partner
     role: Менеджер лаборатории-партнёра
     lane: lab
     area: Забор биоматериала в клиниках, доставка проб и выдача результатов
-    session_role: expert
+    session_role: эксперт
     ask:
       - Как пробы попадают из процедурной в лабораторию
       - Как и когда результат уходит пациенту и в клинику
@@ -100,10 +100,10 @@ participants:
       - Какие статусы результата видит клиника
   - id: p4
     name: Олег Петров
-    stakeholder: direktor-po-razvitiyu
+    stakeholder: business:stakeholder:direktor-po-razvitiyu
     role: Директор по развитию сети
     area: Доступность записи и загрузка врачей по сети
-    session_role: beneficiary
+    session_role: выгодополучатель
     ask:
       - Какие решения примет сеть по итогам карты
       - Какие цифры по записи и неявкам уже есть

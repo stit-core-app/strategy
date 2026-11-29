@@ -126,10 +126,11 @@ RULES = {
     "HM-S05": Rule("warning", (), "списки — по номерам; ряд замеров — по датам, без повтора даты в срезе",
                    "выгрузка теряет постоянный порядок, и git показывает сдвиги вместо правок",
                    "новое — в конец, порядок — по номерам"),
-    "HM-S06": Rule("warning", (), "на каждую строку реестра проблем бизнеса ссылается цель какой-нибудь карты "
-                                  "(при прогоне всех карт)",
+    "HM-S06": Rule("warning", (), "на каждую строку реестра проблем бизнеса ссылается цель какой-нибудь карты, или в "
+                                  "строке записано решение не браться — deferred (при прогоне всех карт)",
                    "проблема повисла — её не раскрыли в признаки успеха и метрики",
-                   "цель под проблему на подходящей карте или решение не браться за неё в этом горизонте — в реестре"),
+                   "цель под проблему на подходящей карте или решение не браться за неё в этом горизонте — в реестре, "
+                   "колонкой deferred"),
     "HM-S07": Rule("warning", ("error",), "у связи refs есть пояснение why; у stable — error",
                    "связь без пояснения не говорит, почему сущности связаны, — по ней не пройти цепочку причин",
                    "допишите why: почему связаны, что что дополняет, откуда идёт; на сессии связь ставят сразу, "
@@ -323,6 +324,7 @@ HM_EL = re.compile(r"^hm:([a-z]+):([a-z0-9]+(?:-[a-z0-9]+)*)/(\S+)$")
 PROJECT_ADDR = re.compile(r"^project:capability:([a-z0-9]+(?:-[a-z0-9]+)*)/([a-z0-9]+(?:-[a-z0-9]+)*)/"
                           r"([a-z0-9]+(?:-[a-z0-9]+)*)$")
 LAYER_ADDR = re.compile(r"^(business|ajtbd):([a-z][a-z0-9-]*):([a-z0-9]+(?:-[a-z0-9]+)*)$")
+CELL_BORDER = re.compile(r"(?<!\\)\|")                  # граница ячеек таблицы слоя: «|», но не «\|» внутри ячейки
 ADDRESS_FIX = ("адрес метода — <код>:<вид>:<карта>/<id>: hm:<вид>:<карта>/<номер> (буквы номера — кириллица), "
                "xpm:<вид>:<id>, sim:<вид>:<id>, swot:bet:… или swot:factor:…; запись слоя стратегии — "
                "business:<вид>:<slug>, ajtbd:<вид>:<slug>, project:capability:<проект>/<поверхность>/<slug>")
@@ -499,9 +501,10 @@ def show(p: Path, repo: Path | None = None) -> str:
     return str(p)
 
 
-def layer_slugs(path: Path) -> list[str]:
-    """Slug строк таблиц слоя стратегии: таблицы, у которых первая колонка — slug; заготовка `<slug>` не в счёт."""
-    out, in_table = [], False
+def layer_rows(path: Path) -> list[dict]:
+    """Строки таблиц слоя стратегии, у которых первая колонка — slug: колонка → ячейка без бэктиков по краям.
+    Заготовка `<slug>` не в счёт; slug повторился — в счёт первая строка; «\\|» внутри ячейки — не граница."""
+    out, seen, head = [], set(), None
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError):
@@ -509,17 +512,32 @@ def layer_slugs(path: Path) -> list[str]:
     for line in lines:
         s = line.strip()
         if not s.startswith("|"):
-            in_table = False
+            head = None
             continue
-        cells = [c.strip() for c in s.strip("|").split("|")]
+        cells = [c.strip() for c in CELL_BORDER.split(s.strip().removeprefix("|").removesuffix("|"))]
         if cells and cells[0].lower() == "slug":
-            in_table = True
+            head = [c.lower() for c in cells]
             continue
-        if in_table and cells:
+        if head and cells:
             v = cells[0].strip("`").strip()
-            if SLUG.match(v) and v not in out:
-                out.append(v)
+            if SLUG.match(v) and v not in seen:
+                seen.add(v)
+                row = {k: c.strip("`").strip() for k, c in zip(head, cells)}
+                row["slug"] = v
+                out.append(row)
     return out
+
+
+def layer_slugs(path: Path) -> list[str]:
+    """Slug строк таблиц слоя стратегии: таблицы, у которых первая колонка — slug; заготовка `<slug>` не в счёт."""
+    return [r["slug"] for r in layer_rows(path)]
+
+
+def deferred_decision(value) -> bool:
+    """В строке реестра проблем записано решение не браться (`deferred`): не пусто, не прочерк и не заготовка
+    в угловых скобках — `<уточнить>` значит, что решение ещё не спросили."""
+    s = txt(value).strip("`").strip()
+    return bool(s) and s not in LONE_MARKS and not (s.startswith("<") and s.endswith(">"))
 
 
 # ------------------------------------------------------------------ схемы
@@ -1871,7 +1889,8 @@ def check_map(path: Path, repo: Path, today: str) -> list[Finding]:
 
 
 def registry_findings(maps: list[Path], repo: Path):
-    """HM-S06 при прогоне всех карт: строки реестра проблем без цели. Реестра нет — None."""
+    """HM-S06 при прогоне всех карт: строки реестра проблем без цели и без решения не браться (`deferred`).
+    Реестра нет — None."""
     f = repo / DOCS / "business" / "business-problem.md"
     if not f.is_file():
         return None
@@ -1883,8 +1902,9 @@ def registry_findings(maps: list[Path], repo: Path):
                 ml = LAYER_ADDR.match(txt(as_dict(r).get("ref")))
                 if ml and ml.group(1) == "business" and ml.group(2) == "business-problem":
                     used.add(ml.group(3))
-    return [make_finding(None, "HM-S06", f"проблема бизнеса {slug}: ни одна цель ни одной карты на неё не ссылается",
-                         element=slug) for slug in layer_slugs(f) if slug not in used]
+    return [make_finding(None, "HM-S06", f"проблема бизнеса {r['slug']}: ни одна цель ни одной карты на неё не "
+                                         "ссылается, и решения не браться (deferred) в строке нет", element=r["slug"])
+            for r in layer_rows(f) if r["slug"] not in used and not deferred_decision(r.get("deferred"))]
 
 
 def print_findings(title: str, items: list[Finding]):
@@ -3405,13 +3425,22 @@ def _patch(data, set_=None, del_=None):
 
 
 def _write_layers(root: Path, layers: dict):
-    """Строки слоёв стратегии во временном репозитории: файл слоя → slug строк."""
-    for rel, slugs in as_dict(layers).items():
+    """Строки слоёв стратегии во временном репозитории: файл слоя → строки — slug или {slug, колонка: значение}.
+    Колонки сверх slug, name и status встают между name и status; значения нет — «—»."""
+    def line(cells):
+        return "| " + " | ".join(cells) + " |\n"
+    for rel, items in as_dict(layers).items():
+        rows = [{"slug": r} if isinstance(r, str) else as_dict(r) for r in as_list(items)]
+        extra = list(dict.fromkeys(k for r in rows for k in r if k not in ("slug", "name", "status")))
+        body = [line(["slug", "name", *extra, "status"]), line(["---"] * (len(extra) + 3)),
+                line(["`<slug>`", "<имя>", *(["—"] * len(extra)), "`draft`"])]
+        for r in rows:
+            s = txt(r.get("slug"))
+            body.append(line([f"`{s}`", txt(r.get("name")) or s,
+                              *(txt(r.get(k)).replace("|", "\\|") or "—" for k in extra), "`draft`"]))
         f = root / DOCS / f"{rel}.md"
         f.parent.mkdir(parents=True, exist_ok=True)
-        rows = "".join(f"| `{s}` | {s} | `draft` |\n" for s in as_list(slugs))
-        f.write_text(f"# {Path(rel).name}\n\n| slug | name | status |\n|---|---|---|\n| `<slug>` | <имя> | `draft` |\n"
-                     f"{rows}", encoding="utf-8")
+        f.write_text(f"# {Path(rel).name}\n\n" + "".join(body), encoding="utf-8")
 
 
 def selftest() -> int:
@@ -3465,6 +3494,14 @@ def selftest() -> int:
             compare(f"фикстура {name}", check_map(fx / name / "map.yaml", root, today), want)
         maps = sorted(p for p in fx.glob("*/map.yaml"))
         compare("все карты: реестр проблем", registry_findings(maps, root) or [], expected.get("all"))
+
+        # подслучаи реестра проблем: свои строки business-problem вместо строк из layers → HM-S06 прогона всех карт
+        registry = "business/business-problem"
+        for case in as_list(expected.get("registry")):
+            case = as_dict(case)
+            _write_layers(root, {registry: case.get("rows")})
+            compare(f"реестр «{case.get('name')}»", registry_findings(maps, root) or [], case.get("expect"))
+        _write_layers(root, {registry: as_dict(expected.get("layers")).get(registry)})
 
         # подслучаи правил: правка фикстуры → точные находки
         for k, case in enumerate(as_list(expected.get("cases")), 1):
