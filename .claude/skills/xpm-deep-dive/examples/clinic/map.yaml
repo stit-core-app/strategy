@@ -1,6 +1,6 @@
 # Пример карты процесса-опыта: вымышленная сеть клиник, процесс «Запись к врачу» как есть.
 # Форма — ../../schemas/map.schema.json; читаемый вид — map.md рядом, его собирает xpm.py build.
-xpm: 1
+xpm: 2
 map:
   name: Запись к врачу
   system: >-
@@ -45,13 +45,6 @@ lanes:
       - id: phone
         name: ТЕЛЕФОН
         channel: phone
-  - id: lab
-    name: Лаборатория
-    kind: agent
-    form: human
-    external: true
-    stakeholder: laboratoriya-partner
-    note: Партнёр сети — процедурные в клиниках и своя лаборатория
   - id: admin
     name: Администратор
     kind: agent
@@ -61,6 +54,13 @@ lanes:
     name: Врач
     kind: agent
     stakeholder: glavnyy-vrach
+  - id: lab
+    name: Лаборатория
+    kind: agent
+    form: human
+    external: true
+    stakeholder: laboratoriya-partner
+    note: Партнёр сети — процедурные в клиниках и своя лаборатория
 
 stages:
   - id: appeal
@@ -139,26 +139,14 @@ nodes:
     in:
       - жалоба своими словами
       - полис ОМС или готовность платить
+      - {text: расписание врачей, nature: info, channel: site}
+      - {text: карточка врача с опытом и отзывами, nature: info, channel: site}
     out:
       - выбранные врач и время
     actions:
       - поиск врача по специальности
       - просмотр свободных окон
       - ввод имени и телефона
-    artifacts:
-      - text: расписание врачей
-        dir: in
-        nature: info
-        channel: site
-      - text: карточка врача с опытом и отзывами
-        dir: in
-        nature: info
-        channel: site
-      - text: подсказка «к какому врачу с моей жалобой»
-        dir: in
-        nature: info
-        design: true
-        channel: site
     barriers:
       - text: «Не понимаю, к какому врачу идти с моей жалобой»
         remedies:
@@ -168,8 +156,10 @@ nodes:
       - text: «Удобного времени до работы и после неё нет»
         remedies:
           - лист ожидания с уведомлением
-          - запись в соседнюю клинику сети
+          - {text: запись в соседнюю клинику сети, status: exists}
         basis: hypothesis
+    means:
+      - {text: форма записи на сайте, status: exists, channel: site}
     ideas:
       - подбор врача по жалобе прямо в форме записи
     insights:
@@ -197,11 +187,6 @@ nodes:
       - номер колл-центра с сайта или из прошлой СМС
     out:
       - разговор с администратором
-    artifacts:
-      - text: очередь звонков с обратным звонком
-        nature: info
-        design: true
-        channel: phone
     barriers:
       - text: «Жду на линии по десять минут»
         remedies:
@@ -221,19 +206,16 @@ nodes:
     channels: [phone]
     in:
       - жалоба пациента с его слов
+      - {text: расписание врачей, nature: info}
     out:
-      - предложенные врач и время
+      - согласованные с пациентом врач и время
     actions:
       - расспрос о жалобе
       - поиск окна в МИС
       - согласование времени с пациентом
-    artifacts:
-      - text: расписание в МИС
-        dir: in
-        nature: info
-      - text: гарнитура и телефония колл-центра
-        nature: physical
-        channel: phone
+    means:
+      - {text: МИС сети, status: exists}
+      - {text: гарнитура и телефония колл-центра, status: exists, channel: phone}
     barriers:
       - text: «Пока ищу окно, на линии копятся звонки»
         remedies:
@@ -255,34 +237,23 @@ nodes:
       - согласованные врач и время
     out:
       - запись в расписании врача
+      - {text: СМС с подтверждением, nature: info, channel: sms}
     actions:
       - заведение пациента в МИС
       - отправка подтверждения
-    artifacts:
-      - text: СМС с подтверждением
-        dir: out
-        nature: info
-        channel: sms
 
   - id: "6"
     type: point
     lane: patient
     name: Подтверждение записи
+    note: СМС читают не всегда и не сразу
     channels: [site, sms]
     in:
-      - запись в расписании
+      - {text: "СМС с датой, временем и адресом приёма", nature: info, channel: sms}
     out:
-      - "дата, время и адрес приёма"
-    artifacts:
-      - text: СМС с датой, временем и адресом
-        dir: in
-        nature: info
-        channel: sms
-      - text: памятка, как подготовиться к приёму
-        dir: in
-        nature: info
-        design: true
-        channel: sms
+      - знает, когда и куда идти на приём, если прочёл СМС
+    means:
+      - {text: "памятка, как подготовиться к приёму", status: candidate, channel: sms}
     barriers:
       - text: «В СМС нет кнопки отмены — проще не прийти»
         remedies:
@@ -310,10 +281,24 @@ nodes:
     in:
       - список записей на завтра
     out:
-      - пациент подтвердил визит или отменил его
+      - ответ пациента отмечен в МИС
     actions:
       - обзвон списка
       - отметка ответа в МИС
+
+  - id: "7.1"
+    type: point
+    lane: patient
+    name: Ответ на напоминание
+    optional: true
+    condition: если администратор дозвонился накануне визита
+    basis: contact
+    channels: [phone]
+    note: Отменить запись можно и в этом звонке — это отмена в коридоре до визита
+    in:
+      - звонок клиники накануне визита
+    out:
+      - визит подтверждён
 
   - id: С3
     type: event
@@ -350,32 +335,17 @@ nodes:
     type: point
     lane: patient
     name: Регистрация на месте
-    joint: [admin]
     basis: contact
     channels: [office]
     in:
-      - паспорт
-      - полис ОМС
+      - {text: паспорт, nature: physical}
+      - {text: полис ОМС, nature: physical}
     out:
-      - карта пациента у врача
+      - направлен в кабинет врача
+      - {text: договор на платные услуги, nature: physical, channel: office}
     actions:
-      - проверка документов
       - подписание согласий
       - оплата приёма, если он платный
-    artifacts:
-      - text: паспорт
-        dir: in
-        nature: physical
-      - text: полис ОМС
-        dir: in
-        nature: physical
-      - text: договор на платные услуги
-        dir: out
-        nature: physical
-        channel: office
-      - text: терминал оплаты на стойке
-        nature: physical
-        channel: office
     barriers:
       - text: «У стойки очередь, опаздываю к своему времени»
         remedies:
@@ -383,32 +353,44 @@ nodes:
           - отдельное окно для записанных
         basis: research
 
+  - id: "9.1"
+    type: point
+    lane: admin
+    name: Оформление визита
+    basis: change
+    channels: [office]
+    in:
+      - запись пациента на сегодня
+      - документы пациента
+    out:
+      - визит оформлен, карта пациента у врача
+    actions:
+      - проверка документов
+      - оформление согласий и договора
+      - приём оплаты, если приём платный
+    means:
+      - {text: МИС сети, status: exists}
+      - {text: терминал оплаты на стойке, status: exists, channel: office}
+
   - id: "10"
     type: point
     lane: doctor
     name: Осмотр и назначения
-    joint: [patient]
     basis: decision
     in:
       - карта пациента
-      - жалоба
+      - жалоба пациента
     out:
       - диагноз или гипотеза врача
       - назначения
+      - {text: протокол приёма, nature: info}
+      - {text: направление на анализы, nature: info}
     actions:
       - расспрос и осмотр
       - заполнение протокола в МИС
       - выписка направлений
-    artifacts:
-      - text: медицинская карта
-        dir: in
-        nature: info
-      - text: протокол приёма
-        dir: out
-        nature: info
-      - text: направление на анализы
-        dir: out
-        nature: info
+    means:
+      - {text: МИС сети, status: exists}
     barriers:
       - text: «Половину приёма заполняю протокол, а не смотрю пациента»
         remedies:
@@ -420,9 +402,20 @@ nodes:
     refs:
       situation: [priyom-u-vracha]
 
+  - id: "10.1"
+    type: point
+    lane: patient
+    name: Получение назначений
+    basis: contact
+    in:
+      - направлен в кабинет врача
+      - жалоба своими словами
+    out:
+      - диагноз или гипотеза врача, назначения и направления на руках
+
   - id: Т3
     type: trigger
-    lane: doctor
+    lane: patient
     name: Нужны анализы?
     table:
       columns: [Анализы, Оплата]
@@ -430,7 +423,7 @@ nodes:
         - cells: [не нужны, —]
           to: "17"
         - cells: [нужны, по полису ОМС]
-          to: "12"
+          to: "12.1"
         - cells: [нужны, платно]
           to: "11"
 
@@ -444,28 +437,43 @@ nodes:
     in:
       - направление с перечнем анализов
     out:
-      - чек и договор
-    artifacts:
-      - text: чек
-        dir: out
-        nature: physical
-        channel: office
+      - {text: чек и договор, nature: physical, channel: office}
+
+  - id: "11.1"
+    type: point
+    lane: admin
+    name: Приём оплаты анализов
+    optional: true
+    condition: если анализы платные — вне полиса ОМС
+    basis: contact
+    channels: [office]
+    in:
+      - направление на платные анализы в МИС
+    out:
+      - оплата принята, чек выдан
+    means:
+      - {text: терминал оплаты на стойке, status: exists, channel: office}
+
+  - id: "12.1"
+    type: point
+    lane: patient
+    name: Сдача анализов
+    basis: contact
+    in:
+      - {text: направление на анализы, nature: info}
+    out:
+      - анализы сданы или забор перенесён — на утро другого дня или до направления врача
 
   - id: "12"
     type: point
     lane: lab
     name: Забор биоматериала
-    joint: [patient]
     basis: contact
     in:
-      - направление
-      - пациент натощак
+      - направление пациента
+      - пациент в процедурной
     out:
-      - пробирки с пробами
-    artifacts:
-      - text: пробирки с маркировкой
-        dir: out
-        nature: physical
+      - {text: пробирки с маркировкой, nature: physical}
     table:
       columns: [Пациент натощак, Направление на руках]
       rows:
@@ -475,6 +483,8 @@ nodes:
           verdict: перенос на утро другого дня
         - cells: [да, нет]
           verdict: сначала к врачу за направлением
+        - cells: [нет, нет]
+          verdict: к врачу за направлением, забор — утром другого дня
     barriers:
       - text: «Пришёл не натощак — забор переносим»
         remedies:
@@ -501,12 +511,22 @@ nodes:
     source: ЛИС лаборатории
     code: READY
 
+  - id: "13.1"
+    type: point
+    lane: lab
+    name: Передача результата пациенту
+    control: out
+    control_reason: Рассылку ведёт лаборатория-партнёр, сеть её не меняет
+    in:
+      - результат в системе лаборатории
+    out:
+      - {text: письмо пациенту с результатом, nature: info, channel: email}
+
   - id: "14"
     type: point
     lane: admin
     name: Сверка результатов
     note: Кто и как сверяет — неясно
-    wip: true
     in:
       - уведомление лаборатории
 
@@ -526,7 +546,7 @@ nodes:
     name: Получение результата
     channels: [email]
     in:
-      - письмо лаборатории
+      - {text: письмо лаборатории с результатом, nature: info, channel: email}
     out:
       - результат на руках
     thoughts:
@@ -537,7 +557,7 @@ nodes:
     lane: patient
     name: Рекомендации на руках
     in:
-      - заключение врача
+      - заключение врача — с приёма или после разбора результатов
     out:
       - "план лечения и следующий визит, если нужен"
     feelings:
@@ -564,17 +584,26 @@ links:
   - {from: Т2, to: "4", type: flow, back: true, label: Нет}
   - {from: "5", to: "6", type: interaction, channel: sms, label: подтверждение}
   - {from: "5", to: "7", type: flow, style: dashed, label: до дня визита}
-  - {from: "6", to: "9", type: flow, style: dashed, label: от дня до двух недель}
-  - {from: "7", to: "9", type: flow}
+  - {from: "6", to: "7.1", type: flow, style: dashed, label: от дня до двух недель}
+  - {from: "7", to: "7.1", type: interaction, direction: both, channel: phone}
+  - {from: "7.1", to: "9", type: flow, style: dashed, label: в день визита — может не прийти}
+  - {from: "7", to: "9.1", type: flow, style: dashed, label: в день визита — пациент может не прийти}
   - {from: С3, to: "8", type: flow}
-  - {from: "9", to: "10", type: flow}
-  - {from: "10", to: Т3, type: flow}
-  - {from: "11", to: "12", type: flow}
+  - {from: "9", to: "9.1", type: interaction, direction: both, channel: office}
+  - {from: "9", to: "10.1", type: flow}
+  - {from: "9.1", to: "10", type: flow, label: карта пациента}
+  - {from: "10.1", to: "10", type: interaction, direction: both}
+  - {from: "10.1", to: Т3, type: flow}
+  - {from: "10", to: "11.1", type: flow, label: направление в МИС}
+  - {from: "11", to: "11.1", type: interaction, direction: both, channel: office}
+  - {from: "11", to: "12.1", type: flow}
+  - {from: "12.1", to: "12", type: interaction, direction: both}
+  - {from: "12.1", to: "16", type: flow, style: dashed, label: ожидание результата}
   - {from: "12", to: "13", type: flow, style: dashed, channel: courier, label: курьер раз в день}
-  - {from: "12", to: "16", type: flow, style: dashed, label: ожидание результата}
   - {from: "13", to: С5, type: flow}
+  - {from: С5, to: "13.1", type: flow}
   - {from: С5, to: "14", type: flow}
-  - from: С5
+  - from: "13.1"
     to: "16"
     type: interaction
     channel: email
@@ -582,7 +611,7 @@ links:
       time: до суток
       reason: лаборатория рассылает письма с результатами раз в сутки, вечером
   - {from: "14", to: "15", type: flow, style: dashed, label: когда результат внесут в карту}
-  - {from: "15", to: "17", type: flow, arrow: true, label: заключение пациенту}
+  - {from: "15", to: "17", type: flow, label: заключение пациенту}
   - {from: "16", to: "17", type: flow}
 
 zones:
@@ -611,3 +640,7 @@ legend:
     meaning: платная услуга вне полиса ОМС
   - sign: ОМС
     meaning: полис обязательного медицинского страхования
+  - sign: МИС
+    meaning: медицинская информационная система сети — расписание, карты пациентов, протоколы
+  - sign: ЛИС
+    meaning: лабораторная информационная система партнёра

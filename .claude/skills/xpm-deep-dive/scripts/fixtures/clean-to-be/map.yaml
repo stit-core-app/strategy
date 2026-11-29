@@ -1,5 +1,5 @@
 # Фикстура самопроверки xpm.py: парная карта «как будет» к clean — чистая.
-xpm: 1
+xpm: 2
 map:
   name: Возврат товара в один шаг
   system: Возврат товаров интернет-магазина — сайт, поддержка, склад, служба доставки и платёжный шлюз
@@ -16,9 +16,17 @@ lanes:
   - {id: buyer, name: Покупатель, kind: actor}
   - {id: support, name: Оператор поддержки, kind: agent}
 nodes:
-  - {id: "1", type: point, lane: buyer, name: Хочу вернуть, edge: start, out: [заявка в один клик]}
-  - {id: "2", type: point, lane: support, name: Одобрение возврата, out: [одобренная заявка]}
-  - {id: "3", type: point, lane: buyer, name: Получение денег, out: [деньги на карте]}
+  - {id: "1", type: point, lane: buyer, name: Хочу вернуть, edge: start, in: ["товар, который не подошёл"],
+     out: [заявка в один клик]}
+  - id: "2"
+    type: point
+    lane: support
+    name: Одобрение возврата
+    in: [заявка в один клик]
+    out: [одобренная заявка]
+    means:
+      - {text: автоматическая проверка заявки по заказу, status: build}
+  - {id: "3", type: point, lane: buyer, name: Получение денег, in: [возврат от магазина], out: [деньги на карте]}
 links:
   - {from: "1", to: "2", type: flow}
   - {from: "2", to: "3", type: flow}

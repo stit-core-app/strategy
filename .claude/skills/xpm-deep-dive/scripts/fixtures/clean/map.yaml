@@ -1,6 +1,6 @@
 # Фикстура самопроверки xpm.py: чистая карта — после build ни одной находки. Имена, трудные для эвристики глагола:
 # «Печать накладной» — существительное, «Хочу вернуть» — мысль покупателя на дорожке актора.
-xpm: 1
+xpm: 2
 map:
   name: Возврат товара
   system: Возврат товаров интернет-магазина — сайт, поддержка, склад, служба доставки и платёжный шлюз
@@ -28,21 +28,21 @@ lanes:
       - id: web
         name: САЙТ
         channel: web
+  - id: support
+    name: Оператор поддержки
+    kind: agent
   - id: courier
     name: Служба доставки
     kind: agent
     external: true
+  - id: stock
+    name: Кладовщик
+    kind: agent
   - id: pay
     name: Платёжный шлюз
     kind: agent
     form: machine
     external: true
-  - id: support
-    name: Оператор поддержки
-    kind: agent
-  - id: stock
-    name: Кладовщик
-    kind: agent
 
 stages:
   - {id: s1, name: Заявка, from: С1}
@@ -59,6 +59,7 @@ nodes:
     lane: buyer
     name: Хочу вернуть
     edge: start
+    in: ["товар, который не подошёл"]
     out: [решение вернуть]
   - {id: Т1, type: trigger, lane: buyer, name: "Через сайт?"}
   - id: "2"
@@ -72,7 +73,9 @@ nodes:
     out: [заявка на возврат]
     barriers:
       - text: «Не нахожу, где оформить возврат»
-        remedies: [ссылка на возврат в письме о доставке]
+        remedies:
+          - ссылка на возврат в письме о доставке
+          - {text: подсказка оператора в чате, status: exists}
         basis: research
   - id: "7"
     type: point
@@ -86,9 +89,11 @@ nodes:
     name: Проверка заявки
     channels: [chat]
     in: [заявка или вопрос]
-    out: [одобренная заявка]
-    artifacts:
-      - {text: акт возврата, dir: out, nature: info}
+    out:
+      - одобренная заявка
+      - {text: акт возврата, nature: info}
+    means:
+      - {text: учётная система магазина, status: exists}
   - id: Т2
     type: trigger
     lane: support
@@ -105,6 +110,7 @@ nodes:
     name: Печать накладной
     control: out
     control_reason: Служба доставки внешняя — её процесс не меняем
+    in: [одобренная заявка]
     out: [накладная]
   - id: "5"
     type: point
@@ -112,11 +118,16 @@ nodes:
     name: Приёмка товара
     optional: true
     condition: если товар возвращают на склад, а не списывают у покупателя
+    joint:
+      - {name: Контролёр качества}
+    in:
+      - {text: товар от курьера, nature: physical}
     out: [товар на складе]
   - id: "6"
     type: point
     lane: pay
     name: Возврат денег
+    in: [подтверждение приёмки]
     table:
       columns: [Как платил покупатель]
       rows:
@@ -126,6 +137,7 @@ nodes:
     type: point
     lane: buyer
     name: Получение денег
+    in: [перевод от магазина]
     out: [деньги на карте]
 
 links:
@@ -134,7 +146,6 @@ links:
   - {from: Т1, to: "2", type: flow, label: Да}
   - {from: Т1, to: "7", type: flow, label: Нет, style: dashed}
   - {from: "2", to: "3", type: flow}
-  - {from: "7", to: "3", type: flow}
   - {from: "7", to: "3", type: interaction, direction: both, channel: chat}
   - {from: "3", to: Т2, type: flow}
   - {from: Т2, to: "4", type: flow, label: Да}
@@ -145,7 +156,7 @@ links:
     type: interaction
     delay: {time: до суток, reason: склад отмечает приёмку вечером}
   - {from: "5", to: "6", type: flow}
-  - {from: "6", to: "8", type: flow, arrow: true}
+  - {from: "6", to: "8", type: flow}
 
 legend:
   - {sign: ↩, meaning: возврат товара на склад}

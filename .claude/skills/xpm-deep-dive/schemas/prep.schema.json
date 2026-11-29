@@ -7,7 +7,7 @@
   "required": ["xpm-prep", "map", "title", "participants", "blocks"],
   "additionalProperties": false,
   "properties": {
-    "xpm-prep": { "const": 1, "description": "Версия формата файла." },
+    "xpm-prep": { "const": 2, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/slug", "description": "Карта, под которую сессия: папка docs/xpm/<map>/." },
     "title": { "$ref": "#/$defs/text" },
     "session": {
@@ -23,10 +23,13 @@
     },
     "frame": {
       "type": "object",
-      "description": "Рамка карты до сессии: назначение, модальность, граница.",
+      "description": "Рамка карты до сессии: назначение, модальность, позиция, граница, ведущий участник и глубина.",
       "additionalProperties": false,
       "properties": {
         "purpose": { "type": "string" },
+        "lead": { "type": "string", "description": "Ведущий участник: чья дорожка наверху и чьи точки ставят первыми — потребитель, получатель главной ценности или тот, кто стартует процесс." },
+        "detail": { "type": "string", "description": "Чей опыт картируем подробно, а чей — кратко, только стыками." },
+        "depth": { "enum": ["overview", "detailed"], "description": "Глубина: обзор или детальная проработка; от неё — состав людей и мерило полноты по вертикали." },
         "modality": { "enum": ["as-is", "to-be", "hybrid"] },
         "position": { "type": "string" },
         "system": { "type": "string" },
@@ -134,7 +137,7 @@
                 "why": { "type": "string", "description": "Что этот ответ даст карте." },
                 "fills": {
                   "type": "array",
-                  "items": { "enum": ["lanes", "points", "links", "in", "out", "channels", "actions", "artifacts", "barriers", "events", "triggers", "stages", "zones"] },
+                  "items": { "enum": ["lanes", "points", "links", "in", "out", "channels", "actions", "barriers", "means", "events", "triggers", "stages", "zones"] },
                   "description": "Какие части карты закрывает ответ."
                 }
               }

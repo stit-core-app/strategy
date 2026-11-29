@@ -88,16 +88,17 @@ class UsageError(Exception):
 RULES = {   # код: (тяжесть, что проверяет)
     "XPM-SCHEMA": ("error", "файл читается как YAML и проходит схему"),
     "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors"),
-    "XPM-S02": ("warning", "есть актор; дорожка-агент не выше актора и внешней дорожки"),
-    "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id не повторяются"),
+    "XPM-S02": ("warning", "есть актор; дорожка-агент не стоит выше актора"),
+    "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id и линии не повторяются"),
     "XPM-S04": ("warning", "дорожка-машина помечена внешней"),
-    "XPM-S06": ("error", "взаимодействие не связывает узлы одного ряда одной дорожки"),
+    "XPM-S06": ("error", "взаимодействие связывает ключевые точки разных дорожек"),
     "XPM-S07": ("warning", "у точки есть вход: входящая линия, связь от старт-события или edge: start; висячая точка"),
     "XPM-S08": ("warning", "у точки есть линии тока, а не только взаимодействия"),
     "XPM-S09": ("warning", "парная карта есть и она другой модальности"),
-    "XPM-C01": ("warning", "имя точки не начинается с глагола"),
+    "XPM-C01": ("warning", "имя точки не начинается с глагола; мысль потребителя — не находка"),
     "XPM-C02": ("warning", "в имени точки нет канала карты"),
-    "XPM-C05": ("warning", "у точки есть выход: out, артефакт dir: out или вердикты таблицы решений"),
+    "XPM-C05": ("warning", "у точки есть вход и выход: in или выход точки своей дорожки по линии тока; out или "
+                           "вердикты таблицы решений"),
     "XPM-C06": ("warning", "у барьера есть средства"),
     "XPM-C07": ("info", "у точки вне контроля есть причина"),
     "XPM-C08": ("warning", "мыслительная позиция не совпадает с актором"),
@@ -106,12 +107,13 @@ RULES = {   # код: (тяжесть, что проверяет)
     "XPM-F02": ("warning", "событие без вопроса; у старта есть исходящая линия, у вехи — attach"),
     "XPM-F03": ("info", "развилка у точки без триггера"),
     "XPM-F04": ("warning", "у задержки есть время и причина"),
-    "XPM-F05": ("info", "стрелка на линии тока вперёд в своём ряду"),
+    "XPM-F05": ("info", "штриховая линия — не знак условия: подпись-ответ без слов об ожидании"),
     "XPM-F06": ("info", "открытые серые зоны и белые пятна; у карты stable — warning"),
-    "XPM-F08": ("info", "на карте есть хотя бы одна граница: edge: start или edge: end"),
+    "XPM-F08": ("info", "на карте отмечено начало: edge: start или старт-событие"),
     "XPM-F09": ("warning", "map.md собран из текущего map.yaml"),
     "XPM-F11": ("warning", "у опциональной точки есть условие (condition)"),
     "XPM-F12": ("warning", "нет лишнего узла завершения: «Конец», «Процесс завершён» без исходящих линий"),
+    "XPM-F13": ("info", "у возврата есть условие: ветка триггера или подпись"),
 }
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "info": "к сведению"}
@@ -129,7 +131,8 @@ ROLE = {"start": "старт цепочки", "milestone": "веха", "control"
         "signal": "внешний сигнал"}
 NODE_BASIS = {"decision": "решение", "change": "изменение", "contact": "контакт"}
 BARRIER_BASIS = {"research": "исследование", "hypothesis": "гипотеза", "assumption": "допущение"}
-NATURE = {"info": "информационный", "physical": "физический"}
+NATURE = {"info": "данные", "physical": "вещь"}
+MEANS_STATUS = {"exists": "есть", "build": "строим", "candidate": "кандидат"}
 ZONE_KIND = {"grey": "серая зона", "white": "белое пятно"}
 MAP_REFS = {"business-problem": "проблемы бизнеса", "offering": "оферы", "goal": "цели", "hypothesis": "гипотезы",
             "segment": "сегменты", "project": "проекты"}
@@ -139,13 +142,20 @@ FORMAT = {"online": "онлайн", "offline": "очно"}
 SESSION_ROLE = {"beneficiary": "выгодополучатель", "expert": "знающий", "decider": "решающий",
                 "designer": "проектировщик"}
 FILLS = {"lanes": "дорожки", "points": "точки", "links": "линии", "in": "входы", "out": "выходы",
-         "channels": "каналы", "actions": "действия", "artifacts": "артефакты", "barriers": "барьеры",
+         "channels": "каналы", "actions": "действия", "barriers": "барьеры", "means": "средства",
          "events": "события", "triggers": "триггеры", "stages": "этапы", "zones": "зоны"}
+DEPTH = {"overview": "обзор", "detailed": "детальная проработка"}
 HYP_KIND = {"point": "точка", "barrier": "барьер", "lane": "дорожка", "channel": "канал", "link": "линия",
             "event": "событие"}
 FORBIDDEN = {"point": ("role", "source", "code", "attach"),
-             "trigger": ("role", "attach", "optional", "condition", "control"),
+             "trigger": ("role", "attach", "optional", "condition", "control", "joint"),
              "event": ("table", "optional", "condition", "control", "joint")}
+# F05: подпись штриховой — ответ на условие, а не ожидание; короткие списки — лучше пропустить, чем шуметь
+ANSWER_WORDS = {"да", "нет", "иначе", "отказ", "отказано", "одобрено", "подходит", "не подходит", "верно", "неверно",
+                "есть", "нет данных"}
+ANSWER_START = ("если ", "если,", "при условии", "иначе ", "в случае ")
+WAIT_STEMS = ("ожида", "жд", "задерж", "пока", "долг", "минут", "час", "сут", "дн", "недел", "месяц", "не всегда",
+              "может", "броса", "уход", "теря", "через")
 # F12: лишний узел завершения — имя только из этих слов (ё → е); короткий список, лучше пропустить, чем шуметь
 END_WORDS = {"конец", "завершен", "завершена", "завершено", "завершение", "завершился", "завершилась",
              "завершилось", "закончен", "закончена", "закончено", "окончен", "окончена", "окончено", "окончание",
@@ -209,6 +219,24 @@ def sid(x):
 
 def texts(x) -> list[str]:
     return [txt(t) for t in as_list(x) if txt(t)]
+
+
+def item_text(x, key: str = "text") -> str:
+    """Текст пункта: строка или словарь с полем key — вход, выход, средство (text), участник совместной точки
+    (name)."""
+    if isinstance(x, dict):
+        return txt(x.get(key))
+    return txt(x)
+
+
+def item_texts(x, key: str = "text") -> list[str]:
+    return [t for t in (item_text(v, key) for v in as_list(x)) if t]
+
+
+def remedy_status(r) -> str:
+    """Пометка средства барьера: строка — кандидат."""
+    st = r.get("status") if isinstance(r, dict) else None
+    return st if st in MEANS_STATUS else "candidate"
 
 
 def empty(x) -> bool:
@@ -348,6 +376,16 @@ def schema_message(e) -> str:
         return f"«{inst}» — не id: буквы, цифры, точка, дефис и подчёркивание, начало — буква или цифра"
     if v == "uniqueItems":
         return "в списке повторы — оставьте по одному"
+    if v == "oneOf":                                 # строка или словарь: у словаря назвать лишнее и недостающее
+        what = (e.schema.get("description") or "").rstrip(".") if isinstance(e.schema, dict) else ""
+        obj = next((s for s in e.validator_value if isinstance(s, dict) and s.get("type") == "object"), None)
+        if isinstance(inst, dict) and obj:
+            props, need = set(obj.get("properties", {})), set(obj.get("required", []))
+            parts = [f"лишнее поле «{k}»" for k in inst if k not in props]
+            parts += [f"нет поля «{k}»" for k in sorted(need - set(inst))]
+            if parts:
+                return f"{'; '.join(parts)} — {what[:1].lower() + what[1:] if what else 'см. схему'}"
+        return f"не по форме — {what[:1].lower() + what[1:] if what else 'строка или словарь по схеме'}"
     if v == "minimum":
         return f"значение {inst} меньше {e.validator_value}"
     if v == "not" and isinstance(inst, dict) and inst.get("type") in FORBIDDEN:
@@ -385,7 +423,6 @@ class Link:
     label: str = ""
     channel: str | None = None
     delay: dict | None = None
-    arrow: bool = False
     idx: int | None = None        # место в links; у ветки таблицы решений — None
     implicit: bool = False        # ветка строки таблицы решений триггера
 
@@ -430,7 +467,7 @@ class Model:
                 else "", style="dashed" if x.get("style") == "dashed" else "solid", back=x.get("back") is True,
                 direction="both" if x.get("direction") == "both" else "forward", label=txt(x.get("label")),
                 channel=sid(x.get("channel")), delay=x.get("delay") if isinstance(x.get("delay"), dict) else None,
-                arrow=x.get("arrow") is True, idx=k))
+                idx=k))
         have = {(x.src, x.dst) for x in self.links if x.flow}
         for n in self.nodes:            # строки таблицы решений — ветки триггера, если линии к цели ещё нет
             if n.get("type") != "trigger":
@@ -490,6 +527,31 @@ class Model:
     def points(self):
         return [n for n in self.nodes if n.get("type") == "point"]
 
+    @staticmethod
+    def has_out(n: dict) -> bool:
+        """Выход точки задан: out или вердикты её таблицы решений."""
+        verdicts = [r for r in as_list(as_dict(n.get("table")).get("rows")) if txt(as_dict(r).get("verdict"))]
+        return bool(item_texts(n.get("out")) or verdicts)
+
+    def feeders(self, nid, seen=None) -> list[str]:
+        """Точки своей дорожки с выходом, чей выход приходит в узел по линии тока, — напрямую или через триггеры той же
+        дорожки: их выход и есть вход узла, если его вход не записан."""
+        seen = set() if seen is None else seen
+        if nid in seen:
+            return []
+        seen.add(nid)
+        lane = sid(as_dict(self.node.get(nid)).get("lane"))
+        out = []
+        for x in self.inc.get(nid, []):
+            src = self.node.get(x.src)
+            if not x.flow or src is None or sid(src.get("lane")) != lane or x.src in seen:
+                continue
+            if src.get("type") == "point" and self.has_out(src):
+                out.append(x.src)
+            elif src.get("type") == "trigger":
+                out += self.feeders(x.src, seen)
+        return list(dict.fromkeys(out))
+
 
 # ------------------------------------------------------------------ check
 
@@ -542,7 +604,7 @@ class Checker:
         self.schema()
         for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.c01, self.c02,
                      self.c05, self.c06, self.c07, self.c08, self.f01, self.f02, self.f03, self.f04, self.f05,
-                     self.f06, self.f08, self.f09, self.f11, self.f12):
+                     self.f06, self.f08, self.f09, self.f11, self.f12, self.f13):
             rule()
         return self.sorted_items()
 
@@ -584,25 +646,18 @@ class Checker:
         lanes = self.m.lanes
         if not any(x.get("kind") == "actor" for x in lanes):
             self.add("XPM-S02", "на карте нет актора (kind: actor) — без того, кто волен сойти с пути, карта "
-                                "описывает механизм, а не опыт: заведите дорожку актора, обычно потребителя, и "
-                                "поставьте её наверх")
+                                "описывает механизм, а не опыт: заведите дорожку актора и поставьте её наверх — "
+                                "потребителя, получателя главной ценности или того, кто стартует процесс; у "
+                                "внутреннего процесса это служащий, чья воля важна")
         for i, lane in enumerate(lanes):
-            if lane.get("kind") != "agent" or lane.get("external") is True:
-                continue        # внешний участник стоит наверху вместе с акторами
-            below = lanes[i + 1:]
-            actors = [self.m.lane_name(x) for x in below if x.get("kind") == "actor"]
-            ext = [self.m.lane_name(x) for x in below if x.get("external") is True and x.get("kind") != "actor"]
-            parts = []
+            if lane.get("kind") != "agent":
+                continue
+            actors = [self.m.lane_name(x) for x in lanes[i + 1:] if x.get("kind") == "actor"]
             if actors:
-                parts.append(plural(len(actors), "актора ", "акторов ", "акторов ") +
-                             ", ".join(f"«{x}»" for x in actors))
-            if ext:
-                parts.append(plural(len(ext), "внешней дорожки ", "внешних дорожек ", "внешних дорожек ") +
-                             ", ".join(f"«{x}»" for x in ext))
-            if parts:
-                self.add("XPM-S02", f"дорожка-агент «{self.m.lane_name(lane)}» стоит выше {' и '.join(parts)} — "
-                                    "поднимите акторов и внешних участников наверх: сверху тот, кто получает "
-                                    "ценность, ниже — кто его обслуживает")
+                self.add("XPM-S02", f"дорожка-агент «{self.m.lane_name(lane)}» стоит выше "
+                                    f"{plural(len(actors), 'актора ', 'акторов ', 'акторов ')}"
+                                    f"{', '.join(f'«{x}»' for x in actors)} — поднимите актора наверх: каждая "
+                                    "следующая дорожка обслуживает ту, что выше")
 
     def s03(self):
         m = self.m
@@ -640,17 +695,14 @@ class Checker:
                                     "заведите ряд в rows дорожки", node=nid)
             for c in as_list(n.get("channels")):
                 no_channel(w, sid(c), node=nid)
-            for a in as_list(n.get("artifacts")):
-                no_channel(f"{w}, артефакт «{short(as_dict(a).get('text'), 40)}»", sid(as_dict(a).get("channel")),
-                           node=nid)
+            for key, word in (("in", "вход"), ("out", "выход"), ("means", "средство")):
+                for a in as_list(n.get(key)):
+                    if isinstance(a, dict):
+                        no_channel(f"{w}, {word} «{short(a.get('text'), 40)}»", sid(a.get("channel")), node=nid)
             att = sid(n.get("attach"))
             if att is not None and att not in m.node:
                 self.add("XPM-S03", f"{w}: веха пристыкована к узлу «{att}», которого нет — поправьте attach",
                          node=nid)
-            for j in as_list(n.get("joint")):
-                if sid(j) not in m.lane:
-                    self.add("XPM-S03", f"{w}: совместная точка ссылается на дорожку «{sid(j)}», которой нет — "
-                                        "поправьте joint", node=nid)
             for r in as_list(as_dict(n.get("table")).get("rows")):
                 to = sid(as_dict(r).get("to"))
                 if to is not None and to not in m.node:
@@ -675,6 +727,7 @@ class Checker:
                     self.add("XPM-S03", f"линия {x.src} → {x.dst}: узла «{end}» нет — поправьте {key} линии",
                              link=x.ref)
             no_channel(f"линия {x.src} → {x.dst}", x.channel, link=x.ref)
+        self.s03_duplicates()
         for z in m.zones:
             zw = f"{ZONE_KIND.get(z.get('kind'), 'зона')} «{sid(z.get('id'))}»"
             for key in ("from", "to"):
@@ -690,15 +743,43 @@ class Checker:
                 if v is not None and v not in m.node:
                     self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — поправьте {key} коридора")
 
+    def s03_duplicates(self):
+        """Между парой узлов — одна линия: повтор линии тока в ту же сторону, второе взаимодействие той же пары (в любую
+        сторону — это один контакт) и линия тока вместе со взаимодействием на одной паре."""
+        m = self.m
+        own = [x for x in m.links if not x.implicit and x.src is not None and x.dst is not None]
+        flows = Counter((x.src, x.dst) for x in own if x.flow)
+        for (a, b), c in flows.items():
+            if c > 1:
+                self.add("XPM-S03", f"линия тока {a} → {b} повторяется {c} {plural(c, 'раз', 'раза', 'раз')} — между "
+                                    "парой узлов в одну сторону идёт одна линия: оставьте одну, подпись и вид "
+                                    "соберите в ней", link=f"{a}→{b}")
+        pairs = Counter(frozenset((x.src, x.dst)) for x in own if x.type == "interaction")
+        for pair, c in pairs.items():
+            if c > 1:
+                a, b = sorted(pair) if len(pair) == 2 else (next(iter(pair)),) * 2
+                self.add("XPM-S03", f"взаимодействие {a} ⋮ {b} нарисовано {c} {plural(c, 'раз', 'раза', 'раз')} — "
+                                    "встреча пары точек — один контакт: оставьте одну линию — синхронную, если "
+                                    "участники вместе; ответ, который приходит позже, — своей точкой",
+                         link=f"{a}→{b}")
+        flow_pairs = {frozenset(p) for p in flows}
+        for pair in pairs:
+            if pair in flow_pairs and len(pair) == 2:
+                a, b = sorted(pair)
+                self.add("XPM-S03", f"между {a} и {b} и линия тока, и взаимодействие — выберите одно: встретились "
+                                    "участники — взаимодействие, передали ход без встречи — линия тока",
+                         link=f"{a}→{b}")
+
     def s04(self):
         for lane in self.m.lanes:
             if lane.get("form") == "machine" and lane.get("external") is not True:
                 self.add("XPM-S04", f"дорожка «{self.m.lane_name(lane)}» — машина (form: machine) и не помечена "
                                     "внешней — разрабатываемую систему на дорожку не ставят: опишите её в каналах, "
-                                    "артефактах и действиях точек; дорожка остаётся внешнему сервису, который не "
-                                    "меняем (external: true)")
+                                    "средствах, входах и выходах и действиях точек; дорожка остаётся внешнему "
+                                    "сервису или API, который не меняем (external: true)")
 
     def s06(self):
+        """Взаимодействие — стык разных участников в одной ситуации: оба конца — ключевые точки, дорожки разные."""
         m = self.m
         for x in m.links:
             if x.type != "interaction":
@@ -706,11 +787,19 @@ class Checker:
             a, b = m.node.get(x.src), m.node.get(x.dst)
             if a is None or b is None:
                 continue
-            ka = m.row_key(a)
-            if ka[0] is not None and ka == m.row_key(b):
-                self.add("XPM-S06", f"взаимодействие {x.src} ⋮ {x.dst} связывает узлы одного ряда дорожки "
-                                    f"«{m.lane_name(ka[0])}» — взаимодействие идёт между дорожками или рядами: в своём "
-                                    "ряду соедините узлы линией тока (type: flow)", link=x.ref)
+            not_points = [n for n in (a, b) if n.get("type") != "point"]
+            if not_points:
+                what = " и ".join(m.who(n) for n in not_points)
+                self.add("XPM-S06", f"взаимодействие {x.src} ⋮ {x.dst}: конец — {what}, а взаимодействие связывает "
+                                    "ключевые точки — событие и триггер правят током через линии тока, а сигнал "
+                                    "участнику идёт из точки того, кто его посылает: проведите линию из точки или "
+                                    "сделайте её линией тока", link=x.ref)
+                continue
+            la = sid(a.get("lane"))
+            if la is not None and la == sid(b.get("lane")):
+                self.add("XPM-S06", f"взаимодействие {x.src} ⋮ {x.dst} связывает точки одной дорожки "
+                                    f"«{m.lane_name(la)}» — взаимодействие идёт между разными участниками: смена "
+                                    "ряда или канала у одного участника — линия тока (type: flow)", link=x.ref)
 
     def s07_s08(self):
         """Нужен только вход: входящая линия любого рода (и синхронное взаимодействие с любой стороны), связь от
@@ -759,14 +848,14 @@ class Checker:
     # --- смысловые эвристики по форме
 
     def c01(self):
+        """Глагол в начале имени точки на любой дорожке; исключение — мысль потребителя: «!» или «?», начало вроде
+        «Хочу», «Мне», имя в кавычках."""
         m = self.m
         for n in m.points():
             name = txt(n.get("name"))
-            if not name or "!" in name or "?" in name:
+            if not name or "!" in name or "?" in name or name[0] in "«\"„“'":
                 continue
-            if as_dict(m.lane.get(sid(n.get("lane")))).get("kind") == "actor":
-                continue        # мысль потребителя: «Хочу отменить», «Записываюсь»
-            mt = re.match(r"[\s«\"'(]*([А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?)", name)
+            mt = re.match(r"[\s(]*([А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?)", name)
             if not mt:
                 continue
             word = mt.group(1)
@@ -775,8 +864,8 @@ class Checker:
                 continue
             if VERB_TAIL.search(w) or w in FINITE_VERBS:
                 self.add("XPM-C01", f"{m.who(n)}: имя начинается с глагола «{word}» — точка-операция дробит карту: "
-                                    "назовите точку отглагольным существительным, а действия перенесите в actions",
-                         node=sid(n.get("id")))
+                                    "назовите точку отглагольным существительным, а действия перенесите в actions; "
+                                    "мысль потребителя пишут с «!» или в кавычках", node=sid(n.get("id")))
 
     def c02(self):
         m = self.m
@@ -799,22 +888,34 @@ class Checker:
                     break
 
     def c05(self):
-        for n in self.m.points():
-            outs = [a for a in as_list(n.get("artifacts")) if as_dict(a).get("dir") == "out"]
-            verdicts = [r for r in as_list(as_dict(n.get("table")).get("rows")) if txt(as_dict(r).get("verdict"))]
-            if not texts(n.get("out")) and not outs and not verdicts:
-                self.add("XPM-C05", f"{self.m.who(n)}: не заполнен выход (out), нет артефактов-выходов (dir: out) и "
-                                    "вердиктов таблицы решений — непонятно, что точка даёт следующей: допишите выход",
-                         node=sid(n.get("id")))
+        """Вход и выход точки обязательны. Вход задан, если записан in или в точку по линии тока приходит выход точки
+        своей дорожки (напрямую или через её триггер); вход по взаимодействию, от события, границы или из чужой
+        дорожки — у каждой стороны свой и пишется явно. Выход — out или вердикты таблицы решений."""
+        m = self.m
+        for n in m.points():
+            nid = sid(n.get("id"))
+            no_in = not item_texts(n.get("in")) and not m.feeders(nid)
+            no_out = not m.has_out(n)
+            if no_in and no_out:
+                self.add("XPM-C05", f"{m.who(n)}: не заполнены вход (in) и выход (out) — непонятно, с чем точка "
+                                    "начинается и что даёт следующей: допишите, что есть у участника до точки и что "
+                                    "получается в ней", node=nid)
+            elif no_out:
+                self.add("XPM-C05", f"{m.who(n)}: не заполнен выход (out) и нет вердиктов таблицы решений — "
+                                    "непонятно, что точка даёт следующей: допишите выход", node=nid)
+            elif no_in:
+                self.add("XPM-C05", f"{m.who(n)}: не заполнен вход (in), а по линии тока своей дорожки выход другой "
+                                    "точки в неё не приходит — непонятно, с чем точка начинается: допишите вход; у "
+                                    "сторон встречи он свой", node=nid)
 
     def c06(self):
         for n in self.m.nodes:
             for b in as_list(n.get("barriers")):
                 b = as_dict(b)
-                if not texts(b.get("remedies")):
+                if not item_texts(b.get("remedies")):
                     self.add("XPM-C06", f"{self.m.who(n)}: у барьера «{short(b.get('text'), 60)}» нет средств "
                                         "(remedies) — запишите средство, даже если решать пока нельзя: к барьеру со "
-                                        "средством вернутся", node=sid(n.get("id")))
+                                        "средством вернутся; решения нет — средством-задачей", node=sid(n.get("id")))
 
     def c07(self):
         for n in self.m.points():
@@ -845,8 +946,8 @@ class Checker:
                 self.add("XPM-F01", f"{w}: в имени нет вопроса — триггер называют вопросом с ответами на ветках; если "
                                     "это не выбор, а мгновенное изменение, смените type на event", node=nid)
             outs = [x for x in m.out.get(nid, []) if x.flow]
-            if len(outs) < 2:
-                k = len(outs)
+            k = len({x.dst for x in outs})              # повтор линии к той же цели — не ветка (его ловит S03)
+            if k < 2:
                 self.add("XPM-F01", f"{w}: у триггера {k} {plural(k, 'исходящая линия', 'исходящие линии', 'исходящих линий')}"
                                     " тока — у развилки от двух веток: добавьте ветки или замените триггер точкой",
                          node=nid)
@@ -889,9 +990,8 @@ class Checker:
         m = self.m
         for n in m.points():
             nid = sid(n.get("id"))
-            outs = [x for x in m.out.get(nid, []) if x.flow]
-            if len(outs) >= 2:
-                k = len(outs)
+            k = len({x.dst for x in m.out.get(nid, []) if x.flow})   # повтор линии к той же цели — не ветка
+            if k >= 2:
                 self.add("XPM-F03", f"{m.who(n)}: {k} {plural(k, 'исходящая линия', 'исходящие линии', 'исходящих линий')}"
                                     " тока, а это не триггер — развилка без ромба двояка: если это выбор, поставьте "
                                     "триггер с вопросом; если ветки идут параллельно, оставьте как есть", node=nid)
@@ -905,18 +1005,24 @@ class Checker:
                 what = {("time",): "не указано время (time)", ("reason",): "не указана причина (reason)",
                         ("time", "reason"): "не указаны время (time) и причина (reason)"}[tuple(miss)]
                 self.add("XPM-F04", f"линия {x.src} → {x.dst}: у задержки {what} — задержка бьёт по впечатлению, её "
-                                    "учитывают только со временем и причиной: допишите delay", link=x.ref)
+                                    "учитывают только со временем и причиной: допишите delay; время — только из "
+                                    "источника, нет его — вопрос на сессию и белое пятно, а не догадка", link=x.ref)
 
     def f05(self):
-        m = self.m
-        for x in m.links:
-            if not (x.flow and x.arrow and not x.back):
+        """Штрих — разрыв или ожидание, а не знак условия: штриховая линия тока с подписью-ответом («да», «нет»,
+        «если…») и без слов об ожидании — повод спросить, где здесь разрыв."""
+        for x in self.m.links:
+            if not (x.flow and x.style == "dashed" and not x.back and x.label):
                 continue
-            a, b = m.node.get(x.src), m.node.get(x.dst)
-            if a is not None and b is not None and m.row_key(a) == m.row_key(b):
-                self.add("XPM-F05", f"линия {x.src} → {x.dst}: стрелка (arrow: true) на линии тока вперёд в своём "
-                                    "ряду — направление и так слева направо: стрелку ставят на нестандартном "
-                                    "направлении или для акцента", link=x.ref)
+            if as_dict(self.m.node.get(x.src)).get("type") == "trigger":
+                continue        # у ветки триггера подпись — ответ, условие уже задал ромб; штрих — разрыв после него
+            label = norm(x.label)
+            answer = label in ANSWER_WORDS or label.startswith(ANSWER_START)
+            if answer and not any(s in label for s in WAIT_STEMS):
+                self.add("XPM-F05", f"линия {x.src} → {x.dst}: штриховая с подписью-условием «{x.label}» — штрих "
+                                    "значит, что переход пока не обеспечен и участник может ждать или уйти, а не "
+                                    "что ветка условная: условие ставят триггером с вопросом; если разрыв есть, "
+                                    "подпишите, чего ждут или почему уходят", link=x.ref)
 
     def f06(self):
         stable = self.m.passport.get("status") == "stable"
@@ -934,11 +1040,13 @@ class Checker:
                                     "проясните участок на сессии и уберите зону", node=sid(z.get("from")))
 
     def f08(self):
-        if not {n.get("edge") for n in self.m.nodes} & {"start", "end"}:
-            self.add("XPM-F08", "на карте нет ни одной границы — ни edge: start, ни edge: end: не видно, где процесс "
-                                "входит в карту и где она обрезана — отметьте edge: start у точки, с которой процесс "
-                                "входит в карту, а edge: end — там, где карта обрезана и процесс идёт дальше; конец "
-                                "ветки без исходящих линий отмечать не нужно")
+        if not any(n.get("edge") == "start" or (n.get("type") == "event" and n.get("role") == "start")
+                   for n in self.m.nodes):
+            self.add("XPM-F08", "на карте не отмечено начало — нет ни edge: start, ни старт-события: не видно, где "
+                                "процесс входит в карту и откуда её читать — отметьте edge: start у точки, с которой "
+                                "процесс входит в карту, или поставьте перед ней старт-событие; edge: end — там, где "
+                                "карта обрезана и процесс идёт дальше, конец ветки без исходящих линий отмечать не "
+                                "нужно")
 
     def f11(self):
         for n in self.m.points():
@@ -957,6 +1065,18 @@ class Checker:
                 self.add("XPM-F12", f"{m.who(n)}: лишний узел завершения — он ничего не меняет в процессе, а только "
                                     "отмечает конец: кончите карту последней содержательной точкой, а если карта "
                                     "здесь обрезана и процесс идёт дальше, отметьте у этой точки edge: end", node=nid)
+
+    def f13(self):
+        """Цикл законен, но у возврата есть условие: он выходит из ветки триггера или подписан."""
+        m = self.m
+        for x in m.links:
+            if not (x.flow and x.back) or x.label:
+                continue
+            if as_dict(m.node.get(x.src)).get("type") == "trigger":
+                continue        # неподписанную ветку триггера ловит F01
+            self.add("XPM-F13", f"линия {x.src} → {x.dst}: возврат без условия — не видно, когда процесс идёт на "
+                                "повтор и когда выходит из цикла: поставьте перед возвратом триггер с вопросом или "
+                                "подпишите возврат его условием", link=x.ref)
 
     def f09(self):
         md = self.path.parent / "map.md"
@@ -1032,7 +1152,7 @@ def md_list(xs) -> str:
 
 
 def link_words(m: Model, x: Link, incoming: bool = False) -> str:
-    """Линия словами: «→ 2», «⇢ 3 (может прерваться)», «⋮ 7 (взаимодействие синхронное, канал: Телефон)»."""
+    """Линия словами: «→ 2», «⇢ 3 (не обеспечен)», «⋮ 7 (взаимодействие синхронное, канал: Телефон)»."""
     other = x.src if incoming else x.dst
     attrs = []
     if x.type == "interaction":
@@ -1042,10 +1162,10 @@ def link_words(m: Model, x: Link, incoming: bool = False) -> str:
         sign = "↶"
         attrs.append("возврат")
         if x.style == "dashed":
-            attrs.append("может прерваться")
+            attrs.append("не обеспечен")
     elif x.style == "dashed":
         sign = "⇠" if incoming else "⇢"
-        attrs.append("может прерваться")
+        attrs.append("не обеспечен")
     else:
         sign = "←" if incoming else "→"
     if x.channel:
@@ -1053,8 +1173,6 @@ def link_words(m: Model, x: Link, incoming: bool = False) -> str:
     if x.delay is not None:
         d = " — ".join(t for t in (txt(x.delay.get("time")), txt(x.delay.get("reason"))) if t)
         attrs.append(f"задержка: {d}" if d else "задержка")
-    if x.arrow:
-        attrs.append("со стрелкой")
     s = f"{sign} {other}"
     if x.label:
         s += f" «{x.label}»"
@@ -1071,7 +1189,7 @@ def sign_line(m: Model, n: dict) -> str:
         mods = []
         if n.get("optional") is True:
             mods.append("опциональная")
-        joint = [m.lane_name(sid(j)) for j in as_list(n.get("joint"))]
+        joint = item_texts(n.get("joint"), "name")
         if joint:
             mods.append("совместная (" + ", ".join(f"+ {j}" for j in joint) + ")")
         if n.get("wip") is True:
@@ -1101,26 +1219,36 @@ def sign_line(m: Model, n: dict) -> str:
     return " · ".join(parts)
 
 
-def artifact_words(m: Model, a: dict) -> str:
+def item_words(m: Model, a) -> str:
+    """Пункт входа или выхода: «паспорт — вещь, канал «Регистратура»»."""
+    if not isinstance(a, dict):
+        return txt(a)
     attrs = []
-    if a.get("dir") == "in":
-        attrs.append("вход")
-    elif a.get("dir") == "out":
-        attrs.append("выход")
     if a.get("nature") in NATURE:
         attrs.append(NATURE[a["nature"]])
-    if a.get("design") is True:
-        attrs.append("артефакт проектирования")
     if sid(a.get("channel")):
         attrs.append(f"канал «{m.channel_name(sid(a.get('channel')))}»")
     return txt(a.get("text")) + (f" — {', '.join(attrs)}" if attrs else "")
 
 
+def means_words(m: Model, a: dict) -> str:
+    """Средство точки: «расписание в МИС — есть, канал «Телефон»»."""
+    a = as_dict(a)
+    attrs = [MEANS_STATUS.get(a.get("status"), "пометки нет")]
+    if sid(a.get("channel")):
+        attrs.append(f"канал «{m.channel_name(sid(a.get('channel')))}»")
+    return txt(a.get("text")) + f" — {', '.join(attrs)}"
+
+
+def remedies_words(b: dict) -> str:
+    rem = [f"{item_text(r)} ({MEANS_STATUS[remedy_status(r)]})" for r in as_list(b.get("remedies")) if item_text(r)]
+    return "; ".join(rem)
+
+
 def barrier_words(b: dict) -> str:
-    rem = texts(b.get("remedies"))
-    s = txt(b.get("text")) + " → " + ("; ".join(rem) if rem else "средств пока нет")
+    s = txt(b.get("text")) + " → " + (remedies_words(b) or "средств пока нет")
     if b.get("basis") in BARRIER_BASIS:
-        s += f" ({BARRIER_BASIS[b['basis']]})"
+        s += f" (основа: {BARRIER_BASIS[b['basis']]})"
     return s
 
 
@@ -1161,11 +1289,17 @@ def node_md(m: Model, n: dict, level: str) -> list[str]:
     if n.get("control") == "out":
         item("Почему вне контроля", [txt(n.get("control_reason")) or "причина не записана"])
     item("Каналы", [", ".join(m.channel_name(sid(c)) for c in as_list(n.get("channels")))])
-    item("Вход", texts(n.get("in")))
-    item("Выход", texts(n.get("out")))
+    ins_ = [item_words(m, a) for a in as_list(n.get("in")) if item_text(a)]
+    if not ins_ and n.get("type") == "point":
+        feed = m.feeders(nid)
+        if feed:
+            ins_ = [("выход " + ("точки " if len(feed) == 1 else "точек ") +
+                     ", ".join(f"{f} «{m.name(f)}»" for f in feed))]
+    item("Вход", ins_)
     item("Действия", texts(n.get("actions")))
-    item("Артефакты", [artifact_words(m, as_dict(a)) for a in as_list(n.get("artifacts"))])
     item("Барьеры", [barrier_words(as_dict(b)) for b in as_list(n.get("barriers"))])
+    item("Средства", [means_words(m, a) for a in as_list(n.get("means")) if item_text(a)])
+    item("Выход", [item_words(m, a) for a in as_list(n.get("out")) if item_text(a)])
     item("Идеи", texts(n.get("ideas")))
     item("Инсайты", texts(n.get("insights")))
     item("Мысли", texts(n.get("thoughts")))
@@ -1226,14 +1360,14 @@ def stage_groups(m: Model):
 LEGEND_SIGNS = (
     ("●", "ключевая точка: место встречи, решения или преобразования"),
     ("○", "точка вне контроля: не можем или не намерены влиять на ближайшем шаге"),
-    ("● опциональная", "точка, которая то есть, то нет: линия огибает её дугой"),
-    ("● совместная", "точка, в которой встречаются участники нескольких дорожек"),
+    ("● опциональная", "точка, которая то есть, то нет: над ней — дуга обхода"),
+    ("● совместная", "точка, где ситуативно участвует тот, у кого нет своей дорожки"),
     ("◇ триггер", "развилка: вопрос в имени, ответы — на ветках или в таблице решений"),
     ("◇ событие", "мгновенное изменение: старт цепочки, веха, управляющее, зарубка, внешний сигнал"),
     ("→", "линия тока: переход обеспечен"),
-    ("⇢", "линия тока с разрывом: может прерваться или затянуться"),
+    ("⇢", "линия тока с разрывом: переход пока не обеспечен — может прерваться или затянуться"),
     ("↶", "возврат к более ранней точке"),
-    ("⋮", "линия взаимодействия между дорожками или рядами: синхронное или направленное"),
+    ("⋮", "линия взаимодействия между ключевыми точками разных дорожек: синхронное или направленное"),
     ("граница", "процесс входит в карту (edge: start, стрелка слева) или карта обрезана, а процесс идёт дальше "
                 "(edge: end, стрелка справа); точка без исходящих линий — обычный конец ветки"),
 )
@@ -1287,7 +1421,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
     L.append("")
 
     # дорожки и каналы
-    L += ["## Дорожки", "", "Сверху вниз: акторы и внешние участники выше, обслуживающие ниже.", "",
+    L += ["## Дорожки", "", "Сверху вниз: наверху актор, каждая следующая дорожка обслуживает ту, что выше.", "",
           "| дорожка | кто | ряды | связи | заметка |", "|---|---|---|---|---|"]
     for lane in m.lanes:
         who = [KIND.get(lane.get("kind"), "?"), FORM.get(lane.get("form") or "human", "?")]
@@ -1348,10 +1482,10 @@ def render_md(m: Model, slug: str, h: str) -> str:
     L += ["## Барьеры и средства", ""]
     brs = [(n, as_dict(b)) for n in m.nodes for b in as_list(n.get("barriers"))]
     if brs:
-        L += ["| узел | барьер | средства | основание |", "|---|---|---|---|"]
+        L += ["| узел | барьер | средства | основа |", "|---|---|---|---|"]
         for n, b in brs:
             L.append(f"| {md_cell(m.who(n))} | {md_cell(b.get('text'))} | "
-                     f"{md_list(texts(b.get('remedies'))) if texts(b.get('remedies')) else 'средств пока нет'} | "
+                     f"{md_cell(remedies_words(b)) if remedies_words(b) else 'средств пока нет'} | "
                      f"{BARRIER_BASIS.get(b.get('basis'), '—')} |")
     else:
         L.append("Барьеров на карте нет.")
@@ -1440,7 +1574,7 @@ def new_map_text(name: str, modality: str, actor: str) -> str:
     actor_id = slugify(actor, 24).replace("-", "_") or "actor"
     return f"""# Карта процесса-опыта: узлы и связи по схеме .claude/skills/xpm-deep-dive/schemas/map.schema.json.
 # Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение XPM-app.
-xpm: 1
+xpm: 2
 map:
   name: {yq(name)}
   modality: {modality}
@@ -1658,9 +1792,8 @@ def layout_columns(m: Model) -> dict:
 # Знаки заготовки в долях d — диаметра ключевой точки (references/notation.md § Пропорции); единица рисунка — мм.
 # Толщины линий и шаг штрихов — в prep.css (.sv-*): линия 0,12 d, штрих 0,7 d, просвет 0,5 d.
 D = 3.6
-R_POINT = 0.5 * D           # ключевая точка и точка вне контроля
-R_OPT_ARC = 0.8 * D         # дуга опциональной точки — полуокружность диаметром 1,6 d
-R_OPT_POINT = 0.4 * D       # точка под дугой — 0,8 d
+R_POINT = 0.5 * D           # ключевая точка, точка вне контроля и опциональная
+R_OPT_ARC = 0.8 * D         # «шляпка» опциональной точки — полуокружность диаметром 1,6 d над точкой
 R_TRIGGER = 0.85 * D        # триггер — диагональ 1,7 d
 R_EVENT = 0.6 * D           # событие — диагональ 1,2 d
 R_WIP = 0.9 * D             # кольцо «в разработке» — 1,8 d
@@ -1798,10 +1931,11 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 return R_TRIGGER
             if n.get("type") == "event":
                 return R_EVENT
-            return R_OPT_POINT if n.get("optional") is True else R_POINT
+            return R_POINT
 
-        # линии тока: выходят из знака справа, входят слева; ответвление развилки уходит вниз (вверх) скруглением
-        # сразу за знаком, слияние поворачивает перед знаком цели; возврат — над рядом; у конца — зазор GAP
+        # линии тока: выходят из знака справа, входят слева со стрелкой; ответвление развилки уходит вниз (вверх)
+        # скруглением сразу за знаком, слияние поворачивает перед знаком цели; возврат — над рядом; у конца — зазор
+        # GAP
         splits = {i for i in pos if sum(1 for x in m.out.get(i, []) if x.flow and x.dst in pos) >= 2}
         verticals = []                                # (x, y от, y до, исток) — чужой вертикали избегаем
         labels = []                                   # подписи ветвей: рисуются после линий
@@ -1810,7 +1944,9 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 continue
             (x1, y1), (x2, y2) = pos[x.src], pos[x.dst]
             ra, rb = rad(x.src) + GAP, rad(x.dst) + GAP
-            if x.type == "interaction":
+            if x.type == "interaction":                 # примыкает сверху и снизу: у опциональной — над «шляпкой»
+                ra = max(ra, R_OPT_ARC + GAP) if m.node[x.src].get("optional") is True else ra
+                rb = max(rb, R_OPT_ARC + GAP) if m.node[x.dst].get("optional") is True else rb
                 dist = max(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5, 0.01)
                 ux, uy = (x2 - x1) / dist, (y2 - y1) / dist
                 if dist <= ra + rb:
@@ -1820,7 +1956,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                            f'x2="{x2 - ux * rb:.2f}" y2="{y2 - uy * rb:.2f}"{mark}/>')
                 continue
             cls = "sv-flow sv-dash" if x.style == "dashed" else "sv-flow"
-            mark = ' marker-end="url(#ar)"' if (x.arrow or x.back) else ""
+            mark = ' marker-end="url(#ar)"'               # стрелка на каждом входе в узел
             branch = m.node[x.src].get("type") == "trigger" and x.label
             r = 0.5 * D
             label_at = None
@@ -1831,6 +1967,16 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                      f"L{xa:.2f},{yt + r:.2f} Q{xa:.2f},{yt:.2f} {xa - r:.2f},{yt:.2f} L{xb + r:.2f},{yt:.2f} "
                      f"Q{xb:.2f},{yt:.2f} {xb:.2f},{yt + r:.2f} L{xb:.2f},{y2 - r:.2f} Q{xb:.2f},{y2:.2f} "
                      f"{xb + r:.2f},{y2:.2f} L{x2 - rb:.2f},{y2:.2f}")
+                label_at = ("free", (xa + xb) / 2, yt - 0.7, "middle")
+            elif abs(y1 - y2) < 0.1 and any(abs(py - y1) < 0.1 and x1 < px < x2 for j, (px, py) in pos.items()
+                                             if j not in (x.src, x.dst)):
+                # в своём ряду между концами стоят чужие узлы — линия огибает их сверху, а не протыкает «шампуром»
+                yt = y1 - min(unit_h * 0.26, 5.0)
+                xa, xb = x1 + ra + r, x2 - rb - r
+                d = (f"M{x1 + ra:.2f},{y1:.2f} Q{xa:.2f},{y1:.2f} {xa:.2f},{y1 - r:.2f} "
+                     f"L{xa:.2f},{yt + r:.2f} Q{xa:.2f},{yt:.2f} {xa + r:.2f},{yt:.2f} L{xb - r:.2f},{yt:.2f} "
+                     f"Q{xb:.2f},{yt:.2f} {xb:.2f},{yt + r:.2f} L{xb:.2f},{y2 - r:.2f} Q{xb:.2f},{y2:.2f} "
+                     f"{x2 - rb:.2f},{y2:.2f}")
                 label_at = ("free", (xa + xb) / 2, yt - 0.7, "middle")
             elif abs(y1 - y2) < 0.1:
                 d = f"M{x1 + ra:.2f},{y1:.2f} L{x2 - rb:.2f},{y2:.2f}"
@@ -1873,20 +2019,21 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 lx, ly_, anchor = xm + 0.7, y1 + sy * (r + 1.8 + 2.3 * k) + (0.6 if sy > 0 else 0), "start"
             out.append(f'<text class="sv-branch" x="{lx:.2f}" y="{ly_:.2f}" font-size="{0.45 * D:.2f}" '
                        f'text-anchor="{anchor}">{esc(text)}</text>')
-        for i, (x0, y0) in pos.items():               # ножки вех к точкам
+        for i, (x0, y0) in pos.items():               # ножки вех к точкам: точечные, без стрелки
             n = m.node[i]
             att = sid(n.get("attach"))
             if n.get("role") == "milestone" and att in pos and att != i:
                 ax, ay = pos[att]
+                top = ay - rad(att) - GAP - (R_OPT_ARC - R_POINT if m.node[att].get("optional") is True else 0)
                 out.append(f'<line class="sv-inter" x1="{x0:.2f}" y1="{y0 + R_EVENT + GAP:.2f}" x2="{ax:.2f}" '
-                           f'y2="{ay - rad(att) - GAP:.2f}" marker-end="url(#ar)"/>')
+                           f'y2="{top:.2f}"/>')
         # узлы; имя точки, вопрос триггера и имя события — одним кеглем 0,6 d и одной жирностью
         chars = max(6, int((col_w - 1.4) / 1.12))
         for i, (x0, y0) in pos.items():
             n = m.node[i]
             t = n.get("type")
             if t == "point":
-                if n.get("optional") is True:
+                if n.get("optional") is True:             # «шляпка» обхода над точкой обычного размера
                     out.append(f'<path class="sv-opt" d="M{x0 - R_OPT_ARC:.2f},{y0:.2f} A{R_OPT_ARC:.2f},{R_OPT_ARC:.2f} '
                                f'0 0 1 {x0 + R_OPT_ARC:.2f},{y0:.2f}"/>')
                 if n.get("wip") is True:
@@ -1965,6 +2112,9 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
              ("Модальность", f"{MODALITY.get(modality, modality)}" if modality else ""),
              ("Мыслительная позиция", fr("position")),
              ("Целевая система", fr("system")),
+             ("Ведущий участник", txt(frame.get("lead"))),
+             ("Чей опыт подробно", txt(frame.get("detail"))),
+             ("Глубина", DEPTH.get(frame.get("depth"), "")),
              ("Перспектива", PERSPECTIVE.get(perspective, perspective or "")),
              ("Граница — начало", txt(fb.get("start")) or txt(pb.get("start"))),
              ("Граница — конец", txt(fb.get("end")) or txt(pb.get("end"))),
@@ -2147,10 +2297,10 @@ def prep_html(prep: dict, m: Model | None, map_rel: str) -> str:
     legend = ('<div class="sheet-legend">'
               '<span><svg viewBox="0 0 6 6" class="lg"><circle cx="3" cy="3" r="2" class="sv-point"/></svg>ключевая точка</span>'
               '<span><svg viewBox="0 0 6 6" class="lg"><circle cx="3" cy="3" r="2" class="sv-point-out"/></svg>вне контроля</span>'
-              '<span><svg viewBox="0 0 8 6" class="lg lg-w"><path d="M1,5 A3,3 0 0 1 7,5" class="sv-opt"/><circle cx="4" cy="5" r="1.2" class="sv-point"/></svg>опциональная</span>'
+              '<span><svg viewBox="0 0 8 6" class="lg lg-w"><path d="M1.2,4.4 A2.8,2.8 0 0 1 6.8,4.4" class="sv-opt"/><circle cx="4" cy="4.4" r="1.6" class="sv-point"/></svg>опциональная</span>'
               '<span><svg viewBox="0 0 6 6" class="lg"><path d="M3,0.4 L5.6,3 L3,5.6 L0.4,3 z" class="sv-diamond"/></svg>триггер · событие</span>'
               '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-flow"/></svg>линия тока</span>'
-              '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-flow sv-dash"/></svg>может прерваться</span>'
+              '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-flow sv-dash"/></svg>переход не обеспечен</span>'
               '<span><svg viewBox="0 0 12 6" class="lg lg-w2"><line x1="0" y1="3" x2="12" y2="3" class="sv-inter"/></svg>взаимодействие</span>'
               '<span><svg viewBox="0 0 6 6" class="lg"><path d="M1,1 L5,5 M5,1 L1,5" class="lg-barrier"/></svg>барьер — отметить на сессии</span>'
               '</div>')
@@ -2460,10 +2610,11 @@ def selftest() -> int:
         if not (first.startswith("<!-- Производный файл") and MD_HASH.search(first) and "XPM-app" in first):
             problems.append("map.md: первая строка — не пометка сборки с хэшем")
         for needle in ("## Паспорт", "## Легенда", "## Дорожки", "## Этапы", "## Ход процесса", "## Барьеры и средства",
-                       "## Зоны", "## Связи со слоями", "→ ", "⇢ ", "(может прерваться", "↶ ", "(возврат",
-                       "⋮ ", "(взаимодействие", "ключевая точка", "вне контроля", "опциональная", "◇ триггер",
-                       "◇ событие", "Таблица решений:", "Таблица решений внутри точки:", "| вердикт |",
-                       "**Когда бывает:**", "**Барьеры:**", "**Вход:**", "**Выход:**",
+                       "## Зоны", "## Связи со слоями", "→ ", "⇢ ", "(не обеспечен", "↶ ", "(возврат",
+                       "⋮ ", "(взаимодействие", "ключевая точка", "вне контроля", "опциональная", "совместная (+ ",
+                       "◇ триггер", "◇ событие", "Таблица решений:", "Таблица решений внутри точки:", "| вердикт |",
+                       "**Когда бывает:**", "**Барьеры:**", "**Средства:**", "**Вход:**", "**Выход:**",
+                       "**Вход:** выход точки ", " — есть", "(кандидат)", "(есть)", " — вещь",
                        "граница: процесс входит в карту"):
             if needle not in md:
                 problems.append(f"map.md чистой фикстуры: нет «{needle}»")
@@ -2497,7 +2648,8 @@ def selftest() -> int:
                         render_prep(prep, m, map_rel, "participants")}
                 want_in = {"facilitator": ("Заготовка карты", "Участники", "План по минутам", "Луковица",
                                            "Вопросы по участкам процесса", "Гипотезы к проверке",
-                                           "Что попросить заранее", "Памятка ведущему", "<svg"),
+                                           "Что попросить заранее", "Памятка ведущему", "Ведущий участник",
+                                           "Чей опыт подробно", "Глубина", "<svg"),
                            "participants": ("Зачем встречаемся", "Кто участвует", "План встречи",
                                             "Что подготовить и принести", "Как пройдёт разговор")}
                 want_out = {"facilitator": ("{{",),
