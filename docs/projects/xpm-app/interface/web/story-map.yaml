@@ -185,6 +185,18 @@ stories:
         why: Шаг воплощает возможность «Добавить карту»
         claim: {state: подтверждено, by: владелец продукта, at: "2026-11-29", origin: агент}
 
+  - id: РИ-28
+    alias: Подпись
+    stage: Э-1
+    status: draft
+    note: >-
+      Заготовка истории под возможность «Задать подпись», заведённую в продукте допущением; карточки
+      не выяснены — их даёт аналитик со слов людей деятельности
+    refs:
+      - ref: "project:capability:xpm-app/web/set-signature"
+        rel: воплощает
+        why: Шаг воплощает возможность «Задать подпись»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
   - id: РИ-3
     alias: Рамка и вопросы
     stage: Э-2
@@ -200,7 +212,7 @@ stories:
       claim: {state: подтверждено, by: владелец продукта, at: "2026-11-29", origin: агент}
     objects:
       verb: преобразуя
-      in: [{item: podgotovka, state: собирается}, {item: instrukciya, state: подсказки к шагам подготовки}]
+      in: [{item: podgotovka, state: в работе}, {item: instrukciya, state: подсказки к шагам подготовки}]
       out: [{item: podgotovka, state: готова}]
       scheme: sostav-podgotovki
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
@@ -485,6 +497,18 @@ stories:
         why: Шаг воплощает часть возможности «Видеть и подтверждать правки агента» — правка агента не затирает ручную
         claim: {state: подтверждено, by: владелец продукта, at: "2026-11-29", origin: агент}
 
+  - id: РИ-29
+    alias: История правок
+    stage: Э-4
+    status: draft
+    note: >-
+      Заготовка истории под возможность «Открыть историю правок», заведённую в продукте допущением; карточки
+      не выяснены — их даёт аналитик со слов людей деятельности
+    refs:
+      - ref: "project:capability:xpm-app/web/open-history"
+        rel: воплощает
+        why: Шаг воплощает возможность «Открыть историю правок»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
   - id: РИ-11
     alias: Подробности элемента
     stage: Э-4
@@ -622,6 +646,30 @@ stories:
         why: Шаг воплощает возможность «Видеть находки проверок»
         claim: {state: подтверждено, by: владелец продукта, at: "2026-11-29", origin: агент}
 
+  - id: РИ-30
+    alias: Ответ на находку
+    stage: Э-4
+    status: draft
+    note: >-
+      Заготовка истории под возможность «Ответить на находку», заведённую в продукте допущением; карточки
+      не выяснены — их даёт аналитик со слов людей деятельности
+    refs:
+      - ref: "project:capability:xpm-app/web/answer-finding"
+        rel: воплощает
+        why: Шаг воплощает возможность «Ответить на находку»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-31
+    alias: Снятие метки
+    stage: Э-4
+    status: draft
+    note: >-
+      Заготовка истории под возможность «Снять метку», заведённую в продукте допущением; карточки
+      не выяснены — их даёт аналитик со слов людей деятельности
+    refs:
+      - ref: "project:capability:xpm-app/web/recheck-mark"
+        rel: воплощает
+        why: Шаг воплощает возможность «Снять метку»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
   - id: РИ-15
     alias: Фиксация версии
     stage: Э-4
@@ -989,6 +1037,22 @@ stories:
         rel: воплощает
         why: Шаг воплощает возможность «Удалить карту»
         claim: {state: подтверждено, by: владелец продукта, at: "2026-11-29", origin: агент}
+  - id: РИ-32
+    alias: Архив проекта
+    stage: Э-5
+    status: draft
+    note: >-
+      Заготовка истории под возможность «Архивировать проект», заведённую в продукте допущением; карточки
+      не выяснены — их даёт аналитик со слов людей деятельности
+    refs:
+      - ref: "project:capability:xpm-app/web/archive-project"
+        rel: воплощает
+        why: Шаг воплощает возможность «Архивировать проект»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+      - ref: "project:capability:xpm-app/web/unarchive-project"
+        rel: воплощает
+        why: Шаг воплощает и возможность «Вернуть проект из архива»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
 
 realizations:
   - id: РИ-1.Р1
@@ -1450,7 +1514,7 @@ realizations:
   - id: РИ-15.Р10
     text: >-
       Чужое изменение в стратегии кабинет показывает разницей с тем, что записал последним, а аналитик переносит его
-      в кабинет одной правкой или перезаписывает выгрузкой
+      из файлов в кабинет одной правкой или перезаписывает файлы тем, что записал кабинет
     kind: кандидат
     claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     refs:
@@ -1508,6 +1572,114 @@ realizations:
         rel: воплощает
         why: Поправка после встречи руками — возможность «Править карту руками»
         claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
+  - id: РИ-1.Р5
+    text: >-
+      Проект подключает и отключает агент, аналитик выбирает среди подключённых — в работе и в архиве; архив
+      проекта действует только на этом устройстве, на новом проект подключается в работе
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/manage-projects"
+        rel: воплощает
+        why: Выбор среди подключённых проектов — возможность «Вести проекты»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-9.Р5
+    text: >-
+      Удалённое агентом остаётся на карте и в её файлах, пока человек не подтвердит удаление
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/live-sync"
+        rel: воплощает
+        why: Удаление агентом разбирают, как и другие его правки, — возможность «Видеть и подтверждать правки агента»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-10.Р4
+    text: >-
+      Столкнувшаяся правка на карту не встаёт: аналитик видит обе, у каждой автор и время, и подтверждает одну —
+      действующую, и тогда пришедшая отклоняется, или пришедшую, и она встаёт на место действующей
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/live-sync"
+        rel: воплощает
+        why: Выбор при столкновении — часть возможности «Видеть и подтверждать правки агента»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-12.Р7
+    text: >-
+      Поля знака — по его виду: у триггера вопрос и таблица решений; у события назначение, дорожка, точка вехи,
+      источник и код сигнала; у линии штриховая, возврат, направление взаимодействия, канал и задержка; у этапа
+      узел, с которого он начинается; у коридора события начала, конца и внутри; паспорт карты правят так же
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/edit-map"
+        rel: воплощает
+        why: Поля каждого вида знака правят руками — возможность «Править карту руками»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-14.Р4
+    text: >-
+      Находки двух родов — проверки карты и смыслового аудита: находка проверки карты показана строкой утилиты
+      целиком, находка аудита — по частям: что нарушено, чем грозит, как исправить и основание
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/see-findings"
+        rel: воплощает
+        why: Находки обоих родов видны в кабинете — возможность «Видеть находки проверок»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-14.Р5
+    text: >-
+      На находку отвечают «Нужна правка», «Так задумано» или «Находка ложная» — у двух последних с причиной;
+      ошибку проверки карты ответом не закрыть, её исправляют
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/answer-finding"
+        rel: воплощает
+        why: Ответ на находку — возможность «Ответить на находку»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-19.Р4
+    text: >-
+      Связь меняют и удаляют и руками, и через агента; связи соседей видны обратной стороной и правятся там, где
+      живут; связь барьера держит его точка
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/method-links"
+        rel: воплощает
+        why: Правка и удаление связей — часть возможности «Связи с другими методами»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-25.Р3
+    text: >-
+      Имя записи по адресу кабинет берёт из файлов соседнего слоя той же стратегии; нет файла или записи —
+      показывает «Запись не найдена» и имя метода, без кода
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/method-links"
+        rel: воплощает
+        why: Связь видна словами, а не кодом, — возможность «Связи с другими методами»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-20.Р3
+    text: >-
+      К линии и барьеру комментарий пишут у их точки, пока у них нет своего адреса
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/comment-element"
+        rel: воплощает
+        why: Где пишут комментарий — возможность «Комментировать элемент»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: РИ-21.Р5
+    text: >-
+      В комментарии отвечают тем же «Прокомментировать», а удалённый комментарий возвращают отменой
+    kind: кандидат
+    claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+    refs:
+      - ref: "project:capability:xpm-app/web/comment-element"
+        rel: воплощает
+        why: Ответ и отмена удаления — возможность «Комментировать элемент»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
 
 data-items:
   - id: proekt
@@ -1529,6 +1701,11 @@ data-items:
     description: >-
       Как устроен процесс картирования, как подготовиться к встрече и как работать с агентом; подсказки и наводящие
       вопросы к шагам подготовки и разделам блока под точкой
+    refs:
+      - ref: "project:object:xpm-app/hint"
+        rel: соответствует
+        why: Инструкция по методу — объект глоссария «Подсказка»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
   - id: karta
     name: Карта
     nature: данные
@@ -1678,6 +1855,11 @@ data-items:
     name: Контекст создания карты
     nature: данные
     source: Домен, цели, как сейчас и ключевые проблемы процесса
+    refs:
+      - ref: "project:object:xpm-app/map.context"
+        rel: соответствует
+        why: Контекст создания — поле карты «Контекст создания»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
   - id: svyaz-s-metodom
     name: Связь с методом
     nature: данные
@@ -1708,22 +1890,121 @@ data-items:
         rel: соответствует
         why: Материал заказчика — объект глоссария «Материал заказчика»
         claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
+  - id: trigger
+    name: Триггер
+    nature: данные
+    source: Развилка процесса заказчика
+    refs:
+      - ref: "project:object:xpm-app/trigger"
+        rel: соответствует
+        why: Триггер — объект глоссария «Триггер»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: etap
+    name: Этап
+    nature: данные
+    source: Отрезок процесса заказчика
+    refs:
+      - ref: "project:object:xpm-app/stage"
+        rel: соответствует
+        why: Этап — объект глоссария «Этап»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: kanal
+    name: Канал
+    nature: данные
+    source: Русло процесса заказчика — сайт, телефон, курьер
+    refs:
+      - ref: "project:object:xpm-app/channel"
+        rel: соответствует
+        why: Канал — объект глоссария «Канал»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: koridor
+    name: Коридор
+    nature: данные
+    source: Участок процесса, где событие возможно в любой момент
+    refs:
+      - ref: "project:object:xpm-app/corridor"
+        rel: соответствует
+        why: Коридор — объект глоссария «Коридор»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: sredstvo
+    name: Средство
+    nature: данные
+    source: Инструменты, системы и оснащение участников процесса
+    refs:
+      - ref: "project:object:xpm-app/point.means"
+        rel: соответствует
+        why: Средство точки — поле точки «Средства»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+      - ref: "project:object:xpm-app/barrier.remedies"
+        rel: соответствует
+        why: Средство снятия — поле барьера «Средства снятия»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: vkhod-i-vykhod
+    name: Вход и выход точки
+    nature: данные
+    source: Данные, вещи и решения, которые точка получает и отдаёт
+    refs:
+      - ref: "project:object:xpm-app/point.in"
+        rel: соответствует
+        why: Вход — поле точки «Вход»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+      - ref: "project:object:xpm-app/point.out"
+        rel: соответствует
+        why: Выход — поле точки «Выход»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: legenda
+    name: Легенда карты
+    nature: данные
+    source: виртуальный
+    refs:
+      - ref: "project:object:xpm-app/map.legend"
+        rel: соответствует
+        why: Легенда — поле карты «Свои знаки»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: metka
+    name: Метка «перепроверить»
+    nature: данные
+    source: виртуальный
+    refs:
+      - ref: "project:object:xpm-app/mark"
+        rel: соответствует
+        why: Метка — объект глоссария «Метка»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: podpis
+    name: Подпись
+    nature: данные
+    source: виртуальный
+    refs:
+      - ref: "project:object:xpm-app/signature"
+        rel: соответствует
+        why: Подпись — объект глоссария «Подпись»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
+  - id: prosba-prinesti
+    name: Что попросить принести
+    nature: данные
+    source: Материалы заказчика, которые просят принести к встрече
+    refs:
+      - ref: "project:object:xpm-app/prep.materials"
+        rel: соответствует
+        why: Просьба принести — поле подготовки «Что попросить заранее»
+        claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
 
 schemes:
   - id: sostav-podgotovki
     name: Состав подготовки к встрече
     kind: состав
-    items: [podgotovka, priglashennyj, vopros-k-vstreche, material-zakazchika]
+    items: [podgotovka, priglashennyj, vopros-k-vstreche, material-zakazchika, prosba-prinesti]
     links:
       - {from: priglashennyj, to: podgotovka, label: приглашён на встречу}
       - {from: vopros-k-vstreche, to: priglashennyj, label: адресован}
       - {from: podgotovka, to: material-zakazchika, label: просит принести}
       - {from: priglashennyj, to: material-zakazchika, label: приносит к встрече}
+      - {from: podgotovka, to: prosba-prinesti, label: перечисляет}
     note: Рамка, план встречи и что попросить принести — части подготовки; атрибутов под них в глоссарии продукта нет
   - id: elementy-karty
     name: Элементы карты
     kind: состав
-    items: [karta, dorozhka, tochka, liniya, barer, sobytie, seraya-zona]
+    items: [karta, dorozhka, tochka, liniya, barer, sobytie, seraya-zona, trigger, etap, kanal, koridor, sredstvo, vkhod-i-vykhod, legenda]
     links:
       - {from: dorozhka, to: karta, label: входит в}
       - {from: tochka, to: dorozhka, label: стоит на}
@@ -1731,25 +2012,31 @@ schemes:
       - {from: barer, to: tochka, label: мешает в}
       - {from: sobytie, to: karta, label: входит в}
       - {from: seraya-zona, to: tochka, label: охватывает участок}
+      - {from: trigger, to: dorozhka, label: стоит на}
+      - {from: etap, to: karta, label: делит на отрезки}
+      - {from: kanal, to: tochka, label: ведёт в}
+      - {from: koridor, to: sobytie, label: ограничен событиями}
+      - {from: sredstvo, to: tochka, label: работает в}
+      - {from: vkhod-i-vykhod, to: tochka, label: входит и выходит}
+      - {from: legenda, to: karta, label: поясняет знаки}
   - id: vidy-elementa
     name: Виды элемента карты
     kind: отношения
-    items: [element-karty, dorozhka, tochka, liniya, barer, sobytie]
+    items: [element-karty, dorozhka, tochka, liniya, barer, sobytie, trigger, etap, seraya-zona, koridor]
     links:
       - {from: dorozhka, to: element-karty, label: вид элемента}
       - {from: tochka, to: element-karty, label: вид элемента}
       - {from: liniya, to: element-karty, label: вид элемента}
       - {from: barer, to: element-karty, label: вид элемента}
       - {from: sobytie, to: element-karty, label: вид элемента}
+      - {from: trigger, to: element-karty, label: вид элемента}
+      - {from: etap, to: element-karty, label: вид элемента}
+      - {from: seraya-zona, to: element-karty, label: вид элемента}
+      - {from: koridor, to: element-karty, label: вид элемента}
     note: Виды — по нити требований «нажал на точку, линию, дорожку, барьер, событие — видишь всё»
 
 ui-blocks:
   - {id: proekty-spisok, story: РИ-1, type: список, name: Проекты заказчиков — в работе и в архиве, from: [proekt]}
-  - id: strategiya-podklyuchit-komanda
-    story: РИ-1
-    type: команда
-    name: Подключить стратегию заказчика
-    from: [proekt, РИ-1.Р4]
   - id: obuchenie-info
     story: РИ-2
     type: инфо
@@ -1942,7 +2229,7 @@ ui-blocks:
   - id: chuzhie-izmeneniya-vybor
     story: РИ-15
     type: выбор
-    name: Чужие изменения в стратегии — перенести в кабинет или перезаписать выгрузкой
+    name: Чужие изменения в стратегии — перенести из файлов или перезаписать файлы
     from: [pravka, РИ-15.Р2, РИ-15.Р10]
   - {id: vernut-v-rabotu-komanda, story: РИ-16, type: команда, name: Вернуть карту в работу, from: [karta, РИ-16.Р3]}
   - id: udalit-kommentariy-komanda
@@ -1962,7 +2249,7 @@ ui-blocks:
     from: [popravka-uchastnika, pravka, РИ-27.Р2]
 
 ui-groups:
-  - {id: proekty-zakazchikov, name: Проекты заказчиков, blocks: [proekty-spisok, strategiya-podklyuchit-komanda]}
+  - {id: proekty-zakazchikov, name: Проекты заказчиков, blocks: [proekty-spisok]}
   - id: obuchenie-metodu
     name: Обучение методу
     blocks: [obuchenie-info, testovaya-karta-komanda, baza-znanij-spisok]
