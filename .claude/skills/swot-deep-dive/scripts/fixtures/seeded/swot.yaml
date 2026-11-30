@@ -33,7 +33,7 @@ strengths:
     note: Вне рамки решения                           # не находка C12: объяснение есть
   - id: СИ-2
     text: Склад рядом с мастерской
-    from: СИ-2                                        # SWOT-C03: выделена из самой себя
+    from: СИ-2                                        # SWOT-C02: выделена из самой себя
     claim: {state: допущение, by: агент, at: "2026-03-01", origin: агент}    # SWOT-S05; SWOT-S04: нет основания
   - id: СИ-1                                          # SWOT-C02: повтор номера
     text: Дубль карточки
@@ -76,7 +76,7 @@ bets:
       - {ref: Т-1, rel: помогает, why: Роль не из словаря}           # SWOT-C05 (схема)
       - {ref: У-1, rel: требует защитить}                            # SWOT-C06: нет why
     stage: готова
-    decision: {kind: перенести}                       # SWOT-C14: без фильтра; SWOT-C16
+    decision: {kind: перенести}                       # SWOT-C18: без фильтра; SWOT-C16
 
   - id: СТ-2
     action: Запись через бота
@@ -85,7 +85,7 @@ bets:
       - {ref: СИ-1, rel: позволяет, why: Есть мастер}
     stage: готова                                     # SWOT-C07: нет внешней стороны
     filter:
-      - {ref: "business:profile:mission", verdict: спорит, why: Спорит с миссией}  # SWOT-C14: спорит
+      - {ref: "business:profile:mission", verdict: спорит, why: Спорит с миссией}  # SWOT-C14: причины переноса нет
       - {ref: "business:profile:value-nope", verdict: совпадает}                   # SWOT-C13; SWOT-C06
     decision: {kind: перенести}                       # SWOT-C16
 
@@ -95,7 +95,7 @@ bets:
     refs:
       - {ref: У-1, rel: требует защитить, why: Брошенные велосипеды}
     stage: кандидат                                   # SWOT-C09: одна сторона, пробел не назван
-    decision: {kind: перенести}                       # SWOT-C07: переносят кандидата; SWOT-C14; SWOT-C16
+    decision: {kind: перенести}                       # SWOT-C07: переносят кандидата; SWOT-C18; SWOT-C16
 
   - id: СТ-4
     action: Ставка без опор

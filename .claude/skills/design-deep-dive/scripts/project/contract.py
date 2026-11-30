@@ -53,12 +53,16 @@ DIR/contract.md и печатает путь. В репозиторий прое
   R-MAT-011   пункт блока PRE ux 12/02 §2 не заполнен: экран партии не stable (вход — на stable-экранах); нет
               texts.md, map.md, object.md, action.md; у vision нет Problem или Users; у пользователя поверхности нет
               строки постуры; у экрана нет главной задачи; раздел «Переход» пуст; обязательное состояние экрана не
-              покрыто; коллекция без объёма (demo_data) — доклад заказчику, пункт закрывает слой проекта. Запись
-              экрана не разбирается (файл или frontmatter) — одна находка с причиной разбора: находок о статусе,
-              главной задаче и состояниях этой записи нет — её поля не читаются                          warning
-  R-MAT-003   этап mockup: строки texts.md не approved — одна находка на реестр (отчёт контракта; во входе
-              холста canvas_input поднимает её в R-MAT-012 error — гейт макета на утверждённых текстах)  warning
-  R-COV-005   этап mockup: нет карты решений design/system.yaml — типам экранов не сопоставить компоненты  error
+              покрыто; паспорт возможности экрана партии не читается или его duration вне шкалы (PRE-08, одна
+              находка на паспорт); бриф на вид не разбирается; коллекция без объёма (demo_data) — доклад
+              заказчику, пункт закрывает слой проекта. Запись экрана не разбирается (файл или frontmatter) — одна
+              находка с причиной разбора: находок о статусе, главной задаче и состояниях этой записи нет — её поля
+              не читаются                                                                            warning
+  R-MAT-003   этап mockup: строки texts.md не approved, ключ экрана без строки texts.md (реестра нет — все ключи)
+              — одна находка на реестр (отчёт контракта; во входе холста canvas_input поднимает её в R-MAT-012
+              error — гейт макета на утверждённых текстах)                                           warning
+  R-COV-005   этап mockup: нет карты решений design/system.yaml или она не разбирается — типам экранов не
+              сопоставить компоненты                                                                  error
   R-DEBT-002  заглушки демо-набора (demo_data)                                                      hint
 Код выхода: 0 — нет error, 1 — есть error, 2 — ошибка вызова или окружения.
 """
@@ -426,6 +430,18 @@ def _yaml_file(path):
     return data if isinstance(data, dict) else None
 
 
+def _yaml_error(path):
+    """Почему файл дизайна есть, а не читается; файла нет или он читается — None."""
+    p = Path(path)
+    if not p.is_file():
+        return None
+    try:
+        data = L._yaml().safe_load(p.read_text(encoding="utf-8"))
+    except Exception as e:                              # noqa: BLE001 — yaml.YAMLError и ошибки конструктора
+        return "не разбирается как YAML: " + L._yaml_err(e)
+    return None if isinstance(data, dict) else "не словарь YAML"
+
+
 def _map_rows(lay, section, col):
     """Строки первой таблицы раздела map.md с колонкой col — без заготовок и пустых строк."""
     if lay.map is None:
@@ -556,6 +572,11 @@ def sec_context(c, part):
         s.sources.append(c.src(lay.map_path, "Решения"))
     names = {u: (r.get("name") or "").strip() for u, r in lay.product.users.items()}
     cols = ("hours", "return", "main-work", "posture", "density", "accelerators", "learning")
+    brief = _yaml_error(c.design["app-brief"])
+    if brief:
+        c.pre(s, "бриф на вид", f"design/app-brief.yaml {brief}: плотность продукта и запреты брифа в контракт не "
+              "вошли", "app-brief", "app-brief", c.design["app-brief"],
+              f"/design-deep-dive {lay.slug} — этап app-brief")
     for key in c.entry_keys(part):
         if key == "Пользователи":
             s.lines += [f"{key}:", ""] + bullets + [""]
@@ -711,10 +732,12 @@ def sec_design(c, part):
         s.sources.append(c.src(lay.map_path, "Конвенции"))
     s.sources.append(c.src(COMPONENTS, "types"))
     if c.system is None:
-        s.gaps.append("нет карты решений `design/system.yaml` — сопоставление «тип → компонент ДС» собирает этап "
-                      "ds-components; макет без неё не собирается")
+        bad = _yaml_error(d["system"])
+        what = f"карта решений design/system.yaml {bad}" if bad else "нет карты решений design/system.yaml"
+        s.gaps.append(what.replace("design/system.yaml", "`design/system.yaml`", 1) + " — сопоставление «тип → "
+                      "компонент ДС» собирает этап ds-components; макет без неё не собирается")
         c.finding("R-COV-005", "error", "system", "system", d["system"],
-                  "этап mockup: нет карты решений design/system.yaml — типам экранов не сопоставить компоненты ДС",
+                  f"этап mockup: {what} — типам экранов не сопоставить компоненты ДС",
                   f"/design-deep-dive {lay.slug} — этап ds-components")
     comps = _dict((c.system or {}).get("components"))
     exts = {e.get("id"): e for e in (c.system or {}).get("extensions") or [] if isinstance(e, dict)}
@@ -773,6 +796,16 @@ def _surface_states(c):
     return [sid for sid in c.dict.states if c.dict.key(sid) in keys]
 
 
+def _unverified(c):
+    """Возможности экранов партии, у которых `in-progress-background` не сверено (паспорт не читается, duration вне
+    шкалы): {возможность: (почему, [экраны])}."""
+    out = {}
+    for slug in c.units:
+        for u in c.sets[slug].unverified:
+            out.setdefault(u["capability"], (u["why"], []))[1].append(slug)
+    return out
+
+
 def sec_states(c, part):
     s = Section(part.short)
     lay = c.lay
@@ -780,8 +813,14 @@ def sec_states(c, part):
     if lay.interface.exists():
         s.sources.append(c.src(lay.interface.path(), "stories: refusals"))
     cap = docpaths.layer(lay.slug, "capability", lay.surface, lay.repo)
-    if cap.is_file() and lay.product.passports:
+    if cap.is_file() and (lay.product.passports or lay.product.passport_errors):
         s.sources.append(c.src(cap, "Паспорта: duration"))
+    for cid, (why, units) in _unverified(c).items():
+        pas = lay.product.passport(cid)
+        what = f"паспорт возможности `{cid}` не читается — {pas.why()}" if pas.problems else \
+            f"у возможности `{cid}` {why}"
+        c.pre(s, "PRE-08", f"{what}: у экранов {_codes(units)} не сверено `in-progress-background`", "capability",
+              f"capability#{cid}", cap, c.fix_project(f"capability:{lay.surface}:{cid}"))
     shells = T.main_shells(c.trees)
     for p in shells:
         s.sources.append(c.src(p.record.path, "Состояния приложения"))
@@ -859,6 +898,8 @@ def sec_texts(c, part):
     s = Section(part.short)
     lay = c.lay
     ok, bad = text_rows(lay, c.stage, c.keys)
+    used = c.keys if c.keys is not None else list(dict.fromkeys(u.key for u in T.text_uses(c.trees, lay.components)))
+    none = [k for k in used if k not in lay.texts.rows]   # ключ экрана без строки texts.md — текст не утверждён
     if lay.texts.exists:
         s.sources.append(c.src(lay.texts_path))
     else:
@@ -873,16 +914,21 @@ def sec_texts(c, part):
     if voice.is_file():
         s.sources.append(c.src(voice))
     s.sources.append(c.src(BANNED))
-    if bad:
+    if bad or none:
         by = {}
         for r in bad:
             by.setdefault(r.status or "без статуса", []).append(r.key)
         detail = "; ".join(f"`{st}` — {len(v)}" for st, v in by.items())
-        s.gaps.append(f"строки не того статуса ({detail}): на артборде — заглушка {TEXT_PLACEHOLDER}; ключи — "
-                      + ", ".join(f"`{r.key}`" for r in bad))
+        keys = none + [r.key for r in bad]
+        gap = ([f"ключи без строки texts.md — {len(none)}"] if none else []) + \
+            ([f"строки не того статуса ({detail})"] if bad else [])
+        say = ([f"ключей без строки texts.md {len(none)}"] if none else []) + \
+            ([f"строк не того статуса {len(bad)} ({detail})"] if bad else [])
+        s.gaps.append("; ".join(gap) + f": на артборде — заглушка {TEXT_PLACEHOLDER}; ключи — "
+                      + ", ".join(f"`{k}`" for k in keys))
         c.finding("R-MAT-003", "warning", "texts", "texts", lay.texts_path,
-                  f"этап mockup берёт только approved: строк не того статуса {len(bad)} ({detail}) — "
-                  + ", ".join(r.key for r in bad[:5]) + (f" и ещё {len(bad) - 5}" if len(bad) > 5 else ""),
+                  "этап mockup берёт только approved: " + "; ".join(say) + " — "
+                  + ", ".join(keys[:5]) + (f" и ещё {len(keys) - 5}" if len(keys) > 5 else ""),
                   c.fix_screens("texts") + " — утверждает владелец продукта")
     banned_words = []
     for k, t, ph in part.entries:
@@ -935,6 +981,9 @@ def sec_bans(c, part):
     if eth:
         s.lines += ["Этика — закрытый список ux 06/04 §8.1:", ""] + [f"{i}. {x}" for i, x in enumerate(eth, 1)] + [""]
     bans = [b for b in (((c.app_brief or {}).get("core") or {}).get("bans") or []) if not L.PLACEHOLDER.match(str(b))]
+    if _yaml_error(c.design["app-brief"]):
+        s.gaps.append("запреты брифа на вид не вошли: design/app-brief.yaml не разбирается (раздел «Контекст "
+                      "продукта»)")
     s.lines.append("Бан-лист холста — `brief.yaml` этого входа (`design_system.bans`: приметы дефолтного вида и "
                    "запреты проекта)" + (f"; запреты брифа на вид: {'; '.join(map(str, bans))}." if bans else "."))
     return s
@@ -1117,6 +1166,9 @@ def screen_part(c, slug):
         c.pre(part, "PRE-08", f"у экрана `{slug}` не покрыты обязательные состояния: "
                               + ", ".join(f"{x['id']} `{x['key']}`" for x in uncovered), "screen", f"{slug}#/states",
               rec.path, fix)
+    for u in c.sets[slug].unverified:
+        part.gaps.append(f"`{u['key']}` не сверено: у возможности `{u['capability']}` {u['why']} — раздел "
+                         "«Обязательные состояния»")
     for b in blocks:
         if b in c.own:
             its = c.own[b].items
@@ -1214,6 +1266,76 @@ def _h2(text):
     return [line[3:].strip() for line in text.splitlines() if line.startswith("## ")]
 
 
+def selftest_reading(check_):
+    """Входы контракта, которые не читаются, и гейт текстов (копия фикстуры cabinet-demo): паспорт возможности —
+    PRE-08 на паспорт, карта решений и бриф на вид не разбираются — причина в находке, ключ экрана без строки texts.md —
+    неутверждённый текст."""
+    import shutil
+    import tempfile
+    kbpaths.use("tests")
+    import fixture_project
+    with fixture_project.built("cabinet-demo") as fx, tempfile.TemporaryDirectory(prefix="ddd-contract-read-") as td:
+        root = Path(td) / "r"
+        shutil.copytree(fx.root, root)
+        proj = root / "docs" / "projects" / fx.slug
+        cap = proj / "capability" / "office.md"
+        base, capf = cap.read_text(encoding="utf-8"), f"docs/projects/{fx.slug}/capability/office.md"
+
+        def con(text=base, screens=None):
+            cap.write_text(text, encoding="utf-8")
+            return build(L.Layer(fx.slug, "office", root), "mockup", screens=screens)
+
+        def pp(c):
+            return [f for f in c.findings if f.rule == "R-MAT-011" and f.kind == "capability"]
+
+        colon = base.replace("error-cost: medium — клиент ждёт напрасно", "error-cost: medium — клиент: ждёт напрасно",
+                             1)
+        c1 = con(colon)
+        got, parts = pp(c1), {p.slug: p for p in c1.screens}
+        check_("паспорт schedule-visit не читается — одна R-MAT-011 PRE-08 warning; error — только R-COV-005",
+               len(got) == 1 and got[0].severity == "warning" and got[0].message.startswith("PRE-08")
+               and "schedule-visit" in got[0].message
+               and {f.rule for f in c1.findings if f.severity == "error"} == {"R-COV-005"})
+        check_("«Обязательные состояния»: паспорта — источник, пробел PRE-08; у экранов requests-list и request-card — "
+               "пробел-ссылка, у plan-dashboard — нет",
+               any(s.path == capf and s.part == "Паспорта: duration" for s in c1.sections[4].sources)
+               and any(g.startswith("PRE-08") and "schedule-visit" in g for g in c1.sections[4].gaps)
+               and all(any("schedule-visit" in g for g in parts[x].gaps) for x in ("requests-list", "request-card"))
+               and not any("schedule-visit" in g for g in parts["plan-dashboard"].gaps))
+        both = colon.replace("error-cost: medium — смета откладывается", "error-cost: medium — смета: откладывается", 1)
+        c2 = con(both)
+        check_("оба паспорта не читаются — источник назван, находок PRE-08 о паспортах две",
+               any(s.path == capf for s in c2.sections[4].sources) and len(pp(c2)) == 2)
+        check_("партия plan-dashboard — находок о паспортах нет: их ждут экраны вне партии",
+               not pp(con(both, ["plan-dashboard"])))
+        got = pp(con(base.replace("duration: instant\n", "duration: background — отправка в фоне\n", 1)))
+        check_("duration вне шкалы — PRE-08 warning о возможности", len(got) == 1 and "вне шкалы" in got[0].message)
+        cap.write_text(base, encoding="utf-8")
+        design = proj / "design"
+        design.mkdir(exist_ok=True)
+        (design / "system.yaml").write_text("components: [не закрыт\n", encoding="utf-8")
+        (design / "app-brief.yaml").write_text("core: {density: [\n", encoding="utf-8")
+        c3 = build(L.Layer(fx.slug, "office", root), "mockup")
+        cov = [f for f in c3.findings if f.rule == "R-COV-005"]
+        brief = [f for f in c3.findings if f.rule == "R-MAT-011" and f.kind == "app-brief"]
+        check_("карта решений не разбирается — R-COV-005 называет причину, а не «нет карты решений»",
+               len(cov) == 1 and "не разбирается" in cov[0].message and "нет карты" not in cov[0].message)
+        check_("бриф на вид не разбирается — одна R-MAT-011 warning: плотность и запреты брифа не вошли",
+               len(brief) == 1 and brief[0].severity == "warning" and "не разбирается" in brief[0].message)
+        for n in ("system.yaml", "app-brief.yaml"):
+            (design / n).rename(design / f"{n}.off")
+        tx = proj / "screens" / "office" / "texts.md"
+        tx.write_text("\n".join(x for x in tx.read_text(encoding="utf-8").splitlines()
+                                if not x.startswith("| `requests.list.retry.action` |")) + "\n", encoding="utf-8")
+        m3 = [f for f in build(L.Layer(fx.slug, "office", root), "mockup").findings if f.rule == "R-MAT-003"]
+        check_("ключ экрана без строки texts.md — в R-MAT-003 как неутверждённый текст",
+               len(m3) == 1 and "без строки" in m3[0].message and "requests.list.retry.action" in m3[0].message)
+        tx.rename(tx.with_suffix(".off"))
+        m4 = [f for f in build(L.Layer(fx.slug, "office", root), "mockup").findings if f.rule == "R-MAT-003"]
+        check_("реестра texts.md нет — ключи экранов без строки: R-MAT-003 есть, гейт макета закрыт",
+               len(m4) == 1 and "без строки" in m4[0].message)
+
+
 def _selftest():
     import shutil
     import subprocess
@@ -1237,6 +1359,7 @@ def _selftest():
     check_("строки шаблона: продолжение строчной буквой и незакрытая «<»",
            _entries("Правила: a;\nb.\n<список: x;\nY; z>") == [("Правила", "a; b.", False), (None, "<список: x; Y; z>",
                                                                                               True)])
+    selftest_reading(check_)
     kbpaths.use("tests")
     import fixture_project
     with fixture_project.built("cabinet-demo") as fx:

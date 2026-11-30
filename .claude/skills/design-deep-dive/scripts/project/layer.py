@@ -16,9 +16,12 @@
     lay.interface.object_of("request")                       # объект глоссария объекта оперирования — по связи refs
     lay.product.attributes("request")                        # атрибуты объекта глоссария
     lay.components.type_of("Navbar")                         # словарь компонентов: тип по имени из aka
+    lay.product.passport("schedule-visit")                   # паспорт: data или problems — почему не читается
 
 Файлы читаются лениво, при первом обращении. Ошибка разбора файла — не исключение: запись несёт `error`, её
-показывает утилита находкой своего правила.
+показывает утилита находкой своего правила. Так же у паспорта возможности (`Passport.problems`, `passport_errors`), у
+карты решений и токенов ДС (`design.errors`) и у interface (`interface.errors`): читатель называет причину, а не
+берёт пустое значение.
 """
 from __future__ import annotations
 
@@ -39,6 +42,7 @@ DASH = ("—", "–", "-", "")
 FENCE_OPEN = re.compile(r"^```ya?ml\s*$")
 FENCE_ANY = re.compile(r"^```")
 PLACEHOLDER = re.compile(r"^<[^>]*>$")
+STUB = re.compile(r"<[^<>\n]*>")                          # заглушка формы `<…>` внутри значения
 CLAIM_MARK = re.compile(r"\s*[_*]*\(\s*допущение\s*\)[_*]*", re.I)
 QUOTED = re.compile(r"[«\"]([^«»\"]*)[»\"]")
 
@@ -70,6 +74,14 @@ def cell(value):
     if m:
         v = m.group(1).strip()
     return None if is_empty(v) else v
+
+
+def decision(text, name):
+    """Строка решения «<name>: <значение>» файла (у `ARTIFACTS.md` — «Проверки макета», «Ссылки») → значение одной
+    строкой; нет строки, значение пусто или в нём заглушка формы `<…>` — None: образец формы решением не бывает."""
+    m = re.search(rf"^{re.escape(name)}:[ \t]*(.*)$", text or "", re.M)
+    v = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+    return None if not v or STUB.search(v) else v
 
 
 def refs(value):
@@ -573,6 +585,163 @@ class Interface:
 
 # ------------------------------------------------------------------ продуктовый слой
 
+PASSPORT_FIX = {                                        # вид причины, по которой паспорт не читается, → как исправить
+    "no-block": "поля паспорта — в блоке ```yaml",
+    "unclosed": "закрыть блок строкой ```",
+    "empty": "заполнить поля паспорта",
+    "not-mapping": "поля паспорта — строками «поле: значение»",
+    "yaml": "значение с «: », « #» или служебным знаком в начале — в двойных кавычках (capability.md, «Кавычки»)",
+    "duplicate-key": "оставить одно значение поля",
+    "two": "оставить один паспорт",
+}
+PASSPORT_BLOCK = re.compile(r"^```ya?ml[ \t]*\n(.*?)^(```[^\n]*)$", re.S | re.M)
+PASSPORT_OPEN = re.compile(r"^```ya?ml[ \t]*$", re.M)
+HIDDEN_FENCE = re.compile(r"^[​⁠﻿ ]+```", re.M)   # ограждение после невидимого знака — не ограждение
+
+
+@dataclass
+class Passport:
+    """Паспорт возможности — подраздел `### <slug>` раздела «Паспорта»: поля (`data`) или причины, по которым он не
+    читается (`problems` — [(строка файла, вид, причина словами)], виды — PASSPORT_FIX). С причиной паспорт не читается
+    целиком: полей у него нет."""
+    slug: str
+    path: Path
+    line: int                                           # строка заголовка `### <slug>` в файле
+    data: dict | None = None
+    problems: list = field(default_factory=list)
+
+    def why(self):
+        return "; ".join(f"строка {n}: {w}" for n, _k, w in self.problems)
+
+    def fix(self):
+        return "; ".join(dict.fromkeys(PASSPORT_FIX[k] for _n, k, _w in self.problems))
+
+
+def read_passports(md):
+    """Паспорта файла возможностей (Md) → {slug: Passport} по порядку файла; разделов «Паспорта» может быть несколько,
+    заготовка `### <…>` — не паспорт. Паспорт не читается, когда в подразделе нет блока ```yaml (ограждение после
+    невидимого знака — не блок), блок не закрыт, пустой, в нём не поля, YAML не разбирается, поле записано дважды
+    (обычное чтение молча берёт последнее значение) или у возможности два паспорта — подраздела или блока. Незакрытый
+    блок прячет следующие паспорта раздела: они читаются, когда блок закроют."""
+    out = {}
+    for title, sline, body in md.sections(2):
+        if title.strip() != "Паспорта":
+            continue
+        for head, hline, text in sections(body, level=3):
+            slug = head.strip().strip("`").strip()
+            if not slug or PLACEHOLDER.match(slug):
+                continue
+            at = md.body_line + sline + hline - 1       # строка заголовка в файле
+
+            def line_of(pos):
+                return at + 1 + text[:pos].count("\n")
+
+            p = out.get(slug)
+            if p is not None:
+                p.problems.append((at, "two", f"второй подраздел «### {slug}» (первый — строка {p.line}): какой "
+                                              "паспорт верный, решает владелец"))
+                continue
+            p = out[slug] = Passport(slug, md.path, at)
+            blocks = list(PASSPORT_BLOCK.finditer(text))
+            opened = PASSPORT_OPEN.search(text)
+            if not blocks or blocks[0].group(2).strip() != "```":
+                if opened:
+                    p.problems.append((line_of(opened.start()), "unclosed", "блок YAML не закрыт строкой ``` — "
+                                       "следующие паспорта раздела не видны, пока его не закроют"))
+                elif HIDDEN_FENCE.search(text):
+                    p.problems.append((line_of(HIDDEN_FENCE.search(text).start()), "no-block",
+                                       "перед ``` блока стоит невидимый знак — блок YAML не виден"))
+                else:
+                    p.problems.append((at, "no-block", "в подразделе нет блока ```yaml"))
+                continue
+            if len(blocks) > 1:
+                p.problems.append((line_of(blocks[1].start()), "two", f"в подразделе {len(blocks)} блока YAML — "
+                                                                       "паспорт один"))
+            p.data, problem = _passport_data(blocks[0].group(1), line_of(blocks[0].start()) + 1)
+            if problem:
+                p.problems.append(problem)
+    for p in out.values():
+        if p.problems:
+            p.data = None
+    return out
+
+
+def _passport_data(src, first):
+    """Текст блока паспорта (first — строка файла его первой строки) → (поля, None) или (None, (строка, вид,
+    причина))."""
+    yaml = _yaml()
+    try:
+        data = yaml.load(src, Loader=_strict_loader())  # noqa: S506 — SafeLoader с отказом на повтор поля
+    except yaml.YAMLError as e:
+        key = getattr(e, "duplicate_key", None)
+        if key is not None:
+            a, b = first + e.context_mark.line, first + e.problem_mark.line
+            return None, (b, "duplicate-key", f"поле «{key}» записано дважды, строки {a} и {b}: обычное чтение молча "
+                                              "берёт последнее значение")
+        at, why = _yaml_why(e, src)
+        return None, (first + at, "yaml", why)
+    if data is None or data == {}:
+        return None, (first - 1, "empty", "блок пустой: полей «поле: значение» нет")
+    if not isinstance(data, dict):
+        what = "список" if isinstance(data, list) else "текст" if isinstance(data, str) else "одно значение"
+        return None, (first - 1, "not-mapping", f"в блоке {what}, а не поля «поле: значение»")
+    return data, None
+
+
+def _yaml_why(e, src):
+    """Ошибка PyYAML в блоке → (строка блока с нуля, причина словами и сообщение PyYAML)."""
+    problem, context = str(getattr(e, "problem", "") or ""), str(getattr(e, "context", "") or "")
+    pm, cm = getattr(e, "problem_mark", None), getattr(e, "context_mark", None)
+    mark = cm if cm is not None and ("simple key" in context or "quoted scalar" in context) else pm or cm
+    at = mark.line if mark is not None else src[:getattr(e, "position", 0) or 0].count("\n")
+    lines = src.splitlines()
+    key = re.match(r"\s*-?\s*([^\s:#'\"][^:]*?):(?:\s|$)", lines[at] if at < len(lines) else "")
+    if "mapping values are not allowed" in problem:
+        why = (f"в значении поля «{key.group(1).strip()}» двоеточие с пробелом, а значение без кавычек"
+               if key and pm is not None and pm.column > key.end(1) else
+               "двоеточие с пробелом в продолжении значения или у поля с лишним отступом")
+    elif "simple key" in context:
+        why = "строка без «поле:» — продолжение значения без отступа или пропущено двоеточие"
+    elif "quoted scalar" in context:
+        why = "кавычка не закрыта"
+    elif "'\\t'" in problem:
+        why = "табуляция в отступе — отступ пробелами"
+    elif "cannot start any token" in problem or context.startswith(("while scanning an a", "while parsing a tag")):
+        why = "значение начинается со служебного знака YAML — значение в кавычках"
+    else:
+        why = "блок не читается как YAML"
+    return at, f"{why} (PyYAML: {(problem or str(e).splitlines()[0]).strip()})"
+
+
+_STRICT = None
+
+
+def _strict_loader():
+    """SafeLoader с отказом на поле, записанное дважды: обычное чтение молча берёт последнее значение."""
+    global _STRICT
+    if _STRICT is None:
+        yaml = _yaml()
+
+        class Strict(yaml.SafeLoader):
+            def construct_mapping(self, node, deep=False):
+                seen = {}
+                for k, _v in node.value if isinstance(node, yaml.MappingNode) else []:
+                    key = None if k.tag == "tag:yaml.org,2002:merge" else self.construct_object(k, deep=True)
+                    try:
+                        first = seen.setdefault(key, k.start_mark) if key is not None else None
+                    except TypeError:                   # ключ — список или словарь: отказ даст обычный разбор
+                        continue
+                    if first is not None and first is not k.start_mark:
+                        err = yaml.constructor.ConstructorError(None, first, f"found duplicate key {key!r}",
+                                                                k.start_mark)
+                        err.duplicate_key = key
+                        raise err
+                return super().construct_mapping(node, deep=deep)
+
+        _STRICT = Strict
+    return _STRICT
+
+
 class Product:
     """Продуктовый слой проекта: объекты и атрибуты, действия, возможности поверхности с паспортами, постура, vision."""
 
@@ -632,25 +801,23 @@ class Product:
                 and docpaths.SLUG.match(cell(r.get("slug")))}
 
     @cached_property
-    def passports(self):
-        """{slug возможности: словарь паспорта} из раздела «Паспорта»."""
+    def _passports(self):
         md = self._capability_md
-        out = {}
-        if not md:
-            return out
-        _, body = md.section("Паспорта")
-        for title, _, text in sections(body or "", level=3):
-            slug = title.strip().strip("`")
-            m = re.search(r"^```ya?ml\s*\n(.*?)^```", text, re.S | re.M)
-            if not m:
-                continue
-            try:
-                data = _yaml().safe_load(m.group(1))
-            except Exception:                           # noqa: BLE001 — битый паспорт читается как пустой
-                data = None
-            if isinstance(data, dict):
-                out[slug] = data
-        return out
+        return read_passports(md) if md else {}
+
+    @cached_property
+    def passports(self):
+        """{slug возможности: словарь паспорта} — паспорта, которые читаются; остальные — passport_errors."""
+        return {s: p.data for s, p in self._passports.items() if not p.problems}
+
+    @cached_property
+    def passport_errors(self):
+        """{slug возможности: Passport} — паспорта, которые не читаются, с причинами (`problems`)."""
+        return {s: p for s, p in self._passports.items() if p.problems}
+
+    def passport(self, slug):
+        """Паспорт возможности (Passport) или None — подраздела `### <slug>` нет: паспорта нет."""
+        return self._passports.get(slug)
 
     @cached_property
     def users(self):
@@ -675,6 +842,7 @@ class Product:
 class Design:
     def __init__(self, slug, repo):
         self.slug, self.repo = slug, repo
+        self.errors = {}                                # файл, который есть, но не читается → причина
 
     @cached_property
     def system_path(self):
@@ -682,16 +850,21 @@ class Design:
 
     @cached_property
     def extensions(self):
-        """{id: запись расширения} из `design/system.yaml#extensions`; нет файла — {}."""
+        """{id: запись расширения} из `design/system.yaml#extensions`; нет файла — {}; файл не читается — {} и
+        причина в `errors`."""
         p = self.system_path
         if not p.is_file():
             return {}
         try:
             data = _yaml().safe_load(p.read_text(encoding="utf-8")) or {}
-        except Exception:                               # noqa: BLE001 — битую карту решений проверяет её аудит
+        except Exception as e:                          # noqa: BLE001 — причину называет tree (R-STRUCT-021)
+            self.errors[p] = "не разбирается как YAML: " + _yaml_err(e)
+            return {}
+        if not isinstance(data, dict):
+            self.errors[p] = "не словарь YAML"
             return {}
         out = {}
-        for e in data.get("extensions") or [] if isinstance(data, dict) else []:
+        for e in data.get("extensions") or []:
             if isinstance(e, dict) and isinstance(e.get("id"), str) and not PLACEHOLDER.match(e["id"]):
                 out[e["id"]] = e
         return out
@@ -702,13 +875,15 @@ class Design:
 
     @cached_property
     def space_tokens(self):
-        """Имена токенов группы `space` из `design/system.tokens.json` (`md`, `inset.card` …); нет файла — None."""
+        """Имена токенов группы `space` из `design/system.tokens.json` (`md`, `inset.card` …); нет файла — None; файл не
+        читается — None и причина в `errors`."""
         p = self.tokens_path
         if not p.is_file():
             return None
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
-        except ValueError:
+        except ValueError as e:
+            self.errors[p] = f"не разбирается как JSON: {e}"
             return None
         space = data.get("space") if isinstance(data, dict) else None
         names = set()
@@ -863,9 +1038,88 @@ def describe(lay):
             "texts": len(lay.texts.rows) if lay.texts.exists else None,
             "interface": lay.interface.counts(),
             "product": {"objects": sorted(lay.product.objects), "actions": sorted(lay.product.actions),
-                        "capabilities": sorted(lay.product.capabilities), "passports": sorted(lay.product.passports)},
+                        "capabilities": sorted(lay.product.capabilities), "passports": sorted(lay.product.passports),
+                        "passport_errors": [{"capability": s, "path": lay.rel(p.path), "line": n, "kind": k, "why": w}
+                                            for s, p in lay.product.passport_errors.items() for n, k, w in p.problems]},
             "design": {"extensions": sorted(lay.design.extensions),
-                       "space_tokens": None if lay.design.space_tokens is None else sorted(lay.design.space_tokens)}}
+                       "space_tokens": None if lay.design.space_tokens is None else sorted(lay.design.space_tokens),
+                       "errors": [{"path": lay.rel(p), "why": w} for p, w in lay.design.errors.items()]}}
+
+
+def selftest_reading(check):
+    """Файлы, которые есть, но не читаются, — паспорта возможностей и файлы дизайна: причина у читателя, а не пустое
+    значение (копия фикстуры cabinet). Случай, на котором код падает исключением, — FAIL с его текстом."""
+    import shutil
+    import tempfile
+    kbpaths.use("tests")
+    import fixture_project
+
+    def case(msg, fn):
+        try:
+            got = fn()
+        except Exception as e:                          # noqa: BLE001 — исключение — тоже провал случая
+            got, msg = False, f"{msg} (исключение {type(e).__name__}: {e})"
+        check(msg, got)
+
+    zw = "​"
+    rows = ["# capability", "", "## Связи", "", "### ok-plain", "", "```yaml", "refs: []", "```", "", "## Паспорта", "",
+            "```markdown", "### <slug>", "", zw + "```yaml", "need: <потребность>", zw + "```", "```", "",
+            "```yaml", "ai:", "  mode: automation", "```", ""]
+    blocks = {"ok-plain": ["need: офис видит заявку", "duration: short"],
+              "ok-quoted": ['error-cost: "high — клиент: ждёт напрасно"'],
+              "bad-colon": ["need: менеджер назначает замер", "error-cost: medium — замерщик: теряет выезд"],
+              "bad-empty": [], "bad-comments": ["# поля позже"], "bad-list": ["- need: список вместо полей"],
+              "bad-text": ["просто текст"], "bad-dup": ["duration: short", "need: замер", "duration: background"],
+              "bad-dup-ai": ["ai:", "  mode: automation", "  mode: augmentation"]}
+    for slug, body in blocks.items():
+        rows += [f"### {slug}", "", "```yaml", *body, "```", ""]
+    rows += ["### bad-two", "", "```yaml", "duration: short", "```", "", "### bad-two", "", "```yaml", "duration: long",
+             "```", "", "### bad-blocks", "", "```yaml", "duration: short", "```", "", "```yaml", "duration: long",
+             "```", "", "### bad-prose", "", "Паспорт словами: длится недолго.", "",
+             "### bad-zwsp", "", zw + "```yaml", "duration: short", zw + "```", "",
+             "### <slug>", "", "```yaml", "need: <заготовка>", "```", "",
+             "### bad-unclosed", "", "```yaml", "duration: short", ""]
+    want = {"bad-colon": "yaml", "bad-empty": "empty", "bad-comments": "empty", "bad-list": "not-mapping",
+            "bad-text": "not-mapping", "bad-dup": "duplicate-key", "bad-dup-ai": "duplicate-key", "bad-two": "two",
+            "bad-blocks": "two", "bad-prose": "no-block", "bad-zwsp": "no-block", "bad-unclosed": "unclosed"}
+    with fixture_project.built("cabinet") as fx, tempfile.TemporaryDirectory(prefix="ddd-layer-read-") as td:
+        root = Path(td) / "r"
+        shutil.copytree(fx.root, root)
+        proj = root / "docs" / "projects" / fx.slug
+        (proj / "capability" / "office.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+        lay = Layer(fx.slug, "office", root)
+        d = describe(lay)["product"]
+        errs = {}
+        for e in d.get("passport_errors") or []:
+            errs.setdefault(e["capability"], []).append(e)
+        case("паспорта: читаются только целые — обычный и с кавычками; «Связи», заготовка `<slug>` и примеры формы до "
+             "первого подраздела — не паспорта", lambda: d["passports"] == ["ok-plain", "ok-quoted"])
+        case("значение с двоеточием в кавычках читается целиком",
+             lambda: lay.product.passports["ok-quoted"]["error-cost"] == "high — клиент: ждёт напрасно")
+        case("не читается — каждый битый паспорт со своим видом причины: " +
+             ", ".join(f"{s} — {k}" for s, k in want.items()),
+             lambda: set(errs) == set(want) and all(k in [e["kind"] for e in errs[s]] for s, k in want.items()))
+        colon = rows.index("error-cost: medium — замерщик: теряет выезд") + 1
+        case(f"двоеточие в значении: строка файла {colon}, поле и причина словами, путь файла",
+             lambda: [(e["line"], e["path"]) for e in errs["bad-colon"]] ==
+             [(colon, f"docs/projects/{fx.slug}/capability/office.md")]
+             and all(x in errs["bad-colon"][0]["why"] for x in ("error-cost", "двоеточие")))
+        i = rows.index("### bad-dup")
+        a, b = rows.index("duration: short", i) + 1, rows.index("duration: background", i) + 1
+        case(f"поле записано дважды — строка второго ({b}), в причине обе строки; внутри ai — тоже",
+             lambda: errs["bad-dup"][0]["line"] == b and f"{a} и {b}" in errs["bad-dup"][0]["why"]
+             and "mode" in errs["bad-dup-ai"][0]["why"])
+        case("два подраздела — строка второго заголовка; невидимый знак перед ``` — причина его называет",
+             lambda: errs["bad-two"][0]["line"] == len(rows) - rows[::-1].index("### bad-two")
+             and "невидим" in errs["bad-zwsp"][0]["why"])
+        (proj / "design").mkdir(exist_ok=True)
+        (proj / "design" / "system.yaml").write_text("extensions: [не закрыт\n", encoding="utf-8")
+        (proj / "design" / "system.tokens.json").write_text("{\n", encoding="utf-8")
+        dd = describe(Layer(fx.slug, "office", root))["design"]
+        case("карта решений и токены ДС не читаются — пути и причины в сводке, расширений и токенов нет",
+             lambda: dd["extensions"] == [] and dd["space_tokens"] is None and
+             sorted(e["path"] for e in dd.get("errors") or []) == [f"docs/projects/{fx.slug}/design/{n}" for n in
+                                                                  ("system.tokens.json", "system.yaml")])
 
 
 def _selftest():
@@ -918,6 +1172,7 @@ def _selftest():
               any(u == "manager" for u, _, _ in lay.product.postures))
         check("frontmatter и блоки YAML тела", lay.screens["request-card"].fm["params"] == {"id": "request"} and
               "states" in lay.screens["request-card"].data)
+    selftest_reading(check)
     print("layer selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

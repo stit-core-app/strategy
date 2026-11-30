@@ -92,7 +92,9 @@
   frontend_design                     сайт — род, уровень и потолок движения брифа (потолок без поля брифа — уровень
                                       движения ambition-levels.yaml); кабинет — поправки ui/CONTRADICTIONS.md §[C25]
   status, blockers                    ready — готовы все единицы, partial — часть, not-ready — ни одной; blockers —
-                                      строка на причину, по которой единица или поверхность не готова
+                                      строка на причину, по которой единица или поверхность не готова; файл
+                                      источника, который есть, но не разбирается, — строка «файл не читается: <путь>
+                                      (<причина>)», если причину не назвала другая строка; на status она не влияет
 
 Отпечаток одобрения единицы — sha256 двух строк: «артборды:<`dc_to_html.fingerprint` её артбордов>» (колонка
 «артборды» таблицы «Приёмка», `canvas/project/<Имя>.dc.html`) и «источники:<`canvas_input.unit_fingerprint`>» —
@@ -188,15 +190,20 @@ def yaml_mod():
     return yaml
 
 
+UNREADABLE = {}                                             # файл, который есть, но не разбирается, → причина (load)
+
+
 def load(path):
-    """YAML или JSON файла; нет файла или он не разбирается — None."""
+    """YAML или JSON файла; нет файла или он не разбирается — None. Файл, который есть, но не разбирается, — в
+    UNREADABLE с причиной: сборка называет его строкой blockers, если причину не назвала другая строка."""
     p = Path(path)
     if not p.is_file():
         return None
     try:
         text = p.read_text(encoding="utf-8")
         return json.loads(text) if p.suffix == ".json" else yaml_mod().safe_load(text)
-    except Exception:                                       # noqa: BLE001 — битый файл ловят валидаторы его вида
+    except Exception as e:                                  # noqa: BLE001 — причину называет сборка (blockers)
+        UNREADABLE[p.resolve()] = (str(e).splitlines() or [type(e).__name__])[0][:120]
         return None
 
 
@@ -902,6 +909,7 @@ class Build:
         return out
 
     def run(self):
+        UNREADABLE.clear()
         page = self.surf.page
         ds = self.ds_status
         files, labs = self.source_files(), self.lab_dirs()
@@ -923,6 +931,12 @@ class Build:
             blockers.append("поверхность: " + ", ".join(self.surf_open))
         for u, why in units:
             blockers += [f"{u['id']}: {w}" for w in why]
+        said = [x for x in blockers + [o for u, _w in units for o in u.get("open") or []] if "не чита" in x]
+        facts = docpaths.facts(self.slug, repo=self.repo).resolve()
+        for p, why in UNREADABLE.items():
+            rel = self.prel(p) if self.project.resolve() in p.parents else str(p)
+            if not any(rel in x for x in said) and not (p == facts and self.facts_unreadable):
+                blockers.append(f"файл не читается: {rel} ({why}) — сборка не учла его поля")
         if page:
             amb = brief.get("ambition") if isinstance(brief.get("ambition"), dict) else {}
             level = amb.get("level")
@@ -1227,6 +1241,21 @@ def main(argv=None):
     except (F.ToolError, docpaths.DocPathError, OSError) as e:
         print(f"{TOOL}: {e}", file=sys.stderr)
         return F.EXIT_USAGE
+
+
+def selftest_unreadable(check):
+    """Файл источника, который есть, но не читается, — одна строка blockers с путём и причиной (фикстура
+    package-landing: арт-дирекция поверхности)."""
+    kbpaths.use("tests")
+    import fixture_project
+    today = dt.date.fromisoformat(fixture_project.today())
+    with fixture_project.built("package-landing") as fx:
+        surf = docpaths.surface(fx.slug, "promo", fx.root)
+        docpaths.design(fx.slug, "art-direction", surface="promo", repo=fx.root).write_text("{\n", encoding="utf-8")
+        data = build(fx.slug, surf, fx.root, today)
+        said = [b for b in data["blockers"] if "art-direction.json" in b and "не читается" in b]
+        check("арт-дирекция не читается — одна строка blockers с путём и причиной",
+              len(said) == 1 and said[0].startswith("файл не читается: design/promo/art-direction.json ("))
 
 
 def _selftest():
@@ -1817,6 +1846,7 @@ def _selftest():
                            capture_output=True, text=True)
         check("build: решения заказчика — строками «решение заказчика: …» с единицами",
               r.returncode == 0 and f"{DECIDE}FSD-карты нет — not-found, plan-dashboard" in r.stdout)
+    selftest_unreadable(check)
     print("ready selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

@@ -18,7 +18,8 @@
   not-found                     параметр маршрута с типом-объектом глоссария (params)
   отказы историй                refusals рабочих историй экрана (stories экрана, interface/<surface>/story-map.yaml)
   in-progress-background        main-task или возможность, которую воплощает история экрана (refs), с duration:
-                                background в паспорте
+                                background в паспорте; паспорт не читается или duration вне шкалы — состояние не
+                                сверено (находка R-SEM-011, в наборе — `unverified`)
 Блоки со своим источником (`source: own`) в условия экрана не входят: у такого блока свой набор — loading-initial,
 error-load, у коллекции ещё empty-first-run, empty-filtered, partial-few. Работа без сети (`offline`) и живые данные
 (`stale`) — решения поверхности в разделе «Решения» `map.md`, их утилита показывает для чтения («по решению
@@ -37,6 +38,9 @@ error-load, у коллекции ещё empty-first-run, empty-filtered, partia
                 состояние приложения — раздел основного каркаса)                          error
   R-SEM-011     обязательное состояние набора не покрыто: нет дельты или «не применимо» без причины
                                                                                           warning, error у stable
+  R-SEM-011     вход набора не читается: паспорт возможности — одна находка на паспорт с экранами, которые его
+                ждут (error, если среди них stable), duration вне шкалы — warning, нечитаемые паспорта, которых
+                не называет ни один экран, — одна hint; карта историй не разбирается — находка о файле
   R-SEM-015     механическая часть: главная кнопка шапки повторена главной кнопкой в пустом состоянии; при двух
                 и больше пустых состояниях на экране — не только текст и третичные кнопки  warning
 Код выхода: 0 — нет error, 1 — есть error, 2 — ошибка вызова или окружения.
@@ -63,6 +67,7 @@ DICT_PATH = kbpaths.kb("ux", "06-feedback-states-motion", "screen-states.yaml")
 # условия строк таблицы типов README экранов → признак экрана
 ROW_CONDITIONS = {"при поиске": "search", "при вложениях": "file"}
 COLLECTION_TYPES = ("Table", "List", "TreeView")
+DURATIONS = ("instant", "short", "long", "background")   # шкала duration паспорта — форма capability.md
 PRIMITIVE_TYPES = ("text", "number", "money", "date", "datetime", "enum", "bool", "file", "string", "int", "uuid", "id")
 
 
@@ -204,11 +209,13 @@ class SetResult:
     unknown: list = field(default_factory=list)         # ключи вне словаря
     manual: list = field(default_factory=list)          # условия по решению поверхности — для чтения
     notes: list = field(default_factory=list)           # условия строк, которые утилита не решает
+    capabilities: list = field(default_factory=list)    # возможности экрана: main-task и истории (refs)
+    unverified: list = field(default_factory=list)      # не сверено: паспорт не читается, duration вне шкалы
 
     def as_dict(self):
         return {"slug": self.slug, "kind": self.kind, "status": self.status,
                 "required": [i.as_dict() for i in self.items], "optional": self.optional, "unknown": self.unknown,
-                "manual": self.manual, "notes": self.notes}
+                "manual": self.manual, "notes": self.notes, "unverified": self.unverified}
 
 
 class _Acc:
@@ -389,10 +396,17 @@ def screen_set(lay, slug, trees=None):
         caps.append(mt.strip())
     for s in stories:
         caps += iface.capabilities_of(s)
-    for c in dict.fromkeys(caps):
-        pas = lay.product.passports.get(c) or {}
-        if str(pas.get("duration") or "").strip() == "background":
+    res.capabilities = list(dict.fromkeys(caps))
+    for c in res.capabilities:
+        pas = lay.product.passport(c)                   # паспорта нет — instant (форма capability.md)
+        dur = str((pas.data or {}).get("duration") or "").strip() if pas is not None else ""
+        if pas is not None and pas.problems:
+            res.unverified.append({"key": "in-progress-background", "capability": c, "why": "паспорт не читается"})
+        elif dur == "background":
             acc.add("in-progress-background", f"возможность {c} с duration: background")
+        elif not L.is_empty(dur) and dur not in DURATIONS:
+            res.unverified.append({"key": "in-progress-background", "capability": c,
+                                   "why": f"duration «{dur}» вне шкалы"})
     # решения поверхности — для чтения
     dec = _decisions(lay)
     off = [x for x in dec if re.search(r"без сети|офлайн|offline", x, re.I)]
@@ -477,14 +491,54 @@ def check_layer(lay):
             for key, sv in p.states.items():
                 if key not in d.key2id:
                     chk.add("R-STRUCT-022", "error", p, sv.pointer, _unknown_message(key))
+    sets = {}
     for slug, p in trees.screens.items():
-        res = screen_set(lay, slug, trees)
+        res = sets[slug] = screen_set(lay, slug, trees)
         _missing(chk, p, res)
         _sem015(chk, lay, trees, slug, p)
     for slug, p in trees.blocks.items():
         if T.is_own(trees, slug):
             _missing(chk, p, block_set(lay, slug, trees))
+    _unread(chk, lay, trees, sets)
     return chk.rep.items
+
+
+def _unread(chk, lay, trees, sets):
+    """R-SEM-011 о входах набора, которые не читаются: паспорт возможности — одна находка на паспорт со списком экранов
+    (error, если его ждёт stable-экран, иначе warning), duration вне шкалы — warning, нечитаемые паспорта, которых не
+    называет ни один экран, — одна hint; карта историй не разбирается — находка о файле."""
+    path = lay.rel(docpaths.layer(lay.slug, "capability", lay.surface, lay.repo))
+    fix = f"/project-deep-dive {lay.slug} capability:{lay.surface}"
+    by = {}
+    for slug, res in sets.items():
+        for u in res.unverified:
+            by.setdefault((u["capability"], u["why"]), []).append(trees.screens[slug].record)
+    for (cap, why), recs in by.items():
+        pas, names = lay.product.passport(cap), ", ".join(f"`{r.slug}`" for r in recs)
+        if pas.problems:
+            sev, what, how = ("error" if any(r.stable for r in recs) else "warning",
+                              f"паспорт возможности `{cap}` не читается — {pas.why()}", pas.fix())
+        else:
+            sev, what, how = ("warning", f"у возможности `{cap}` {why} (instant · short · long · background)",
+                              "duration — из шкалы формы capability.md")
+        chk.rep.add("R-SEM-011", sev, surface=lay.surface, kind="capability", ref=f"capability#{cap}", path=path,
+                    message=f"{what}: у экранов {names} не сверено обязательное состояние `in-progress-background`",
+                    fix=f"{fix}:{cap} — {how}")
+    named = {c for res in sets.values() for c in res.capabilities}
+    idle = [f"`{s}` (строка {p.problems[0][0]})" for s, p in lay.product.passport_errors.items() if s not in named]
+    if idle:
+        chk.rep.add("R-SEM-011", "hint", surface=lay.surface, kind="capability", ref="capability#Паспорта", path=path,
+                    message="паспорта не читаются, а экраны их не называют (main-task, истории): " + ", ".join(idle[:5])
+                    + (f" и ещё {len(idle) - 5}" if len(idle) > 5 else "") + " — набор состояний от них сейчас не "
+                    "зависит", fix=f"{fix} — поправить паспорта")
+    iface = lay.interface
+    told = [t.record for t in trees.screens.values() if _fm_list(t.record.fm.get("stories"))]
+    for p in [x for x in iface.map_paths if x in iface.errors]:
+        sev = "error" if any(r.stable for r in told) else "warning" if told else "hint"
+        chk.rep.add("R-SEM-011", sev, surface=lay.surface, kind="story-map", ref=p.name, path=lay.rel(p),
+                    message=f"{p.name} не читается ({iface.errors[p]}): у экранов с историями "
+                    f"({', '.join(f'`{r.slug}`' for r in told) or '—'}) не сверены отказы историй и "
+                    "`in-progress-background` их возможностей", fix=f"/interface-audit {lay.slug} {lay.surface}")
 
 
 def _missing(chk, p, res):
@@ -563,7 +617,10 @@ def dump(lay):
     trees = T.parse_layer(lay)
     out = {"project": lay.slug, "surface": lay.surface, "priority": d.priority, "overlays": d.overlays,
            "screens": {s: screen_set(lay, s, trees).as_dict() for s in trees.screens},
-           "blocks": {s: block_set(lay, s, trees).as_dict() for s in trees.blocks if T.is_own(trees, s)}}
+           "blocks": {s: block_set(lay, s, trees).as_dict() for s in trees.blocks if T.is_own(trees, s)},
+           "passport_errors": [{"capability": s, "line": n, "why": w} for s, p in lay.product.passport_errors.items()
+                               for n, _k, w in p.problems],
+           "interface_errors": {lay.rel(p): w for p, w in lay.interface.errors.items()}}
     return out
 
 
@@ -575,6 +632,10 @@ def show(lay, as_json=False, out=None):
         return
     print(f"== {lay.surface}: наборы состояний; приоритет {' > '.join(data['priority'])}; поверх — "
           f"{', '.join(data['overlays'])}", file=out)
+    for e in data["passport_errors"]:
+        print(f"  паспорт `{e['capability']}` не читается — строка {e['line']}: {e['why']}", file=out)
+    for p, w in data["interface_errors"].items():
+        print(f"  {p} не читается — {w}", file=out)
     for group in ("screens", "blocks"):
         for slug, s in data[group].items():
             print(f"{s['kind']} {slug} [{s['status'] or '—'}]", file=out)
@@ -589,11 +650,84 @@ def show(lay, as_json=False, out=None):
                 print(f"  чтением: {m['key']} — {m['why']}", file=out)
             for n in s["notes"]:
                 print(f"  заметка: {n}", file=out)
+            for u in s["unverified"]:
+                print(f"  не сверено: {u['key']} — у возможности `{u['capability']}` {u['why']}", file=out)
 
 
 # ------------------------------------------------------------------ самопроверка
 
 EXPECT_DEFECTS = [("R-STRUCT-022", "error", 1), ("R-SEM-011", "error", 2)]
+
+
+def selftest_reading(check):
+    """Входы набора, которые не читаются, — находка, а не пустое значение (копия фикстуры cabinet): паспорт возможности
+    — одна R-SEM-011 на паспорт со списком экранов, duration вне шкалы — warning, нечитаемые паспорта без экранов — одна
+    hint, карта историй не разбирается — находка о файле."""
+    import io
+    import shutil
+    import subprocess
+    import tempfile
+    kbpaths.use("tests")
+    import fixture_project
+    with fixture_project.built("cabinet") as fx, tempfile.TemporaryDirectory(prefix="ddd-states-read-") as td:
+        root = Path(td) / "r"
+        shutil.copytree(fx.root, root)
+        proj = root / "docs" / "projects" / fx.slug
+        cap = proj / "capability" / "office.md"
+        card = proj / "screens" / "office" / "screens" / "request-card" / "index.md"
+        base, card0 = cap.read_text(encoding="utf-8"), card.read_text(encoding="utf-8")
+
+        def run(text, card_text=card0):
+            cap.write_text(text, encoding="utf-8")
+            card.write_text(card_text, encoding="utf-8")
+            lay = L.Layer(fx.slug, "office", root)
+            return lay, [f for f in check_layer(lay) if f.rule == "R-SEM-011"]
+
+        bad = "error-cost: medium — клиент: ждёт напрасно"
+        colon = base.replace("error-cost: medium — клиент ждёт напрасно", bad, 1)
+        line = colon.splitlines().index(bad) + 1
+        lay, got = run(colon)
+        check(f"паспорт schedule-visit не читается — одна R-SEM-011 error: экраны request-card и requests-list, "
+              f"in-progress-background не сверено, строка {line}",
+              len(got) == 1 and got[0].severity == "error" and got[0].kind == "capability"
+              and all(x in got[0].message for x in ("schedule-visit", "`request-card`", "`requests-list`",
+                                                     "in-progress-background", f"строка {line}")))
+        r = subprocess.run([sys.executable, str(HERE / "states.py"), "check", fx.slug, "office", "--repo", str(root),
+                            "--json"], capture_output=True, text=True)
+        js = [f for f in F.parse_lines(r.stdout) if f.rule == "R-SEM-011"] if r.returncode in (0, 1) else []
+        check("states check --json: код 1, находка о паспорте — строкой JSON",
+              r.returncode == 1 and [f.ref for f in js] == ["capability#schedule-visit"])
+        buf = io.StringIO()
+        show(lay, out=buf)
+        d = dump(lay)
+        check("show: причина — один раз, у экранов — строка «не сверено»; dump — passport_errors и unverified",
+              buf.getvalue().count("двоеточие") == 1 and buf.getvalue().count("не сверено") == 2
+              and d.get("passport_errors") and [u.get("capability") for u in d["screens"]["requests-list"].get(
+                  "unverified") or []] == ["schedule-visit"])
+        meas = base.replace("error-cost: medium — смета откладывается", "error-cost: medium — смета: откладывается", 1)
+        _lay, got = run(meas, card0.replace("status: stable", "status: draft", 1))
+        check("битый mark-measured ждёт только экран в работе (request-card — draft) — warning",
+              len(got) == 1 and got[0].severity == "warning" and "mark-measured" in got[0].message)
+        _lay, got = run(base.replace("duration: instant\n", "duration: instant\nduration: background\n", 1))
+        check("duration записан дважды (instant и background) — паспорт не читается: одна находка, а не «не покрыто» "
+              "in-progress-background", len(got) == 1 and "дважды" in got[0].message
+              and "не покрыто" not in got[0].message)
+        _lay, got = run(base.replace("duration: instant\n", "duration: background — отправка в фоне\n", 1))
+        check("duration вне шкалы — одна warning: in-progress-background у экранов не сверено",
+              len(got) == 1 and got[0].severity == "warning" and "вне шкалы" in got[0].message)
+        idle = base.rstrip("\n") + ("\n\n### archive-request\n\n```yaml\nneed: архив: заявки\n```\n\n"
+                                    "### export-plan\n\n```yaml\n```\n")
+        _lay, got = run(idle)
+        check("два битых паспорта, которых не называет ни один экран, — одна hint с обоими, error и warning нет",
+              len(got) == 1 and got[0].severity == "hint" and "archive-request" in got[0].message
+              and "export-plan" in got[0].message)
+        sm = proj / "interface" / "office" / "story-map.yaml"
+        sm0 = sm.read_text(encoding="utf-8")
+        sm.write_text("sim: 1\nmap: [не закрыт\n", encoding="utf-8")
+        _lay, got = run(base)
+        sm.write_text(sm0, encoding="utf-8")
+        check("карта историй не разбирается — одна R-SEM-011 error о файле: отказы историй экранов не сверены",
+              len(got) == 1 and got[0].severity == "error" and got[0].path.endswith("interface/office/story-map.yaml"))
 
 
 def _selftest():
@@ -682,6 +816,7 @@ def _selftest():
                   any("illustration" in f.message for f in sem))
 
     T.selftest_fixtures(check, run_check=check_layer, expect=EXPECT_DEFECTS, tool="states", extra=extra)
+    selftest_reading(check)
     print("states selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

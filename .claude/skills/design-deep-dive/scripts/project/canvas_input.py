@@ -745,7 +745,8 @@ def artifacts_doc(path, surface):
     """ARTIFACTS.md глазами входа поверхности: строки артефакта ДС и холста, строки «Загрузок» холста поверхности и
     артефакта ДС (id, путь, sha256, артефакт), строка «Условий холста» (с колонкой «приёмы вне холста» — `outside`),
     строка «Ширины приёмки: …» того же раздела (`widths` — числа до тире, от широкой к узкой; строки нет — None, строка
-    без чисел — пустой список), строка «Проверки макета»."""
+    без чисел — пустой список), строка «Проверки макета» (`layer.decision`: с заглушкой формы `<…>` — как без
+    строки)."""
     L = mod("layer")
     md = L.Md(path)
     out = {"design_system": None, "canvas": None, "rows": [], "conditions": None, "checks": None, "widths": None}
@@ -770,8 +771,7 @@ def artifacts_doc(path, surface):
             out["conditions"] = {k: L.cell(r.get(c)) for k, c in (
                 ("form", "форма результата"), ("paths", "пути прототипа"), ("variants", "вариантов"),
                 ("rounds", "раундов на экран"), ("mobile", "мобильный режим"), ("outside", "приёмы вне холста"))}
-    m = re.search(r"^Проверки макета:[ \t]*(.*)$", md.text, re.M)
-    out["checks"] = (one_line(m.group(1)) or None) if m else None
+    out["checks"] = L.decision(md.text, "Проверки макета")
     cond = md.section("Условия холста")[1]
     m = WIDTHS_LINE.search(cond) if cond else None
     if m:
@@ -3652,6 +3652,41 @@ def main(argv=None):
 
 # ------------------------------------------------------------------ самопроверка
 
+def selftest_reading(check, maps, today):
+    """Вход холста кабинета: паспорт возможности, который не читается, — R-MAT-011 PRE-08 контракта во входе и в строке
+    блока PRE манифеста; ключ экрана без строки texts.md — гейт текстов, R-MAT-012 error (фикстуры input-cabinet и
+    package-cabinet)."""
+    kbpaths.use("tests")
+    import fixture_project as FP
+
+    def surf(fx):
+        return docpaths.surface(fx.slug, "office", fx.root)
+
+    with FP.built("input-cabinet") as fx:
+        cap = docpaths.layer(fx.slug, "capability", "office", fx.root)
+        base = cap.read_text(encoding="utf-8")
+        clean = assemble(fx.slug, surf(fx), fx.root, "mockup", maps, today)
+        cap.write_text(base.replace("error-cost: medium — клиент ждёт напрасно",
+                                    "error-cost: medium — клиент: ждёт напрасно", 1), encoding="utf-8")
+        bad = assemble(fx.slug, surf(fx), fx.root, "mockup", maps, today)
+        cap.write_text(base, encoding="utf-8")
+        pp = [f for f in bad.rep.items if f.rule == "R-MAT-011" and "schedule-visit" in f.message]
+        pre = bad.files[INPUT].split("Блок PRE", 1)[-1].split("\n", 1)[0]
+        check("кабинет: паспорт возможности не читается — во входе одна R-MAT-011 PRE-08 warning и строка блока PRE "
+              "манифеста; ошибки — как у входа с целым паспортом",
+              len(pp) == 1 and pp[0].severity == "warning" and "schedule-visit" in pre
+              and {f.rule for f in bad.rep.items if f.severity == "error"} ==
+              {f.rule for f in clean.rep.items if f.severity == "error"})
+    with FP.built("package-cabinet") as fx:
+        tx = docpaths.screens(fx.slug, "office", "texts", repo=fx.root)
+        tx.write_text("\n".join(x for x in tx.read_text(encoding="utf-8").splitlines()
+                                if not x.startswith("| `requests.list.retry.action` |")) + "\n", encoding="utf-8")
+        ctx = assemble(fx.slug, surf(fx), fx.root, "mockup", maps, today)
+        gate = [f for f in ctx.rep.items if f.rule == "R-MAT-012" and f.kind == "texts"]
+        check("кабинет на утверждённых текстах: ключ экрана без строки texts.md — гейт текстов, одна R-MAT-012 error",
+              len(gate) == 1 and gate[0].severity == "error" and "requests.list.retry.action" in gate[0].message)
+
+
 def selftest():
     import tempfile
     kbpaths.use("tests")
@@ -4868,6 +4903,7 @@ def selftest():
               "«Подача»" in said and r.returncode == 2 and "«Подача»" in r.stderr and not (fx.root / "none").exists()
               and cli("check", fx.slug, "office", "--repo", fx.root, "--stage", "treatment").returncode == 2
               and cli("check", fx.slug, "--repo", fx.root, "--stage", "treatment").returncode == 0)
+    selftest_reading(check, maps, today)
     py = sys.executable
     r = subprocess.run([py, str(Path(__file__).resolve()), "build", "no-such-project", "x", "--stage", "mockup"],
                        capture_output=True, text=True)
