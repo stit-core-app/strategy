@@ -147,7 +147,8 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
                                  "«чтобы войти», «доступ к системе»"),
     "SIM-C06": ("hint", None, "«зачем именно так» названо — в цели (this-way) или в способе действия («…, чтобы …»)"),
     "SIM-C07": ("warning", None, "над чертой нет интерфейса, ИТ и каналов: кнопок, экранов, нажатий, фильтров, "
-                                 "авторизации, СМС, серверов, сайта, приложения"),
+                                 "авторизации, СМС, серверов, сайта, приложения, личного кабинета, файлов, выгрузки в "
+                                 "систему"),
     "SIM-C08": ("warning", None, "носитель — роль, позиция, группа или часть системы, а не «пользователь», «любой» или "
                                  "разработчик"),
     "SIM-C09": ("warning", None, "объекты меняются: у карточки О есть объекты на входе, у «преобразуя» — и на выходе, "
@@ -167,8 +168,8 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
     "SIM-U03": ("hint", None, "блок стоит в одной смысловой группе", ACT),
     "SIM-U04": ("warning", None, "у группы есть узел навигации (её называет узел ia.yaml) или пометка «отложено»; "
                                  "отложенная группа не стоит в узле", ACT),
-    "SIM-U05": ("warning", None, "источник блока — объект или решённая форма: блок не выводится из формы с решением "
-                                 "«отложено» или «отклонено»", ACT),
+    "SIM-U05": ("warning", None, "источник блока — объект или форма: не отложенная и не отклонённая, а у закрытой "
+                                 "истории — решённая («в эксплуатации», «в плане»)", ACT),
     "SIM-M01": ("warning", None, "этапы: истории этапа идут подряд и в порядке этапов; когда этапы названы, у каждой "
                                  "истории есть этап", ACT),
     "SIM-M02": ("hint", None, "у этапа и носителя есть истории; объект участвует в историях, блоках или схемах"),
@@ -205,7 +206,8 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
     "IA-Z07": ("hint", "warning", "соседние зоны — по частоте: зона не стоит раньше более частой; частота зоны — самая "
                                   "частая история, чьи группы живут в узлах зоны и её подзон; у закрытой архитектуры — "
                                   "warning"),
-    "IA-P01": ("warning", None, "у узла навигации есть носители, а на карте глубины «интерфейс» — и группы", ACT),
+    "IA-P01": ("warning", None, "у узла навигации есть носители, а на карте глубины «интерфейс» — и группы; стартовый "
+                                "узел, который только ведёт дальше (entry и to), живёт без групп", ACT),
     "IA-P02": ("warning", None, "явный переход ведёт в узел другой зоны: внутри зоны узлы достижимы и так", ACT),
     "IA-P03": ("error", None, "у поверхности с узлами навигации есть стартовый узел (entry)"),
     "IA-P04": ("warning", "error", "узел достижим от стартового: своя зона, переход, входящая зона или зона навигации; "
@@ -304,7 +306,9 @@ GOAL_TRANSIT = re.compile(r"чтобы\s+(?:продолжить|перейти|
                           re.I)
 IT_WORDS = re.compile(r"(?<!\w)(кнопк\w*|экран\w*|вкладк\w*|иконк\w*|клик\w*|нажим\w*|нажат\w*|фильтр\w*|авториз\w*|"
                       r"логин\w*|смс|sms|пуш\w*|push|сервер\w*|тсд|api|oauth|браузер\w*|сайт\w*|приложени\w*|"
-                      r"баз\w+\s+данных)(?!\w)", re.I)
+                      r"баз\w+\s+данных|личн\w*\s+кабинет\w*|файл\w*|"
+                      r"выгру\w*(?:\s+\w+){0,3}\s+(?:в|из)\s+"     # выгрузка в систему: товар тоже выгружают
+                      r"(?:1[сc]|excel|эксел\w*|crm|срм|систем\w*|таблиц\w*))(?!\w)", re.I)
 CARRIER_BAD = {"пользователь", "любой", "любой пользователь", "кто угодно", "все", "система", "разработчик",
                "программист", "команда разработки"}
 LOOK = re.compile(r"(?<![\w-])(primary|secondary|hex|xs|sm|md|lg|xl)(?![\w-])|#[0-9a-f]{3,8}\b|(?<!\w)(цвет\w*|"
@@ -392,7 +396,10 @@ def load_yaml(path: Path):
         mark = getattr(e, "problem_mark", None)
         where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
         problem = getattr(e, "problem", None) or str(e).splitlines()[0]
-        return None, f"не читается как YAML{where}: {problem} — поправьте синтаксис"
+        return None, f"не читается как YAML{where}: {problem} — исправьте синтаксис"
+    except (ValueError, TypeError, OverflowError) as e:   # неверная дата или число без кавычек: 2026-13-45, !!int ''
+        return None, (f"не читается: значение не разбирается ({e}) — дату и число, которые не разбираются, возьмите в "
+                      "кавычки: \"2026-11-30\"")
 
 
 def _canon(x):
@@ -1083,21 +1090,21 @@ class Checker:
         for s in m.stories:
             w, i = f"история {m.word(s)}", sid(s.get("id"))
             if sid(s.get("stage")) is not None and sid(s.get("stage")) not in m.by["stages"]:
-                miss(w, "этап", s.get("stage"), "этапов", "заведите этап или поправьте ссылку")
+                miss(w, "этап", s.get("stage"), "этапов", "добавьте этап или измените ссылку")
             c = card(s, "carrier")
             if c and sid(c.get("ref")) is not None and sid(c.get("ref")) not in m.by["carriers"]:
-                miss(w, "носитель", c.get("ref"), "носителей", "заведите носителя или поправьте ссылку")
+                miss(w, "носитель", c.get("ref"), "носителей", "добавьте носителя или измените ссылку")
             if sid(s.get("pair")) is not None and sid(s.get("pair")) not in m.by["stories"]:
-                miss(w, "парная история", s.get("pair"), "историй", "поправьте ссылку или снимите пару")
+                miss(w, "парная история", s.get("pair"), "историй", "измените ссылку или снимите пару")
             o = as_dict(card(s, "objects"))
             for side in ("in", "out"):
                 for x in as_list(o.get(side)):
                     it = sid(as_dict(x).get("item"))
                     if it is not None and it not in m.by["data-items"]:
-                        miss(w, "объект", it, "объектов оперирования (data-items)", "заведите объект или поправьте "
+                        miss(w, "объект", it, "объектов оперирования (data-items)", "добавьте объект или измените "
                                                                                     "ссылку")
             if sid(o.get("scheme")) is not None and sid(o.get("scheme")) not in m.by["schemes"]:
-                miss(w, "схема", o.get("scheme"), "схем", "заведите схему или уберите ссылку")
+                miss(w, "схема", o.get("scheme"), "схем", "добавьте схему или уберите ссылку")
             if st:
                 for r in as_list(s.get("refusals")):
                     if isinstance(r, str) and r not in st[1]:
@@ -1109,12 +1116,12 @@ class Checker:
             st_id = real_story(rid)
             if st_id and st_id not in m.by["stories"]:
                 self.add("SIM-S02", f, f"форма реализации «{rid}»: истории «{st_id}» нет — id формы — РИ-<N>.Р<k> "
-                                       "своей истории: поправьте id или заведите историю", item=rid)
+                                       "своей истории: измените id или добавьте историю", item=rid)
         for b in m.c["ui-blocks"]:
             bid = sid(b.get("id"))
             if sid(b.get("story")) is not None and sid(b.get("story")) not in m.by["stories"]:
                 miss(f"блок «{txt(b.get('name')) or bid}»", "история", b.get("story"), "историй",
-                     "поправьте ссылку")
+                     "измените ссылку")
             for x in as_list(b.get("from")):
                 x = sid(x)
                 if x is not None and x not in m.by["data-items"] and x not in m.by["realizations"]:
@@ -1124,23 +1131,23 @@ class Checker:
             for x in as_list(g.get("blocks")):
                 if sid(x) is not None and sid(x) not in m.by["ui-blocks"]:
                     miss(f"группа «{txt(g.get('name')) or sid(g.get('id'))}»", "блок", x, "блоков",
-                         "поправьте ссылку")
+                         "измените ссылку")
         for sc in m.c["schemes"]:
             w = f"схема «{txt(sc.get('name')) or sid(sc.get('id'))}»"
             items = {sid(x) for x in as_list(sc.get("items"))}
             for x in items:
                 if x is not None and x not in m.by["data-items"]:
-                    miss(w, "объект", x, "объектов оперирования", "заведите объект или поправьте ссылку")
+                    miss(w, "объект", x, "объектов оперирования", "добавьте объект или измените ссылку")
             for ln in as_list(sc.get("links")):
                 for end in ("from", "to"):
                     x = sid(as_dict(ln).get(end))
                     if x is not None and x not in items:
                         self.add("SIM-S02", f, f"{w}: связь ведёт в «{x}», которого нет среди объектов схемы (items) — "
-                                               "добавьте его в items или поправьте связь")
+                                               "добавьте его в items или измените связь")
         for gp in m.c["gaps"]:
             for x in as_list(gp.get("about")):
                 if sid(x) is not None and m.any_kind(sid(x)) is None:
-                    miss(f"пробел «{sid(gp.get('id'))}»", "предмет", x, "записей", "поправьте ссылку about")
+                    miss(f"пробел «{sid(gp.get('id'))}»", "предмет", x, "записей", "измените ссылку about")
 
     def k_s03(self, mf: MapFile):
         p = mf.m.passport
@@ -1253,7 +1260,7 @@ class Checker:
                                        "состояний отказа: допишите refusals (пустой список — «отказов нет»)", item=i)
             d = m.depth_of(s)
             if d in ("реализация", "интерфейс") and not m.reals.get(i):
-                self.add("SIM-D01", f, f"{w} закрыта на глубине «{d}», а форм реализации нет — заведите хотя бы одну "
+                self.add("SIM-D01", f, f"{w} закрыта на глубине «{d}», а форм реализации нет — добавьте хотя бы одну "
                                        "или верните историю в работу", item=i)
             car = as_dict(m.carrier_of(n))
             if d == "интерфейс" and car.get("kind") != "машина" and not m.blocks.get(i):
@@ -1329,11 +1336,16 @@ class Checker:
                 if x in m.by["data-items"] and x not in own:
                     self.add("SIM-U02", f, f"блок «{name}»: объект «{m.item_name(x)}» не из карточки О своей истории — "
                                            "интерфейсу нужны данные вне объектов шага: верните объект в О или "
-                                           "поправьте источник", item=bid)
+                                           "измените источник", item=bid)
                 if x in m.by["realizations"] and real_story(x) != sid(b.get("story")):
                     self.add("SIM-U02", f, f"блок «{name}»: форма {x} — другой истории: источник блока — формы его "
                                            "истории", item=bid)
                 dec = as_dict(m.by["realizations"].get(x)).get("decision")
+                if x in m.by["realizations"] and not dec and as_dict(m.by["stories"].get(sid(b.get("story")))).get(
+                        "status") == "stable":
+                    self.add("SIM-U05", f, f"блок «{name}»: история закрыта, а форма-источник «{x}» не решена — блок "
+                                           "уйдёт в экраны, хотя строить его не решили: решите форму («в "
+                                           "эксплуатации», «в плане») или верните историю в работу", item=bid)
                 if dec in ("отложено", "отклонено"):
                     self.add("SIM-U05", f, f"блок «{name}»: источник — форма «{x}» с решением «{dec}» — блок уйдёт в "
                                            "экраны, бот и мобильное приложение, хотя строить его не решили: выведите "
@@ -1500,13 +1512,13 @@ class Checker:
         k = self.xpm_map(map_slug)
         where = "примерах скилла xpm-deep-dive" if self.f.example else "docs/xpm/"
         if k is None:
-            self.add("SIM-L04", f, f"{word}: карты КПО «{map_slug}» нет в {where} — поправьте адрес или заведите карту",
+            self.add("SIM-L04", f, f"{word}: карты КПО «{map_slug}» нет в {where} — измените адрес или добавьте карту",
                      item=i)
             return
         sub = kind.split(":", 1)[1]
         if sub != "map" and node not in k[sub]:
             what = {"point": "узла", "stage": "этапа", "lane": "дорожки"}[sub]
-            self.add("SIM-L04", f, f"{word}: у карты КПО «{map_slug}» нет {what} «{node}» — поправьте адрес", item=i)
+            self.add("SIM-L04", f, f"{word}: у карты КПО «{map_slug}» нет {what} «{node}» — измените адрес", item=i)
 
     def check_sim(self, mf: MapFile, word, i, rest):
         """Связь в историю карты крупнее: своя поверхность, история — в другой карте её папки (story-map.<имя>.yaml).
@@ -1521,7 +1533,7 @@ class Checker:
         hit = self.u_stories.get(story)
         if hit is None:
             self.add("SIM-L06", f, f"{word}: в картах поверхности нет истории «{story}» — связь ведёт в пустоту, и по "
-                                   "ней не дойти до истории крупнее: поправьте номер или заведите историю в карте "
+                                   "ней не дойти до истории крупнее: измените номер или добавьте историю в карте "
                                    "крупнее (story-map.<имя>.yaml)", item=i)
         elif hit[0] is mf:
             same = "саму себя" if story == i else f"историю «{story}» той же карты"
@@ -1557,15 +1569,15 @@ class Checker:
                 return
             if obj not in pi["object"]:
                 self.add("SIM-L05", f, f"{word}: объекта «{obj}» нет в глоссарии {show(pi['files']['object'], self.f.repo)}"
-                                       " — заведите его через /project-deep-dive или поправьте адрес", item=i)
+                                       " — добавьте его через /project-deep-dive или измените адрес", item=i)
             elif attr and (obj, attr) not in pi["attribute"]:
-                self.add("SIM-L05", f, f"{word}: у объекта «{obj}» нет атрибута «{attr}» в глоссарии — заведите атрибут "
-                                       "или поправьте адрес", item=i)
+                self.add("SIM-L05", f, f"{word}: у объекта «{obj}» нет атрибута «{attr}» в глоссарии — добавьте "
+                                       "атрибут или измените адрес", item=i)
             return
         else:
             return
         if known is not None and key not in known:
-            self.add("SIM-L05", f, f"{word}: «{key}» нет в {show(path, self.f.repo)} — заведите запись или поправьте "
+            self.add("SIM-L05", f, f"{word}: «{key}» нет в {show(path, self.f.repo)} — добавьте запись или измените "
                                    "адрес", item=i)
 
     def k_by(self, mf: MapFile):
@@ -1587,7 +1599,7 @@ class Checker:
                                       "кресло словами")
         elif known is not None and slug not in known:
             self.add("SIM-L05", file, f"{word}: подтвердил «{by}», а строки «{slug}» нет в {STAKEHOLDERS.as_posix()} — "
-                                      "подтверждение не проследить до кресла: поправьте адрес или заведите строку через "
+                                      "подтверждение не проследить до кресла: измените адрес или добавьте строку через "
                                       "/business-deep-dive")
 
     def cross_maps(self):
@@ -1622,7 +1634,7 @@ class Checker:
                     where = f" в {hit[0].name}" if hit[0] is not mf else ""
                     self.add("SIM-O02", mf.name, f"объекты «{hit[2]}» («{hit[1]}»){where} и «{name}» («{i}») "
                                                  f"соответствуют одному объекту глоссария «{hit[3]}» — один объект "
-                                                 f"заведён двумя записями: {risk} (/interface-deep-dive) или поправьте "
+                                                 f"заведён двумя записями: {risk} (/interface-deep-dive) или измените "
                                                  "связь", item=i)
                 if key:
                     names.setdefault(key, (mf, i, name))
@@ -1684,7 +1696,7 @@ class Checker:
         ia, f = self.ia, IA_FILE
 
         def miss(item, what, ref, where):
-            self.add("IA-S02", f, f"{item}: {what} «{ref}» — нет среди {where} — поправьте ссылку")
+            self.add("IA-S02", f, f"{item}: {what} «{ref}» — нет среди {where} — измените ссылку")
 
         for z in ia.zones:
             p = sid(z.get("parent"))
@@ -1718,7 +1730,7 @@ class Checker:
                 s = sid(as_dict(step).get("story"))
                 if s is not None and s not in self.u_stories:
                     self.add("IA-S02", f, f"{w}, шаг {k}: истории «{s}» нет среди историй карт поверхности — шаг "
-                                          "сценария — рабочая история: заведите её хотя бы заготовкой или поправьте шаг")
+                                          "сценария — рабочая история: добавьте её хотя бы заготовкой или измените шаг")
             for b in as_list(sc.get("branches")):
                 b = as_dict(b)
                 to, step = sid(b.get("to")), b.get("to-step")
@@ -1754,13 +1766,13 @@ class Checker:
             c = sid(sc.get("capability"))
             if c is not None and caps is not None and c not in caps:
                 self.add("IA-S03", IA_FILE, f"сценарий «{txt(sc.get('name'))}»: возможности «{c}» нет в "
-                                            f"capability/{self.f.surface}.md — заведите её через /project-deep-dive "
-                                            "или поправьте ссылку", item=sid(sc.get("id")))
+                                            f"capability/{self.f.surface}.md — добавьте её через /project-deep-dive "
+                                            "или измените ссылку", item=sid(sc.get("id")))
         for z in self.ia.zones:
             o = sid(z.get("object"))
             if o is not None and objs is not None and o not in objs:
                 self.add("IA-S03", IA_FILE, f"зона «{txt(z.get('name'))}»: объекта «{o}» нет в глоссарии object.md — "
-                                            "заведите его или поправьте ссылку", item=sid(z.get("id")))
+                                            "добавьте его или измените ссылку", item=sid(z.get("id")))
 
     def i_zones(self):
         ia, f = self.ia, IA_FILE
@@ -1873,7 +1885,8 @@ class Checker:
         where = {}
         for p in ia.places:
             pid, name = sid(p.get("id")), txt(p.get("name")) or sid(p.get("id"))
-            if ui and not as_list(p.get("groups")):
+            hub = p.get("entry") is True and bool(as_list(p.get("to")))    # стартовый узел только ведёт дальше
+            if ui and not as_list(p.get("groups")) and not hub:
                 self.add("IA-P01", f, f"узел «{name}»: групп нет — узел навигации держит смысловые группы блоков "
                                       "карты: назовите их (groups)", item=pid)
             if not as_list(p.get("carriers")):
@@ -1977,7 +1990,7 @@ class Checker:
                 cid = sid(as_dict(car).get("id")) if car else None
                 if carriers and cid is not None and cid not in carriers:
                     self.add("IA-N05", f, f"{w}, шаг {k}: носитель истории «{txt(car.get('name'))}» не среди участников "
-                                          "сценария — добавьте его в carriers или поправьте шаг", item=sid_)
+                                          "сценария — добавьте его в carriers или измените шаг", item=sid_)
             for e in as_list(sc.get("errors")):
                 e = as_dict(e)
                 at, key = e.get("at"), e.get("state")
@@ -1995,7 +2008,7 @@ class Checker:
                        else "отказы не названы")
                 self.add("IA-N07", f, f"{w}, шаг {at}: ошибка «{key}», а у истории {mf.m.word(s)} {has} — экран "
                                       f"получит состояния из двух источников, которые спорят: допишите «{key}» в "
-                                      "отказы истории (refusals) или поправьте ключ ошибки", item=sid_)
+                                      "отказы истории (refusals) или измените ключ ошибки", item=sid_)
 
 
     # --- подготовка к сессии
@@ -2051,29 +2064,29 @@ def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, s
         for x in as_list(b.get("for")):
             if sid(x) not in pids:
                 out.append(("PREP-S02", f"блок «{txt(b.get('title'))}»: адресата «{sid(x)}» нет среди участников — "
-                                        "вопросы некому задать: поправьте for или допишите участника",
+                                        "вопросы некому задать: измените for или допишите участника",
                             sid(b.get("id"))))
     for s in sols:
         if sid(s.get("from")) is not None and sid(s.get("from")) not in pids:
             out.append(("PREP-S02", f"решение «{short(s.get('text'), 50)}»: автора «{sid(s.get('from'))}» нет среди "
-                                    "участников — раскручивать решение не с кем: поправьте from или допишите "
+                                    "участников — раскручивать решение не с кем: измените from или допишите "
                                     "участника", None))
     for b in blocks:
         for x in as_list(b.get("stories")):
             if sid(x) not in stories:
                 out.append(("PREP-L01", f"блок «{txt(b.get('title'))}»: истории «{sid(x)}» нет в картах поверхности — "
-                                        "блок углубляет пустое место: поправьте номер или заведите историю "
+                                        "блок углубляет пустое место: измените номер или добавьте историю "
                                         "заготовкой", sid(b.get("id"))))
     for s in sols:
         if sid(s.get("story")) is not None and sid(s.get("story")) not in stories:
             out.append(("PREP-L01", f"решение «{short(s.get('text'), 50)}»: истории «{sid(s.get('story'))}» нет в "
-                                    "картах поверхности — решению не найти места под чертой: поправьте номер или "
-                                    "заведите историю заготовкой", None))
+                                    "картах поверхности — решению не найти места под чертой: измените номер или "
+                                    "добавьте историю заготовкой", None))
     for p in people:
         c = sid(p.get("carrier"))
         if c is not None and c not in carriers:
             out.append(("PREP-L01", f"участник «{txt(p.get('name')) or txt(p.get('role'))}»: носителя «{c}» нет в картах "
-                                    "поверхности — не видно, за чьи истории он говорит: поправьте id или заведите "
+                                    "поверхности — не видно, за чьи истории он говорит: измените id или добавьте "
                                     "носителя", sid(p.get("id"))))
     if stakeholders is not None:
         for p in people:
@@ -2081,7 +2094,7 @@ def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, s
             if ref and ref.rsplit(":", 1)[-1] not in stakeholders:
                 out.append(("PREP-L02", f"участник «{txt(p.get('name')) or txt(p.get('role'))}»: строки "
                                         f"«{ref.rsplit(':', 1)[-1]}» нет в {STAKEHOLDERS.as_posix()} — человек не связан "
-                                        "с картой стейкхолдеров: поправьте адрес или заведите строку через "
+                                        "с картой стейкхолдеров: измените адрес или добавьте строку через "
                                         "/business-deep-dive", sid(p.get("id"))))
     roles = {p.get("session_role") for p in people}
     if "носитель" not in roles:
@@ -2705,7 +2718,7 @@ def build_folder(folder: Folder) -> int:
     for p in paths:
         data, err = load_yaml(p)
         if err or not isinstance(data, dict):
-            print(f"не собран: {show(p, folder.repo)} {err or 'пуст или не словарь'} — поправьте файл")
+            print(f"не собран: {show(p, folder.repo)} {err or 'пуст или не словарь'} — исправьте файл")
             rc = EXIT_FINDINGS
             continue
         errs = schema_errors("story-map", data)
@@ -2763,12 +2776,13 @@ def cmd_new(project: str, surface: str, repo: Path) -> int:
             raise UsageError(f"«{x}» — не slug: латиница, цифры и дефисы")
     pdir = repo / DOCS_PROJECTS / project
     if not pdir.is_dir():
-        raise UsageError(f"проекта «{project}» нет: {show(pdir, repo)}/ — сначала заведите его через /project-deep-dive")
+        raise UsageError(f"проекта «{project}» нет: {show(pdir, repo)}/ — сначала добавьте его через "
+                         "/project-deep-dive")
     reg = surface_rows(pdir / "surface.md")
     row = reg.get(surface)
     if row is None:
         raise UsageError(f"поверхности «{surface}» нет в реестре {show(pdir / 'surface.md', repo)} — сначала "
-                         f"заведите её через /project-deep-dive {project}")
+                         f"добавьте её через /project-deep-dive {project}")
     if row.get("type") == "web" and row.get("web-kind") in ("landing", "site"):
         raise UsageError(f"у поверхности «{surface}» род {row['web-kind']}: у сайта и лендинга interface нет — на его "
                          f"месте слой страницы, /design-deep-dive {project} {surface}")
@@ -2864,7 +2878,7 @@ def cmd_migrate(folders: list[Folder]) -> int:
             continue
         data, err = load_yaml(p)
         if err or not isinstance(data, dict):
-            print(f"не переведён: {where} {err or 'пуст или не словарь — поправьте файл'}")
+            print(f"не переведён: {where} {err or 'пуст или не словарь — исправьте файл'}")
             rc = EXIT_FINDINGS
             continue
         ver = data.get("ia")
@@ -3616,9 +3630,13 @@ def cmd_index(folders: list[Folder], as_json: bool) -> int:
         if c.f.map_address and c.broken():
             rc = EXIT_FINDINGS
             print(f"Папка {fo.label}: адресов нет — {', '.join(c.broken())} не читается или не проходит схему, а по "
-                  f"неполному указателю общая проверка и слияние находок потеряли бы записи: поправьте файл "
+                  f"неполному указателю общая проверка и слияние находок потеряли бы записи: исправьте файл "
                   f"(sim.py check {fo.label})", file=sys.stderr)
     if as_json:                # ключ — путь папки от корня репозитория: по нему общая проверка узнаёт папку карты
+        for fo, c in checkers:
+            if not c.f.map_address:
+                print(f"Папка {fo.label}: адресов нет — у примера и папки вне docs/projects/ нет имени карты, находки "
+                      "в неё не сливают", file=sys.stderr)
         print(json.dumps({index_key(fo.path, fo.repo): c.index() for fo, c in checkers}, ensure_ascii=False, indent=1))
         return rc
     out = {fo.label: c for fo, c in checkers}
@@ -3856,10 +3874,14 @@ def selftest() -> int:
         elsewhere = root / "elsewhere"
         elsewhere.mkdir()
         ok_dir = (proj / "interface" / "idx-ok").resolve()
-        keys = list(json.loads(quiet(cmd_index, [fo("idx-ok"), folder_for(ok_dir, elsewhere)], True)[1]))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            keys = list(json.loads(quiet(cmd_index, [fo("idx-ok"), folder_for(ok_dir, elsewhere)], True)[1]))
         want_keys = [ok_dir.relative_to(root.resolve()).as_posix(), ok_dir.as_posix()]
         if keys != want_keys:
             problems.append(f"ключи указателя: ждём {want_keys}, а вышло {keys}")
+        if "адресов нет" not in err.getvalue():
+            problems.append("указатель папки вне docs/projects/: причины пустого указателя нет в stderr")
 
         # статус формулировки у паспорта, этапа, носителя, объекта, блока, группы и сценария: «подтверждено» — кем,
         # у закрытой карты и закрытого сценария допущений нет, кресло в by — по форме адреса
@@ -3883,6 +3905,67 @@ def selftest() -> int:
         built = (cl / "story-map.md").read_text(encoding="utf-8") if rc == EXIT_OK else ""
         if built.count("_(допущение") < 3 or "| Статус формулировки | подтверждено: владелец продукта" not in built:
             problems.append(f"читаемый вид: статусы записей карты не показаны (код build {rc})")
+
+        def variant(name, edit_map=None, edit_ia=None, raw=None):
+            vd = proj / "interface" / name
+            shutil.copytree(proj / "interface" / "clean", vd)
+            q, qi = vd / MAP_FILE, vd / IA_FILE
+            d, di = yaml.safe_load(q.read_text(encoding="utf-8")), yaml.safe_load(qi.read_text(encoding="utf-8"))
+            if edit_map:
+                edit_map(d)
+            if edit_ia:
+                edit_ia(di)
+            text = yaml.safe_dump(d, allow_unicode=True, sort_keys=False)
+            q.write_text(raw(text) if raw else text, encoding="utf-8")
+            qi.write_text(yaml.safe_dump(di, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            return Counter(x.code for x in check_folder(fo(name)))
+
+        # неверная дата без кавычек — находка схемы и пустой указатель с кодом 1, а не падение
+        codes = variant("bad-date", raw=lambda s: s.replace("'2026-11-20'", "2026-13-45", 1))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc_, out_ = quiet(cmd_index, [fo("bad-date")], True)
+        if not codes["SIM-SCHEMA"] or rc_ != EXIT_FINDINGS or any(json.loads(out_).values()):
+            problems.append(f"неверная дата без кавычек: ждём SIM-SCHEMA, код index 1 и пустой указатель, а вышло "
+                            f"SIM-SCHEMA {codes['SIM-SCHEMA']}, код {rc_}")
+
+        # стартовый узел, который только ведёт дальше, живёт без групп; без перехода дальше — находка IA-P01
+        def hub(to):
+            def edit(di):
+                pl = next(x for x in di["places"] if x.get("entry"))
+                pl["groups"] = []
+                if to:
+                    pl["to"] = ["zavershenie"]
+            return edit
+        with_to, no_to = (variant(n, edit_ia=hub(to))["IA-P01"] for n, to in (("hub-to", True), ("hub-no-to", False)))
+        if with_to != 0 or no_to != 1:
+            problems.append(f"стартовый узел без групп: ждём IA-P01 0 с переходом дальше и 1 без него, а вышло "
+                            f"{with_to} и {no_to}")
+
+        # слова ИТ над чертой: личный кабинет, файл и выгрузка в названную систему — находки; выгрузка товара, «выгрузки
+        # из той же подготовки», «коммитом выгрузки в стратегии» и лист ожидания — нет
+        base = variant("c07-base")["SIM-C07"]
+        def it_words(d):
+            d["stories"][0]["goal"]["text"] += " через личный кабинет"
+            d["stories"][0]["method"]["text"] += " с выгрузкой накладной за день в 1С"
+            d["stories"][1]["method"]["text"] += " по файлу"
+        def plain_words(d):
+            d["stories"][1]["goal"]["text"] += " после выгрузки товара со склада, по листу ожидания, обе выгрузки из " \
+                                               "той же подготовки, коммитом выгрузки в стратегии"
+        got = [variant(f"c07-{n}", edit_map=edit)["SIM-C07"] - base for n, edit in (("it", it_words),
+                                                                                    ("plain", plain_words))]
+        if got != [3, 0]:
+            problems.append(f"SIM-C07: ждём три находки у слов ИТ — «личный кабинет», выгрузка в 1С и «файл» в разных "
+                            f"карточках — и ни одной у обычных слов, а вышло {got}")
+
+        # блок закрытой истории из нерешённой формы — SIM-U05 у каждого такого блока
+        base = variant("u05-base")["SIM-U05"]
+        def undecided(d):
+            next(r for r in d["realizations"] if r.get("id") == "РИ-3.Р1").pop("decision", None)
+        got = variant("u05-undecided", edit_map=undecided)["SIM-U05"]
+        if got != base + 2:
+            problems.append(f"SIM-U05: у закрытой истории два блока из нерешённой формы — ждём две находки, а вышло "
+                            f"{got - base}")
 
         # строка ошибок нужна шагу в инструменте: своя глубина истории снимает её, а глубина всей карты — нет
         def bare_steps(name, story=None, passport=None):

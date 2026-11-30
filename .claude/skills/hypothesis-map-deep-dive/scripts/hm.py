@@ -126,7 +126,7 @@ ACT = True
 RULES = {
     "HM-SCHEMA": Rule("error", (), "map.yaml читается как YAML и проходит map.schema.json",
                       "остальные проверки, сборка и приложение карту не прочтут",
-                      "поправьте поле по подсказке"),
+                      "исправьте поле по подсказке"),
     "HM-S01": Rule("warning", (), "паспорт: Владелец, рамка, контекст; ритм и следующая каденция, когда у веток есть "
                                   "ресурс",
                    "неясно, чья это стратегия и на какой ресурс она рассчитана; без Владельца и каденции карта не "
@@ -139,12 +139,12 @@ RULES = {
     "HM-S03": Rule("error", (), "поля связей ведут на элементы нужного вида; мотив гипотезы — из мотивов её "
                                 "субъектов; нет цикла целей; родитель нижней карты есть",
                    "цепочку не собрать и не нарисовать, связь читают неверно",
-                   "поправьте номер или заведите элемент"),
+                   "измените номер или добавьте элемент"),
     "HM-S04": Rule("warning", (), "адреса refs: своя карта, вид адреса hm:, соседняя карта и её элемент, строка слоя "
                                   "стратегии — запись, а не образец шаблона, — и возможность продукта, род "
                                   "«возвращает» вне карточки проверки",
                    "связь между методами рвётся молча — обратную сторону не найдут ни аудит, ни приложения",
-                   "поправьте адрес по строке слоя или номеру", ACT),
+                   "измените адрес по строке слоя или номеру", ACT),
     "HM-S05": Rule("warning", (), "списки — по номерам; ряд замеров — по датам, без повтора даты в срезе",
                    "выгрузка теряет постоянный порядок, и git показывает сдвиги вместо правок",
                    "новое — в конец, порядок — по номерам", ACT),
@@ -202,7 +202,7 @@ RULES = {
     "HM-C10": Rule("warning", (), "в текстах нет заглушек вместо значения: «???», TBD, «(уточнить)», текст из одного "
                                   "прочерка",
                    "неизвестное прячется в тексте: его нет ни в статусах, ни в блокерах, и карту читают как знание",
-                   "оставьте поле пустым и заведите блокер с действиями; предложенное агентом — статусом claim, текст "
+                   "оставьте поле пустым и добавьте блокер с действиями; предложенное агентом — статусом claim, текст "
                    "чистый", ACT),
     "HM-C11": Rule("warning", (), "нет дублей целей, метрик, мотивов одного субъекта, гипотез и задач",
                    "дубль делит связи и ресурс на два элемента, вклад считают дважды",
@@ -683,10 +683,10 @@ def pattern_message(pattern: str, inst, path) -> tuple[str, str]:
         if path[:1] == ["metrics"] and path[-1:] == ["id"]:
             return (f"«{s}» — не номер метрики этой роли",
                     "у основной метрики (role: основная) номер М-N, у балансирующей (role: балансирующая) — БМ-N: "
-                    "поправьте номер или роль")
+                    "исправьте номер или роль")
         if "motives" in path and path[-1:] == ["id"]:
             return (f"«{s}» — не номер мотива этого вида",
-                    "у боли (kind: боль) номер Б-N, у желания (kind: желание) — Ж-N: поправьте номер или вид")
+                    "у боли (kind: боль) номер Б-N, у желания (kind: желание) — Ж-N: исправьте номер или вид")
         want = " или ".join(f"{a}-N" for a in alts)
         return f"«{s}» — не номер нужного вида", f"здесь номер {want}: буквы кириллицей, дефис и число без нуля впереди"
     if pattern.startswith("^business:stakeholder:"):
@@ -697,7 +697,7 @@ def pattern_message(pattern: str, inst, path) -> tuple[str, str]:
         return f"«{s}» — не slug", "латиница в нижнем регистре, цифры и дефисы (kebab-case)"
     if "А-Я" in pattern:
         return f"«{s}» — не id", "буквы, цифры, точка, дефис и подчёркивание; начало — буква или цифра"
-    return f"«{s}» не по форме", "поправьте по схеме"
+    return f"«{s}» не по форме", "исправьте по схеме"
 
 
 def not_message(path, inst) -> tuple[str, str]:
@@ -761,7 +761,7 @@ def schema_message(e, path) -> tuple[str, str]:
             return f"«{inst}» — строка, а нужно число", f"дробную часть отделяют точкой: {inst.strip().replace(',', '.')}"
         if want == "string" and is_num(inst):
             return f"значение {inst} — число, а нужна строка", f"возьмите в кавычки — \"{inst}\""
-        return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{type_word(inst)}»", "поправьте значение"
+        return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{type_word(inst)}»", "исправьте значение"
     if v == "minLength":
         return "пустая строка", "напишите текст или уберите поле"
     if v == "minItems":
@@ -783,7 +783,7 @@ def schema_message(e, path) -> tuple[str, str]:
         return pattern_message(str(e.validator_value), inst, path)
     if v == "not":
         return not_message(path, inst)
-    return e.message, "поправьте по схеме"
+    return e.message, "исправьте по схеме"
 
 
 def schema_errors(kind: str, data):
@@ -1275,7 +1275,7 @@ class Checker:
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
-            self.add("HM-SCHEMA", f"map.yaml {self.yaml_error}", fix="поправьте синтаксис YAML")
+            self.add("HM-SCHEMA", f"map.yaml {self.yaml_error}", fix="исправьте синтаксис YAML")
             return self.sorted_items()
         if not isinstance(self.data, dict):
             self.add("HM-SCHEMA", "map.yaml пуст или не словарь",
@@ -1418,7 +1418,7 @@ class Checker:
                     holder = m.owner.get(r)
                     self.add("HM-S03", f"{m.who(i)}: мотив {r} — мотив {('субъекта ' + holder) if holder else '?'}, а "
                                        f"не её субъектов ({', '.join(subs) or 'субъектов нет'})", element=i,
-                             fix="опирайтесь на мотивы своих субъектов: добавьте субъекта в subjects или поправьте "
+                             fix="опирайтесь на мотивы своих субъектов: добавьте субъекта в subjects или измените "
                                  "мотив", field="motives")
         for t in m.tasks:
             i = sid(t.get("id"))
@@ -1469,10 +1469,10 @@ class Checker:
             if other is None:
                 self.add("HM-S03", f"паспорт: верхней карты {pmap} нет — нет файла "
                                    f"{show(self.sibling(pmap) / 'map.yaml', self.repo)}",
-                         fix="поправьте map.parent.map или заведите верхнюю карту (hm.py new)", field="parent")
+                         fix="измените map.parent.map или добавьте верхнюю карту (hm.py new)", field="parent")
             elif pel and parse_id(pel) and pel not in other:
                 self.add("HM-S03", f"паспорт: в верхней карте {pmap} нет {pel} — родителя этой карты (map.parent)",
-                         fix="родитель — задача или гипотеза верхней карты: поправьте map.parent.element",
+                         fix="родитель — задача или гипотеза верхней карты: измените map.parent.element",
                          field="parent")
 
     def s04(self):
@@ -1510,10 +1510,10 @@ class Checker:
                 other = self.sibling_ids(slug)
                 if other is None:
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в карту {slug}, которой нет", element=owner,
-                             fix="поправьте slug карты в адресе или заведите карту", field=where)
+                             fix="измените slug карты в адресе или добавьте карту", field=where)
                 elif me and parse_id(me.group(3)) and me.group(3) not in other:
                     self.add("HM-S04", f"{whom}: в карте {slug} нет {me.group(3)} — адрес {addr} ведёт в пустоту",
-                             element=owner, fix="поправьте номер в адресе", field=where)
+                             element=owner, fix="измените номер в адресе", field=where)
                 continue
             ml = LAYER_ADDR.match(addr)
             if ml and self.under:
@@ -1525,11 +1525,11 @@ class Checker:
                 if not f.is_file():
                     self.add("HM-S04", f"{whom}: в адресе {addr} вид «{kind}» — в слое docs/{layer}/ нет файла "
                                        f"{kind}.md", element=owner,
-                             fix="вид — имя файла слоя: business-problem, current-metric, stakeholder, segment, job, "
-                                 "segment-problem", field=where)
+                             fix="вид — имя файла слоя: business-problem, profile, current-metric, material, "
+                                 "stakeholder, segment, job, segment-problem", field=where)
                 else:
                     self.row_finding("HM-S04", whom, addr, f, f"docs/{layer}/{kind}.md", slug, owner, where,
-                                     "поправьте slug по строке слоя или заведите строку его исполнителем")
+                                     "измените slug по строке слоя или добавьте строку его исполнителем")
                 continue
             mp = PROJECT_ADDR.match(addr)
             if mp and self.under and (self.repo / DOCS / "projects").is_dir():
@@ -1539,15 +1539,15 @@ class Checker:
                 if not folder.is_dir():
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в проект {project}, которого нет в docs/projects/",
                              element=owner, field=where,
-                             fix="поправьте slug проекта в адресе или заведите проект (/project-deep-dive)")
+                             fix="измените slug проекта в адресе или добавьте проект (/project-deep-dive)")
                 elif not f.is_file():
                     self.add("HM-S04", f"{whom}: у проекта {project} нет возможностей поверхности {surface} — нет файла "
                                        f"docs/projects/{project}/capability/{surface}.md", element=owner,
-                             fix="поверхность — из реестра surface.md проекта: поправьте адрес", field=where)
+                             fix="поверхность — из реестра surface.md проекта: измените адрес", field=where)
                 else:
                     self.row_finding("HM-S04", whom, addr, f, f"docs/projects/{project}/capability/{surface}.md",
                                      slug, owner, where,
-                                     "поправьте slug по строке возможности или заведите её исполнителем продукта")
+                                     "измените slug по строке возможности или добавьте её исполнителем продукта")
 
     def row_finding(self, code, whom, addr, f, rel, slug, owner, field, fix) -> dict | None:
         """Адрес ведёт в строку файла слоя: строки нет или это образец шаблона — находка code; → строка-запись или
@@ -1556,7 +1556,7 @@ class Checker:
         if slug in samples:
             self.add(code, f"{whom}: строка {slug} в {rel} — образец шаблона с заглушками <…>, а не запись: адрес "
                            f"{addr} опирается на пустое место", element=owner,
-                     fix="заполните строку в её слое — его исполнителем — или поправьте адрес", field=field)
+                     fix="заполните строку в её слое — его исполнителем — или измените адрес", field=field)
         elif slug not in rows:
             self.add(code, f"{whom}: строки {slug} нет в {rel} — адрес {addr} ведёт в пустоту", element=owner, fix=fix,
                      field=field)
@@ -1575,11 +1575,11 @@ class Checker:
         f, rel = folder / "stakeholder.md", "docs/business/stakeholder.md"
         if not f.is_file():
             self.add("HM-S08", f"паспорт: адрес Владельца карты {addr} — в слое docs/business/ нет файла "
-                               "stakeholder.md", fix="заведите строку стейкхолдера (/business-deep-dive) или уберите "
+                               "stakeholder.md", fix="добавьте строку стейкхолдера (/business-deep-dive) или уберите "
                                                      "адрес", field="owner_stakeholder")
             return
         row = self.row_finding("HM-S08", "паспорт: Владелец карты", addr, f, rel, mt.group(1), None,
-                               "owner_stakeholder", "поправьте адрес по строке стейкхолдера или заведите строку "
+                               "owner_stakeholder", "измените адрес по строке стейкхолдера или добавьте строку "
                                                     "(/business-deep-dive)")
         if row is not None and "rights" in row and norm(OWNER_RIGHT) not in rights_of(row["rights"]):
             have = row["rights"] or "—"
@@ -1691,7 +1691,7 @@ class Checker:
             if is_num(b) and is_num(t) and ((d == "вверх" and t <= b) or (d == "вниз" and t >= b)):
                 self.add("HM-C04", f"{w}: желаемое {fmt_num(t)} против направления «{DIRECTION[d]}» от базы "
                                    f"{fmt_num(b)}", element=i, threat="шаг читают наоборот",
-                         fix="поправьте желаемое или направление", field="target")
+                         fix="измените желаемое или направление", field="target")
             if x.get("relation") == "опережающая":
                 leads = ids(x.get("leads"))
                 if not leads:
@@ -1828,7 +1828,7 @@ class Checker:
                                                     (x.get("direction") == "вниз" and d == "вверх")):
                     self.add("HM-C09", f"{w}: эффект на {mid} «{EFFECT_DIR[d]}» против направления метрики "
                                        f"«{DIRECTION[x['direction']]}»", element=i,
-                             threat="гипотеза уводит цель назад", fix="поправьте направление эффекта или гипотезу",
+                             threat="гипотеза уводит цель назад", fix="измените направление эффекта или гипотезу",
                              field="effects")
                 if is_num(e.get("change")) and not txt(e.get("basis")):
                     self.add("HM-C09", f"{w}: у числа эффекта на {mid} нет основания (basis)", element=i,
@@ -2086,7 +2086,7 @@ class Checker:
                 v, hv = d.get("version"), h.get("version") if is_int(h.get("version")) else 1
                 if is_int(v) and v > hv:
                     self.add("HM-R05", f"{m.who(di)}: версия решения {v} больше версии гипотезы {hv}", element=di,
-                             fix="решение — к версии, которая есть: поправьте версию решения или гипотезы",
+                             fix="решение — к версии, которая есть: измените версию решения или гипотезы",
                              field="version")
         for h in m.hypotheses:
             hid, res = sid(h.get("id")), h.get("resource")
@@ -2339,7 +2339,7 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
         if c.map_ref and c.broken():
             rc = EXIT_INDEX_BROKEN
             print(f"Карта {c.arg}: адресов нет — {c.broken()}, а по неполному указателю общая проверка и слияние "
-                  f"находок потеряли бы записи: поправьте карту (hm.py check {c.arg})", file=sys.stderr)
+                  f"находок потеряли бы записи: исправьте карту (hm.py check {c.arg})", file=sys.stderr)
     if as_json:
         print(json.dumps({index_key(p.parent, repo): c.index() for p, c in checkers}, ensure_ascii=False, indent=1))
         return rc
@@ -2949,7 +2949,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
 def build_one(path: Path, repo: Path) -> int:
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — поправьте map.yaml")
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — исправьте map.yaml")
         return EXIT_FINDINGS
     errs = schema_errors("map", data)
     if errs:
@@ -3105,7 +3105,7 @@ def set_issued(text: str, key: str, n: int) -> str:
             if end is not None:
                 break
         if end is None:
-            raise UsageError("issued: не закрыта фигурная скобка — поправьте map.yaml")
+            raise UsageError("issued: не закрыта фигурная скобка — исправьте map.yaml")
         found = False
         for k in range(start, end + 1):
             if item.search(lines[k].split("#", 1)[0]):
@@ -3118,7 +3118,7 @@ def set_issued(text: str, key: str, n: int) -> str:
             lines[end] = ln[:close].rstrip() + f"{sep}{key}: {n}" + ln[close:]
         return "\n".join(lines)
     if body:
-        raise UsageError("issued в map.yaml — не словарь: поправьте его по схеме")
+        raise UsageError("issued в map.yaml — не словарь: исправьте его по схеме")
     k, last, indent = start + 1, start, None
     while k < len(lines):
         ln = lines[k]
@@ -3165,7 +3165,7 @@ def cmd_next(map_arg: str, kind_arg: str, repo: Path) -> int:
     if as_dict(as_dict(check).get("issued")).get(key) != n or _canon(before) != _canon(after):
         err2 = "правка счётчика задела другие поля"
     if err2:
-        print(f"номер не выдан: {err2} — поправьте issued.{key} руками: {n}", file=sys.stderr)
+        print(f"номер не выдан: {err2} — измените issued.{key} руками: {n}", file=sys.stderr)
         return EXIT_FINDINGS
     path.write_text(new, encoding="utf-8")
     note = f" (счётчик отставал: {have}, а номера доходили до {prefix}-{used})" if used > have else ""

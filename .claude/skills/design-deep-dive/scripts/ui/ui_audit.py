@@ -55,6 +55,15 @@ J раскладка, K движение, L приметы вида, M сокр�
 ряда выровнены (J9). Находка несёт id приметы реестра `kb/common/tells.yaml` (раздел `checks`, ключ
 `ui_audit:<id проверки>`), отчёт сводит приметы без повторов.
 
+Полотно — двумерное окно карты, схемы, диаграммы: корень с атрибутом `data-canvas` или с `aria-roledescription`, который
+сам или его прямой потомок прокручивается по обеим осям (полотно MapCanvas: `role="group"`, `aria-roledescription`,
+`overflow: auto`). Его узлы растут с масштабом от единицы карты (`map.unit` × доля × масштаб): L2 и H10 их не судят,
+J9 не сверяет их ряды, J2 не ищет среди них сайдбар; отчёт называет число таких узлов. Недоступное — сам элемент, его
+предок (`:disabled`, `aria-disabled="true"`: подпись кнопки в `span`, поле в `fieldset`) или поле, которое подписывает
+`label`: текст судит коридор I1c, границу поля I2 не судит (WCAG 1.4.3 и 1.4.11). Цель нажатия — интерактивный
+элемент; `tabindex="-1"` без роли контрола (`main` — цель ссылки пропуска, заголовок экрана) — фокус программой, а не
+цель; вложенная цель (предок или потомок) — не сосед в F1.
+
 Длина строки абзаца (H8) — знаков в самой длинной строке, как строки разложил браузер. У каждого `p`, `li`, `dd` и
 `blockquote` страница читает прямоугольник каждого знака: знак — графема (эмодзи, флаг, буква с комбинирующим знаком —
 один знак), нарисованная с ненулевой шириной (схлопнутый пробел — нет); знак продолжает строку, когда по вертикали
@@ -607,6 +616,22 @@ COLLECT_JS = r"""
     }).filter(n => n > 0);
   };
 
+  // полотно — двумерное окно карты, схемы, диаграммы: корень с атрибутом data-canvas или с aria-roledescription, который
+  // сам или его прямой потомок прокручивается по обеим осям (MapCanvas: role="group" aria-roledescription="карта
+  // процесса", overflow: auto). Знаки и надписи полотна растут с масштабом от своей единицы — шкалы интерфейса не их
+  const scroll2d = (e) => { const s = getComputedStyle(e); return /auto|scroll/.test(s.overflowX) && /auto|scroll/.test(s.overflowY); };
+  const canvases = Array.from(document.querySelectorAll('[data-canvas], [aria-roledescription]'))
+    .filter(e => e.hasAttribute('data-canvas') || scroll2d(e) || Array.from(e.children).some(scroll2d));
+  // недоступное: сам элемент, предок (кнопка с подписью в span, fieldset) или поле, которое подписывает label
+  const DIS = ':disabled, [aria-disabled="true"]';
+  const disabled = (el) => {
+    if (el.closest(DIS)) return true;
+    const lab = el.closest('label');
+    return !!(lab && lab.control && lab.control.matches(DIS));
+  };
+  // tabindex="-1" без роли контрола (main — цель ссылки пропуска, заголовок экрана) — фокус программой, не цель нажатия
+  const CONTROL_ROLES = ['button', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'tab', 'switch', 'checkbox',
+    'radio', 'option', 'treeitem', 'slider', 'spinbutton', 'combobox', 'textbox', 'searchbox'];
   const all = Array.from(document.querySelectorAll('body *')).slice(0, MAXN);
   const rows = [];
   const media = [], texts = [], glass = [];
@@ -618,8 +643,10 @@ COLLECT_JS = r"""
     if (r.width < 1 || r.height < 1) continue;
     const tag = el.tagName.toLowerCase();
     const role = el.getAttribute('role') || '';
+    const ti = el.getAttribute('tabindex');
     const interactive = ['button', 'a', 'input', 'select', 'textarea', 'summary'].includes(tag)
-      || el.hasAttribute('tabindex') || ['button', 'link', 'menuitem', 'tab', 'switch', 'checkbox'].includes(role);
+      || ['button', 'link', 'menuitem', 'tab', 'switch', 'checkbox'].includes(role)
+      || (ti !== null && (parseInt(ti, 10) >= 0 || CONTROL_ROLES.includes(role)));
     const ownText = Array.from(el.childNodes)
       .filter(n => n.nodeType === 3 && n.textContent.trim())
       .map(n => n.textContent.trim()).join(' ').slice(0, 120);
@@ -661,7 +688,7 @@ COLLECT_JS = r"""
       gtc: cs.gridTemplateColumns && cs.gridTemplateColumns !== 'none' ? cs.gridTemplateColumns.slice(0, 120) : null,
       tp: cs.transitionProperty, td: cs.transitionDuration, an: cs.animationName,
       txt: ownText, inter: interactive, disp: cs.display,
-      dis: el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true',
+      dis: disabled(el), cv: canvases.some(c => c !== el && c.contains(el)),
       inflow: (() => { const p = el.parentElement; if (!p) return false;
         const d = getComputedStyle(el).display;
         return (d === 'inline' || d === 'inline-block') &&
@@ -978,6 +1005,11 @@ def run_checks(data, preset, opts, ctx):
     text_rows = [r for r in rows if r["txt"] and not r.get("hid")]
     interactive = [r for r in rows if r["inter"]]
     dark = ctx.get("scheme") == "dark"
+    # узлы полотна (`cv`: внутри data-canvas или окна с aria-roledescription и прокруткой по обеим осям) растут с
+    # масштабом от единицы карты: шкалы интерфейса L2, H10 и раскладка J2, J9 их не судят
+    n_cv = sum(1 for r in rows if r.get("cv"))
+    cv_note = (f"узлы полотна ({n_cv}) не судятся: у полотна своя шкала — единица карты × доля × масштаб"
+               if n_cv else None)
 
     # ---------------------------------------------------------------- A. Отступы
     sp_vals = []
@@ -1231,9 +1263,20 @@ def run_checks(data, preset, opts, ctx):
     inline_links = [r for r in targets if r["tag"] == "a" and (r.get("inflow") or r.get("disp") == "inline")]
     targets_sized = [r for r in targets if r not in inline_links]
     small = [r for r in targets_sized if min(hit_w(r), hit_h(r)) < tmin - 0.5]
+
+    def nest(r):
+        """Предки строки — номера `i` по цепочке `par`."""
+        out, p = set(), r.get("par")
+        while p is not None and p not in out:
+            out.add(p)
+            p = (by_i.get(p) or {}).get("par")
+        return out
+    anc = {r["i"]: nest(r) for r in targets}
     bad_small = []
     for t in small:
-        near = any(gap_between(t, o) < preset["target_gap_min"] for o in targets if o["i"] != t["i"])
+        # вложенная цель — предок или потомок — не сосед: её зазор до цели всегда 0
+        near = any(gap_between(t, o) < preset["target_gap_min"] for o in targets
+                   if o["i"] != t["i"] and o["i"] not in anc[t["i"]] and t["i"] not in anc[o["i"]])
         if near:
             bad_small.append(f"{t['sel']} {hit_w(t)}×{hit_h(t)} «{t['txt'][:20]}»")
     rep.add("F1", "Цели", f"Цели меньше {tmin}×{tmin} без зазора {preset['target_gap_min']} px",
@@ -1323,9 +1366,9 @@ def run_checks(data, preset, opts, ctx):
     rep.add("H9", "Типографика", "Атрибут lang на <html>", meta["lang"] or "нет", "задан",
             bool(meta["lang"]), SEV_SERIOUS)
 
-    caps = [r["sel"] for r in text_rows if r["tt"] in ("uppercase", "capitalize")]
+    caps = [r["sel"] for r in text_rows if r["tt"] in ("uppercase", "capitalize") and not r.get("cv")]
     rep.add("H10", "Типографика", "text-transform: uppercase / capitalize", len(caps),
-            "0 (кроме осознанных капс-лейблов)", not caps, SEV_POLISH, caps[:6])
+            "0 (кроме осознанных капс-лейблов)", not caps, SEV_POLISH, caps[:6], note=cv_note)
 
     just = [r["sel"] for r in text_rows if r["ta"] == "justify"]
     rep.add("H11", "Типографика", "text-align: justify", len(just), "0", not just, SEV_POLISH, just)
@@ -1389,7 +1432,8 @@ def run_checks(data, preset, opts, ctx):
     border_min = preset["border_contrast_min"] if opts.strict_border else preset["border_contrast_practice"]
     bad_border = []
     for r in rows:
-        if r["tag"] not in ("input", "select", "textarea") or not r["bcol"] or not r["bw"]:
+        # недоступное поле WCAG 1.4.11 не нормирует
+        if r["tag"] not in ("input", "select", "textarea") or not r["bcol"] or not r["bw"] or r.get("dis"):
             continue
         parent = by_i.get(r["par"])
         around = parent["bg"] if parent else r["bg"]
@@ -1472,14 +1516,16 @@ def run_checks(data, preset, opts, ctx):
     rep.add("J1", "Раскладка", f"Формы не шире {preset['form_max_width']} px", len(wide_forms), "0",
             not wide_forms, SEV_SERIOUS, wide_forms)
 
+    # узел полотна у левого края (колонка дорожек, знак карты) — не сайдбар каркаса
     sidebars = [r for r in rows if r["x"] < 8 and r["h"] > meta["innerH"] * 0.45
-                and 120 < r["w"] < 480]
+                and 120 < r["w"] < 480 and not r.get("cv")]
     sidebars.sort(key=lambda r: -r["h"])
     sw_ = round(sidebars[0]["w"]) if sidebars else None
     rep.add("J2", "Раскладка", f"Сайдбар в коридоре {preset['sidebar_min']}–{preset['sidebar_max']} px",
             sw_ if sw_ else "не найден", f"{preset['sidebar_min']}–{preset['sidebar_max']}",
             True if sw_ is None else (preset["sidebar_min"] <= sw_ <= preset["sidebar_max"]),
-            SEV_SERIOUS, [sidebars[0]["sel"]] if sidebars else [])
+            SEV_SERIOUS, [sidebars[0]["sel"]] if sidebars else [],
+            note="сайдбар не ищется среди узлов полотна" if n_cv else None)
 
     mains = [r for r in rows if r["tag"] == "main" or r["role"] == "main"]
     mw_ = round(mains[0]["w"]) if mains else None
@@ -1524,10 +1570,11 @@ def run_checks(data, preset, opts, ctx):
     rep.add("J8", "Раскладка", f"Шапка страницы не выше {preset['page_header_max']} px", len(tall),
             "0", not tall, SEV_POLISH, tall)
 
-    mis = misaligned_rows(rows, by_i)
+    mis = misaligned_rows([r for r in rows if not r.get("cv")], by_i)
     rep.add("J9", "Раскладка", "Соседи в ряду сетки или flex-строки выровнены по верху", len(mis), "0", not mis,
             SEV_SERIOUS, mis, note="сдвиг внутри ряда даёт отступ одного из соседей (например, margin-top правила "
-                                   "стопки `.card + .card` у карточки в сетке), а не решение раскладки")
+                                   "стопки `.card + .card` у карточки в сетке), а не решение раскладки"
+                                   + (f"; {cv_note} (подпись узла сдвинута под линию ряда по нотации)" if cv_note else ""))
 
     # ---------------------------------------------------------------- K. Движение
     all_props = [r["tp"] for r in rows if r["tp"] and r["tp"] != "all 0s ease 0s"]
@@ -1571,15 +1618,17 @@ def run_checks(data, preset, opts, ctx):
             if lo <= b - a <= hi and not (in_scale(a, scale) and in_scale(b, scale)):
                 out.append(f"{a} / {b}")
         return out
-    almost_fs = almost(fss, preset["font_sizes"])
-    almost_r = almost([v for v in uniq_r if v < 900], preset["radius"])
-    almost_h = almost([float(h) for h in heights], preset["heights"])
+    # кегли, радиусы и высоты интерфейса — без узлов полотна: у полотна они доли единицы карты при масштабе
+    almost_fs = almost({r["fs"] for r in text_rows if r["fs"] and not r.get("cv")}, preset["font_sizes"])
+    almost_r = almost({v for r in rows if not r.get("cv") for v in (r["r1"], r["r2"], r["r3"], r["r4"])
+                       if v and v < 900}, preset["radius"])
+    almost_h = almost([float(round(r["h"])) for r in ctrl if not r.get("cv")], preset["heights"])
     almost_all = almost_fs + almost_r + almost_h
     rep.add("L2", "Антислоп", "«Почти, но не совсем»: пары величин с разницей 1–3 px",
             len(almost_all), "0", not almost_all, SEV_POLISH,
             [f"кегли: {', '.join(almost_fs)}" if almost_fs else "",
              f"радиусы: {', '.join(almost_r)}" if almost_r else "",
-             f"высоты: {', '.join(almost_h)}" if almost_h else ""])
+             f"высоты: {', '.join(almost_h)}" if almost_h else ""], note=cv_note)
 
     inline_hex = [f"{r['sel']}: {r['inline'][:50]}" for r in rows
                   if r["inline"] and re.search(r"#[0-9a-fA-F]{3,8}|rgba?\(", r["inline"])]
@@ -2193,6 +2242,34 @@ def selftest(browser=False):
     f = _run([dict(grid, disp="flex", ai="center")] + cards, A)
     check("J9: flex с align-items: center — не проверяется", f["J9"]["verdict"], "OK")
 
+    # полотно: узлы внутри него растут с масштабом — L2, H10, J9 их не судят, J2 не ищет среди них сайдбар
+    def canvas_rows(cv):
+        return [_row(0, tag="div", w=1040, h=852, pos="absolute", z=0, ov="auto auto"),
+                _row(1, par=0, tag="div", txt="Анализы и итог", fs=26.4, lh=33, tt="uppercase", x=240, y=60, cv=cv),
+                _row(2, par=0, tag="div", txt="Оплата анализов", fs=18, lh=22.5, x=0, y=100, w=307, h=600,
+                     pos="absolute", cv=cv),
+                _row(3, par=0, disp="grid", w=1000, h=140, gtc="240px 240px", cv=cv),
+                _row(4, par=3, x=0, y=100, h=104, cv=cv), _row(5, par=3, x=256, y=116, h=88, cv=cv),
+                _row(6, tag="p", txt="Текст панели", fs=16, lh=24, x=1056, y=60)]
+    on, off = _run(canvas_rows(True), A), _run(canvas_rows(False), A)
+    check("полотно: L2, H10, J9 и J2 молчат об узлах полотна и называют их число; без признака полотна — находки",
+          ([on[k]["verdict"] for k in ("L2", "H10", "J9", "J2")], "узлы полотна (5)" in (on["L2"]["note"] or ""),
+           [off[k]["verdict"] for k in ("L2", "H10", "J9", "J2")]),
+          (["OK", "OK", "OK", "OK"], True, ["FAIL", "FAIL", "FAIL", "FAIL"]))
+
+    # F1: вложенная цель — не сосед; соседняя мелкая цель в 2 px — находка
+    nest_rows = [_row(0, tag="div", inter=True, x=0, y=0, w=800, h=600),
+                 _row(1, tag="a", inter=True, par=0, x=100, y=100, w=60, h=16, txt="Документ"),
+                 _row(2, tag="a", inter=True, par=0, x=100, y=300, w=60, h=16, txt="Крошка"),
+                 _row(3, tag="a", inter=True, par=0, x=162, y=300, w=60, h=16, txt="Соседка")]
+    f = _run(nest_rows, A)
+    check("F1: цель внутри интерактивного предка — не находка; две мелкие ссылки в 2 px друг от друга — находки",
+          (f["F1"]["found"], sorted(e.split(" ")[0] for e in f["F1"]["examples"])), (2, ["div.n2", "div.n3"]))
+    # I2: граница недоступного поля не нормируется (WCAG 1.4.11)
+    field = _row(0, tag="input", bcol="#f3f4f6", bw=1, x=0, y=0, w=240, h=32)
+    check("I2: бледная граница доступного поля — находка, недоступного — нет",
+          (_run([field], A)["I2"]["verdict"], _run([dict(field, dis=True)], A)["I2"]["verdict"]), ("FAIL", "OK"))
+
     # id приметы из tells.yaml#checks и сводка без повторов
     real = load_tells()
     TELL_OF = {"L1": "emoji-sparkle-ai", "H10": "caps-share"}
@@ -2310,12 +2387,41 @@ def selftest(browser=False):
     return 0 if ok else 1
 
 
+CANVAS_PAGE = """<!doctype html><html lang="ru"><head><style>body{margin:0;font:14px/20px Arial,sans-serif}</style>
+</head><body>
+<div id="win" role="group" aria-roledescription="карта процесса" aria-label="Карта" tabindex="0"
+ style="position:relative;width:1040px;height:600px;overflow:auto">
+ <div id="stage" style="position:relative;width:2400px;height:1600px">
+  <div id="node" style="position:absolute;left:0;top:40px;width:307px;height:560px;text-transform:uppercase">Анализы</div>
+ </div>
+</div>
+<div id="sheet" data-canvas style="width:300px;height:100px"><span id="sign">Знак</span></div>
+<aside id="panel" style="width:360px"><p id="note">Текст панели</p></aside>
+<button id="btn" disabled><span id="btnlabel">Подпись</span></button>
+<fieldset id="fs" disabled><label id="fl"><input id="fi" type="checkbox"> Флажок</label></fieldset>
+<label id="lb" for="fx">Поле</label><input id="fx" disabled>
+<div id="ad" role="button" aria-disabled="true"><span id="adl">Действие</span></div>
+<main id="main" tabindex="-1"><h1 id="h" tabindex="-1">Заголовок</h1><div id="opt" role="option" tabindex="-1">Вариант</div>
+<div id="card" tabindex="0">Карточка</div></main>
+</body></html>"""
+# (полотно, недоступно, цель) — по узлам CANVAS_PAGE
+CANVAS_EXPECT = {
+    "aside#panel": (False, False, False), "button#btn": (False, True, True), "div#ad": (False, True, True),
+    "div#card": (False, False, True), "div#node": (True, False, False), "div#opt": (False, False, True),
+    "div#sheet": (False, False, False), "div#stage": (True, False, False), "div#win": (False, False, True),
+    "fieldset#fs": (False, True, False), "h1#h": (False, False, False), "input#fi": (False, True, True),
+    "input#fx": (False, True, True), "label#fl": (False, True, False), "label#lb": (False, True, False),
+    "main#main": (False, False, False), "p#note": (False, False, False), "span#adl": (False, True, False),
+    "span#btnlabel": (False, True, False), "span#sign": (True, False, False)}
+
+
 def selftest_browser(check):
     """Код страницы COLLECT_JS в Chromium на синтетической странице (текст вымышлен): строки абзацев H8. Моноширинный
     шрифт и колонка в `ch` задают раскладку заранее — жадное заполнение строки словами; перевод строки с отступом в
     разметке, ссылка, сдвинутые на 4 px слова и визуально скрытая подпись строк не меняют, висящий пробел `pre-wrap` у
     переноса не считается, у цитаты с абзацем внутри своих строк нет; эмодзи, флаг, семья через ZWJ и буква с
-    комбинирующим знаком — по знаку; буквица, интерлиньяж 1 и перенос по мягкому дефису строки не склеивают."""
+    комбинирующим знаком — по знаку; буквица, интерлиньяж 1 и перенос по мягкому дефису строки не склеивают. Вторая
+    страница (CANVAS_PAGE) — признаки узла: полотно, недоступность по предку и подписи, цель нажатия при tabindex."""
     from playwright.sync_api import sync_playwright
 
     words = ("lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et "
@@ -2359,7 +2465,17 @@ def selftest_browser(check):
         page = chromium.new_page(viewport={"width": 1440, "height": 900})
         page.set_content(html)
         data = page.evaluate(COLLECT_JS, {"maxElements": 4000})
+        page.set_content(CANVAS_PAGE)
+        cdata = page.evaluate(COLLECT_JS, {"maxElements": 4000})
         chromium.close()
+    by = {r["sel"].split(".")[0]: r for r in cdata["rows"]}
+    got = {k: (by[k]["cv"], by[k]["dis"], by[k]["inter"]) for k in sorted(by) if "#" in k}
+    check("браузер: узлы окна с aria-roledescription и data-canvas — полотно, корень и панель — нет; недоступное по "
+          "кнопке, fieldset, label и aria-disabled предка; tabindex=-1 у main и заголовка — не цель, у варианта "
+          "списка и tabindex=0 — цель", got, CANVAS_EXPECT)
+    fc = _run(cdata["rows"], PRESET_ADMIN)
+    check("браузер: подпись полотна прописными и узел полотна у края шириной 307 px — без H10 и J2",
+          (fc["H10"]["verdict"], fc["J2"]["verdict"]), ("OK", "OK"))
     tl = {r["sel"].split(".")[0]: r["tl"] for r in data["rows"] if r["tag"] in ("p", "blockquote")}
     check("браузер: строки абзаца в колонке 40ch — жадная раскладка слов", tl.get("p#a"), lay(40))
     check("браузер: ссылка, сдвинутые на 4 px слова и визуально скрытая подпись строк не меняют", tl.get("p#b"),

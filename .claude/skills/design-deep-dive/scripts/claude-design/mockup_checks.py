@@ -23,12 +23,13 @@
        скилла), command, target, verdict pass · fail · error, problems, steps; error — проверка не шла (мало
        свободной памяти), причина — поле error. exit 0 pass / 1 fail / 3 — мало свободной памяти
   selftest [--browser] [--min-free-gb 2]
-       офлайн-проверки: цвет, контраст, числа с единицей и объектом, факты и копия таблицами и YAML, демо-набор,
-       список ассетов и реестр загрузок, части артборда, формы, пороги владельцев, id примет, поверхность примет,
-       вердикт кластера, токены ДС, сводка по доменам. С --browser — ещё код страницы в Chromium на синтетической
-       копии артборда в двух частях (`fixtures/artboard-parts/`): hero, тело, заглушки, служебные пометки артборда,
-       навигация частей, медиа против списка ассетов; exit 0 — всё сошлось, 1 — нет, 3 — мало свободной памяти (браузер не
-       запускался)
+       офлайн-проверки: цвет, контраст, числа с единицей и объектом, номер элемента у имени, факты и копия таблицами и
+       YAML, демо-набор, список ассетов и реестр загрузок, части артборда, формы, пороги владельцев, id примет,
+       поверхность примет, вердикт кластера, токены ДС, сводка по доменам, наложение под плавающей частью. С --browser —
+       ещё код страницы в Chromium на синтетической копии артборда в двух частях (`fixtures/artboard-parts/`): hero,
+       тело, заглушки, служебные пометки артборда, навигация частей, медиа против списка ассетов; и на синтетическом
+       полотне: слои наложений, видимая часть строк, номера у имён знаков; exit 0 — всё сошлось, 1 — нет, 3 — мало
+       свободной памяти (браузер не запускался)
 
 Ширины. У статичной копии артборда окно — её рамка. У другой цели (собранная страница) без --views окна — ширины
 артбордов `kb/common/acceptance-widths.yaml` (`artboards` — все ширины приёмки), с --acceptance — ещё отдельный прогон
@@ -78,14 +79,17 @@
   Честность: сток и хотлинк картинок; подписи и alt против списка ассетов; числа против фактов и текстов — число
   совпадает с фактом значением, единицей и объектом, а строка факта без источника число не легализует; текст против
   copy deck; «рыба»; отзывы без источника.
-  Картинка и список ассетов. Картинка с именем файла ищется в списке по имени. Загрузка холста `/_blob/<id>` — по
-  реестру загрузок: колонка «id загрузки» списка, затем таблица «Загрузки» ARTIFACTS.md продукта (--uploads; без
-  ключа — ARTIFACTS.md в папках выше списка ассетов) — её файл или слот есть в списке. Файл общих ассетов продукта
-  (`design/_assets/`: знак, иконки) в список страницы не входит и находкой не считается. Находка — загрузка вне
-  реестра и загрузка, чьих файла и слота в списке нет; без реестра сверка не идёт — одна находка на прогон.
-  Формы — по `kb/site/05-conversion-funnels/lead-forms.yaml`: запреты раздела `forbidden`, которые видны в DOM, у любой
-  формы; с --forms — поля и видимые подписи против набора формы плана.
-  Приёмка: навигация, тело 16 px и вылет на телефоне, строки H1, наложение текста, слепая зона разметки (canvas и видео).
+  Номер элемента рядом с его именем — идентификатор, а не число, только когда имя с этим номером — доступное имя
+  (`aria-label`) знака внутри полотна: «Сверка результатов, 14» или «14 Сверка результатов» одним текстом или узел,
+  где только номер, в такой подписи. Номер — по форме номера точки (`11`, `11.1`); полотно — как у `ui_audit.py`: узел
+  с `data-canvas` или с `aria-roledescription` и прокруткой по обеим осям у себя или у прямого потомка. Без знака с
+  этим именем — число: «Средняя оценка, 4.9», «3 дня» и «500 проектов» сверяются с фактами.
+  Наложение текста — по видимой части строк: строку срезают её узел и предки с overflow не visible (окно прокрутки,
+  рамка) и с clip-path; визуально скрытое (clip нулевой площади, clip-path inset 50 %, sr-only 1×1 — ссылка пропуска до
+  фокуса) — не текст на экране. Пара в одном слое — наложение в вёрстке, major. Текст под плавающей частью — справкой
+  (info «под плавающей частью»): часть — узел с атрибутом `data-overlay` или слой (position absolute или fixed и число в
+  z-index) выше слоя другого текста там, где цепочки слоёв пары расходятся, — панель над окном карты. Слой внутри слоя
+  другого текста (отметка у знака внутри окна карты) и текст без своего слоя (поток страницы под шапкой) — вёрстка.
   Тело 16 px считается по абзацам внутри `main` (без `main` — вне шапки, подвала и навигации): строка реквизитов
   подвала — не основной текст.
   Навигация на телефоне — major, как пункт D2 приёмки (S): страница без меню по плану (посадочная, одноэкранная) —
@@ -507,6 +511,58 @@ def claim_known(c, known):
         if not c['objs'] or not k['objs'] or c['objs'] & k['objs']:
             return True
     return False
+
+
+# Номер элемента рядом с его именем — идентификатор, а не величина: номер точки карты по форме `11`, `11.1`, `11.1.2`.
+POINT_ID = r'\d+(?:\.\d+)*'
+ID_AFTER_NAME = re.compile(rf'^\s*(?P<name>[^\d,]*[A-Za-zА-Яа-яЁё][^\d,]*?),\s*(?P<id>{POINT_ID})\s*$')     # «имя, 11.1»
+ID_BEFORE_NAME = re.compile(rf'^\s*(?P<id>{POINT_ID})\.?\s+(?P<name>[A-Za-zА-Яа-яЁё][^\d]*?)\s*$')        # «11.1 имя»
+ID_ONLY = re.compile(rf'^[\s,]*(?P<id>{POINT_ID})[\s.:]*$')                                              # узел номера
+
+
+def strip_element_ids(text, cap=None, signs=frozenset()):
+    """Текст узла без номеров элементов, которые стоят рядом с именем (номер — id, а не величина) → (текст, [номера]).
+    Номер — по форме номера точки (`11`, `11.1`), и снимается он, только когда имя с этим номером — доступное имя
+    знака полотна (множество signs в norm_text): «имя, номер» или «номер имя» одним текстом или узел, где только
+    номер, в такой подписи cap. Без знака это число: «Средняя оценка, 4.9», «3 дня» и «500 проектов» сверяются."""
+    t = text or ''
+
+    def named(m):
+        name, num = m.group('name'), m.group('id')
+        return any(norm_text(f) in signs for f in (f'{name}, {num}', f'{num} {name}', f'{num}. {name}'))
+
+    m = ID_AFTER_NAME.match(t) or ID_BEFORE_NAME.match(t)
+    if m and named(m):
+        return t[:m.start('id')] + t[m.end('id'):], [m.group('id')]
+    m = ID_ONLY.match(t)
+    c = m and cap and (ID_AFTER_NAME.match(cap) or ID_BEFORE_NAME.match(cap))
+    if c and c.group('id') == m.group('id') and named(c):
+        return '', [m.group('id')]
+    return t, []
+
+
+def overlap_over(o):
+    """Пара наложения текста (`text_overlaps` COLLECT_JS) → текст пары под плавающей частью {'top': 'a' | 'b', 'part',
+    'by'} — или None: наложение в вёрстке. Плавающая часть — узел с атрибутом data-overlay, который не держит другой
+    текст пары, или слой (position absolute или fixed и число в z-index) выше слоя другого текста. Слои сравниваются
+    там, где цепочки слоёв двух текстов расходятся: оба слоя есть, z-index одного больше. Слой внутри слоя другого
+    текста (отметка у знака внутри окна карты) и текст без своего слоя (поток страницы под шапкой) — вёрстка: такое
+    наложение остаётся находкой."""
+    ka = {x[0] for x in o.get('a_ovl') or []}
+    kb = {x[0] for x in o.get('b_ovl') or []}
+    ob = [x for x in o.get('b_ovl') or [] if x[0] not in ka]
+    oa = [x for x in o.get('a_ovl') or [] if x[0] not in kb]
+    if ob or oa:
+        top, node = ('b', ob[0]) if ob else ('a', oa[0])
+        return {'top': top, 'part': node[1], 'by': 'data-overlay'}
+    la, lb = o.get('a_lay') or [], o.get('b_lay') or []
+    i = 0
+    while i < len(la) and i < len(lb) and la[i][0] == lb[i][0]:
+        i += 1
+    if i < len(la) and i < len(lb) and la[i][1] != lb[i][1]:
+        top, layer = ('b', lb[i]) if lb[i][1] > la[i][1] else ('a', la[i])
+        return {'top': top, 'part': layer[2], 'by': f'z-index {layer[1]}'}
+    return None
 
 
 SUBST_RX = re.compile(r'\{[^{}]{1,40}\}')
@@ -1069,34 +1125,89 @@ COLLECT_JS = r"""
     const link = el.closest('a[href]');
     let ext = false;
     if (link && /^https?:/i.test(link.getAttribute('href') || '')) { try { ext = new URL(link.href).host !== location.host; } catch (e) {} }
+    // узел только с номером (у знака карты «имя<span>, 11.1</span>») — подпись, в которой он стоит: текст родителя
+    const cap = /^[\s,]*\d+(?:\.\d+)*[\s.:]*$/.test(own) && el.parentElement ? clean(el.parentElement.innerText).slice(0, 200) : null;
     leaves.push({el: desc(el), tag: el.tagName.toLowerCase(), text: own.slice(0, 160), fs: parseFloat(cs.fontSize),
                  fw: parseInt(cs.fontWeight) || 400, ff: cs.fontFamily, tt: cs.textTransform,
                  ls: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing), color: rgba(cs.color), bg: bg.rgb,
                  bg_img: bg.img, in_btn: !!el.closest('button, a, [role=button]'), ext,
-                 body: main ? main.contains(el) : !el.closest('header, footer, nav')});
+                 body: main ? main.contains(el) : !el.closest('header, footer, nav'), cap});
   }
   out.leaves = leaves;
+  // доступные имена знаков полотна с числом («Сверка результатов, 14»): номер у имени знака — id. Полотно — как у
+  // ui_audit: data-canvas или aria-roledescription с прокруткой по обеим осям у себя или прямого потомка; aria-label вне
+  // полотна («Средняя оценка, 4.9») знаком не считается, слайд карусели (aria-roledescription без прокрутки) — не полотно
+  const scroll2d = (e) => { const s = getComputedStyle(e); return /auto|scroll/.test(s.overflowX) && /auto|scroll/.test(s.overflowY); };
+  const canvasRoots = Array.from(document.querySelectorAll('[data-canvas], [aria-roledescription]'))
+    .filter(e => e.hasAttribute('data-canvas') || scroll2d(e) || Array.from(e.children).some(scroll2d));
+  out.sign_names = Array.from(new Set(canvasRoots.flatMap(c => Array.from(c.querySelectorAll('[aria-label]'))).filter(e => !isIgn(e))
+    .map(e => clean(e.getAttribute('aria-label'))).filter(t => /\d/.test(t) && t.length <= 200))).slice(0, 400);
 
-  // --- наложение текста: прямоугольники строк текстовых узлов (Range.getClientRects), не контейнеров
+  // --- наложение текста: прямоугольники строк текстовых узлов (Range.getClientRects), не контейнеров. Слои текста —
+  // предки с position absolute или fixed и числом в z-index (снаружи внутрь) и предки с атрибутом data-overlay: по ним
+  // анализ отличает текст под плавающей частью от наложения в вёрстке (overlap_over)
+  const layerKey = new Map();
+  const keyOf = (e) => { if (!layerKey.has(e)) layerKey.set(e, layerKey.size); return layerKey.get(e); };
+  const layerCache = new Map();
+  const layersOf = (el) => {
+    if (layerCache.has(el)) return layerCache.get(el);
+    const lay = [], ovl = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if ((s.position === 'absolute' || s.position === 'fixed') && s.zIndex !== 'auto') lay.unshift([keyOf(e), parseInt(s.zIndex, 10) || 0, desc(e)]);
+      if (e.hasAttribute('data-overlay')) ovl.unshift([keyOf(e), desc(e)]);
+    }
+    const v = {lay, ovl}; layerCache.set(el, v); return v;
+  };
+  // видимая часть строки: прямоугольник, срезанный узлом и предками с overflow не visible (окно прокрутки, рамка) или с
+  // clip-path; визуально скрытое (clip нулевой площади, clip-path inset 50 % и больше — ссылка пропуска до фокуса,
+  // sr-only 1×1) — не текст на экране
+  const clipCache = new Map();
+  const clipOf = (el) => {
+    if (clipCache.has(el)) return clipCache.get(el);
+    let l = -Infinity, t = -Infinity, r = Infinity, b = Infinity, hidden = false;
+    for (let e = el; e && e.nodeType === 1 && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      const m = (s.clip || '').match(/rect\(([^)]*)\)/);
+      if (m) {
+        const q = m[1].split(/[,\s]+/).filter(Boolean).map(parseFloat);
+        if (q.length === 4 && !q.some(isNaN) && (q[1] - q[3]) * (q[2] - q[0]) <= 1) hidden = true;
+      }
+      if (/inset\(\s*(50|100)%/.test(s.clipPath || '')) hidden = true;
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible' || (s.clipPath && s.clipPath !== 'none')) {
+        const q = e.getBoundingClientRect();
+        l = Math.max(l, q.left); t = Math.max(t, q.top); r = Math.min(r, q.right); b = Math.min(b, q.bottom);
+      }
+    }
+    const v = {l, t, r, b, hidden}; clipCache.set(el, v); return v;
+  };
   const rects = []; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let tn = 0;
   while (tw.nextNode() && rects.length < 1500) {
     const t = tw.currentNode; const txt = clean(t.textContent); if (txt.length < 2) continue;
     const el = t.parentElement; if (!el || isIgn(el) || el.closest('svg') || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(el.tagName)) continue;
     if (!visible(el)) continue;
+    const cb = clipOf(el); if (cb.hidden) continue;
     tn++;
     const rg = document.createRange(); rg.selectNodeContents(t);
-    const cr = Array.from(rg.getClientRects()).filter(r => r.width >= 3 && r.height >= 3).slice(0, 6);
-    for (const r of cr) rects.push({n: tn, x: r.left, y: r.top + scrollY, w: r.width, h: r.height, text: txt.slice(0, 30), el: desc(el)});
+    const cr = Array.from(rg.getClientRects()).map(q => {
+      const x0 = Math.max(q.left, cb.l), y0 = Math.max(q.top, cb.t), x1 = Math.min(q.right, cb.r), y1 = Math.min(q.bottom, cb.b);
+      return {left: x0, top: y0, width: x1 - x0, height: y1 - y0};
+    }).filter(q => q.width >= 3 && q.height >= 3).slice(0, 6);
+    for (const q of cr) rects.push({n: tn, x: q.left, y: q.top + scrollY, w: q.width, h: q.height, text: txt.slice(0, 30), el: desc(el), L: layersOf(el)});
   }
-  const overlaps = [];
-  for (let i = 0; i < rects.length && overlaps.length < 12; i++) {
+  // пара — два текстовых узла, один раз; плавающая часть над полотном закрывает много узлов, поэтому пар — до 400
+  const overlaps = []; const paired = new Set();
+  for (let i = 0; i < rects.length && overlaps.length < 400; i++) {
     const a = rects[i];
-    for (let j = i + 1; j < rects.length; j++) {
+    for (let j = i + 1; j < rects.length && overlaps.length < 400; j++) {
       const b = rects[j]; if (a.n === b.n) continue;
       const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); if (ix <= 0) continue;
       const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (iy <= 0) continue;
       const inter = ix * iy, small = Math.min(a.w * a.h, b.w * b.h);
-      if (inter >= 0.3 * small) { overlaps.push({a: a.text, a_el: a.el, b: b.text, b_el: b.el, y: Math.round(Math.min(a.y, b.y)), share: +(inter / small).toFixed(2)}); break; }
+      const key = a.n + ':' + b.n; if (inter < 0.3 * small || paired.has(key)) continue;
+      paired.add(key);
+      overlaps.push({a: a.text, a_el: a.el, b: b.text, b_el: b.el, y: Math.round(Math.min(a.y, b.y)), share: +(inter / small).toFixed(2),
+                     a_lay: a.L.lay, b_lay: b.L.lay, a_ovl: a.L.ovl, b_ovl: b.L.ovl});
     }
   }
   out.text_overlaps = overlaps;
@@ -1940,13 +2051,16 @@ def analyze(url, views, static, facts, copy_text, assets, allowed, blocked, opts
         add(F, 'HON-CAPTION', 'info', desk['viewport'], f'подписей и alt без списка ассетов для сверки: {len(caps_all)}'
             + (f'; с местом или датой (проверить глазами): {len(sus)}' if sus else ''), {'captions': caps_all[:8]})
 
-    # ---------- числа против фактов и текстов: значение, единица и объект; строка факта без источника не легализует
+    # ---------- числа против фактов и текстов: значение, единица и объект; строка факта без источника не легализует;
+    # номер элемента рядом с его именем («Сверка результатов, 14», номер у знака карты) — id, а не величина
     seen_nums, page_nums = set(), []
+    signs = {norm_text(s) for v in views for s in v.get('sign_names') or []}
     for v in views:
         for l in v['leaves']:
             if '[PLACEHOLDER' in l['text'].upper() or re.fullmatch(r'\s*\d{1,2}\s*[.)]?\s*', l['text']):
                 continue                           # заглушка; номер пункта или шага — не утверждение
-            for c in number_claims(l['text']):
+            text, _ids = strip_element_ids(l['text'], l.get('cap'), signs)
+            for c in number_claims(text):
                 if re.fullmatch(r'0\d', c['raw'].strip()):
                     continue                       # 01/02/03 — нумерация (LOOK-NUMBERED), не факт
                 key = (c['value'], c['unit'], c['raw'])
@@ -2015,12 +2129,27 @@ def analyze(url, views, static, facts, copy_text, assets, allowed, blocked, opts
     # ---------- формы по lead-forms.yaml
     check_forms(F, desk, opts.get('form_sets'), allowed, opts.get('surface', 'page'))
 
-    # ---------- наложение текста
-    ov = [dict(o, view=v['viewport']) for v in views for o in v.get('text_overlaps', [])]
+    # ---------- наложение текста; текст под плавающей частью над полотном — справкой, а не находкой
+    ov, under = [], []
+    for v in views:
+        for o in v.get('text_overlaps', []):
+            pair = {k: o[k] for k in ('a', 'a_el', 'b', 'b_el', 'y', 'share') if k in o}
+            top = overlap_over(o)
+            if top:
+                under.append(dict(pair, view=v['viewport'], over=top))
+            else:
+                ov.append(dict(pair, view=v['viewport']))
     if ov:
         add(F, 'V-OVERLAP', 'major', ov[0]['view'], f"текст накладывается на текст: {len(ov)} пар(ы), напр. «{ov[0]['a']}» × «{ov[0]['b']}»",
             {'pairs': ov[:8]}, f"на {ov[0]['view']}: «{ov[0]['a']}» ({ov[0]['a_el']}) наезжает на «{ov[0]['b']}» "
             f"({ov[0]['b_el']}) около y={ov[0]['y']} px — развести (≥ 8 px), размеры не менять")
+    if under:
+        u = under[0]
+        top, low = (u['b'], u['a']) if u['over']['top'] == 'b' else (u['a'], u['b'])
+        add(F, 'V-OVERLAP', 'info', u['view'], f"текст под плавающей частью: {len(under)} пар(ы), напр. «{low}» под «{top}» "
+            f"({u['over']['part']}, {u['over']['by']})", {'under_floating': under[:8]},
+            'плавающая часть закрывает текст полотна по каркасу — справка, а не наложение в вёрстке; по кадру: знак в фокусе '
+            'и поле у него она не закрывает (WCAG 2.4.11)')
 
     # ---------- телефон: окна уже первого брейкпоинта
     for v in views:
@@ -2496,7 +2625,8 @@ def _view(w=1440, vh=900, **kw):
     base = {'viewport': f'{w}x{vh}', 'vw': w, 'vh': vh, 'headings': [], 'leaves': [], 'text_overlaps': [], 'blocks': [],
             'images': [], 'bg_images': [], 'media_src': [], 'sections': [], 'canvas_share': 0, 'page_bg': [255, 255, 255],
             'page_h': 3000, 'scroll_w': w, 'hero': None, 'rows': [], 'bento': [], 'orbit': [], 'header': None, 'forms': [],
-            'glass': [], 'grad_text': [], 'marquee': [], 'drawn_dots': [], 'nav': {'navs': [{'el': 'nav', 'links': 4}], 'toggles': []}}
+            'glass': [], 'grad_text': [], 'marquee': [], 'drawn_dots': [], 'nav': {'navs': [{'el': 'nav', 'links': 4}], 'toggles': []},
+            'sign_names': []}
     base.update(kw)
     return base
 
@@ -2800,6 +2930,53 @@ def cmd_selftest(_a):
     check('HON-NUMBERS: «3 дня» и «500 проектов» — выдумки, гарантия и телефон — факты, номер шага «2» — не число',
           nf and sorted(n['raw'] for n in nf['evidence']['numbers']) == ['3', '500'], nf and nf['evidence'])
     check('находка честности несёт примету invented-numbers', nf and nf['tell'] == 'invented-numbers' and nf['group'] == 'honesty')
+    no_facts = {'known': [], 'no_source': [], 'rows': 0}
+    ids_leaves = [_leaf('Оплата анализов', fs=14.4), _leaf(', 11.1', cap='Оплата анализов, 11.1'),
+                  _leaf('Сверка результатов, 14'), _leaf('12.1 Сдача анализов'), _leaf('13.1 Анализ проб'),
+                  _leaf('500', cap='500 проектов'), _leaf('Ремонт за 3 дня'), _leaf('Средняя оценка, 4.9'),
+                  _leaf('4.8', cap='Оценка клиентов, 4.8')]
+    F = analyze('http://x/', [_view(leaves=ids_leaves, sign_names=['Оплата анализов, 11.1', 'Сверка результатов, 14',
+                                                                  'Сдача анализов, 12.1'])],
+                None, no_facts, None, None, set(), [], opts)
+    nf = next((f for f in F if f['id'] == 'HON-NUMBERS'), None)
+    check('HON-NUMBERS: номер у имени знака полотна — id: «имя, 11.1» в подписи знака, «Сверка результатов, 14» одним '
+          'текстом, «12.1 имя»; без знака — числа: «13.1 имя», «Средняя оценка, 4.9» одним текстом и «4.8» в подписи, '
+          '«500» в подписи «500 проектов», «3 дня»',
+          nf and sorted(n['raw'] for n in nf['evidence']['numbers']) == ['13.1', '3', '4.8', '4.9', '500'],
+          nf and nf['evidence'])
+    ids_signs = {norm_text('Сверка результатов, 14'), norm_text('Оплата анализов, 11.1')}
+    check('номер у имени знака: текст без номера и номер; без знака с этим именем — не id',
+          (strip_element_ids('Сверка результатов, 14', None, ids_signs),
+           strip_element_ids(', 11.1', 'Оплата анализов, 11.1', ids_signs),
+           strip_element_ids('14. Сверка результатов', None, ids_signs),
+           strip_element_ids('Сверка результатов, 14'), strip_element_ids(', 11.1', 'Оплата анализов, 11.1'),
+           strip_element_ids('Средняя оценка, 4.9', None, ids_signs), strip_element_ids('3 дня', None, ids_signs),
+           strip_element_ids('500', '500 проектов', ids_signs))
+          == (('Сверка результатов, ', ['14']), ('', ['11.1']), ('. Сверка результатов', ['14']),
+              ('Сверка результатов, 14', []), (', 11.1', []), ('Средняя оценка, 4.9', []), ('3 дня', []),
+              ('500', [])))
+
+    # наложение текста: в одном слое — находка; под плавающей частью над полотном — справка
+    win, panel, mark = [0, 0, 'div.map-window'], [1, 60, 'aside'], [2, 5, 'div.mark']
+
+    def pair(a, b, a_lay=(), b_lay=(), b_ovl=()):
+        return {'a': a, 'a_el': 'div', 'b': b, 'b_el': 'div', 'y': 40, 'share': 0.9, 'a_lay': list(a_lay),
+                'b_lay': list(b_lay), 'a_ovl': [], 'b_ovl': list(b_ovl)}
+    pairs = [pair('Анализ проб', 'Находки проверки', [win], [panel]),
+             pair('Сдача анализов', 'Правка агента', [win], [win, mark]),
+             pair('Разбор результатов', 'Легенда знаков', [win], b_ovl=[[3, 'section']]),
+             pair('Заголовок', 'Шапка страницы', [], [[4, 10, 'header']]),
+             pair('Таблица решений', 'Блок соседней точки', [win], [win])]
+    check('плавающая часть: слой выше слоя другого текста и data-overlay — над текстом; отметка внутри окна карты, '
+          'шапка над потоком и пара в одном слое — вёрстка',
+          [overlap_over(p) for p in pairs] == [{'top': 'b', 'part': 'aside', 'by': 'z-index 60'}, None,
+                                               {'top': 'b', 'part': 'section', 'by': 'data-overlay'}, None, None],
+          [overlap_over(p) for p in pairs])
+    F = analyze('http://x/', [_view(text_overlaps=pairs)], None, None, None, None, set(), [], opts)
+    vo = [(f['severity'], len(f['evidence'].get('pairs') or f['evidence'].get('under_floating') or []))
+          for f in F if f['id'] == 'V-OVERLAP']
+    check('V-OVERLAP: три пары вёрстки — major, две под плавающей частью — справка info', vo == [('major', 3), ('info', 2)],
+          vo)
 
     # кабинет: табличный copy.md входа и демо-набор (--demo) — запись демо-набора на экране не выдумка
     fxin = kbpaths.scripts('tests', 'fixtures', 'package-cabinet-defects', 'files', 'design', 'office', 'input')
@@ -2996,6 +3173,62 @@ def selftest_browser(check, opts):
     hc = [(f['severity'], f['message']) for f in F1 if f['id'] == 'HON-CAPTION']
     check('браузер: картинка, постер и источник видео — из списка ассетов; фон-загрузка вне реестра — HON-CAPTION major',
           hc == [('major', 'загрузки up-ghost-99 нет в реестре загрузок')], hc)
+    selftest_browser_canvas(check, opts)
+
+
+CANVAS_PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Полотно — 1440</title>
+<style>body{margin:0;font:14px/20px Arial,sans-serif} .abs{position:absolute;white-space:nowrap}</style></head><body>
+<main style="position:relative;width:1440px;height:900px;overflow:hidden">
+<a href="#map" class="abs" style="left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">К содержимому</a>
+<nav class="abs" style="left:0;top:0;height:40px;display:flex;gap:8px"><a href="#">Проекты</a><a href="#">Карта</a></nav>
+<div id="map" role="group" aria-roledescription="карта процесса" aria-label="Карта" tabindex="0"
+ style="position:absolute;left:0;top:48px;width:1040px;height:852px;z-index:0;overflow:auto">
+ <div style="position:relative;width:2400px;height:1600px">
+  <div class="abs" style="left:60px;top:200px"><button type="button" aria-label="Оплата анализов, 11.1"
+   style="width:24px;height:24px"></button><div style="font-weight:700">Оплата анализов<span>,&nbsp;11.1</span></div></div>
+  <button type="button" class="abs" aria-label="Сверка результатов, 14" style="left:60px;top:500px;width:24px;height:24px"></button>
+  <div class="abs" style="left:600px;top:300px">Таблица решений точки</div>
+  <div class="abs" style="left:606px;top:302px">Блок соседней точки</div>
+  <div class="abs" style="left:240px;top:400px">Сдача анализов</div>
+  <div class="abs" style="left:244px;top:402px;z-index:5;background:#fff">Правка агента</div>
+  <div class="abs" style="left:420px;top:14px">Анализ проб</div>
+  <div class="abs" style="left:1080px;top:12px">Передача результата</div>
+  <div class="abs" style="left:200px;top:652px">Разбор результатов</div>
+ </div>
+</div>
+<div class="abs" style="left:420px;top:60px;z-index:60;background:#fff">Правка карты</div>
+<section data-overlay class="abs" style="left:200px;top:700px;width:360px;background:#fff">Легенда знаков карты</section>
+<aside class="abs" style="left:1056px;top:48px;width:368px"><p style="margin:12px 0">Находки проверки карты</p>
+ <p>Сверка результатов, 14</p><p>Ускорение на 30 %</p><p aria-label="Средняя оценка, 4.9">Средняя оценка, 4.9</p>
+ <div role="group" aria-roledescription="слайд" aria-label="Отзывы за год, 1200"><p>Отзывы за год, 1200</p></div></aside>
+</main></body></html>"""
+
+
+def selftest_browser_canvas(check, opts):
+    """Код страницы COLLECT_JS на синтетическом полотне (данные вымышлены): окно карты с прокруткой, панель над ним
+    (z-index выше), легенда с data-overlay, отметка у знака внутри окна, подпись за краем окна, ссылка пропуска до фокуса;
+    подпись знака «имя, 11.1» и ссылка на элемент «Сверка результатов, 14» при знаках с этими именами; вне полотна —
+    оценка «имя, 4.9» и слайд карусели с тем же видом подписи: это числа."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        target = os.path.join(td, 'Canvas-1440.html')
+        open(target, 'w', encoding='utf-8').write(CANVAS_PAGE)
+        url, views, blocked = collect(target, ['1440x900'], '', True, None)
+    F = analyze(url, views, None, {'known': [], 'no_source': [], 'rows': 0}, None, None, set(), blocked,
+                dict(opts, surface='app', preset='C'))
+    vo = {f['severity']: f['evidence'] for f in F if f['id'] == 'V-OVERLAP'}
+    real = sorted((p['a'], p['b']) for p in (vo.get('major') or {}).get('pairs', []))
+    under = sorted((p['a'], p['b'], p['over']['by']) for p in (vo.get('info') or {}).get('under_floating', []))
+    check('браузер, полотно: наложения в вёрстке — таблица на блоке соседней и отметка внутри окна карты (major)',
+          real == [('Сдача анализов', 'Правка агента'), ('Таблица решений точки', 'Блок соседней точки')], real)
+    check('браузер, полотно: текст под панелью (z-index) и под легендой (data-overlay) — справка; ссылка пропуска и '
+          'подпись за краем окна — не текст на экране',
+          under == [('Анализ проб', 'Правка карты', 'z-index 60'), ('Разбор результатов', 'Легенда знаков карты',
+                                                                     'data-overlay')], under)
+    nf = next((f for f in F if f['id'] == 'HON-NUMBERS'), None)
+    check('браузер, полотно: номера у имён знаков — id; без источника — HON-NUMBERS: число, оценка с aria-label вне '
+          'полотна и слайд карусели (aria-roledescription без прокрутки по обеим осям — не полотно)',
+          nf and sorted(n['value'] for n in nf['evidence']['numbers']) == ['1200', '30', '4.9'], nf and nf['evidence'])
 
 
 def main():

@@ -15,7 +15,7 @@
                                           без MAP — все docs/xpm/*/map.yaml
   build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--modality "как есть"|"как будет"|гибрид] [--actor ИМЯ] [--repo PATH]
-                                          завести docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
+                                          добавить docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                           PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
                                           участникам — рассылка заранее: когда, зачем, кто, план, что принести
@@ -884,7 +884,7 @@ class Checker:
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
-            self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error} — поправьте синтаксис")
+            self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error} — исправьте синтаксис")
             return self.sorted_items()
         if not isinstance(self.data, dict):
             self.add("XPM-SCHEMA", "map.yaml пуст или не словарь — нужна карта по схеме map.schema.json "
@@ -958,7 +958,7 @@ class Checker:
         lanes = self.m.lanes
         if not any(x.get("kind") == "актор" for x in lanes):
             self.add("XPM-S02", "на карте нет актора (kind: актор) — без того, кто волен сойти с пути, карта "
-                                "описывает механизм, а не опыт: заведите дорожку актора и поставьте её наверх — "
+                                "описывает механизм, а не опыт: добавьте дорожку актора и поставьте её наверх — "
                                 "потребителя, получателя главной ценности или того, кто стартует процесс; у "
                                 "внутреннего процесса это служащий, чья воля важна")
         for i, lane in enumerate(lanes):
@@ -986,7 +986,7 @@ class Checker:
 
         def no_channel(where, cid, node=None, link=None, ref=None, field=None):
             if cid is not None and cid not in m.channel:
-                self.add("XPM-S03", f"{where}: канала «{cid}» нет в channels — поправьте id или заведите канал",
+                self.add("XPM-S03", f"{where}: канала «{cid}» нет в channels — измените id или добавьте канал",
                          node=node, link=link, ref=ref, field=field)
 
         for lane in m.lanes:
@@ -1004,12 +1004,12 @@ class Checker:
             nid, w = sid(n.get("id")), m.who(n)
             lane = sid(n.get("lane"))
             if lane is not None and lane not in m.lane:
-                self.add("XPM-S03", f"{w}: дорожки «{lane}» нет — поправьте lane узла или заведите дорожку", node=nid,
+                self.add("XPM-S03", f"{w}: дорожки «{lane}» нет — измените lane узла или добавьте дорожку", node=nid,
                          field="lane")
             row = sid(n.get("row"))
             if row is not None and lane in m.lane and row not in m.rows_of(lane):
-                self.add("XPM-S03", f"{w}: у дорожки «{m.lane_name(lane)}» нет ряда «{row}» — поправьте row или "
-                                    "заведите ряд в rows дорожки", node=nid, field="row")
+                self.add("XPM-S03", f"{w}: у дорожки «{m.lane_name(lane)}» нет ряда «{row}» — измените row или "
+                                    "добавьте ряд в rows дорожки", node=nid, field="row")
             for c in as_list(n.get("channels")):
                 no_channel(w, sid(c), node=nid, field="channels")
             for key, word in (("in", "вход"), ("out", "выход"), ("means", "средство")):
@@ -1019,30 +1019,30 @@ class Checker:
                                    field=key)
             att = sid(n.get("attach"))
             if att is not None and att not in m.node:
-                self.add("XPM-S03", f"{w}: веха пристыкована к узлу «{att}», которого нет — поправьте attach",
+                self.add("XPM-S03", f"{w}: веха пристыкована к узлу «{att}», которого нет — измените attach",
                          node=nid, field="attach")
             for r in as_list(as_dict(n.get("table")).get("rows")):
                 to = sid(as_dict(r).get("to"))
                 if to is not None and to not in m.node:
                     self.add("XPM-S03", f"{w}: строка таблицы решений ведёт в узел «{to}», которого нет — "
-                                        "поправьте to строки", node=nid, field="table")
+                                        "измените to строки", node=nid, field="table")
             sub = n.get("map")
             if isinstance(sub, str) and sub and not (self.sibling(sub) / "map.yaml").is_file():
                 self.add("XPM-S03", f"{w}: вложенной карты «{sub}» нет — нет файла "
-                                    f"{show(self.sibling(sub) / 'map.yaml', self.repo)}: заведите карту (xpm.py new) "
-                                    "или поправьте map", node=nid, field="map")
+                                    f"{show(self.sibling(sub) / 'map.yaml', self.repo)}: добавьте карту (xpm.py new) "
+                                    "или измените map", node=nid, field="map")
 
         for s in m.stages:
             fr = sid(s.get("from"))
             if fr is not None and fr not in m.node:
-                self.add("XPM-S03", f"этап «{txt(s.get('name')) or sid(s.get('id'))}»: узла «{fr}» нет — поправьте "
+                self.add("XPM-S03", f"этап «{txt(s.get('name')) or sid(s.get('id'))}»: узла «{fr}» нет — измените "
                                     "from этапа", ref=self.part_ref("stage", s), field="from")
         for x in m.links:
             if x.implicit:
                 continue
             for end, key in ((x.src, "from"), (x.dst, "to")):
                 if end is not None and end not in m.node:
-                    self.add("XPM-S03", f"линия {x.src} → {x.dst}: узла «{end}» нет — поправьте {key} линии",
+                    self.add("XPM-S03", f"линия {x.src} → {x.dst}: узла «{end}» нет — измените {key} линии",
                              link=x.ref)
             no_channel(f"линия {x.src} → {x.dst}", x.channel, link=x.ref)
         self.s03_duplicates()
@@ -1051,15 +1051,15 @@ class Checker:
             for key in ("from", "to"):
                 v = sid(z.get(key))
                 if v is not None and v not in m.node:
-                    self.add("XPM-S03", f"{zw}: узла «{v}» нет — поправьте {key} зоны", ref=ref, field=key)
+                    self.add("XPM-S03", f"{zw}: узла «{v}» нет — измените {key} зоны", ref=ref, field=key)
             for ln in as_list(z.get("lanes")):
                 if sid(ln) not in m.lane:
-                    self.add("XPM-S03", f"{zw}: дорожки «{sid(ln)}» нет — поправьте lanes зоны", ref=ref, field="lanes")
+                    self.add("XPM-S03", f"{zw}: дорожки «{sid(ln)}» нет — измените lanes зоны", ref=ref, field="lanes")
         for k in m.corridors:
             for key in ("from", "to", "event"):
                 v = sid(k.get(key))
                 if v is not None and v not in m.node:
-                    self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — поправьте {key} коридора",
+                    self.add("XPM-S03", f"коридор «{sid(k.get('id'))}»: узла «{v}» нет — измените {key} коридора",
                              ref=self.part_ref("corridor", k), field=key)
 
     def s03_duplicates(self):
@@ -1155,7 +1155,7 @@ class Checker:
         f = self.sibling(pair) / "map.yaml"
         if not f.is_file():
             self.add("XPM-S09", f"паспорт: парной карты «{pair}» нет — нет файла {show(f, self.repo)}: переход «как "
-                                "есть → как будет» не прослеживается — заведите её (xpm.py new) или поправьте pair",
+                                "есть → как будет» не прослеживается — добавьте её (xpm.py new) или измените pair",
                      field="pair")
             return
         data, err = load_yaml(f)
@@ -1163,7 +1163,7 @@ class Checker:
         mine = self.m.passport.get("modality")
         if not err and mine and theirs == mine:
             self.add("XPM-S09", f"паспорт: парная карта «{pair}» той же модальности — «{mine}»: пара — это как есть "
-                                "и как будет — поправьте pair или модальность одной из карт", field="pair")
+                                "и как будет — измените pair или модальность одной из карт", field="pair")
 
     # --- смысловые эвристики по форме
 
@@ -1280,7 +1280,7 @@ class Checker:
                 for x in outs:
                     if not x.label:
                         self.add("XPM-F01", f"{w}: не подписана ветка → {x.dst} — подпишите ветки ответами («Да», "
-                                            "«Нет») в label или заведите таблицу решений (table)", node=nid,
+                                            "«Нет») в label или добавьте таблицу решений (table)", node=nid,
                                  link=x.ref)
             for r in rows:
                 if sid(r.get("to")) is None:
@@ -1436,7 +1436,7 @@ class Checker:
                     "гипотезой (hm:goal, hm:hypothesis), а ставку держит гипотеза")
         if code in ("business", "ajtbd", "hm"):
             return (f"на {key} карта не ссылается — её связи: {', '.join(LINKS)} (docs/xpm/README.md § Связи): "
-                    "поправьте вид или уберите связь")
+                    "измените вид или уберите связь")
         return (f"«{code}» в адресе {addr} — не код метода и не слой стратегии: карта ссылается на business, ajtbd и "
                 "hm — <слой>:<вид>:<slug> или hm:<вид>:<карта>/<номер>")
 
@@ -1478,7 +1478,7 @@ class Checker:
                 if isinstance(rel, str) and rel in REL and rel not in rels:
                     want = " или ".join(f"«{x}»" for x in rels)
                     self.add("XPM-L02", f"{who}: {what} родом «{rel}» — у этой связи род {want} (таблица связей — "
-                                        "docs/xpm/README.md § Связи): поправьте rel; другой род — словом владельца "
+                                        "docs/xpm/README.md § Связи): измените rel; другой род — словом владельца "
                                         "шаблона", node=nid, ref=at, field=field)
 
     def l03(self):
@@ -1499,7 +1499,7 @@ class Checker:
                                         "(draft)", node=nid, severity="warning", ref=at, field=field)
                 else:
                     self.add("XPM-L03", f"{what} — владелец его не подтвердил: покажите пояснение владельцу; подтвердит "
-                                        "— claim.state: подтверждено, кем и когда, отклонит — поправьте пояснение или "
+                                        "— claim.state: подтверждено, кем и когда, отклонит — измените пояснение или "
                                         "уберите связь", node=nid, ref=at, field=field)
 
     def l05(self):
@@ -1639,7 +1639,7 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
         if why:
             rc = EXIT_FINDINGS
             print(f"Карта {c.arg}: адресов нет — map.yaml {why}, а по неполному индексу общая проверка и слияние "
-                  f"находок потеряли бы записи: поправьте файл (xpm.py check {c.arg})", file=sys.stderr)
+                  f"находок потеряли бы записи: исправьте файл (xpm.py check {c.arg})", file=sys.stderr)
     out = indexes(maps, repo, checkers)
     if as_json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
@@ -2084,7 +2084,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
 def build_one(path: Path, repo: Path) -> int:
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — поправьте map.yaml")
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — исправьте map.yaml")
         return EXIT_FINDINGS
     errs = schema_errors("map", data)
     if errs:
@@ -3533,7 +3533,7 @@ def parser() -> argparse.ArgumentParser:
                                                        "link, ref, field, file, item")
     p = sub.add_parser("build", parents=[common], help="собрать map.md из map.yaml")
     p.add_argument("maps", nargs="*", metavar="MAP")
-    p = sub.add_parser("new", parents=[common], help="завести docs/xpm/<slug>/map.yaml")
+    p = sub.add_parser("new", parents=[common], help="добавить docs/xpm/<slug>/map.yaml")
     p.add_argument("name", metavar="NAME", help="название процесса словами")
     p.add_argument("--modality", choices=MODALITY, default="как есть",
                    help="модальность карты: «как есть» (по умолчанию), «как будет» или «гибрид»")

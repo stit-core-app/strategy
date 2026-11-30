@@ -172,6 +172,30 @@ keys:                # повтор ключа, YAML-слияние << и псе
            decided: &d {by: аналитик студии, at: "2026-11-06T10:00:00+03:00", why: проба}}
         - {audit: fx.py, lens: check, code: FX-C02, ref: fx:item:demo/1, at: а, state: ложная, decided: *d, "<<": в}
     want: []
+  - kind: changes    # не бомба: два уровня псевдонимов разворачивают маленький журнал больше чем в десять раз, но в
+                     # пределах запаса узлов (SWELL_SPARE) — файл читается
+    text: |
+      context: 1
+      map: fx:map:demo
+      changes:
+        - n: 1
+          at: "2026-11-01T09:00:00+03:00"
+          by: аналитик студии
+          action: pull
+          items:
+            - ref: fx:item:demo/1
+              op: добавление
+              after: &w [&v [а, б, в, г, д, е, ж, з, и, к], *v, *v, *v, *v, *v, *v, *v, *v, *v]
+        - n: 2
+          at: "2026-11-01T09:30:00+03:00"
+          by: аналитик студии
+          action: rename
+          items:
+            - ref: fx:item:demo/1
+              op: изменение
+              before: *w
+              after: [*w, *w, *w, *w, *w, *w, *w, *w, *w, *w]
+    want: []
 
 messages:            # слова, которые находки должны нести
   broken:

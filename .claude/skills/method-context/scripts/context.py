@@ -20,16 +20,16 @@ CTX-… в своём rules и снимает свои предупрежден�
   selftest                               фикстуры scripts/fixtures/ и сверка списков модуля со схемой
 
 Индекс слоя — адрес карты, её статус и элементы с полями первого уровня, статусом и записью-владельцем — даёт утилита
-метода (--index — файл JSON или YAML: одна карта {map, status, elements, links} или вывод утилиты по файлам карт или
-по папкам, как у sim.py index --json; ключ папки — её путь от корня репозитория: --repo, иначе репозиторий, где лежит
-модуль). Без него проверка знает то, что выводится без слоя: код метода — ключ версии в корне файла слоя,
+метода (--index — файл JSON или YAML с индексом по папкам, как у sim.py index --json: ключ папки — её путь от корня
+репозитория: --repo, иначе репозиторий, где лежит модуль; индекс по файлам карт и одной карты папку не называет — из
+файла он не годится). Без него проверка знает то, что выводится без слоя: код метода — ключ версии в корне файла слоя,
 записи, на которые карта ссылается, — значения ref в файле слоя, номера правок — из файла правок. Тогда не сверяются
 имя карты в map, есть ли элемент своего метода и его поле, статусы закрытия (CTX-K04).
 
 Коды выхода: 0 — без ошибок (предупреждения не мешают); 1 — есть находки error, самопроверка нашла расхождения;
 2 — ошибка вызова или окружения (нет файла, нет PyYAML и jsonschema, находки прогона не по форме, повтор или
-незнакомый ключ в индексе) или отказ слияния: ошибки в файле находок, прогоне или индексе, индекс не этой карты, файл
-слоя рядом не годится, файл другой карты — файл находок не тронут.
+незнакомый ключ в индексе, индекс из файла не по папкам) или отказ слияния: ошибки в файле находок, прогоне или
+индексе, индекс не этой карты, файл слоя рядом не годится, файл другой карты — файл находок не тронут.
 """
 import argparse
 import contextlib
@@ -47,6 +47,7 @@ import tempfile
 import threading
 import time
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -119,6 +120,10 @@ RULES = {
                              "дополнения слоя (ia.yaml) и подготовки идут в файлы карты", "§4 «Выгрузка»"),
     "CTX-F02": Rule("error", "список в корне — того вида, что суффикс имени файла", "§4 «Выгрузка»"),
     "CTX-F03": Rule("warning", "в файле есть записи: файла нет, пока ему нечего держать", "§4 «Выгрузка»"),
+    "CTX-F04": Rule("error", "файл слоя рядом читается и строго, как перед слиянием: без повтора ключа, цикла и бомбы "
+                             "псевдонимов, меток конфликта git; иначе элементов карты по нему не понять — записи об "
+                             "элементах не сверяются, слияние находок отказывает; файл слоя, который не читается "
+                             "вовсе, называет утилита слоя", "§4 «Элемент», «Находка аудита»"),
     "CTX-M01": Rule("error", "map — адрес этой карты или разбора; без индекса утилиты — адрес метода её файла",
                     "§4 «Выгрузка», «Элемент»"),
     "CTX-M02": Rule("error", "переданный индекс утилиты годится этой карте: не пуст, в записи карты — её адрес map и, "
@@ -796,7 +801,7 @@ def bad_times(data, path=()):
         for k, v in reversed(list(x.items())):
             if k == "at" and isinstance(v, str) and AT.match(v) and parse_at(v) is None:
                 out.append(([*at, k], f"«{v}» — такой даты или времени нет: число месяца вне календаря — "
-                                      "поправьте at"))
+                                      "исправьте at"))
             elif k not in ("before", "after"):
                 stack.append((v, (*at, k)))
     return sorted(out, key=lambda x: [str(p) for p in x[0]])
@@ -1078,7 +1083,8 @@ def place(ref, ix: Index, own, kind: str) -> str:
     соседней карты того же метода; UNKNOWN — индекс этого не знает. Не на своём: missing — своего элемента в карте
     нет; neighbor — запись соседней карты того же метода у находки или правки: её место — в файлах той карты;
     supplement — запись дополнения слоя не этой карты; foreign — запись другого слоя, на которую карта не ссылается;
-    other — правка записи другого слоя: правка меняет только эту карту и подготовку."""
+    other — правка записи другого слоя: правка меняет только эту карту и подготовку; метод карты неизвестен (файл слоя
+    не читается) — UNKNOWN."""
     code = code_of(ref)
     links = ix.links
     if code in own:
@@ -1090,7 +1096,7 @@ def place(ref, ix: Index, own, kind: str) -> str:
             return LINKED if kind in ("comments", "marks") else "neighbor"
         return "missing"
     if kind == "changes":
-        return "other"
+        return "other" if ix.code else UNKNOWN
     if code in SUPPLEMENTS:
         return "supplement"
     if links is None:
@@ -1138,11 +1144,11 @@ class Finding:
 
 
 MISSING_FIX = {
-    "open": "элемент удалили или адрес с ошибкой; ветка ждёт решения: решите её или поправьте адрес",
-    "mark": "метке не к чему относиться: снимите её или поправьте адрес",
-    "finding": "находка без элемента карты остаётся только в отчёте аудита: следующий прогон её уберёт, или поправьте "
+    "open": "элемент удалили или адрес с ошибкой; ветка ждёт решения: решите её или измените адрес",
+    "mark": "метке не к чему относиться: снимите её или измените адрес",
+    "finding": "находка без элемента карты остаётся только в отчёте аудита: следующий прогон её уберёт, или измените "
                "адрес",
-    "machine": "решению не к чему относиться: уберите решение или поправьте адрес",
+    "machine": "решению не к чему относиться: уберите решение или измените адрес",
 }
 POLICY_KIND = {"open": "comments", "settled": "comments", "mark": "marks", "finding": "findings",
                "machine": "findings", "journal": "changes"}
@@ -1153,7 +1159,7 @@ def fields_words(fields) -> str:
     return ", ".join(names[:12]) + (" …" if len(names) > 12 else "") if names else "полей нет"
 
 
-MAP_FIX = "перенесите файл к его карте или, если карту переименовали либо в map опечатка, поправьте map и адреса " \
+MAP_FIX = "перенесите файл к его карте или, если карту переименовали либо в map опечатка, измените map и адреса " \
           "записей"
 
 
@@ -1195,6 +1201,16 @@ class Checker:
                                                  "закрытия не сверены: передайте индекс этой карты (<метод>.py "
                                                  "index --json по её папке)")
         problem = layer_problem(self.layer)
+        # файл слоя читается как есть, а строго — нет (повтор ключа, псевдонимы, метки конфликта git): утилита этого не
+        # видит и теряет элементы, слияние отказывает — та же мерка; не читается вовсе — это называет утилита слоя
+        loose = [x.removeprefix(f"{self.layer.name}: ") for x in layer_refusal(self.layer)[1:]] \
+            if self.paths and not problem and isinstance(read_yaml(self.layer)[0], dict) else []
+        for why in loose:
+            self.add("CTX-F04", self.layer.name, f"{why}; пока файл слоя так не читается, элементов карты по нему не "
+                                                 "понять — записи файлов общего контекста о них не сверены, а слияние "
+                                                 "находок отказывает")
+        if loose:                                         # повтор ключа мог скрыть элемент, ссылку, статус: не гадаем
+            self.ix = dataclasses.replace(self.ix, status=None, elements=None, links=None)
         for kind in KINDS:
             if kind in self.paths:
                 if problem:
@@ -1277,13 +1293,13 @@ class Checker:
             if ref not in self.lifecycle:
                 self.add("CTX-R01", f, f"{who} меняет {el(ref, field)}, а такого элемента в карте нет и журнал не "
                                        "говорит, куда он делся, — ни добавления, ни удаления: журнал не сводится с "
-                                       "картой — поправьте адрес элемента", item)
+                                       "картой — измените адрес элемента", item)
         elif where == "missing":
             self.add("CTX-R01", f, f"{who} у {el(ref, field)}, а такого элемента в карте нет — {MISSING_FIX[policy]}",
                      item)
         elif where in ("other", "neighbor") and policy == "journal":
             self.add("CTX-R01", f, f"{who} меняет «{ref}» — запись другой карты, слоя или метода, а правка меняет "
-                                   "только эту карту, разбор или подготовку: поправьте адрес", item)
+                                   "только эту карту, разбор или подготовку: измените адрес", item)
         elif where == "neighbor":
             self.add("CTX-R01", f, f"{who} у «{ref}» — записи соседней карты того же метода: находке и решению место в "
                                    "файлах той карты, чей элемент они называют, — перенесите запись туда", item)
@@ -1292,7 +1308,7 @@ class Checker:
                                    "перенесите запись туда", item)
         else:
             self.add("CTX-R01", f, f"{who} у «{ref}», а карта на эту запись другого слоя не ссылается — в файлах карты "
-                                   "лежат записи о её элементах и о записях, на которые она ссылается: поправьте адрес "
+                                   "лежат записи о её элементах и о записях, на которые она ссылается: измените адрес "
                                    "или свяжите карту с записью", item)
 
     # --- комментарии
@@ -1320,7 +1336,7 @@ class Checker:
                     continue
                 if last is not None and t < last:
                     self.add("CTX-C01", f, f"запись {k} ветки {i if i is not None else '?'} раньше предыдущей — "
-                                           "записи ветки идут по порядку: первая — вопрос, дальше ответы; поправьте "
+                                           "записи ветки идут по порядку: первая — вопрос, дальше ответы; измените "
                                            "время или порядок записей", item)
                     break
                 last = t
@@ -1384,7 +1400,7 @@ class Checker:
                             f"правки {un}, пока её не разобрали (разбор — правка {until})"
                         self.add("CTX-N03", f, f"{who} меняет {el(*hit)} — элемент {whose}: такой элемент правят "
                                                "только разбором — подтвердить, отклонить или подтвердить и "
-                                               "поправить, — а новая правка агента дописывается в неразобранную", who)
+                                               "изменить, — а новая правка агента дописывается в неразобранную", who)
             state, dn = c.get("state"), num(as_dict(c.get("decided")).get("n"))
             if state in UNRESOLVED:
                 pending.append((n if n is not None else "?", els, None))
@@ -1421,19 +1437,19 @@ class Checker:
         want = "confirm" if state == "подтверждено" else "reject"
         if r is None:
             self.add("CTX-N04", f, f"{who} разобрана правкой {dn}, а такой правки в журнале нет — разбор не найти: "
-                                   "поправьте decided.n", who)
+                                   "измените decided.n", who)
         elif r.get("action") not in REVIEW:
             self.add("CTX-N04", f, f"{who} разобрана правкой {dn}, а это не разбор, а {r.get('action') or '?'} — "
-                                   "правку разбирают правкой confirm или reject: поправьте decided.n", who)
+                                   "правку разбирают правкой confirm или reject: измените decided.n", who)
         elif r.get("action") != want:
             self.add("CTX-N04", f, f"{who} — «{state}», а правка {dn} — {r.get('action')}: подтверждает confirm, "
-                                   "отклоняет reject — поправьте state или decided.n", who)
+                                   "отклоняет reject — измените state или decided.n", who)
         elif n is not None and dn <= n:
-            self.add("CTX-N04", f, f"{who} разобрана правкой {dn}, а разбор идёт после разобранной правки: поправьте "
+            self.add("CTX-N04", f, f"{who} разобрана правкой {dn}, а разбор идёт после разобранной правки: измените "
                                    "decided.n", who)
         elif sstr(d.get("by")) and sstr(r.get("by")) and d.get("by") != r.get("by"):
             self.add("CTX-N04", f, f"{who}: в decided by «{d.get('by')}», а разбор {dn} сделал «{r.get('by')}» — "
-                                   "разобрал тот, чья правка confirm или reject: поправьте by", who)
+                                   "разобрал тот, чья правка confirm или reject: измените by", who)
 
     def k_status(self, f, who, c):
         by, action, state = sstr(c.get("by")), sstr(c.get("action")), sstr(c.get("state"))
@@ -1474,7 +1490,7 @@ class Checker:
                 c = self.numbers.get(frm)
                 if c is None:
                     self.add("CTX-K02", f, f"метка у {el(ref, field)} от правки {frm}, а такой правки в журнале нет — "
-                                           "метку не снять вместе с её правкой: поправьте from, у ручной метки его "
+                                           "метку не снять вместе с её правкой: измените from, у ручной метки его "
                                            "нет", item)
                 else:
                     self.k_cascade(f, item, ref, field, m, frm, c)
@@ -1539,7 +1555,7 @@ class Checker:
             if machine and self.ix.code and audit != f"{self.ix.code}.py":
                 self.add("CTX-A03", f, f"решение по находке {code or '?'} утилиты {audit}, а карта — метода "
                                        f"«{self.ix.code}»: утилита {self.ix.code}.py решений чужой утилиты не "
-                                       f"читает, и решение не сработает — поправьте audit на {self.ix.code}.py или "
+                                       f"читает, и решение не сработает — измените audit на {self.ix.code}.py или "
                                        "уберите решение", item)
             who = f"решение по машинной находке {code or '?'}" if machine else f"находка {code or '?'}"
             self.check_ref(f, item, who, ref, field, "machine" if machine else "finding")
@@ -1626,14 +1642,23 @@ RULE_CODE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")      # код пра�
 
 
 def rule_codes(acts) -> frozenset:
-    """acts → множество кодов: любая коллекция кодов, строка — один код, None — пусто. Элемент не код правила —
-    несколько кодов одной строкой, другой регистр, не строка — ValueError: такой acts молча не действовал бы."""
-    items = [] if acts is None else [acts] if isinstance(acts, (str, bytes, bytearray)) else list(acts)
+    """acts → множество кодов: любая коллекция кодов, строка — один код, None — пусто; словарь — {код: true или
+    false}, в силе коды с true. Элемент не код правила — несколько кодов одной строкой, другой регистр, не строка, — и
+    значение словаря не true и не false — ValueError: такой acts молча не действовал бы."""
+    if isinstance(acts, Mapping):
+        odd = [k for k, v in acts.items() if not isinstance(v, bool)]
+        if odd:
+            raise ValueError(f"acts: у {', '.join(map(repr, odd[:5]))} значение не true и не false — словарь acts — "
+                             "{код: true или false}, как признак act в реестре утилиты")
+        items, on = list(acts), [k for k, v in acts.items() if v]
+    else:
+        items = [] if acts is None else [acts] if isinstance(acts, (str, bytes, bytearray)) else list(acts)
+        on = items
     bad = [x for x in items if not (isinstance(x, str) and RULE_CODE.match(x))]
     if bad:
         raise ValueError(f"acts: {', '.join(map(repr, bad[:5]))} — не код правила вида SIM-C05: acts — коллекция кодов "
                          "из реестра утилиты, по коду на элемент, той же формы, что code её находок")
-    return frozenset(items)
+    return frozenset(on)
 
 
 def apply_decisions(found, layer, tool: str, key=None, acts=()):
@@ -1792,7 +1817,7 @@ def layer_refusal(layer) -> list:
     на любом уровне — тоже отказ, утилита слоя читает его как есть и молча теряет элемент. [] — карта читается."""
     layer = Path(layer)
     head = (f"файл слоя {show(layer)} не годится — по нему не понять, какие элементы есть в карте, и прогон убрал бы "
-            "решения человека, как у исчезнувших элементов: файл находок не тронут — поправьте файл слоя, потом "
+            "решения человека, как у исчезнувших элементов: файл находок не тронут — исправьте файл слоя, потом "
             "сливайте")
     if not layer.is_file():
         return [head, f"{layer.name}: файла нет — файл находок лежит рядом с файлом своей карты"]
@@ -1827,7 +1852,7 @@ def refusal(name, problems) -> MergeError:
     what, fix = ("документ находок", "документ") if name is None else \
         (f"файл находок {name}" if context_kind(name) == "findings" else f"файл {name}", "файл")
     return MergeError([f"{what} с ошибками — по испорченной записи решение человека можно понять неверно или "
-                       f"потерять, поэтому слияние его не трогает: поправьте {fix}, потом сливайте", *problems])
+                       f"потерять, поэтому слияние его не трогает: исправьте {fix}, потом сливайте", *problems])
 
 
 def merge(doc, found, bounds, index=None, map=None, layer=None, repo=None) -> Merged:  # noqa: A002 — map — ключ канона
@@ -2074,8 +2099,9 @@ def merge_file(path, found, bounds, index=None, map=None, write=False, repo=None
 # ------------------------------------------------------------------ CLI
 
 def load_index_file(path):
-    """Индекс слоя из файла JSON или YAML. Повтор ключа — MergeError: элементы молча потерялись бы, и слияние приняло бы
-    их за исчезнувшие; << в YAML-индексе разбирается."""
+    """Индекс слоя из файла JSON или YAML — по папкам: только он называет папку карты. Повтор ключа — MergeError:
+    элементы молча потерялись бы, и слияние приняло бы их за исчезнувшие; << в YAML-индексе разбирается. Индекс по
+    файлам карт и одной карты папку не называет — тоже MergeError: функциям их передают вместе с картой."""
     p = Path(path)
     try:
         text = p.read_text(encoding="utf-8")
@@ -2094,6 +2120,13 @@ def load_index_file(path):
     if shape:
         raise MergeError([f"индекс {path} с незнакомыми ключами — по нему решение человека можно потерять: соберите "
                           "индекс заново (<метод>.py index --json)", *shape])
+    form = index_form(data)
+    if form in ("files", "map"):                          # адрес у одноимённой копии тот же, а пути в этих формах нет
+        what = "по файлам карт" if form == "files" else "одной карты"
+        raise MergeError([f"индекс {path} — {what}: папку карты он не называет, а у одноимённой копии карты адрес и "
+                          "файл слоя те же — по такому индексу слияние убрало бы решения человека в чужой папке, а "
+                          "check назвал бы её живые элементы исчезнувшими: передайте индекс по папкам — вывод "
+                          "<метод>.py index --json, ключ — путь папки от корня репозитория"])
     return data
 
 
@@ -2147,7 +2180,7 @@ def load_run_file(path):
         raise UsageError(f"прогон {path} — не JSON: {e}") from e
     if keys:
         raise MergeError([f"прогон {path} с повтором ключа — по нему решение человека можно потерять, поэтому слияние "
-                          "не трогает файл находок: поправьте прогон, потом сливайте", *keys])
+                          "не трогает файл находок: исправьте прогон, потом сливайте", *keys])
     if not isinstance(run, dict):
         raise UsageError(f"прогон {path} — словарь {{audit, lenses, refs, findings}}")
     extra = [f"(корень): незнакомый ключ «{k}» — в корне прогона бывают {', '.join(RUN_KEYS)}" for k in run
@@ -2157,7 +2190,7 @@ def load_run_file(path):
               for k in f if k not in FINDING_FIELDS]
     if extra:
         raise MergeError([f"прогон {path} с незнакомыми ключами — с опечаткой в refs или lenses границы прогона "
-                          "шире, и он убрал бы чужие находки, поэтому слияние не трогает файл находок: поправьте "
+                          "шире, и он убрал бы чужие находки, поэтому слияние не трогает файл находок: исправьте "
                           "прогон, потом сливайте", *extra])
     return run
 
@@ -2469,12 +2502,29 @@ def selftest() -> int:
                 codes = {f.code for f in check(layer, as_dict(indexes.get("clean")))}
                 if "CTX-K02" in codes:
                     problems.append(f"{label}: журнал с ошибкой ключей, а у меток — CTX-K02")
-        twice = Path(td) / "layer-twice"                  # повтор ключа в файле слоя — не дело этой проверки
+        # повтор ключа в файле слоя: утилита читает его как есть и теряет записи — check называет это CTX-F04, а
+        # записи об элементах не сверяет: ложного CTX-R01 «уберите решение» у живого элемента нет
+        twice = Path(td) / "layer-twice"
         shutil.copytree(fx / "clean", twice)
         with (twice / "map.yaml").open("a", encoding="utf-8") as f:
-            f.write("fx: 1\n")
-        compare("повтор ключа в файле слоя", check(twice / "map.yaml", as_dict(indexes.get("clean"))), {})
-        compare("повтор ключа в файле слоя, без индекса", check(twice / "map.yaml"), {})
+            f.write("items: []\n")
+        lax = {**clean_map, "elements": {k: v for k, v in clean_map["elements"].items() if ":item:" not in k}}
+        for label, idx_ in (("по индексу утилиты без потерянных записей", {"map.yaml": lax}), ("без индекса", None)):
+            found = check(twice / "map.yaml", idx_)
+            compare(f"повтор ключа в файле слоя, {label}", found, {"CTX-F04": 1})
+            if not any("ключ «items» повторяется" in f.message for f in found):
+                problems.append(f"повтор ключа в файле слоя, {label}: CTX-F04 не называет ключ")
+        # повтор status: утилита взяла последний, stable, — такому статусу не верят, и ложного CTX-K04 об открытых
+        # метках нет; у той же закрытой карты без повтора метки — CTX-K04
+        for n, (label, tail, want) in enumerate((("без повтора ключа", "", {"CTX-K04": 2}),
+                                                 ("с повтором status", "status: draft\nstatus: stable\n",
+                                                  {"CTX-F04": 1}))):
+            closed = Path(td) / f"layer-closed-{n}"
+            shutil.copytree(fx / "clean", closed)
+            with (closed / "map.yaml").open("a", encoding="utf-8") as f:
+                f.write(tail)
+            compare(f"закрытая карта {label}", check(closed / "map.yaml", {"map.yaml": {**clean_map,
+                                                                                       "status": "stable"}}), want)
         if load_yaml(twice / "map.yaml") != (yaml.safe_load((twice / "map.yaml").read_text(encoding="utf-8")), None):
             problems.append("load_yaml: файл слоя с повтором ключа читается не так, как он есть")
         # решение по форме, а в файле повтор ключа в другом месте — решений из такого файла нет; без повтора — есть
@@ -2490,20 +2540,24 @@ def selftest() -> int:
             if (apply_decisions([machine], dup / "map.yaml", "fx.py")[0] == []) is not acts_here:
                 problems.append(f"решения: в файле {'с повтором ключа' if head else 'без ошибок'} решение "
                                 f"{'действует' if head else 'не действует'}")
-        # файл слоя не читается — у check это не падение: его находки даёт утилита слоя
+        # файл слоя не читается вовсе — у check это не падение, находок нет: причину называет утилита слоя, а её индекс
+        # пуст; ложных CTX-R01 тоже нет — ни у меток, ни у правок, хотя без индекса метод карты неизвестен
         for n, (label, text) in enumerate((
                 ("дата без кавычек", "fx: 1\nat: " + "-".join(("2026", "02", "30")) + "\n"),
                 ("вложенность глубже стека", "fx: 1\nitems: " + "[" * 3000 + "]" * 3000 + "\n"),
-                ("тег, который не строится", "fx: 1\nflag: !!bool abc\n"))):
+                ("тег, который не строится", "fx: 1\nflag: !!bool abc\n"),
+                ("пустой файл", ""))):
             folder = Path(td) / f"lax-{n}"
             folder.mkdir()
             (folder / "map.yaml").write_text(text, encoding="utf-8")
-            shutil.copyfile(fx / "clean" / "map.marks.yaml", folder / "map.marks.yaml")
-            try:
-                check(folder / "map.yaml")
-                check(folder / "map.yaml", as_dict(indexes.get("clean")))
-            except Exception as e:  # noqa: BLE001 — самопроверка называет любую причину
-                problems.append(f"check, файл слоя не читается ({label}): падает {type(e).__name__}")
+            for kind in ("marks", "changes"):
+                shutil.copyfile(fx / "clean" / f"map.{kind}.yaml", folder / f"map.{kind}.yaml")
+            for idx_ in (None, {"map.yaml": {"map": clean_map["map"]}}):
+                try:
+                    compare(f"check, файл слоя не читается ({label}), {'с индексом' if idx_ else 'без индекса'}",
+                            check(folder / "map.yaml", idx_), {})
+                except Exception as e:  # noqa: BLE001 — самопроверка называет любую причину
+                    problems.append(f"check, файл слоя не читается ({label}): падает {type(e).__name__}")
 
         # решения по машинным находкам
         for name, spec in as_dict(expected.get("decisions")).items():
@@ -2544,9 +2598,11 @@ def selftest() -> int:
             if len(kept) != kept_n or len(extra) != a02:
                 problems.append(f"решения, {label}: осталось {len(kept)}, CTX-A02 {len(extra)}; ждём {kept_n} и {a02}")
         # acts не по форме — ошибка, а не молча без действия: несколько кодов строкой, другой регистр, байты, не
-        # коллекция
+        # коллекция; у словаря — значение не true и не false или ключ не код
         for acts, error_type in (("FX-C03 FX-C04", ValueError), (["fx-c03"], ValueError), ([b"FX-C03"], ValueError),
-                                 (["FX-C03", 3], ValueError), (True, TypeError)):
+                                 (["FX-C03", 3], ValueError), (True, TypeError), ({"FX-C03": None}, ValueError),
+                                 ({"FX-C03": 1}, ValueError), ({"FX-C03": "true"}, ValueError),
+                                 ({"fx-c03": False}, ValueError)):
             try:
                 apply_decisions(hint, own_dec / "map.yaml", "fx.py", acts=acts)
                 problems.append(f"решения: acts {acts!r} не по форме — прошёл молча")
@@ -2566,12 +2622,15 @@ def selftest() -> int:
             if "разворачивают документ" not in "\n".join(e.problems):
                 problems.append(f"слияние документа-бомбы: не тот отказ — {e}")
 
-        spec = as_dict(as_dict(expected.get("decisions")).get("acts"))       # acts — любая коллекция кодов
-        codes = as_list(spec.get("acts"))
-        for acts in (tuple(codes), set(codes), dict.fromkeys(codes), (c for c in codes), codes[0]):
+        spec = as_dict(as_dict(expected.get("decisions")).get("acts"))       # acts — любая коллекция кодов, словарь —
+        codes = as_list(spec.get("acts"))                                    # {код: true или false}
+        for acts in (tuple(codes), set(codes), dict.fromkeys(codes, True), (c for c in codes), codes[0]):
             kept, extra = apply_decisions(as_list(spec.get("found")), fx / spec["layer"], spec.get("tool"), acts=acts)
             if len(kept) != len(spec["kept"]) or len(extra) != 1:
                 problems.append(f"решения: acts типа {type(acts).__name__} не действует")
+        if apply_decisions(as_list(spec.get("found")), fx / spec["layer"], spec.get("tool"),
+                           acts=dict.fromkeys(codes, False)) != ([], []):
+            problems.append("решения: в acts словарём код с false засчитан")
 
         # решение на находку CTX-… не действует (act у правил модуля): check решений не читает, а apply_decisions его
         # находок, как они есть, не снимает — у них нет ref
@@ -2647,11 +2706,14 @@ def selftest() -> int:
                 if "передайте layer" not in e.problems[0]:
                     problems.append(f"слияние: индекс {form} без layer — не тот отказ: {e}")
 
-        # CLI: merge с --index и --write; файл без записей удаляется
-        idx = Path(td) / "index.json"
+        # CLI: merge с --index и --write; файл без записей удаляется. Индекс из файла — по папкам: ключ — путь папки,
+        # здесь абсолютный; индекс по файлам карт (idx) из файла не годится — на нём пробы JSON
+        idx, idx_dir = Path(td) / "index.json", Path(td) / "index-dirs.json"
         idx.write_text(json.dumps(as_dict(indexes.get("merge")), ensure_ascii=False), encoding="utf-8")
+        idx_dir.write_text(json.dumps({str(d): as_dict(indexes.get("merge")) for d in (
+            mx, Path(td) / "cli-lost", Path(td) / "spoiled")}, ensure_ascii=False), encoding="utf-8")
         first = as_list(expected.get("merge"))[0]
-        rc, _, err = quiet(cmd_merge, str(mx / "map.findings.yaml"), str(mx / first["run"]), None, str(idx), True)
+        rc, _, err = quiet(cmd_merge, str(mx / "map.findings.yaml"), str(mx / first["run"]), None, str(idx_dir), True)
         if rc != EXIT_OK or read_doc(mx / "map.findings.yaml") != yaml.safe_load((mx / first["after"]).read_text(
                 encoding="utf-8")):
             problems.append(f"merge --write: код {rc}, файл не тот, что {first['after']} — {err.strip()}")
@@ -2659,7 +2721,7 @@ def selftest() -> int:
         shutil.copytree(FIXTURES / "merge", lost_dir)
         full = next(c for c in as_list(expected.get("merge")) if c.get("lost"))
         rc, _, err = quiet(main, ["merge", str(lost_dir / "map.findings.yaml"), "--run", str(lost_dir / full["run"]),
-                                  "--index", str(idx)])
+                                  "--index", str(idx_dir)])
         if rc != EXIT_OK or err.count("убрано решение «") != full["lost"] or "элемента нет в этой карте" not in err:
             problems.append(f"merge: убранные решения не названы в stderr — код {rc}, {err.strip()[:200]}")
         empty = Path(td) / "empty.json"
@@ -2729,10 +2791,10 @@ def selftest() -> int:
                 text = "слияние прошло"
             except MergeError as e:
                 text = "\n".join(e.problems)
-            more = (["--index", str(idx)] if index else []) + (["--map", given] if given else [])
+            more = (["--index", str(idx_dir)] if index else []) + (["--map", given] if given else [])
             rc, out, err = quiet(main, ["merge", str(target), "--run", str(again_run), "--write", *more])
             for where, said in (("merge_file", text), ("CLI", err)):
-                lost = [w for w in ("поправьте файл, потом сливайте", *words) if w not in said]
+                lost = [w for w in ("исправьте файл, потом сливайте", *words) if w not in said]
                 if lost:
                     problems.append(f"отказ слияния, {label}, {where}: нет {lost} — {said[:200]}")
             if rc != EXIT_USAGE or out:
@@ -2746,7 +2808,7 @@ def selftest() -> int:
                 merge(doc, [again], edges, index, given)
                 problems.append(f"отказ слияния, {label}: документ без файла слился")
             except MergeError as e:
-                if "поправьте документ, потом сливайте" not in e.problems[0] or doc != same:
+                if "исправьте документ, потом сливайте" not in e.problems[0] or doc != same:
                     problems.append(f"отказ слияния, {label}: без файла — не те слова или документ изменён")
 
         for case in refused:
@@ -2760,7 +2822,7 @@ def selftest() -> int:
         moved = changed(lambda fs, d: (d.update(map=other_address),
                                        [r.update(ref=r["ref"].replace(":demo", ":other")) for r in fs]))
         refuses("другая карта, индекс", moved, (f"в map стоит «{other_address}»", f"для карты «{own}» (по индексу)",
-                                               "перенесите файл к его карте", "поправьте map и адреса записей",
+                                               "перенесите файл к его карте", "измените map и адреса записей",
                                                "CTX-M01"))
         refuses("другая карта, параметр map", base,
                 (f"в map стоит «{own}»", f"карты «{other_address}» (параметр map)"), None, other_address)
@@ -2785,7 +2847,7 @@ def selftest() -> int:
                     res.left[0]["owner"] != f"карты «{other_address}»" or res.left[0]["state"] != state or doc != same:
                 problems.append(f"запись «{state}» у соседней карты: не на месте или не в left — {res.left}")
         target.write_text(dump(changed(lambda fs, d: fs[k].update(ref=near))), encoding="utf-8")
-        rc, out, err = quiet(main, ["merge", str(target), "--run", str(again_run), "--index", str(idx), "--write"])
+        rc, out, err = quiet(main, ["merge", str(target), "--run", str(again_run), "--index", str(idx_dir), "--write"])
         said = all(w in err for w in ("соседней карте 1", "оставлена на месте", "CTX-R01"))
         if rc != EXIT_OK or not said or \
                 not any(r.get("ref") == near and r.get("state") == done["state"] for r in read_doc(target)["findings"]):
@@ -2920,6 +2982,22 @@ def selftest() -> int:
                 got = "передайте индекс всех карт папки" in e.problems[0] and "findings[0]" in e.problems[1] and "отказ"
             if got != ("отказ" if refused_ else "слилось") or doc != same:
                 problems.append(f"общий ряд, {label}: {got or 'не то'}, ждём {'отказ' if refused_ else 'слияние'}")
+        # общий ряд — у карт своего метода: решение у истории КРИ, на которую карта другого метода не ссылается, уходит
+        # как у исчезнувшей записи, и отказа нет, даже когда рядом карта, которой в индексе нет
+        alien = Path(td) / "row-alien"
+        alien.mkdir()
+        for name in ("map.yaml", "second.yaml"):
+            (alien / name).write_text("fx: 1\n", encoding="utf-8")
+        doc = {"context": 1, "map": "fx:map:demo", "findings": [{**again, "ref": row, "state": "принята",
+                                                                "decided": done["decided"]}]}
+        try:
+            res = merge(doc, [], edges, {"map": "fx:map:demo", "elements": {"fx:item:demo/1": {}}},
+                        layer=alien / "map.yaml")
+            if len(res.lost) != 1:
+                problems.append(f"общий ряд, история КРИ у карты другого метода: убрано решений {len(res.lost)}, "
+                                "ждём 1")
+        except MergeError as e:
+            problems.append(f"общий ряд, история КРИ у карты другого метода: отказ — {e}")
 
         # файл слоя не годится — слияние не идёт, файл находок побайтно тот же; карта в порядке — слияние идёт
         for n, (label, name, text, words) in enumerate((
@@ -3027,7 +3105,7 @@ def selftest() -> int:
                 if rc != EXIT_USAGE or out or words not in err:
                     problems.append(f"JSON индекса, {label}: check — код {rc}, ждём 2 — {err[:160]}")
         merge_part = as_dict(as_dict(indexes.get("merge")).get("map.yaml"))   # пустой elements — CTX-M02 и отказ
-        bad_index.write_text(json.dumps({"map.yaml": {**merge_part, "elements": {}}}, ensure_ascii=False),
+        bad_index.write_text(json.dumps({str(spot): {"map.yaml": {**merge_part, "elements": {}}}}, ensure_ascii=False),
                              encoding="utf-8")
         rc, out, err = quiet(main, ["merge", str(target), "--run", str(again_run), "--index", str(bad_index),
                                     "--write"])
@@ -3035,6 +3113,19 @@ def selftest() -> int:
         if rc != EXIT_USAGE or "elements пуст" not in err or target.read_bytes() != was or \
                 rc_check != EXIT_FINDINGS or "elements пуст" not in out_check or "CTX-M02" not in out_check:
             problems.append(f"пустой elements: merge — код {rc}, check — код {rc_check}; ждём 2 и 1 с CTX-M02")
+        # индекс из файла по файлам карт или одной карты папку не называет: у одноимённой копии и у другой карты с тем
+        # же файлом слоя слияние убрало бы решения — merge и check отказывают с кодом 2, файл находок тот же
+        one_map = Path(td) / "index-one.json"
+        one_map.write_text(json.dumps(merge_part, ensure_ascii=False), encoding="utf-8")
+        for form, path_ in (("по файлам карт", idx), ("одной карты", one_map)):
+            rc, out, err = quiet(main, ["merge", str(target), "--run", str(again_run), "--index", str(path_),
+                                        "--write"])
+            rc_check, out_check, err_check = quiet(main, ["check", str(spot), "--index", str(path_)])
+            said = f"— {form}: папку карты он не называет"
+            if rc != EXIT_USAGE or out or said not in err or target.read_bytes() != was or rc_check != EXIT_USAGE or \
+                    out_check or said not in err_check:
+                problems.append(f"индекс из файла {form}: merge — код {rc}, check — код {rc_check}; ждём 2, «{said}» "
+                                f"и тот же файл — {(err + err_check)[:200]}")
 
         # CLI: --repo — корень для ключей индекса по папкам; без индекса check пишет об этом строку, с пустым — CTX-M02
         folders_idx, empty_json, run_file = (Path(td) / x for x in ("index-folders.json", "index-empty.json",
@@ -3080,10 +3171,11 @@ def selftest() -> int:
                 if f"{words} повторяется" not in str(e) or isinstance(e, MergeError) is (name == "schema.json"):
                     problems.append(f"повтор ключа в {name}: не та ошибка — {type(e).__name__}: {e}")
         shared_yaml = Path(td) / "index-merge.yaml"       # << в YAML-индексе разбирается
-        shared_yaml.write_text("map: fx:map:demo\nelements:\n  fx:item:demo/1: &x {fields: [name]}\n"
-                               "  fx:item:demo/2: {<<: *x, status: draft}\n", encoding="utf-8")
-        if load_index_file(shared_yaml)["elements"] != {"fx:item:demo/1": {"fields": ["name"]},
-                                                        "fx:item:demo/2": {"fields": ["name"], "status": "draft"}}:
+        shared_yaml.write_text("docs/fx/merge:\n  map.yaml:\n    map: fx:map:demo\n    elements:\n"
+                               "      fx:item:demo/1: &x {fields: [name]}\n"
+                               "      fx:item:demo/2: {<<: *x, status: draft}\n", encoding="utf-8")
+        if load_index_file(shared_yaml)["docs/fx/merge"]["map.yaml"]["elements"] != {
+                "fx:item:demo/1": {"fields": ["name"]}, "fx:item:demo/2": {"fields": ["name"], "status": "draft"}}:
             problems.append("YAML-индекс с << не разобрался")
 
         # запись файла находок: временный файл — со своим именем, права и ссылка остаются; на месте файла папка или
@@ -3210,6 +3302,7 @@ def selftest() -> int:
 
 REPO_HELP = ("корень репозитория, от которого индекс по папкам называет папку карты, — тот же, что --repo утилиты; по "
              "умолчанию — репозиторий, где лежит модуль (папка над .claude), как у утилит")
+INDEX_HELP = "индекс по папкам от утилиты метода (<метод>.py index --json): JSON или YAML"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -3218,7 +3311,7 @@ def parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", metavar="команда")
     p = sub.add_parser("check", help="схема и правила CTX-… файлов общего контекста")
     p.add_argument("paths", nargs="+", metavar="ПУТЬ")
-    p.add_argument("--index", metavar="ФАЙЛ", help="индекс слоя от утилиты метода: JSON или YAML")
+    p.add_argument("--index", metavar="ФАЙЛ", help=INDEX_HELP)
     p.add_argument("--repo", metavar="ПАПКА", help=REPO_HELP)
     p.add_argument("--json", action="store_true", help="находки списком JSON: path, code, severity, file, message, "
                                                        "item")
@@ -3230,7 +3323,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--map", dest="map_address", metavar="АДРЕС",
                    help="адрес карты <код>:map:<карта>: его получает новый файл, а с map того, что уже есть, он "
                         "должен совпасть")
-    p.add_argument("--index", metavar="ФАЙЛ", help="индекс слоя от утилиты метода: JSON или YAML")
+    p.add_argument("--index", metavar="ФАЙЛ", help=INDEX_HELP)
     p.add_argument("--repo", metavar="ПАПКА", help=REPO_HELP)
     p.add_argument("--write", action="store_true", help="записать результат; файл без записей — удалить")
     p = sub.add_parser("rules", help="реестр правил CTX-…: тяжесть, закрывают ли находку решением, что проверяет")

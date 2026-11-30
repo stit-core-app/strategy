@@ -1301,7 +1301,7 @@ def check_sharpness(R: Report, src: Path):
     """Резкость источника — отдельно от оценки сжатия: производная сверяется со своим мастером и мягкости мастера не видит.
     Кадр сравнивается со своей копией, уменьшенной в image.soft_probe_scale раз и возвращённой к размеру (Lanczos): копия
     неотличима (SSIMULACRA2 не ниже encoding.ssimulacra2_hero_min — «не видно при сравнении рядом») — деталей на свой размер
-    у кадра нет: источник увеличен или мягкий. Гладкий сюжет (фон, рендер) даёт то же число, поэтому находка — сведения."""
+    у кадра нет: источник увеличен или мягкий. Гладкий сюжет (фон, рендер) даёт то же число, поэтому находка — подсказка."""
     from PIL import Image
     s2 = kbpaths.bin_dir("libjxl", "tools", "ssimulacra2")
     scale, lim = R.th("image.soft_probe_scale"), R.th("encoding.ssimulacra2_hero_min")
@@ -2233,7 +2233,7 @@ def audit_paths(a) -> dict:
                 for b in P.get("missing") or []:   # метки не прочитаны целиком — сведения, вердикт не меняют
                     what = {"c2patool": "C2PA", "exiftool": "XMP и EXIF"}.get(b, b)
                     R.no_env(env_hint(f"{b} не найден (провенанс: метки {what} не прочитаны)", "--bin"))
-                if P.get("visible_suspect"):   # эвристика углов шумная (срабатывает и на фото без метки) → сведения с листом углов
+                if P.get("visible_suspect"):   # эвристика углов шумная (срабатывает и на фото без метки) → подсказка с листом углов
                     sheet = P.get("corners_sheet") or "лист углов"
                     R.defect("QA-PROV-VISIBLE-MARK", "info",
                              f"подозрение на видимую метку в углу ({', '.join(P['visible_suspect'][:4])}) — посмотреть {sheet}; "

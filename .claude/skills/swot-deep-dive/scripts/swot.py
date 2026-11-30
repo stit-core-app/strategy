@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """swot.py — утилита скилла swot-deep-dive: машинная проверка анализа LinkedSWOT и файлов общего контекста рядом с ним,
-сборка его читаемого вида swot.md, заведение нового анализа, адреса элементов анализа, PDF подготовки к сессии и
+сборка его читаемого вида swot.md, создание нового анализа, адреса элементов анализа, PDF подготовки к сессии и
 самопроверка.
 
 Анализ — docs/swot/<analysis>/swot.yaml по схеме schemas/swot.schema.json скилла; рядом — swot.md, его собирает build,
@@ -17,7 +17,7 @@ swot.findings.yaml (.claude/rules/method-layers.md §4). Подготовка к
                                              пересмотра, по умолчанию текущая дата
   build [ANALYSIS…] [--repo PATH]            собрать swot.md рядом со swot.yaml; без ANALYSIS — все анализы
   new NAME [--object …] [--decision …] [--horizon …] [--owner …] [--repo PATH]
-                                             завести docs/swot/<slug>/swot.yaml с рамкой и пустыми областями и
+                                             создать docs/swot/<slug>/swot.yaml с рамкой и пустыми областями и
                                              собрать swot.md
   index [ANALYSIS…] [--json] [--repo PATH]   адреса элементов анализа по канону слоёв методов: анализ целиком и его
                                              статус, факторы, ставки, подготовка; записи, на которые анализ
@@ -190,6 +190,9 @@ RULES = {code: Rule(*row) for code, row in {
 # тяжесть у анализа stable — для правил, которые строже к закрытому анализу
 STABLE_SEVERITY = {"SWOT-S02": "error", "SWOT-S04": "warning", "SWOT-S05": "warning", "SWOT-S06": "error",
                    "SWOT-C06": "error", "SWOT-C11": "error", "SWOT-C16": "error"}
+# тяжесть у анализа вне docs/swot/ (пример скилла, копия): адреса слоёв стратегии там не сверить — одна находка «не
+# сверялись» вместо ошибок на каждой ссылке
+OUTSIDE_SEVERITY = {"SWOT-C13": "info"}
 ACTS = frozenset(code for code, r in RULES.items() if r.act)    # решением не закрывают — в решения общей проверки
 # CTX-… — у общей проверки, у всех act: её находки утилита добавляет после решений
 CTX_RULES = {k: Rule(r.severity, r.checks, f"{CANON} {r.canon}", r.act) for k, r in ctx.RULES.items()}
@@ -903,7 +906,7 @@ class Checker:
 
     def run(self) -> list[Finding]:
         if self.yaml_error:
-            self.add("SWOT-S01", f"swot.yaml {self.yaml_error} — поправьте синтаксис")
+            self.add("SWOT-S01", f"swot.yaml {self.yaml_error} — исправьте синтаксис")
         elif not isinstance(self.data, dict):
             self.add("SWOT-S01", "swot.yaml пуст или не словарь — нужен анализ по схеме swot.schema.json "
                                  "(заготовка — swot.py new)")
@@ -995,7 +998,7 @@ class Checker:
                 out.append(ctx.Finding(
                     "CTX-K04", ctx.RULES["CTX-K04"].severity, f"../{p.parent.name}/{p.name}",
                     f"анализ закрыт (stable), а файл меток анализа «{p.parent.name}» {bad} — метки этого анализа в нём "
-                    "не сверены, а открытая метка не даёт закрыть анализ, в чьих бы файлах она ни лежала: поправьте "
+                    "не сверены, а открытая метка не даёт закрыть анализ, в чьих бы файлах она ни лежала: исправьте "
                     f"файл по находкам проверки анализа «{p.parent.name}» (CTX-SCHEMA) или верните анализ в работу "
                     "(draft)"))
                 continue
@@ -1146,7 +1149,7 @@ class Checker:
             cid = sid(c.get("id"))
             if cid is not None and sid(c.get("from")) == cid:
                 self.add("SWOT-C02", f"{self.m.who(c)}: выделена из самой себя (from: {cid}) — у выделенной карточки "
-                                     "свой новый номер, а from — номер исходной: поправьте", item=cid,
+                                     "свой новый номер, а from — номер исходной: исправьте", item=cid,
                          field="from")
         for b in self.m.bets:
             bid = sid(b.get("id"))
@@ -1182,16 +1185,16 @@ class Checker:
                 link = f"{bid}→{sid(r.get('ref'))}"
                 if kind == "local" and not self.m.is_factor(fid):
                     self.add("SWOT-C04", f"{self.m.who(b)}: связь ведёт на {fid}, а такой карточки в анализе нет — "
-                                         "поправьте номер или уберите связь", item=bid, link=link, field="refs")
+                                         "измените номер или уберите связь", item=bid, link=link, field="refs")
                 elif kind == "other":
                     other = self.env.sibling(slug)
                     p = self.env.root / slug / "swot.yaml"
                     if other is None:
                         self.add("SWOT-C04", f"{self.m.who(b)}: связь ведёт на фактор анализа «{slug}», а его рядом "
-                                             f"нет — нет файла {show(p, self.repo)}: поправьте адрес", item=bid,
+                                             f"нет — нет файла {show(p, self.repo)}: измените адрес", item=bid,
                                  link=link, field="refs")
                     elif not other.is_factor(fid):
-                        self.add("SWOT-C04", f"{self.m.who(b)}: в анализе «{slug}» нет карточки {fid} — поправьте "
+                        self.add("SWOT-C04", f"{self.m.who(b)}: в анализе «{slug}» нет карточки {fid} — измените "
                                              "адрес", item=bid, link=link, field="refs")
 
     def c06(self):
@@ -1281,7 +1284,7 @@ class Checker:
     def c13(self):
         if not self.env.in_layer:
             self.add("SWOT-C13", "анализ лежит вне docs/swot/ — ссылки на записи слоёв стратегии и связи Карты "
-                                 "гипотез не сверялись", severity="info")
+                                 "гипотез не сверялись", severity=OUTSIDE_SEVERITY["SWOT-C13"])
             return
         fr = self.m.frame
 
@@ -1297,7 +1300,7 @@ class Checker:
             table = self.env.rows(layer, kind)
             if table is None:
                 self.add("SWOT-C13", f"{where}: адрес {ref} ведёт в файл {show(path, self.repo)}, которого нет — "
-                                     f"поправьте вид в адресе или заведите запись в слое {layer}", item=item,
+                                     f"измените вид в адресе или добавьте запись в слое {layer}", item=item,
                          field=field)
                 return
             rows, samples = table
@@ -1306,10 +1309,10 @@ class Checker:
             if slug in samples:
                 self.add("SWOT-C13", f"{where}: в {show(path, self.repo)} строка «{slug}» — образец шаблона с "
                                      "заглушками <…>, а не запись: ссылка опирается на пустое место — заполните "
-                                     "строку в её слое или поправьте адрес", item=item, field=field)
+                                     "строку в её слое или измените адрес", item=item, field=field)
             else:
-                self.add("SWOT-C13", f"{where}: в {show(path, self.repo)} нет строки «{slug}» — поправьте адрес или "
-                                     "заведите строку в её слое", item=item, field=field)
+                self.add("SWOT-C13", f"{where}: в {show(path, self.repo)} нет строки «{slug}» — измените адрес или "
+                                     "добавьте строку в её слое", item=item, field=field)
 
         for r in as_list(fr.get("refs")):
             check("рамка", as_dict(r).get("ref"))
@@ -1363,7 +1366,7 @@ class Checker:
                 if self.m.area.get(i) != area:
                     where = f"она в {AREA_IN[self.m.area[i]]}" if i in self.m.area else "такой карточки в анализе нет"
                     self.add("SWOT-C15", f"заметка о порядке ({AREA_WORD[area].lower()}) называет {i}, а {where} — "
-                                         "поправьте номера заметки", item=i if i in self.m.area else None,
+                                         "исправьте номера в заметке", item=i if i in self.m.area else None,
                              ref=self.map_ref, field="order-notes")
 
     def c16_c17(self):
@@ -1377,7 +1380,7 @@ class Checker:
             if not ok:
                 what = "ставку" if kind == "bet" else "фактор"
                 self.add("SWOT-C17", f"Карта гипотез «{x['map']}», {x['id']}: ссылка на {what} {target}, а такой "
-                                     "карточки в анализе нет — номер сняли или переиспользовали: поправьте ссылку в "
+                                     "карточки в анализе нет — номер сняли или переиспользовали: измените ссылку в "
                                      "Карте гипотез", item=target if target in self.m.area else None)
         sources = {x["target"] for x in links if x["kind"] == "bet" and x["rel"] == "источник"}
         for b in self.m.bets:
@@ -1541,7 +1544,7 @@ def cmd_index(paths: list[Path], repo: Path, as_json: bool) -> int:
         if why[c.arg]:
             rc = EXIT_FINDINGS
             print(f"Анализ {c.arg}: адресов нет — {why[c.arg]}, а по неполному индексу записи общего контекста и "
-                  f"находки прогона сверять не с чем: поправьте файл (swot.py check {c.arg})", file=sys.stderr)
+                  f"находки прогона сверять не с чем: исправьте файл (swot.py check {c.arg})", file=sys.stderr)
     if as_json:                # ключ — путь папки анализа от корня репозитория (index_key)
         print(json.dumps({index_key(c.path.parent, repo): {} if why[c.arg] else c.index() for c in checkers},
                          ensure_ascii=False, indent=1))
@@ -1571,18 +1574,21 @@ NO_DECISION = "решением не закрывают"         # призна�
 
 
 def cmd_rules(as_json: bool) -> int:
-    """Реестр машинных правил: правила слоя (тяжесть у закрытого анализа — STABLE_SEVERITY; act — находку решением не
+    """Реестр машинных правил: правила слоя (тяжесть у закрытого анализа — STABLE_SEVERITY, вне docs/swot/ —
+    OUTSIDE_SEVERITY; act — находку решением не
     закрывают) и коды CTX-… общей проверки, которые check отдаёт через method-context."""
-    rows = [(k, r.severity, STABLE_SEVERITY.get(k), r.act, r.checks, r.source) for k, r in ALL_RULES.items()]
+    rows = [(k, r.severity, STABLE_SEVERITY.get(k), OUTSIDE_SEVERITY.get(k), r.act, r.checks, r.source)
+            for k, r in ALL_RULES.items()]
     if as_json:
-        print(json.dumps([{"code": k, "severity": sev, "stable_severity": st, "act": act, "rule": text, "source": src}
-                          for k, sev, st, act, text, src in rows], ensure_ascii=False, indent=1))
+        print(json.dumps([{"code": k, "severity": sev, "stable_severity": st, "outside_severity": out, "act": act,
+                           "rule": text, "source": src} for k, sev, st, out, act, text, src in rows],
+                         ensure_ascii=False, indent=1))
         return EXIT_OK
     print("| код | тяжесть | что проверяет | источник |")
     print("|---|---|---|---|")
-    for k, sev, st, act, text, src in rows:
-        print(f"| {k} | {sev}{' → ' + st + ' у закрытого анализа' if st else ''}{' · ' + NO_DECISION if act else ''} "
-              f"| {text} | {src} |")
+    for k, sev, st, out, act, text, src in rows:
+        print(f"| {k} | {sev}{' → ' + st + ' у закрытого анализа' if st else ''}"
+              f"{' · ' + out + ' вне docs/swot/' if out else ''}{' · ' + NO_DECISION if act else ''} | {text} | {src} |")
     return EXIT_OK
 
 
@@ -1912,7 +1918,7 @@ def render_md(m: Analysis, env: Context, h: str, hx: str) -> str:
 def build_one(path: Path, repo: Path) -> int:
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — поправьте swot.yaml")
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — исправьте swot.yaml")
         return EXIT_FINDINGS
     errs = schema_errors("swot", data)
     if errs:
@@ -2584,7 +2590,7 @@ def load_prep(path: Path, repo: Path):
         raise PrepError([f"{fmt_path(p)}: {msg}" for p, msg, *_ in errs])
     warn = []
     slug = sid(data.get("analysis")) or ""
-    m, rel = None, f"docs/swot/{slug}/swot.yaml (ещё не заведён)"
+    m, rel = None, f"docs/swot/{slug}/swot.yaml (ещё не создан)"
     for cand in (path.parent / "swot.yaml", repo / DOCS_SWOT / slug / "swot.yaml"):
         if cand.is_file():
             adata, aerr = load_yaml(cand)
@@ -3062,7 +3068,7 @@ def selftest() -> int:
                 base = ctx.RULES[f.code].severity
             else:
                 base = (STABLE_SEVERITY.get(f.code) if stable else None) or RULES[f.code][0]
-            if f.severity != base and not (f.code == "SWOT-C13" and f.severity == "info"):
+            if f.severity != base and f.severity != OUTSIDE_SEVERITY.get(f.code):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
     def quiet(fn, *a, err=False):
@@ -3357,8 +3363,9 @@ def selftest() -> int:
     except ValueError:
         rows = []
     if rc != EXIT_OK or [r.get("code") for r in rows] != list(ALL_RULES) or \
-            {r["code"]: r.get("stable_severity") for r in rows if r.get("stable_severity")} != STABLE_SEVERITY:
-        problems.append("rules --json: не те коды, их порядок или тяжесть у закрытого анализа")
+            {r["code"]: r.get("stable_severity") for r in rows if r.get("stable_severity")} != STABLE_SEVERITY or \
+            {r["code"]: r.get("outside_severity") for r in rows if r.get("outside_severity")} != OUTSIDE_SEVERITY:
+        problems.append("rules --json: не те коды, их порядок, тяжесть у закрытого анализа или вне docs/swot/")
     if nosrc := [r.get("code") for r in rows if not txt(r.get("source"))]:
         problems.append(f"rules --json: правила без источника: {', '.join(nosrc)}")
     # признак act — один в реестре, в таблице rules и в --json; у ошибки он лишний: её решением и так не снимают
@@ -3421,7 +3428,7 @@ def parser() -> argparse.ArgumentParser:
                    help="«сегодня» для срока пересмотра (SWOT-S07); по умолчанию — текущая дата")
     p = sub.add_parser("build", parents=[common], help="собрать swot.md из swot.yaml")
     p.add_argument("analyses", nargs="*", metavar="ANALYSIS")
-    p = sub.add_parser("new", parents=[common], help="завести docs/swot/<slug>/swot.yaml")
+    p = sub.add_parser("new", parents=[common], help="создать docs/swot/<slug>/swot.yaml")
     p.add_argument("name", metavar="NAME", help="название анализа — решение словами")
     for key, word in (("object", "объект анализа"), ("decision", "какое решение готовит анализ"),
                       ("horizon", "горизонт"), ("owner", "кто принимает решение")):
@@ -3437,8 +3444,8 @@ def parser() -> argparse.ArgumentParser:
                         "анализа: map, status, elements, links, как у sim.py index --json")
     p = sub.add_parser("rules", help="реестр машинных правил: правила слоя и коды CTX-… общей проверки")
     p.add_argument("--json", action="store_true",
-                   help="реестр списком JSON: code, severity, stable_severity, act (true — решением не закрывают), "
-                        "rule, source")
+                   help="реестр списком JSON: code, severity, stable_severity, outside_severity (тяжесть у анализа "
+                        "вне docs/swot/), act (true — решением не закрывают), rule, source")
     p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
     p.add_argument("analysis", metavar="ANALYSIS")
     p.add_argument("--for", dest="audience", choices=AUDIENCES, default="facilitator",

@@ -478,7 +478,7 @@ context:                     # общий контекст рядом с кар�
              evidence: "hm.py check", at: "{at}", state: ложная,
              decided: {by: аналитик, at: "{at}", why: "Задачи разных пекарен, текст совпал"}}
           - {ref: "hm:note:{map}/ЗМ-2", field: about, audit: hm.py, lens: check, code: HM-S03, severity: предупреждение,
-             title: "Заметка о гипотезе, которой нет", risk: Связь читают неверно, suggestion: Поправить номер,
+             title: "Заметка о гипотезе, которой нет", risk: Связь читают неверно, suggestion: Изменить номер,
              evidence: "hm.py check", at: "{at}", state: принята,
              decided: {by: аналитик, at: "{at}", why: "Гипотезу удалят следующей правкой"}}
       delta: {HM-C02: -1, HM-C11: -1, CTX-A02: 2}    # C12 — act, S03 — ошибка: обе на месте, рядом по CTX-A02

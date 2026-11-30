@@ -211,7 +211,8 @@ Claude Design) и на каждом этапе называет, каких пр
 [`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
 шаблона хаба), затем клон этого шаблона с историей в `~/git/<org>/strategy`: remote
 `template` с закрытым push (`git remote set-url --push template no_push`), `origin` —
-`<org>/strategy` → откройте `claude` в корне проекта → `/entrypoint`; по шагам —
+`<org>/strategy` → откройте `claude` в корне проекта, попросите «прочитай
+strategy/CLAUDE.md» → `/entrypoint`; по шагам —
 [`docs/getting-started.md`](docs/getting-started.md). Рекомендуемый вход — два
 оркестратора `/entrypoint` (аналитик) и `/entrypoint-for-business` (клиент); под
 ними рой deep-dive/audit-исполнителей, прямой вызов которых тоже допустим.

@@ -6,7 +6,7 @@ scripts/claude-design/fixtures/artboard-parts/Stub-390-1.html	data	data
 scripts/claude-design/fixtures/artboard-parts/Stub-390-2.html	data	data	
 scripts/claude-design/fixtures/artboard-parts/assets.md	data	data	
 scripts/claude-design/kit/canvas.html	kit	data	
-scripts/claude-design/kit/diffshots.py	kit	help	
+scripts/claude-design/kit/diffshots.py	kit	help; run: no-before no-after rc=2	
 scripts/claude-design/kit/example/booking.html	kit	data	
 scripts/claude-design/kit/example/canvas.json	kit	data	
 scripts/claude-design/kit/example/landing.html	kit	data	
