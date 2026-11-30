@@ -28,9 +28,10 @@ check:
     CTX-A01: 1
     CTX-A03: 1       # решение утилиты xpm.py в файле карты метода fx
   broken:
-    CTX-SCHEMA: 39   # версия, время без кавычек, даты вне календаря, значения не из списков, поля по статусу, before
+    CTX-SCHEMA: 40   # версия, время без кавычек, даты вне календаря, значения не из списков, поля по статусу, before
                      # и after не по op, пустой id соседа, разбор без n, луч check у аудита, адреса и ключи не по
-                     # форме, два списка в корне, нет map, пустые списки, файл не читается как YAML
+                     # форме, два списка в корне, нет map, пустые списки; файлы не читаются: YAML и дата без кавычек,
+                     # которой нет в календаре
 
 cli:
   clean: {}
@@ -39,7 +40,8 @@ cli:
     CTX-F01: 3
     CTX-F02: 1
     CTX-F03: 1
-    CTX-R01: 3       # записи другого слоя: ветка и находка без ссылки карты, правка записи другого слоя
+    CTX-R01: 4       # записи другого слоя: ветка и находка без ссылки карты, правка записи другого слоя; находка у
+                     # записи соседней карты — по адресу против map файла
     CTX-C01: 3
     CTX-N01: 2
     CTX-N02: 5
@@ -54,6 +56,122 @@ cli:
 
 unreadable:          # файлы, которые самопроверка пишет во временную копию: в репозитории YAML читается
   broken/second.comments.yaml: "context: 1\nmap: fx:map:demo/second\ncomments:\n  - id: 1\n    ref: [fx:item:demo/1\n"
+  broken/second.marks.yaml: "context: 1\nmap: fx:map:demo/second\nmarks:\n  - at: 2026-02-30\n"
+
+keys:                # повтор ключа, YAML-слияние << и псевдонимы: text — файл вида kind рядом с картой (map.yaml из
+                     # clean), want — начала находок: путь, ключ, строки; самопроверка пишет такие файлы во временную
+                     # копию
+  - kind: findings   # корень: второй список findings прочитался бы вместо первого, и решение пропало бы
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - {audit: fx.py, lens: check, code: FX-C01, ref: fx:item:demo/1, state: принята}
+      findings:
+        - {audit: fx.py, lens: check, code: FX-C02, ref: fx:item:demo/1, state: принята}
+    want: ["(корень): ключ «findings» повторяется (строки 3 и 5)"]
+  - kind: findings   # запись: ключ в кавычках — тот же ключ; вторая такая запись — своя находка
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - audit: fx.py
+          lens: check
+          code: FX-C01
+          ref: fx:item:demo/1
+          state: открыта
+          "state": принята
+        - {ref: fx:item:demo/2, code: FX-C02, ref: fx:item:demo/1}
+    want: ["findings[0]: ключ «state» повторяется (строки 8 и 9)", "findings[1]: ключ «ref» повторяется (строка 10)"]
+  - kind: findings   # вложенный словарь decided, три раза подряд
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - audit: fx.py
+          lens: check
+          code: FX-C01
+          ref: fx:item:demo/1
+          state: принята
+          decided:
+            why: Так задумано
+            by: аналитик студии
+            why: Проверка ошиблась
+            why: Так задумано
+    want: ["findings[0].decided: ключ «why» повторяется (строки 10, 12 и 13)"]
+  - kind: findings   # <<: часть программ его не подставляет, и у второй записи не было бы state
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - &done {audit: fx.py, lens: check, code: FX-C01, ref: fx:item:demo/1, state: принята}
+        - <<: *done
+          code: FX-C02
+    want: ["findings[1]: YAML-слияние «<<» (строка 5)"]
+  - kind: changes    # значение поля в after; ключи равны по значению, а не по записи
+    text: |
+      context: 1
+      map: fx:map:demo
+      changes:
+        - n: 1
+          items:
+            - ref: fx:item:demo/1
+              after:
+                claim:
+                  state: допущение
+                  state: подтверждено
+                levels: {1: а, 0x1: б, true: в}
+    want: ["changes[0].items[0].after.claim: ключ «state» повторяется (строки 9 и 10)",
+           "changes[0].items[0].after.levels: ключ «1» = «0x1» = «true» повторяется (строка 11)"]
+  - kind: comments
+    text: |
+      context: 1
+      map: fx:map:demo
+      comments:
+        - id: 1
+          posts:
+            - {by: а, text: вопрос}
+            - by: б
+              text: ответ
+              by: в
+    want: ["comments[0].posts[1]: ключ «by» повторяется (строки 7 и 9)"]
+  - kind: marks
+    text: |
+      context: 1
+      context: 1
+      map: fx:map:demo
+      marks: []
+    want: ["(корень): ключ «context» повторяется (строки 1 и 2)"]
+  - kind: findings   # цикл псевдонимов: проверка схемы и календаря шла бы по нему без конца
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings: &a [*a]
+    want: ["(корень): цикл псевдонимов"]
+  - kind: findings   # бомба псевдонимов: восемь уровней по десять разворачиваются в сотню миллионов узлов
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - &l0 [x, x, x, x, x, x, x, x, x, x]
+        - &l1 [*l0, *l0, *l0, *l0, *l0, *l0, *l0, *l0, *l0, *l0]
+        - &l2 [*l1, *l1, *l1, *l1, *l1, *l1, *l1, *l1, *l1, *l1]
+        - &l3 [*l2, *l2, *l2, *l2, *l2, *l2, *l2, *l2, *l2, *l2]
+        - &l4 [*l3, *l3, *l3, *l3, *l3, *l3, *l3, *l3, *l3, *l3]
+        - &l5 [*l4, *l4, *l4, *l4, *l4, *l4, *l4, *l4, *l4, *l4]
+        - &l6 [*l5, *l5, *l5, *l5, *l5, *l5, *l5, *l5, *l5, *l5]
+        - &l7 [*l6, *l6, *l6, *l6, *l6, *l6, *l6, *l6, *l6, *l6]
+    want: ["(корень): псевдонимы (&имя, *имя) разворачивают документ"]
+  - kind: findings   # не повтор: те же ключи у соседних записей, во вложенном словаре и под псевдонимом; "<<" строкой
+    text: |
+      context: 1
+      map: fx:map:demo
+      findings:
+        - {audit: fx.py, lens: check, code: FX-C01, ref: fx:item:demo/1, severity: подсказка, title: т, risk: р,
+           suggestion: с, evidence: э, at: "2026-11-05T18:05:00+03:00", state: ложная,
+           decided: &d {by: аналитик студии, at: "2026-11-06T10:00:00+03:00", why: проба}}
+        - {audit: fx.py, lens: check, code: FX-C02, ref: fx:item:demo/1, at: а, state: ложная, decided: *d, "<<": в}
+    want: []
 
 messages:            # слова, которые находки должны нести
   broken:
@@ -68,8 +186,85 @@ messages:            # слова, которые находки должны н
     - "такой даты или времени нет"
     - "непустая строка"
     - "с лучом check"
+    - "дата или число без кавычек"
 
-decisions:           # решения по машинным находкам вымышленной утилиты fx.py: found — её находки по карте
+owners:              # чей элемент называет решение: index — индекс по файлам карт папки (elements — списком адресов),
+                     # cases — файл карты, адрес и исход слияния: says — чей это элемент словами, запись соседней карты
+                     # остаётся на месте (left), иначе gone — решение уходит (элемент исчез), kept — остаётся; bare —
+                     # исход без индекса, если он другой
+  - index:           # КПО: карта в адресе — имя; КГ и SWOT устроены так же
+      map.yaml:
+        map: xpm:map:clinic
+        elements: ["xpm:point:clinic/1", "xpm:prep:clinic"]
+        links: ["hm:goal:growth/Ц-1", "xpm:point:detail/7"]
+    cases:
+      - {file: map.yaml, ref: "xpm:point:other/1",
+         says: "карты «xpm:map:other»"}
+      - {file: map.yaml, ref: "xpm:map:other", says: "карты «xpm:map:other»"}
+      - {file: map.yaml, ref: "xpm:prep:other", says: "карты «xpm:map:other»"}
+      - {file: map.yaml, ref: "xpm:point:detail/7", says: "карты «xpm:map:detail»"}    # связь не даёт места
+      - {file: map.yaml, ref: "xpm:point:6", says: "карты, которую адрес не называет"}
+      - {file: map.yaml, ref: "ia:zone:clinic.web/start",
+         says: "основной карты «clinic.web» (дополнение ia)"}
+      - {file: map.yaml, ref: "xpm:point:clinic/9", outcome: gone, bare: kept}                    # свой удалённый
+      - {file: map.yaml, ref: "xpm:lane:clinic/buyer", outcome: gone, bare: kept}
+      - {file: map.yaml, ref: "xpm:point:clinic/1", outcome: kept}
+      - {file: map.yaml, ref: "xpm:map:clinic", outcome: kept}
+      - {file: map.yaml, ref: "hm:goal:growth/Ц-1", outcome: kept}                   # другой метод, карта ссылается
+      - {file: map.yaml, ref: "hm:goal:growth/Ц-2", outcome: gone}                   # другой метод, связи нет
+      - {file: map.yaml, ref: "ajtbd:segment:mamy", outcome: gone}                   # другой слой, связи нет
+      - {file: map.yaml, ref: "business:profile:mission", outcome: gone}
+  - index:
+      map.yaml: {map: "hm:map:growth", elements: ["hm:goal:growth/Ц-1"]}
+    cases:
+      - {file: map.yaml, ref: "hm:hypothesis:other/Г-2", says: "карты «hm:map:other»"}
+      - {file: map.yaml, ref: "hm:goal:growth/Ц-9", outcome: gone, bare: kept}
+  - index:
+      swot.yaml: {map: "swot:map:clean", elements: ["swot:factor:clean/СИ-1"]}
+    cases:
+      - {file: swot.yaml, ref: "swot:factor:neighbor/Т-2", says: "карты «swot:map:neighbor»"}
+      - {file: swot.yaml, ref: "swot:bet:clean/СТ-9", outcome: gone, bare: kept}
+  - index:           # КРИ: ряд историй и форм общий у карт поверхности, ia и подготовка — у основной карты
+      story-map.yaml:
+        map: sim:map:clinic.web
+        elements: ["sim:story:clinic.web/РИ-1", "sim:story:clinic.web/РИ-7", "sim:stage:clinic.web/Э-1",
+                   "sim:prep:clinic.web", "ia:map:clinic.web", "ia:zone:clinic.web/start"]
+      story-map.detail.yaml:
+        map: sim:map:clinic.web/detail
+        elements: ["sim:story:clinic.web/РИ-5", "sim:story:clinic.web/РИ-7", "sim:realization:clinic.web/РИ-5.Р1",
+                   "sim:stage:clinic.web/detail/Э-1"]
+    cases:
+      - {file: story-map.yaml, ref: "sim:story:other.web/РИ-1", says: "карты «sim:map:other.web»"}
+      - {file: story-map.yaml, ref: "sim:story:clinic.app/РИ-1", says: "карты «sim:map:clinic.app»"}
+      - {file: story-map.yaml, ref: "sim:stage:clinic.web/detail/Э-1",
+         says: "карты «sim:map:clinic.web/detail»"}
+      - {file: story-map.yaml, ref: "sim:map:clinic.web/detail", says: "карты «sim:map:clinic.web/detail»"}
+      - {file: story-map.yaml, ref: "sim:story:clinic.web/РИ-5", says: "карты «sim:map:clinic.web/detail»",
+         bare: kept}                                                                 # общий ряд: чей, знает индекс
+      - {file: story-map.yaml, ref: "sim:realization:clinic.web/РИ-5.Р1", bare: kept,
+         says: "карты «sim:map:clinic.web/detail»"}
+      - {file: story-map.yaml, ref: "ia:zone:other.web/start", says: "основной карты «other.web»"}
+      - {file: story-map.yaml, ref: "sim:story:clinic.web/РИ-9", outcome: gone, bare: kept}
+      - {file: story-map.yaml, ref: "sim:stage:clinic.web/Э-9", outcome: gone, bare: kept}
+      - {file: story-map.yaml, ref: "ia:zone:clinic.web/gone", outcome: gone}        # ia.yaml рядом нет
+      - {file: story-map.yaml, ref: "ia:zone:clinic.web/start", outcome: kept, bare: gone}
+      - {file: story-map.detail.yaml, ref: "sim:story:clinic.web/РИ-1", says: "карты «sim:map:clinic.web»",
+         bare: kept}
+      - {file: story-map.detail.yaml, ref: "sim:stage:clinic.web/Э-1", says: "карты «sim:map:clinic.web»"}
+      - {file: story-map.detail.yaml, ref: "sim:stage:clinic.web/other/Э-1",
+         says: "карты «sim:map:clinic.web/other»"}
+      - {file: story-map.detail.yaml, ref: "sim:prep:clinic.web", says: "карты «sim:map:clinic.web»"}
+      - {file: story-map.detail.yaml, ref: "ia:zone:clinic.web/start", says: "clinic.web»"}
+      - {file: story-map.detail.yaml, ref: "ia:zone:clinic.web/gone", says: "основной карты «clinic.web»"}
+      - {file: story-map.detail.yaml, ref: "sim:realization:clinic.web/РИ-9.Р1", outcome: gone, bare: kept}
+      - {file: story-map.detail.yaml, ref: "sim:stage:clinic.web/detail/Э-9", outcome: gone, bare: kept}
+      - {file: story-map.detail.yaml, ref: "sim:story:clinic.web/РИ-5", outcome: kept}
+      - {file: story-map.yaml, ref: "sim:story:clinic.web/РИ-7", outcome: kept}      # номер есть и там: своя — первая
+      - {file: story-map.detail.yaml, ref: "sim:story:clinic.web/РИ-7", outcome: kept}
+
+decisions:           # решения по машинным находкам вымышленной утилиты fx.py: found — её находки по карте, layer — файл
+                     # слоя (по умолчанию — map.yaml папки с именем случая), acts — коды правил, чью находку решением
+                     # не закрывают; kept — что остаётся, says — слова, которые несут CTX-A02
   clean:
     tool: fx.py
     found:
@@ -85,11 +280,66 @@ decisions:           # решения по машинным находкам в�
       - {code: FX-C04, severity: info, ref: fx:item:demo/1, field: name}       # решения нет — остаётся
     kept: [FX-C01, FX-C04]
     extra: {CTX-A02: 1}
+    says: [ошибку утилиты решением не снимают]
+  acts:              # «ложная» по одному допущению не скрывает следующее с тем же ключом: видны оба, CTX-A02 — одна
+    tool: fx.py
+    layer: seeded/map.yaml
+    acts: [FX-C03]
+    found: &pair
+      - {code: FX-C03, severity: hint, ref: fx:item:demo/1, message: "допущение, о котором решали"}
+      - {code: FX-C03, severity: hint, ref: fx:item:demo/1, message: "следующее допущение того же элемента"}
+    kept: [FX-C03, FX-C03]
+    extra: {CTX-A02: 1}
+    says: ["находку FX-C03 у «fx:item:demo/1» решением не закрывают", "решение «ложная»",
+           "скрыло бы другие такие находки и новые", "снимите находку действием", "отметьте это в самой записи",
+           "запись в бэклог шаблона"]
+  acts-two:          # два решения на кодах из acts — «принята» и «ложная»: остаются обе находки, CTX-A02 — у каждого
+    tool: fx.py
+    layer: seeded/map.yaml
+    acts: [FX-C01, FX-C03]
+    found:
+      - {code: FX-C01, severity: warning, ref: fx:item:demo/2, field: goal}    # «принята»
+      - {code: FX-C03, severity: hint, ref: fx:item:demo/1}                    # «ложная»
+    kept: [FX-C01, FX-C03]
+    extra: {CTX-A02: 2}
+    says: ["у «fx:item:demo/2», поле goal решением не закрывают", "решение «принята»", "решение «ложная»"]
+  no-acts:           # те же находки, что у acts, без acts: решение снимает обе
+    tool: fx.py
+    layer: seeded/map.yaml
+    found: *pair
+    kept: []
+    extra: {}
+  acts-empty:        # пустой acts — как без него
+    tool: fx.py
+    layer: seeded/map.yaml
+    acts: []
+    found: *pair
+    kept: []
+    extra: {}
+  acts-others:       # код из acts и тяжестью error — совет о действии; решение по коду не из acts действует
+    tool: fx.py
+    layer: seeded/map.yaml
+    acts: [FX-C01, FX-C99]
+    found:
+      - {code: FX-C01, severity: error, ref: fx:item:demo/2, field: goal}
+      - {code: FX-C03, severity: hint, ref: fx:item:demo/1}
+      - {code: FX-C99, severity: warning, ref: fx:item:demo/1}                 # в acts, решения нет — остаётся
+    kept: [FX-C01, FX-C99]
+    extra: {CTX-A02: 1}
+    says: ["решением не закрывают"]
+  acts-fix:          # «править» на коде из acts — как без него: находка остаётся, CTX-A02 нет
+    tool: fx.py
+    layer: merge/scope.yaml
+    acts: [FX-C09]
+    found:
+      - {code: FX-C09, severity: warning, ref: fx:item:scope/1, field: goal}
+    kept: [FX-C09]
+    extra: {}
 
 merge:               # слияние находок прогона с файлом находок папки merge по индексу merge из index.yaml; before —
                      # файл до прогона, layer — файл слоя, из него индекс дополняется ссылками карты; recheck — коды
                      # check по результату: слияние и проверка меряют место записи одинаково
   - {run: run-partial.json, after: after-partial.yaml, added: 1, updated: 1, removed: 1, report: 1, taken: 1}
-  - {run: run-full.json, after: after-full.yaml, added: 1, updated: 2, removed: 3}
+  - {run: run-full.json, after: after-full.yaml, added: 1, updated: 2, removed: 3, lost: 1}
   - {run: run-scope.json, before: scope.findings.yaml, layer: scope.yaml, after: after-scope.yaml, added: 1,
-     updated: 1, removed: 2, report: 1, neighbor: 1, taken: 2, recheck: {}}
+     updated: 1, removed: 1, report: 1, neighbor: 1, taken: 2, left: 1, lost: 1, recheck: {CTX-R01: 1}}

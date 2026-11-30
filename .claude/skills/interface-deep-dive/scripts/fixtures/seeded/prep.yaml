@@ -10,12 +10,12 @@ session:
 participants:
   - id: p1
     role: Кладовщик
-    session_role: носитель
+    session_role: заказчик                          # PREP-C01: носителя нет
     carrier: net-nositelya                          # PREP-L01: носителя нет в картах
     stakeholder: business:stakeholder:net-takogo    # PREP-L02: строки нет
   - id: p1                                          # PREP-S02: id повторяется
     role: Старший кладовщик
-    session_role: эксперт                           # PREP-C01: разработчика нет
+    session_role: эксперт                           # PREP-C02: разработчика нет
 
 agenda:
   - {minutes: 70, topic: Истории приёмки, phase: stories}   # PREP-T01: длиннее часа без перерыва

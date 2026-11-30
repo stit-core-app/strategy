@@ -255,6 +255,41 @@ cases:                       # подслучаи правил: правка ч�
     set: {hypotheses.0.version: 2}
     expect: {}
     md: ["#### Г-1 в2. "]
+  - name: метрика силы 1 без гипотез — R08, R07 о ней молчит
+    set: {issued.metric: 3, issued.pain: 2,
+          metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 1,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}}}
+    expect: {HM-R08: {warning: 1}}
+  - name: мотив силы 1 без гипотез — R08, R07 о нём молчит
+    set: {issued.metric: 3, issued.pain: 2,
+          subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
+    expect: {HM-R08: {warning: 1}}
+  - name: метрика и мотив силы 2 без гипотез — только R07
+    set: {issued.metric: 3, issued.pain: 2,
+          metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 2,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+          subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 2}}
+    expect: {HM-R07: {warning: 1, info: 1}}
+  - name: закрытая карта — о метрике и мотиве силы 1 без гипотез говорит только R08, предупреждением
+    set: {map.status: stable,
+          issued.metric: 3, issued.pain: 2,
+          metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 1,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+          subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
+    only: [HM-R07, HM-R08]
+    expect: {HM-R08: {warning: 2}}
 
 md:                          # что должно быть в map.md чистой фикстуры
   - "## Паспорт"
@@ -397,23 +432,57 @@ context:                     # общий контекст рядом с кар�
              title: Допущение в «если», risk: Предложение агента читают как решение, suggestion: Подтвердить,
              evidence: "hm.py check", at: "{at}", state: ложная,
              decided: {by: аналитик, at: "{at}", why: "Формулировку дала управляющая, статус не сняли"}}
+          - {ref: "hm:task:{map}/З-5", field: text, audit: hm.py, lens: check, code: HM-C11, severity: предупреждение,
+             title: Задача повторяет З-1, risk: Вклад считают дважды, suggestion: Слить в один номер,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Задачи разных пекарен, текст совпал"}}
           - {ref: "hm:note:{map}/ЗМ-2", field: about, audit: hm.py, lens: check, code: HM-S03, severity: предупреждение,
              title: "Заметка о гипотезе, которой нет", risk: Связь читают неверно, suggestion: Поправить номер,
              evidence: "hm.py check", at: "{at}", state: принята,
              decided: {by: аналитик, at: "{at}", why: "Гипотезу удалят следующей правкой"}}
-      delta: {HM-C02: -1, HM-C12: -1, CTX-A02: 1}
+      delta: {HM-C02: -1, HM-C11: -1, CTX-A02: 2}    # C12 — act, S03 — ошибка: обе на месте, рядом по CTX-A02
       hidden: 2
-    - name: решение о мотивах гипотезы не снимает находку о её субъектах
-      del: [hypotheses.0.subjects, hypotheses.0.motives]
+    - name: одно решение на две связи элемента без пояснения — обе находки на месте, CTX-A02 одна
+      set: {hypotheses.0.refs: [{ref: "hm:hypothesis:seeded/Г-1", rel: источник},
+                                {ref: "hm:goal:seeded/Ц-1", rel: служит}]}
       files:
         findings:
-          - {ref: "hm:hypothesis:{map}/Г-1", field: motives, audit: hm.py, lens: check, code: HM-C08,
-             severity: предупреждение, title: "У гипотезы нет мотивов", risk: Гипотезу не проверить,
-             suggestion: Назвать мотив, evidence: "hm.py check", at: "{at}", state: принята,
-             decided: {by: аналитик, at: "{at}", why: "Мотивы назовёт управляющая на следующей встрече"}}
-      delta: {HM-C08: -1}
-      hidden: 1
-    - name: решение у черновика не снимает ошибку закрытой карты
+          - {ref: "hm:hypothesis:{map}/Г-1", field: refs, audit: hm.py, lens: check, code: HM-S07,
+             severity: предупреждение, title: "Связь без пояснения", risk: По связи не пройти цепочку причин,
+             suggestion: Дописать пояснение, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Пояснение к первой связи допишем после сессии"}}
+      expect: {HM-S07: {warning: 2}, CTX-A02: 1}
+    - name: решение по последнему замеру за границей не снимает сигнал
+      set: {metrics.2.observations.1.value: 7}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/БМ-1", field: observations, audit: hm.py, lens: check, code: HM-R06,
+             severity: предупреждение, title: "Замер за границей", risk: Сигнал к реакции пропустят,
+             suggestion: Реакция по паспорту, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Разовый выброс"}}
+      expect: {HM-R06: {warning: 1}, CTX-A02: 1}
+    - name: прежние решения не скрывают новый замер за границей, прошедшие каденцию и срок блокера
+      set: {metrics.2.observations.2: {at: "2026-11-29", value: 19}, map.cadence.next: "2026-11-27",
+            blockers.0.deadline: "2026-11-25"}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/БМ-1", field: observations, audit: hm.py, lens: check, code: HM-R06,
+             severity: предупреждение, title: "Замер за границей", risk: Сигнал к реакции пропустят,
+             suggestion: Реакция по паспорту, evidence: "hm.py check", at: "2026-10-31T12:00:00+03:00",
+             state: принята,
+             decided: {by: аналитик, at: "2026-10-31T12:00:00+03:00", why: "Разовый выброс октября"}}
+          - {ref: "hm:map:{map}", field: cadence, audit: hm.py, lens: check, code: HM-R06,
+             severity: предупреждение, title: "Каденция прошла", risk: Сигнал к каденции пропустят,
+             suggestion: Провести каденцию, evidence: "hm.py check", at: "2026-10-31T12:00:00+03:00",
+             state: принята,
+             decided: {by: аналитик, at: "2026-10-31T12:00:00+03:00", why: "Октябрьскую каденцию перенесли"}}
+          - {ref: "hm:blocker:{map}/БЛ-1", field: deadline, audit: hm.py, lens: check, code: HM-R06,
+             severity: подсказка, title: "Срок блокера прошёл", risk: Блокер никто не снимет,
+             suggestion: Назначить новый срок, evidence: "hm.py check", at: "2026-10-31T12:00:00+03:00",
+             state: ложная,
+             decided: {by: аналитик, at: "2026-10-31T12:00:00+03:00", why: "Срок уже обсуждали"}}
+      expect: {HM-R06: {warning: 2, info: 1}, CTX-A02: 3}
+    - name: решение не действует и у закрытой карты, где связь без пояснения — ошибка
       base: seeded
       set: {map.status: stable, hypotheses.0.refs: [{ref: "hm:hypothesis:seeded/Г-1", rel: источник}]}
       files:
@@ -423,6 +492,108 @@ context:                     # общий контекст рядом с кар�
              suggestion: Дописать пояснение, evidence: "hm.py check", at: "{at}", state: принята,
              decided: {by: аналитик, at: "{at}", why: "Пояснение допишем после сессии"}}
       delta: {CTX-A02: 1}
+    - name: метрика и мотив силы 1 без гипотез — «принята» R08 не скрывает, R07 о них молчит
+      set: {issued.metric: 3, issued.pain: 2,
+            metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 1,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+            subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-3", audit: hm.py, lens: check, code: HM-R08, severity: предупреждение,
+             title: "У метрики нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+          - {ref: "hm:motive:{map}/Б-2", audit: hm.py, lens: check, code: HM-R08, severity: предупреждение,
+             title: "У мотива нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+      expect: {HM-R08: {warning: 2}, CTX-A02: 2}
+    - name: метрика и мотив силы 1 без гипотез — «ложная» R08 не скрывает, R07 о них молчит
+      set: {issued.metric: 3, issued.pain: 2,
+            metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 1,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+            subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-3", audit: hm.py, lens: check, code: HM-R08, severity: предупреждение,
+             title: "У метрики нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+          - {ref: "hm:motive:{map}/Б-2", audit: hm.py, lens: check, code: HM-R08, severity: предупреждение,
+             title: "У мотива нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+      expect: {HM-R08: {warning: 2}, CTX-A02: 2}
+    - name: прежние решения по R07 о метрике и мотиве силы 1 к R08 не подходят
+      set: {issued.metric: 3, issued.pain: 2,
+            metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 1,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+            subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-3", audit: hm.py, lens: check, code: HM-R07, severity: предупреждение,
+             title: "У метрики нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+          - {ref: "hm:motive:{map}/Б-2", audit: hm.py, lens: check, code: HM-R07, severity: подсказка,
+             title: "У мотива нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+      expect: {HM-R08: {warning: 2}}
+    - name: метрика и мотив силы 2 без гипотез — «принята» скрывает R07
+      set: {issued.metric: 3, issued.pain: 2,
+            metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 2,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+            subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 2}}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-3", audit: hm.py, lens: check, code: HM-R07, severity: предупреждение,
+             title: "У метрики нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+          - {ref: "hm:motive:{map}/Б-2", audit: hm.py, lens: check, code: HM-R07, severity: подсказка,
+             title: "У мотива нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+      expect: {}
+      hidden: 2
+    - name: метрика и мотив силы 2 без гипотез — «ложная» скрывает R07
+      set: {issued.metric: 3, issued.pain: 2,
+            metrics.3: {id: М-3, goal: Ц-1, name: "Средний чек утреннего гостя", role: основная,
+                        relation: запаздывающая, unit: "₽", direction: вверх,
+                        base: {value: 310, at: "2026-09-30", source: "Отчёт кассы за сентябрь"},
+                        target: 340, basis: "Чек лучшей пекарни сети", agreement: ориентир, weight: 2,
+                        passport: {meaning: "Сколько гость оставляет утром", calc: "Выручка ÷ чеки с 7 до 10",
+                                   frequency: Раз в неделю, owner: Управляющая}},
+            subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 2}}
+      files:
+        findings:
+          - {ref: "hm:metric:{map}/М-3", audit: hm.py, lens: check, code: HM-R07, severity: предупреждение,
+             title: "У метрики нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+          - {ref: "hm:motive:{map}/Б-2", audit: hm.py, lens: check, code: HM-R07, severity: подсказка,
+             title: "У мотива нет гипотез", risk: Приоритет висит в воздухе, suggestion: Найти гипотезу,
+             evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
+      expect: {}
+      hidden: 2
     - name: решение чужой утилиты не действует
       base: seeded
       files:

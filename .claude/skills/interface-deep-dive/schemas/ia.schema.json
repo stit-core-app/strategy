@@ -9,6 +9,16 @@
   "properties": {
     "ia": { "const": 2, "description": "Версия формата файла." },
     "status": { "enum": ["draft", "stable"], "description": "Статус записи архитектуры: в работе или закрыта." },
+    "root-zones": {
+      "type": "object",
+      "required": ["max", "why"],
+      "additionalProperties": false,
+      "description": "Отметка, что корневых разделов намеренно больше нормы: проверка сравнивает их число с max.",
+      "properties": {
+        "max": {"type": "integer", "minimum": 1, "description": "Сколько корневых разделов в навигации задумано."},
+        "why": {"$ref": "#/$defs/text", "description": "Почему их не объединить."}
+      }
+    },
     "zones": {
       "type": "array",
       "description": "Зоны — разделы информационной архитектуры: корневые с order — пункты навигации уровня 1, их дочерние с order — уровня 2.",

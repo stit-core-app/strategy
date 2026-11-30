@@ -22,7 +22,7 @@ carriers:
     refs:
       - {ref: "project:user:fx/net-polzovatelya", rel: соответствует, why: Роль сводится к пользователю}   # SIM-L05
   - {id: polzovatel, name: Пользователь, kind: роль}                    # SIM-C08: не роль
-  - {id: robot, name: Робот склада, kind: машина, inversion: true}      # SIM-C08: инверсия без причины
+  - {id: robot, name: Робот склада, kind: машина, inversion: true}      # SIM-C11: инверсия без причины
   - {id: lishniy, name: Учётчик, kind: позиция}                         # SIM-M02: у носителя нет историй
 
 stories:

@@ -22,8 +22,11 @@ schemas/prep.schema.json; у примера и у папки вне docs/project
                                          PDF из prep.yaml (headless Chromium): ведущему — всё и лист «Карта сейчас»;
                                          участникам — рассылка заранее; --html — и HTML рядом
   index [ПУТЬ…] [--json] [--repo PATH]   адреса элементов папки по канону слоёв методов: файл карты, адрес, статус
-                                         закрытия и запись, закрытию которой мешает метка элемента
-  rules [--json]                         реестр машинных правил: код, тяжесть, что проверяет
+                                         закрытия и запись, закрытию которой мешает метка элемента; --json — по
+                                         папкам, ключ — путь папки от корня репозитория; карта или ia.yaml не
+                                         читается или не проходит схему — у папки адресов нет, код 1
+  rules [--json]                         реестр машинных правил: код, тяжесть, что проверяет и какие находки
+                                         решением не закрывают
   selftest                               check, build, new, migrate и HTML подготовки на фикстурах scripts/fixtures/
                                          и на примерах examples/; PDF не печатает
 
@@ -59,6 +62,7 @@ import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
@@ -115,63 +119,74 @@ class UsageError(Exception):
 
 # ------------------------------------------------------------------ реестр правил
 
-RULES = {   # код: (тяжесть, тяжесть у закрытой записи или None, что проверяет)
+class Rule(NamedTuple):
+    severity: str          # тяжесть
+    stable: str | None     # тяжесть у закрытой записи или None
+    checks: str            # что проверяет
+    act: bool = False      # решением не закрывают: находку закрывает действие (канон слоёв методов §4)
+
+
+ACT = True
+RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяжесть у закрытой записи или None, что проверяет, ACT)
     "SIM-SCHEMA": ("error", None, "story-map.yaml читается как YAML и проходит схему story-map.schema.json"),
     "SIM-S01": ("error", None, "id не повторяются в карте, id историй — во всех картах поверхности"),
     "SIM-S02": ("error", None, "ссылки внутри карты целы: этап, носитель, пара, объекты и схема карточки О, история "
                                "формы реализации, история и источники блока, блоки группы, объекты схемы и пробела; "
                                "отказы — ключи групп «отказ» и «доступ и правила» словаря состояний экрана"),
-    "SIM-S03": ("warning", None, "паспорт заполнен: инструмент, контекст изменений, рамка, масштаб, глубина, авторы"),
-    "SIM-S04": ("warning", None, "story-map.md собран из текущих story-map.yaml и ia.yaml"),
+    "SIM-S03": ("warning", None, "паспорт заполнен: инструмент, контекст изменений, рамка, масштаб, глубина, "
+                                 "авторы", ACT),
+    "SIM-S04": ("warning", None, "story-map.md собран из текущих story-map.yaml и ia.yaml", ACT),
     "SIM-C01": ("error", None, "опущенная цель или носитель наследует карточку слева: у первой истории их не опускают"),
     "SIM-C02": ("error", None, "у закрытой истории все пять карточек на месте и выяснены"),
     "SIM-C03": ("warning", None, "у закрытой истории названа частота, у закрытой истории с блоками — отказы (пустой "
-                                 "список — «отказов нет»)"),
+                                 "список — «отказов нет»)", ACT),
     "SIM-C04": ("warning", None, "статус формулировки: у закрытой истории нет «допущений» в карточках, формах "
-                                 "реализации и связях; у «подтверждено» назван кто"),
+                                 "реализации и связях; у «подтверждено» назван кто", ACT),
     "SIM-C05": ("warning", None, "цель — не переход к следующему шагу и не доступ к системе: «чтобы продолжить», "
                                  "«чтобы войти», «доступ к системе»"),
     "SIM-C06": ("hint", None, "«зачем именно так» названо — в цели (this-way) или в способе действия («…, чтобы …»)"),
     "SIM-C07": ("warning", None, "над чертой нет интерфейса, ИТ и каналов: кнопок, экранов, нажатий, фильтров, "
                                  "авторизации, СМС, серверов, сайта, приложения"),
     "SIM-C08": ("warning", None, "носитель — роль, позиция, группа или часть системы, а не «пользователь», «любой» или "
-                                 "разработчик; у инверсии названа причина"),
+                                 "разработчик"),
     "SIM-C09": ("warning", None, "объекты меняются: у карточки О есть объекты на входе, у «преобразуя» — и на выходе, "
-                                 "и выход не равен входу"),
+                                 "и выход не равен входу", ACT),
     "SIM-C10": ("hint", None, "алиас — 1–3 слова"),
+    "SIM-C11": ("warning", None, "у инверсии названа причина", ACT),
     "SIM-D01": ("error", None, "глубина: у закрытой истории есть формы реализации (глубина «реализация» и "
                                "«интерфейс») и блоки (глубина «интерфейс», носитель — не машина)"),
-    "SIM-R01": ("warning", None, "варианты различимы: у истории с вариантами их не меньше двух"),
-    "SIM-R02": ("warning", None, "работа идёт только по решённой форме: у отложенной и отклонённой формы нет work"),
+    "SIM-R01": ("warning", None, "варианты различимы: у истории с вариантами их не меньше двух", ACT),
+    "SIM-R02": ("warning", None, "работа идёт только по решённой форме: у отложенной и отклонённой формы нет "
+                                 "work", ACT),
     "SIM-R03": ("warning", None, "в формах реализации нет облика — цвета, шрифта, размеров, primary, hex: облик живёт в "
                                  "слое дизайна"),
     "SIM-U01": ("warning", "error", "у блока есть источник — объект или форма реализации; у блока закрытой истории — "
-                                    "error"),
-    "SIM-U02": ("warning", None, "источник блока — из своей истории: объект — из её карточки О, форма — её"),
-    "SIM-U03": ("hint", None, "блок стоит в одной смысловой группе"),
+                                    "error", ACT),
+    "SIM-U02": ("warning", None, "источник блока — из своей истории: объект — из её карточки О, форма — её", ACT),
+    "SIM-U03": ("hint", None, "блок стоит в одной смысловой группе", ACT),
     "SIM-U04": ("warning", None, "у группы есть узел навигации (её называет узел ia.yaml) или пометка «отложено»; "
-                                 "отложенная группа не стоит в узле"),
+                                 "отложенная группа не стоит в узле", ACT),
     "SIM-U05": ("warning", None, "источник блока — объект или решённая форма: блок не выводится из формы с решением "
-                                 "«отложено» или «отклонено»"),
+                                 "«отложено» или «отклонено»", ACT),
     "SIM-M01": ("warning", None, "этапы: истории этапа идут подряд и в порядке этапов; когда этапы названы, у каждой "
-                                 "истории есть этап"),
+                                 "истории есть этап", ACT),
     "SIM-M02": ("hint", None, "у этапа и носителя есть истории; объект участвует в историях, блоках или схемах"),
-    "SIM-M03": ("warning", None, "пара: история не в паре сама с собой, встречные пары согласованы"),
-    "SIM-M04": ("hint", "warning", "открытые пробелы; у закрытой карты — warning"),
-    "SIM-O01": ("hint", None, "у данных назван первоисточник — вещь мира, копией которой они служат"),
+    "SIM-M03": ("warning", None, "пара: история не в паре сама с собой, встречные пары согласованы", ACT),
+    "SIM-M04": ("hint", "warning", "открытые пробелы; у закрытой карты — warning", ACT),
+    "SIM-O01": ("hint", None, "у данных назван первоисточник — вещь мира, копией которой они служат", ACT),
     "SIM-O02": ("hint", None, "один объект — один id на поверхности: у объектов с разными id во всех картах папки нет "
-                              "одного имени и одной связи с объектом глоссария"),
-    "SIM-L01": ("warning", None, "связь: адрес известного вида и по форме, сущность связывается с ним этим родом"),
+                              "одного имени и одной связи с объектом глоссария", ACT),
+    "SIM-L01": ("warning", None, "связь: адрес известного вида и по форме, сущность связывается с ним этим родом", ACT),
     "SIM-L02": ("error", None, "рода «проверяет» у сущностей карты нет: гипотезу проверяет задача Карты гипотез"),
     "SIM-L03": ("error", None, "возможность и история в связи — своего проекта и поверхности"),
-    "SIM-L04": ("warning", None, "связь в КПО ведёт в карту и её узел, этап или дорожку, которые есть"),
+    "SIM-L04": ("warning", None, "связь в КПО ведёт в карту и её узел, этап или дорожку, которые есть", ACT),
     "SIM-L05": ("error", None, "связь в продукт, AJTBD и бизнес ведёт в пользователя, возможность, объект или атрибут, "
                                "работу, материал заказчика, конкурента, которые есть (когда их файлы есть); адрес "
                                "стейкхолдера в claim.by — по форме и строкой docs/business/stakeholder.md"),
     "SIM-L06": ("warning", None, "связь в историю ведёт в историю другой карты своей поверхности, которая есть: "
-                                 "раскрывают историю карты крупнее"),
+                                 "раскрывают историю карты крупнее", ACT),
     "SIM-L07": ("warning", "error", "у связи есть пояснение (why): на сессии его дописывают после; у закрытой истории "
-                                    "или карты — error"),
+                                    "или карты — error", ACT),
     "IA-SCHEMA": ("error", None, "ia.yaml читается как YAML и проходит схему ia.schema.json"),
     "IA-S01": ("error", None, "id зон, узлов навигации и сценариев не повторяются"),
     "IA-S02": ("error", None, "ссылки целы: родитель зоны, зона узла, переходы, входящие зоны, носители и группы узла, "
@@ -181,40 +196,46 @@ RULES = {   # код: (тяжесть, тяжесть у закрытой зап
     "IA-Z01": ("error", None, "у зон нет цикла по родителю"),
     "IA-Z02": ("warning", None, "дерево зон не глубже рабочего потолка приложения (ux 02/01 §3.3)"),
     "IA-Z03": ("error", None, "дерево зон не глубже предела каркаса (ux 02/01 §3.3)"),
-    "IA-Z04": ("warning", None, "корневых разделов в навигации не больше нормы (ux 02/01 §3.2)"),
+    "IA-Z04": ("warning", None, "корневых разделов в навигации не больше нормы (ux 02/01 §3.2) или числа, "
+                                "отмеченного с причиной в root-zones", ACT),
     "IA-Z05": ("warning", None, "имя зоны — не свалка: «Разное», «Прочее», «Другое», «Ещё», «More», «Hub», «Insights», "
                                 "«Workspace»"),
-    "IA-Z06": ("warning", None, "у соседних зон одного родителя order не повторяется"),
+    "IA-Z06": ("warning", None, "у соседних зон одного родителя order не повторяется", ACT),
     "IA-Z07": ("hint", "warning", "соседние зоны — по частоте: зона не стоит раньше более частой; частота зоны — самая "
                                   "частая история, чьи группы живут в узлах зоны и её подзон; у закрытой архитектуры — "
                                   "warning"),
-    "IA-P01": ("warning", None, "у узла навигации есть группы и носители"),
-    "IA-P02": ("warning", None, "явный переход ведёт в узел другой зоны: внутри зоны узлы достижимы и так"),
+    "IA-P01": ("warning", None, "у узла навигации есть носители, а на карте глубины «интерфейс» — и группы", ACT),
+    "IA-P02": ("warning", None, "явный переход ведёт в узел другой зоны: внутри зоны узлы достижимы и так", ACT),
     "IA-P03": ("error", None, "у поверхности с узлами навигации есть стартовый узел (entry)"),
     "IA-P04": ("warning", "error", "узел достижим от стартового: своя зона, переход, входящая зона или зона навигации; "
-                                   "у закрытой архитектуры — error"),
-    "IA-P05": ("warning", None, "группа живёт в одном узле навигации"),
+                                   "у закрытой архитектуры — error", ACT),
+    "IA-P05": ("warning", None, "группа живёт в одном узле навигации", ACT),
     "IA-N01": ("error", None, "у закрытого сценария заполнены возможность, участники, цель, частота, опыт, точки входа, "
                               "обратимость, основной путь, ветвления, ошибки, что меняется, приёмка"),
-    "IA-N02": ("warning", None, "у закрытого сценария у каждого шага основного пути есть строка ошибок"),
+    "IA-N02": ("warning", None, "у закрытого сценария у каждого шага основного пути, который делают в инструменте, "
+                                "есть строка ошибок; у шага вне инструмента глубина истории или этапа меньше глубины "
+                                "«интерфейс» карты",
+               ACT),
     "IA-N03": ("error", None, "у закрытого сценария пять исходов, у каждого — действия дальше или причина, почему "
                               "исход невозможен"),
-    "IA-N04": ("warning", None, "сценарий с двумя и больше участниками описывает, чей ход"),
-    "IA-N05": ("warning", None, "носитель истории-шага — среди участников сценария"),
-    "IA-N06": ("hint", None, "у закрытого сценария истории шагов закрыты: сценарий закрывают после историй"),
+    "IA-N04": ("warning", None, "сценарий с двумя и больше участниками описывает, чей ход", ACT),
+    "IA-N05": ("warning", None, "носитель истории-шага — среди участников сценария", ACT),
+    "IA-N06": ("hint", None, "у закрытого сценария истории шагов закрыты: сценарий закрывают после историй", ACT),
     "IA-N07": ("hint", None, "ключ ошибки шага из групп «отказ» и «доступ и правила» словаря состояний экрана — среди "
-                             "отказов истории этого шага"),
+                             "отказов истории этого шага", ACT),
     "PREP-SCHEMA": ("error", None, "prep.yaml читается как YAML и проходит схему prep.schema.json"),
     "PREP-S01": ("error", None, "подготовка — к карте своей поверхности: map — «<проект>.<поверхность>» её папки"),
     "PREP-S02": ("warning", None, "id участников и блоков не повторяются; адресаты блоков (for) и авторы решений "
-                                  "(from) — участники файла"),
-    "PREP-L01": ("warning", None, "истории и носители, на которые ссылается подготовка, есть в картах поверхности"),
-    "PREP-L02": ("warning", None, "стейкхолдер участника — строка docs/business/stakeholder.md (когда файл есть)"),
-    "PREP-C01": ("warning", None, "состав по книге: среди участников есть носитель — человек с места — и "
-                                  "разработчик"),
-    "PREP-T01": ("warning", None, "сессия — до полутора часов, план длиннее часа — с перерывом"),
-}
-CTX_RULES = {k: (r.severity, None, r.checks) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
+                                  "(from) — участники файла", ACT),
+    "PREP-L01": ("warning", None, "истории и носители, на которые ссылается подготовка, есть в картах "
+                                  "поверхности", ACT),
+    "PREP-L02": ("warning", None, "стейкхолдер участника — строка docs/business/stakeholder.md (когда файл есть)", ACT),
+    "PREP-C01": ("warning", None, "состав по книге: среди участников есть носитель — человек с места", ACT),
+    "PREP-C02": ("warning", None, "состав по книге: среди участников есть разработчик"),
+    "PREP-T01": ("warning", None, "сессия — до полутора часов, план длиннее часа — с перерывом", ACT),
+}.items()}
+ACTS = frozenset(code for code, r in RULES.items() if r.act)
+CTX_RULES = {k: Rule(r.severity, None, r.checks, r.act) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
 ALL_RULES = {**RULES, **CTX_RULES}
 SEV_ORDER = {"error": 0, "warning": 1, "hint": 2}
 SEV_WORD = {"error": "ошибка", "warning": "предупреждение", "hint": "подсказка"}
@@ -396,6 +417,14 @@ def show(p: Path, repo: Path | None = None) -> str:
         except ValueError:
             continue
     return str(p)
+
+
+def index_key(p: Path, repo: Path) -> str:
+    """Ключ папки в index --json — по правилу общего модуля (folder_key): путь от корня репозитория (--repo, иначе
+    репозиторий скилла), POSIX; у папки вне корня — её абсолютный путь. Текущая папка, ближайший .git и хвост пути ключа
+    не дают: иначе ключ разойдётся с модулем и слияние не узнает папку."""
+    p, root = Path(p).resolve(), Path(repo).resolve()
+    return p.relative_to(root).as_posix() if p.is_relative_to(root) else p.as_posix()
 
 
 def yq(s: str) -> str:
@@ -852,6 +881,7 @@ class Checker:
         self.ia_file = folder.ia_path() if folder.ia_path().is_file() else None
         self.ia_data, self.ia_error = load_yaml(self.ia_file) if self.ia_file else (None, None)
         self.ia = IAModel(self.ia_data)
+        self._broken = None
         self.u_stories, self.u_carriers, self.u_groups = {}, {}, {}
         for mf in self.maps:
             for key, dest in (("stories", self.u_stories), ("carriers", self.u_carriers),
@@ -904,9 +934,11 @@ class Checker:
         адрес, статус закрытия и элементы {адрес: {kind, file, fields, status, owner}}. status — статус закрытия у
         записей, у которых он есть (карта, история, архитектура, сценарий); owner — запись, закрытию которой мешает
         метка элемента (форма и блок — история, зона и узел — архитектура). Записи ia.yaml и подготовка — у основной
-        карты: их ветки, метки и находки идут в её файлы. Без проекта адресов нет — указатель пуст."""
+        карты: их ветки, метки и находки идут в её файлы. Без проекта адресов нет — указатель пуст; пуст он и когда
+        файл карты или ia.yaml не читается или не проходит схему (broken): по неполному указателю общая проверка
+        приняла бы записи живых элементов за записи удалённых, а слияние находок убрало бы решения человека."""
         base = self.f.map_address
-        if not base:
+        if not base or self.broken():
             return {}
 
         def status(x) -> str:
@@ -950,6 +982,17 @@ class Checker:
             els[f"sim:prep:{base}"] = {"kind": "prep", "file": PREP_FILE, "fields": schema_fields("prep")}
         return out
 
+    def broken(self) -> list[str]:
+        """Файлы папки, по которым указатель адресов вышел бы неполным: карта или ia.yaml не читается, не словарь или
+        не проходит свою схему. Такой папке index() отдаёт пустой указатель."""
+        if self._broken is None:
+            self._broken = [mf.name for mf in self.maps
+                            if mf.error or not isinstance(mf.data, dict) or schema_errors("story-map", mf.data)]
+            if self.ia_file and (self.ia_error or not isinstance(self.ia_data, dict)
+                                 or schema_errors("ia", self.ia_data)):
+                self._broken.append(IA_FILE)
+        return self._broken
+
     def run(self) -> list[Finding]:
         for mf in self.maps:
             self.check_map(mf)
@@ -970,14 +1013,14 @@ class Checker:
     def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
         """Решения человека по машинным находкам и общая проверка файлов общего контекста (канон слоёв методов §4):
         предупреждения и подсказки, решённые «принята» или «ложная» в файле находок карты, не показываются и не
-        считаются, решение на ошибке — находка CTX-A02 рядом с ней; находки ia.yaml и подготовки решают в файле
-        основной карты. → (находки, сколько решённых не показано)."""
+        считаются; на ошибке и на правиле с признаком act (ACTS) решение не действует — рядом с находкой CTX-A02;
+        находки ia.yaml и подготовки решают в файле основной карты. → (находки, сколько решённых не показано)."""
         groups = {}
         for x in items:
             groups.setdefault(x.file if x.file in self.by_file else MAP_FILE, []).append(x)
         kept, extra = [], []
         for name, xs in groups.items():
-            k, e = ctx.apply_decisions(xs, self.f.path / name, "sim.py")
+            k, e = ctx.apply_decisions(xs, self.f.path / name, "sim.py", acts=ACTS)
             kept += k
             extra += e
         hidden = len(items) - len(kept)
@@ -1186,7 +1229,7 @@ class Checker:
                                        "знания нужны шагу (роль, позиция), или часть системы, которой отдана операция",
                          item=sid(c.get("id")), field="name")
             if c.get("inversion") is True and not txt(c.get("reason")):
-                self.add("SIM-C08", f, f"носитель «{txt(c.get('name'))}» — инверсия без причины: назовите интерес "
+                self.add("SIM-C11", f, f"носитель «{txt(c.get('name'))}» — инверсия без причины: назовите интерес "
                                        "бизнеса, который несёт машина и который некому из людей защитить (reason)",
                          item=sid(c.get("id")), field="reason")
 
@@ -1725,11 +1768,15 @@ class Checker:
                 self.add("IA-Z05", f, f"зона «{name}» — имя-свалка: архитектура не доделана, разложите содержимое по "
                                       "разделам с именами, которые человек узнает", item=zid, field="name")
         roots = [z for z in ia.zones if sid(z.get("parent")) is None and isinstance(z.get("order"), int)]
-        lim = IA_NORMS["root_zones_max"][0]
+        norm_max = IA_NORMS["root_zones_max"][0]
+        mark = as_dict(self.ia_data.get("root-zones")).get("max")
+        lim = max(norm_max, mark) if type(mark) is int else norm_max
         if len(roots) > lim:
-            self.add("IA-Z04", f, f"корневых разделов в навигации {len(roots)} — больше нормы {lim} "
-                                  f"({IA_NORMS['root_zones_max'][1]}): ищите разделы, которые на деле — фильтры или "
-                                  "представления одного")
+            over = f"больше нормы {lim} ({IA_NORMS['root_zones_max'][1]})" if lim == norm_max else \
+                f"больше числа {lim} в root-zones (норма — {norm_max}, {IA_NORMS['root_zones_max'][1]})"
+            self.add("IA-Z04", f, f"корневых разделов в навигации {len(roots)} — {over}: ищите разделы, которые на "
+                                  "деле — фильтры или представления одного; столько задумано намеренно — отметьте "
+                                  "число и причину в root-zones (max, why)")
         groups = {}
         for z in ia.zones:
             if isinstance(z.get("order"), int):
@@ -1797,10 +1844,12 @@ class Checker:
         if not ia.places:
             return
         stable = self.ia_data.get("status") == "stable"
+        main = self.by_file.get(MAP_FILE)
+        ui = main is not None and main.m.passport.get("depth") == "интерфейс"   # группы есть только у блоков
         where = {}
         for p in ia.places:
             pid, name = sid(p.get("id")), txt(p.get("name")) or sid(p.get("id"))
-            if not as_list(p.get("groups")):
+            if ui and not as_list(p.get("groups")):
                 self.add("IA-P01", f, f"узел «{name}»: групп нет — узел навигации держит смысловые группы блоков "
                                       "карты: назовите их (groups)", item=pid)
             if not as_list(p.get("carriers")):
@@ -1844,6 +1893,11 @@ class Checker:
                                       "переход, входящую зону или поставьте его зону в навигацию",
                          item=sid(p.get("id")), stable=stable)
 
+    def outside_tool(self, story_id) -> bool:
+        """Шаг делают не в этом инструменте: у истории или её этапа своя глубина, меньше глубины «интерфейс» карты."""
+        mf, s = self.u_stories.get(story_id, (None, None))
+        return mf is not None and mf.m.passport.get("depth") == "интерфейс" and mf.m.depth_of(s) != "интерфейс"
+
     def i_scenarios(self):
         f = IA_FILE
         refusal_keys = (screen_states() or ((), ()))[1]
@@ -1862,10 +1916,12 @@ class Checker:
                     self.add("IA-N01", f, f"{w} закрыт, а не заполнено: {', '.join(empty)} — сценарий, остановленный "
                                           "на основном пути, не описан: допишите или верните в работу", item=sid_)
                 have = {as_dict(e).get("at") for e in as_list(sc.get("errors"))}
-                bare = [str(k) for k in range(1, len(steps) + 1) if k not in have]
+                bare = [str(k) for k, st in enumerate(steps, 1)
+                        if k not in have and not self.outside_tool(sid(st.get("story")))]
                 if bare and sc.get("errors"):
                     self.add("IA-N02", f, f"{w}: у шагов {', '.join(bare)} нет строки ошибок — ошибки описывают на "
-                                          "каждом шаге", item=sid_)
+                                          "каждом шаге, который делают в инструменте; шаг делают не в нём — задайте "
+                                          "его истории или этапу свою глубину (depth)", item=sid_)
                 outs = {as_dict(o).get("outcome"): as_dict(o) for o in as_list(sc.get("outcomes"))}
                 lost = [o for o in OUTCOMES if o not in outs]
                 if lost:
@@ -2009,7 +2065,7 @@ def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, s
                                 "него истории выйдут выдумкой — позовите тех, кто делает шаги карты, или будущих "
                                 "потребителей изменений", None))
     if "разработчик" not in roles:
-        out.append(("PREP-C01", "среди участников нет разработчика — команда, которая не писала карту вместе со всеми, "
+        out.append(("PREP-C02", "среди участников нет разработчика — команда, которая не писала карту вместе со всеми, "
                                 "требования не возьмёт: позовите её на сессию", None))
     session = as_dict(prep.get("session"))
     agenda = [as_dict(x) for x in as_list(prep.get("agenda"))]
@@ -2467,6 +2523,9 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
     if status in STATUS:
         L += [f"Статус: {STATUS[status]} (`{status}`)", ""]
     L += ["### Зоны", ""]
+    roots = as_dict(ia.data.get("root-zones"))
+    if type(roots.get("max")) is int:
+        L += [f"Корневых разделов намеренно до {roots['max']}: {txt(roots.get('why'))}", ""]
     if not ia.zones:
         L += ["Зон пока нет.", ""]
     places_of = {}
@@ -3509,13 +3568,25 @@ INDEX_WORD = {**ENTITY_WORD, "map": "карта", "ia-map": "архитекту�
 
 
 def cmd_index(folders: list[Folder], as_json: bool) -> int:
-    out = {fo.label: Checker(fo).index() for fo in folders}
-    if as_json:
-        print(json.dumps(out, ensure_ascii=False, indent=1))
-        return EXIT_OK
-    for label, idx in out.items():
+    """Указатели адресов папок. Папке с нечитаемой картой или ia.yaml — пустой указатель, причина — в stderr, код 1:
+    по неполному указателю слияние находок убрало бы решения человека."""
+    checkers = [(fo, Checker(fo)) for fo in folders]
+    rc = EXIT_OK
+    for fo, c in checkers:
+        if c.f.map_address and c.broken():
+            rc = EXIT_FINDINGS
+            print(f"Папка {fo.label}: адресов нет — {', '.join(c.broken())} не читается или не проходит схему, а по "
+                  f"неполному указателю общая проверка и слияние находок потеряли бы записи: поправьте файл "
+                  f"(sim.py check {fo.label})", file=sys.stderr)
+    if as_json:                # ключ — путь папки от корня репозитория: по нему общая проверка узнаёт папку карты
+        print(json.dumps({index_key(fo.path, fo.repo): c.index() for fo, c in checkers}, ensure_ascii=False, indent=1))
+        return rc
+    out = {fo.label: c for fo, c in checkers}
+    for label, c in out.items():
+        idx = c.index()
         if not idx:
-            print(f"Папка {label}: адресов нет — у примера и папки вне docs/projects/ нет имени карты")
+            if not c.broken():
+                print(f"Папка {label}: адресов нет — у примера и папки вне docs/projects/ нет имени карты")
             continue
         print(f"Адреса папки {label}")
         for file, part in idx.items():
@@ -3525,18 +3596,22 @@ def cmd_index(folders: list[Folder], as_json: bool) -> int:
                 tail = f" · {STATUS[e['status']]}" if "status" in e else f" · закрыть мешает: {e['owner']}" \
                     if "owner" in e else ""
                 print(f"    {ref} — {INDEX_WORD.get(e['kind'], e['kind'])}{tail}")
-    return EXIT_OK
+    return rc
+
+
+NO_DECISION = "решением не закрывают"
 
 
 def cmd_rules(as_json: bool) -> int:
     if as_json:
-        print(json.dumps([{"code": k, "severity": v[0], "stable_severity": v[1], "rule": v[2]}
-                          for k, v in ALL_RULES.items()], ensure_ascii=False, indent=1))
+        print(json.dumps([{"code": k, "severity": r.severity, "stable_severity": r.stable, "act": r.act,
+                           "rule": r.checks} for k, r in ALL_RULES.items()], ensure_ascii=False, indent=1))
         return EXIT_OK
     print("| код | тяжесть | что проверяет |")
     print("|---|---|---|")
-    for k, (sev, st, text) in ALL_RULES.items():
-        print(f"| {k} | {sev}{' → ' + st + ' у закрытой записи' if st else ''} | {text} |")
+    for k, r in ALL_RULES.items():
+        print(f"| {k} | {r.severity}{' → ' + r.stable + ' у закрытой записи' if r.stable else ''}"
+              f"{' · ' + NO_DECISION if r.act else ''} | {r.checks} |")
     return EXIT_OK
 
 
@@ -3671,8 +3746,10 @@ def selftest() -> int:
         before = check_folder(fo("ctx-seeded"))
         warn = next((x for x in before if x.code == "SIM-C05" and x.ref), None)
         err = next((x for x in before if x.code == "SIM-U01" and x.severity == "error" and x.ref), None)
-        if warn is None or err is None:
-            problems.append("общий контекст: в seeded нет SIM-C05 и SIM-U01 закрытой истории с адресом элемента")
+        act = next((x for x in before if x.code == "SIM-U02" and x.ref), None)
+        if warn is None or err is None or act is None:
+            problems.append("общий контекст: в seeded нет SIM-C05, SIM-U01 закрытой истории и SIM-U02 с адресом "
+                            "элемента")
         else:
             def decided(x):
                 return {"ref": x.ref, **({"field": x.field} if x.field else {}), "audit": "sim.py", "lens": "check",
@@ -3680,11 +3757,11 @@ def selftest() -> int:
                         "suggestion": "—", "evidence": "—", "at": at, "state": "принята",
                         "decided": {"by": "аналитик", "at": at, "why": "Так задумано"}}
 
-            ctx_file(cs, "findings", [decided(warn), decided(err)])
+            ctx_file(cs, "findings", [decided(warn), decided(err), decided(act)])
             items, hidden = check_folder_full(fo("ctx-seeded"))
             want = Counter(x.code for x in before)
             want["SIM-C05"] -= 1
-            want["CTX-A02"] += 1
+            want["CTX-A02"] += 2            # ошибка SIM-U01 и SIM-U02 с признаком act — обе на месте
             compare("общий контекст: решения по машинным находкам", items, +want)
             if hidden != 1:
                 problems.append(f"общий контекст: решённых и не показанных {hidden}, а ждём 1 — SIM-C05")
@@ -3704,6 +3781,97 @@ def selftest() -> int:
             want = Counter(x.code for x in before)
             want["SIM-D01"] -= 1
             compare("своя глубина истории «реализация»", check_folder(fo("depth-seeded")), +want)
+
+        # нечитаемая карта или ia.yaml: указатель пуст, код 1, а общая проверка идёт без указателя — без ложных CTX-R01
+        def broken_index(name, story_map=None, ia=None):
+            bd = proj / "interface" / name
+            shutil.copytree(proj / "interface" / "clean", bd)
+            if story_map is not None:
+                (bd / MAP_FILE).write_text(story_map, encoding="utf-8")
+            if ia is not None:
+                (bd / IA_FILE).write_text(ia, encoding="utf-8")
+            ctx_file(bd, "marks", [{"ref": f"sim:story:fx.{name}/РИ-1", "field": "method", "kind": "перепроверить",
+                                    "why": "Поменялась цель — держит ли её способ", "by": "аналитик", "at": at}])
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc_, out_ = quiet(cmd_index, [fo(name)], True)
+            idx = json.loads(out_)
+            codes = Counter(x.code for x in check_folder(fo(name)))
+            return rc_, sum(len(v) for v in idx.values()), "не проходит схему" in err.getvalue(), codes
+
+        good = broken_index("idx-ok")
+        bad = [broken_index("idx-yaml", story_map="sim: 1\nmap: {name: X\n  status: [\n"),
+               broken_index("idx-schema", story_map=(proj / "interface" / "clean" / MAP_FILE).read_text(
+                   encoding="utf-8").replace("stories:", "stories: 5\nstories-old:", 1)),
+               broken_index("idx-ia", ia="ia: 2\nstatus: draft\nzones: [\n")]
+        if good[0] != EXIT_OK or not good[1] or good[3]["CTX-R01"]:
+            problems.append(f"указатель целой папки: код {good[0]}, папок {good[1]}, CTX-R01 {good[3]['CTX-R01']}")
+        for name, (rc_, n_, said, codes) in zip(("idx-yaml", "idx-schema", "idx-ia"), bad):
+            if rc_ != EXIT_FINDINGS or n_ or not said or codes["CTX-R01"]:
+                problems.append(f"указатель папки {name} с нечитаемым файлом: ждём код 1, пустой указатель, причину в "
+                                f"stderr и ни одного CTX-R01, а вышло: код {rc_}, записей {n_}, причина {said}, "
+                                f"CTX-R01 {codes['CTX-R01']}")
+
+        # ключ папки — по правилу общего модуля: путь от корня, у папки вне корня — абсолютный, без текущей папки и REPO
+        elsewhere = root / "elsewhere"
+        elsewhere.mkdir()
+        ok_dir = (proj / "interface" / "idx-ok").resolve()
+        keys = list(json.loads(quiet(cmd_index, [fo("idx-ok"), folder_for(ok_dir, elsewhere)], True)[1]))
+        want_keys = [ok_dir.relative_to(root.resolve()).as_posix(), ok_dir.as_posix()]
+        if keys != want_keys:
+            problems.append(f"ключи указателя: ждём {want_keys}, а вышло {keys}")
+
+        # строка ошибок нужна шагу в инструменте: своя глубина истории снимает её, а глубина всей карты — нет
+        def bare_steps(name, story=None, passport=None):
+            es = proj / "interface" / name
+            shutil.copytree(proj / "interface" / "seeded", es)
+            q = es / MAP_FILE
+            d = yaml.safe_load(q.read_text(encoding="utf-8"))
+            if story:
+                next(x for x in d["stories"] if x.get("id") == story)["depth"] = "реализация"
+            if passport:
+                d["map"]["depth"] = passport
+            q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            return [m.group(1) for x in check_folder(fo(name)) if x.code == "IA-N02"
+                    for m in [re.search(r"у шагов ([\d, ]+) нет строки ошибок", x.message)] if m]
+
+        got = [bare_steps("err-all"), bare_steps("err-outside", story="РИ-4"),
+               bare_steps("err-map", passport="реализация")]
+        # узел без групп на карте глубины «реализация»: групп там нет — находки нет; без носителей — есть
+        pd = proj / "interface" / "places-depth"
+        shutil.copytree(proj / "interface" / "seeded", pd)
+        q = pd / MAP_FILE
+        d = yaml.safe_load(q.read_text(encoding="utf-8"))
+        d["map"]["depth"] = "реализация"
+        q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        p01 = [x.message for x in check_folder(fo("places-depth")) if x.code == "IA-P01"]
+        if len(p01) != 1 or "носители не названы" not in p01[0]:
+            problems.append(f"IA-P01 на карте глубины «реализация»: ждём одну находку о носителях, а нашлось {p01}")
+
+        # корневые разделы сверх нормы: отметка с числом и причиной снимает находку, пока разделов не больше
+        def roots_check(name, mark=False, more=0):
+            rs = proj / "interface" / name
+            shutil.copytree(proj / "interface" / "seeded", rs)
+            q = rs / IA_FILE
+            d = yaml.safe_load(q.read_text(encoding="utf-8"))
+            roots = [z for z in d["zones"] if "parent" not in z and type(z.get("order")) is int]
+            if mark:
+                d["root-zones"] = {"max": len(roots), "why": "Разделы — отдельные рабочие места"}
+            top = max(z["order"] for z in roots)
+            d["zones"] += [{"id": f"lishniy-{k}", "name": f"Раздел сверх отметки {k}", "order": top + k}
+                           for k in range(1, more + 1)]
+            q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            return [x.message for x in check_folder(fo(name)) if x.code == "IA-Z04"]
+
+        hits = [roots_check("roots-none"), roots_check("roots-marked", mark=True),
+                roots_check("roots-more", mark=True, more=1)]
+        if [len(h) for h in hits] != [1, 0, 1] or "root-zones (норма" not in "".join(hits[2]):
+            problems.append(f"корневые разделы: без отметки — 1 находка, по отметке — 0, сверх отметки — 1 с её "
+                            f"числом, а нашлось {hits}")
+
+        if got != [["2, 3"], ["2"], ["2, 3"]]:
+            problems.append(f"строка ошибок: шаги без неё — ждём 2, 3 · у шага вне инструмента 2 · при глубине карты "
+                            f"«реализация» 2, 3, а нашлось {got}")
 
         # вторая карта поверхности: свой story-map.<имя>.md, общий счёт id историй, связь в историю основной карты и
         # один id объекта на всю поверхность — тот же объект под другим id найдётся по имени из основной карты
@@ -3911,8 +4079,17 @@ def selftest() -> int:
     if lost:
         problems.append(f"правила без посева в фикстурах: {', '.join(lost)}")
     rc, out = quiet(cmd_rules, False)
-    if any(f"| {k} |" not in out for k in ALL_RULES):
+    rows = {line.split("|")[1].strip(): line for line in out.splitlines() if line.startswith("| ")}
+    if set(ALL_RULES) - set(rows):
         problems.append("rules: в таблице не все коды реестра")
+    listed = {x["code"]: x["act"] for x in json.loads(quiet(cmd_rules, True)[1])}
+    odd = sorted(k for k, r in ALL_RULES.items() if listed.get(k) is not r.act
+                 or (NO_DECISION in rows.get(k, "")) is not r.act)
+    if odd:
+        problems.append(f"rules: признак act в таблице, в --json и в реестре расходится — {', '.join(odd)}")
+    odd = sorted(k for k, r in RULES.items() if r.act and r.severity == "error")
+    if odd:
+        problems.append(f"признак act у ошибок лишний, ошибку решением и так не снимают — {', '.join(odd)}")
 
     if problems:
         print(f"расхождений: {len(problems)}")
@@ -3955,9 +4132,12 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("index", parents=[common], help="адреса элементов папки для общего контекста приложения")
     p.add_argument("paths", nargs="*", metavar="ПУТЬ")
     p.add_argument("--json", action="store_true",
-                   help="по папке и файлу карты: map, status, elements {адрес: kind, file, fields, status, owner}")
+                   help="по папке — ключ: путь папки от корня репозитория — и файлу карты: map, status, elements "
+                        "{адрес: kind, file, fields, status, owner}")
     p = sub.add_parser("rules", help="реестр машинных правил")
-    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
+    p.add_argument("--json", action="store_true",
+                   help="реестр списком JSON: code, severity, stable_severity, act (true — решением не закрывают), "
+                        "rule")
     sub.add_parser("selftest", help="самопроверка на фикстурах и примерах; PDF не печатает")
     return ap
 

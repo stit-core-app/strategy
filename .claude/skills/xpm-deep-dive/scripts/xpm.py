@@ -19,7 +19,9 @@
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                           PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
                                           участникам — рассылка заранее: когда, зачем, кто, план, что принести
-  index [MAP…] [--json] [--repo PATH]     адреса элементов карты для общего контекста: карта, её части, подготовка
+  index [MAP…] [--json] [--repo PATH]     адреса элементов карты для общего контекста: карта, её части, подготовка;
+                                          ключ --json — путь папки карты от корня репозитория; карта не читается или
+                                          не проходит схему — индекс пуст, причина в stderr, код 1
   rules [--json]                          реестр машинных правил вместе с правилами CTX-… общей проверки
   selftest                                check, build и index на фикстурах scripts/fixtures/, файлах общего контекста
                                           и примере examples/clinic/
@@ -826,7 +828,10 @@ class Checker:
         подготовка к сессии, если она есть; fields — поля первого уровня по схеме. Статус закрытия — только у карты
         целиком, из паспорта (map.status): у частей карты его нет, а status средства (means) и способа снять барьер
         (remedies) — пометка метода «есть» · «строим» · «кандидат», не закрытие. links — адреса из refs карты: записи
-        других слоёв и методов, на которые она ссылается."""
+        других слоёв и методов, на которые она ссылается. Карта не читается или не словарь — индекс пуст: по нему
+        общая проверка и слияние приняли бы записи живых элементов за записи удалённых."""
+        if self.yaml_error or not isinstance(self.data, dict):
+            return {}
         m = self.m
         status = known(m.passport.get("status"), STATUS, "draft")
         els = {self.addr("map"): {"kind": "map", "fields": element_fields("map"), "status": status}}
@@ -877,6 +882,15 @@ class Checker:
                      self.f06, self.f08, self.f09, self.f11, self.f12, self.f13, self.l01_l02, self.l03, self.l05):
             rule()
         return self.sorted_items()
+
+    def broken(self) -> str | None:
+        """Почему индекс карты вышел бы неполным: map.yaml не читается, не словарь или не проходит схему; None — карта
+        цела. Такой карте index --json отдаёт пустой индекс."""
+        if self.yaml_error:
+            return self.yaml_error
+        if not isinstance(self.data, dict):
+            return "пуст или не словарь"
+        return "не проходит схему map.schema.json" if schema_errors("map", self.data) else None
 
     def schema(self):
         for path, msg in schema_errors("map", self.data):
@@ -1579,24 +1593,48 @@ def cmd_check(maps: list[Path], repo: Path, as_json: bool) -> int:
 
 # ------------------------------------------------------------------ index и rules
 
-def indexes(maps: list[Path], repo: Path) -> dict:
-    """Индексы карт по папкам: {<карта>: {<файл карты>: индекс}}; индекс одной карты в этой форме берёт общая проверка
-    (context.py check --index, context.py merge --index)."""
+def index_key(folder: Path, repo: Path) -> str:
+    """Ключ папки карты в индексе по папкам — как его сверяет общая проверка: путь от корня репозитория (repo), точно и
+    целиком, а у папки вне корня — абсолютный путь. Имя папки ключом не годится: оно подошло бы и чужой папке."""
+    f = Path(folder).resolve()
+    try:
+        return f.relative_to(Path(repo).resolve()).as_posix()
+    except ValueError:
+        return str(f)
+
+
+def indexes(maps: list[Path], repo: Path, checkers: dict | None = None) -> dict:
+    """Индексы карт по папкам: {<путь папки от корня репозитория>: {<файл карты>: индекс}}; индекс одной карты в этой
+    форме берёт общая проверка (context.py check --index, context.py merge --index) и сверяет ключ с папкой файла слоя.
+    Карта не читается или не проходит схему (Checker.broken) — индекс её папки пуст."""
+    checkers = checkers or {}
     out = {}
     for p in maps:
-        key = p.parent.name if p.parent.name not in out else show(p.parent, repo)
-        out[key] = {p.name: Checker(p, repo).index()}
+        c = checkers.get(p) or Checker(p, repo)
+        out[index_key(p.parent, repo)] = {} if c.broken() else {p.name: c.index()}
     return out
 
 
 def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
-    out = indexes(maps, repo)
+    """Индексы карт. Карта не читается или не проходит схему — её индекс пуст, причина в stderr, код 1: по неполному
+    индексу общая проверка и слияние находок потеряли бы записи; такую карту аудит не сливает."""
+    checkers = {p: Checker(p, repo) for p in maps}
+    rc = EXIT_OK
+    for c in checkers.values():
+        why = c.broken()
+        if why:
+            rc = EXIT_FINDINGS
+            print(f"Карта {c.arg}: адресов нет — map.yaml {why}, а по неполному индексу общая проверка и слияние "
+                  f"находок потеряли бы записи: поправьте файл (xpm.py check {c.arg})", file=sys.stderr)
+    out = indexes(maps, repo, checkers)
     if as_json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
-        return EXIT_OK
+        return rc
     if not maps:
         print(f"карт нет: в {show(repo / DOCS_XPM, repo)}/ нет */map.yaml")
     for p, (label, files) in zip(maps, out.items()):
+        if not files:
+            continue                                      # почему — уже в stderr
         idx = files[p.name]
         name = map_name(p)
         print(f"Адреса карты «{name or label}» ({label}) — {idx['map']} ({STATUS[idx['status']]}): записи общего "
@@ -1606,7 +1644,7 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
             print(f"  {ref} — {ELEMENT_WORD.get(e['kind'], e['kind'])}{tail}")
         if idx["links"]:
             print(f"  ссылается на: {', '.join(idx['links'])}")
-    return EXIT_OK
+    return rc
 
 
 def cmd_rules(as_json: bool) -> int:
@@ -3296,8 +3334,9 @@ def selftest() -> int:
             rc, out = quiet(cmd_index, [cs / "map.yaml"], root, True)
             sidx = json.loads(out) if rc == EXIT_OK else {}
             if not {"xpm:zone:ctx-seeded/z1", "xpm:corridor:ctx-seeded/k1"} <= \
-                    set(as_dict(as_dict(as_dict(sidx.get("ctx-seeded")).get("map.yaml")).get("elements"))):
-                problems.append("index --json ctx-seeded: нет зоны z1 и коридора k1")
+                    set(as_dict(as_dict(as_dict(sidx.get("docs/xpm/ctx-seeded")).get("map.yaml")).get("elements"))):
+                problems.append("index --json ctx-seeded: ключ не путь от корня docs/xpm/ctx-seeded или нет зоны z1 и "
+                                "коридора k1")
             lens = {"lens": "point-cut", "code": "XPM-C04", "severity": "предупреждение",
                     "title": "Два преобразования", "risk": "Выход точки не становится входом следующей",
                     "suggestion": "Разделить точку — /xpm-deep-dive", "evidence": "map.yaml: точка 4",
@@ -3306,7 +3345,8 @@ def selftest() -> int:
                 res = ctx.merge_file(cs / "map.findings.yaml",
                                      [{**lens, "ref": "xpm:point:ctx-seeded/4", "field": "out"},
                                       {**lens, "ref": "xpm:point:ctx-seeded/99"}],
-                                     {"audit": "xpm-audit", "lenses": ["point-cut"]}, index=sidx, write=True)
+                                     {"audit": "xpm-audit", "lenses": ["point-cut"]}, index=sidx, write=True,
+                                     repo=root)
                 if len(res.added) != 1 or len(res.report) != 1:
                     problems.append(f"слияние по индексу карты: добавлено {len(res.added)}, в отчёт "
                                     f"{len(res.report)} — ждём 1 и 1")
@@ -3330,6 +3370,25 @@ def selftest() -> int:
         newmap = repo2 / DOCS_XPM / "zapis-k-vrachu" / "map.yaml"
         if newmap.is_file():
             compare("новая карта", check_map(newmap, repo2), expected.get("new"))
+        # index --json: ключ — путь папки карты от корня репозитория; карта, которая не читается или не проходит
+        # схему, — пустой индекс, причина в stderr, код 1: по неполному индексу слияние убрало бы решения
+        import contextlib
+        import io
+        if newmap.is_file():
+            rc, out = quiet(cmd_index, [newmap], repo2, True)
+            if rc != EXIT_OK or list(json.loads(out)) != ["docs/xpm/zapis-k-vrachu"]:
+                problems.append(f"index --json: код {rc}, ключи {out.strip()[:120]} — ждём 0 и docs/xpm/zapis-k-vrachu")
+        for n, text in enumerate(("xpm: 4\nmap: [\n", "- 1\n", "xpm: 4\nmap: {name: 1}\n")):
+            bad = repo2 / DOCS_XPM / f"broken-{n}" / "map.yaml"
+            bad.parent.mkdir(parents=True)
+            bad.write_text(text, encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc, out = quiet(cmd_index, [bad], repo2, True)
+            if rc != EXIT_FINDINGS or json.loads(out) != {f"docs/xpm/broken-{n}": {}} or \
+                    "адресов нет" not in err.getvalue():
+                problems.append(f"index --json карты, которая не читается или не проходит схему ({text!r}): код "
+                                f"{rc}, вывод {out.strip()[:80]} — ждём 1, пустой индекс и причину в stderr")
         if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
             problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
 
@@ -3436,9 +3495,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--html", action="store_true", help="сохранить рядом с PDF и HTML, из которого он напечатан")
     p = sub.add_parser("index", parents=[common], help="адреса элементов карты для общего контекста приложения")
     p.add_argument("maps", nargs="*", metavar="MAP")
-    p.add_argument("--json", action="store_true", help="индекс JSON {<карта>: {<файл карты>: {map, status, elements, "
-                                                       "links}}}; индекс одной карты берут context.py check --index "
-                                                       "и merge --index")
+    p.add_argument("--json", action="store_true", help="индекс JSON {<путь папки карты от корня репозитория>: {<файл "
+                                                       "карты>: {map, status, elements, links}}}; индекс одной карты "
+                                                       "берут context.py check --index и merge --index; карта не "
+                                                       "читается или не проходит схему — индекс пуст, код 1")
     p = sub.add_parser("rules", help="реестр машинных правил вместе с правилами CTX-… общей проверки")
     p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
     sub.add_parser("selftest", help="самопроверка на фикстурах, файлах общего контекста и примере")

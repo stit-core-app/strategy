@@ -91,7 +91,10 @@
       },
       "if": { "properties": { "state": { "const": "решён" } }, "required": ["state"] },
       "then": { "required": ["resolved"] },
-      "else": { "not": { "required": ["resolved"] } }
+      "else": {
+        "if": { "properties": { "state": { "const": "открыт" } }, "required": ["state"] },
+        "then": { "not": { "required": ["resolved"] } }
+      }
     },
     "post": {
       "type": "object",
@@ -148,7 +151,10 @@
         "required": ["state"]
       },
       "then": { "required": ["decided"] },
-      "else": { "not": { "required": ["decided"] } }
+      "else": {
+        "if": { "properties": { "state": { "enum": ["допущение", "столкновение"] } } },
+        "then": { "not": { "required": ["decided"] } }
+      }
     },
     "changeItem": {
       "type": "object",
@@ -258,7 +264,10 @@
         {
           "if": { "properties": { "state": { "enum": ["править", "принята", "ложная"] } }, "required": ["state"] },
           "then": { "required": ["decided"] },
-          "else": { "not": { "required": ["decided"] } }
+          "else": {
+            "if": { "properties": { "state": { "const": "открыта" } }, "required": ["state"] },
+            "then": { "not": { "required": ["decided"] } }
+          }
         },
         {
           "if": { "properties": { "state": { "enum": ["принята", "ложная"] } }, "required": ["state"] },

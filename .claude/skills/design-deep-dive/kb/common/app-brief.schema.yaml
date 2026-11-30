@@ -136,7 +136,7 @@ properties:
   core:
     type: object
     additionalProperties: false
-    description: "Ядро — первый вход дизайна кабинета: после сценариев слоя проекта, до экранов."
+    description: "Ядро — первый вход дизайна кабинета: по ядру продукта, до экранов; поле без источника — вопрос questions[]."
     properties:
       app_type:
         enum: [admin, client, mixed]

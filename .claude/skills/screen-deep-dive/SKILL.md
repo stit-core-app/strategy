@@ -195,8 +195,8 @@ content-блоки в сообщении пользователя.
    узкого экрана, если vision записал «только десктоп». За этапом идут
    «тексты интерфейса» (этот скилл, раздел ниже), второй вход дизайна
    кабинета — после stable-экранов и свода `map.md` без расхождений
-   (`/design-deep-dive <project-slug> <surface>`) — и FSD-карта
-   (`/fsd-deep-dive`); маршрут целиком —
+   (`/design-deep-dive <project-slug> <surface>`) — и после принятого
+   макета FSD-карта (`/fsd-deep-dive`); маршрут целиком —
    `../design-deep-dive/references/phases.md § 1`.
 5. Выявить топ-3 «горячих» кандидата по приоритету:
    - первый незакрытый шаг порядка выше (нет раздела «Переход» — он
@@ -561,8 +561,8 @@ content-блоки в сообщении пользователя.
    по порядку этапа (раздел «Сводка состояния»):
    тексты интерфейса; после stable-экранов и свода `map.md` без
    расхождений — второй вход дизайна кабинета
-   (`/design-deep-dive <project-slug> <surface>`); FSD-карта —
-   `/fsd-deep-dive <project-slug> <surface>`.
+   (`/design-deep-dive <project-slug> <surface>`); после принятого
+   макета — FSD-карта, `/fsd-deep-dive <project-slug> <surface>`.
 4. Предложить через `AskUserQuestion`: «Прогнать
    `/screen-audit <project-slug> <surface>`?» — это аудит консистентности
    screens-слоя поверхности и зеркал с её interface. По «да» сказать

@@ -19,7 +19,10 @@ swot.findings.yaml (.claude/rules/method-layers.md §4). Подготовка к
   new NAME [--object …] [--decision …] [--horizon …] [--owner …] [--repo PATH]
                                              завести docs/swot/<slug>/swot.yaml: рамка и пустые области
   index [ANALYSIS…] [--json] [--repo PATH]   адреса элементов анализа по канону слоёв методов: анализ целиком и его
-                                             статус, факторы, ставки, подготовка; записи, на которые анализ ссылается
+                                             статус, факторы, ставки, подготовка; записи, на которые анализ ссылается;
+                                             --json — по анализам, ключ — путь папки анализа от корня репозитория
+                                             (docs/swot/<analysis>), как у sim.py; swot.yaml не читается или не проходит схему — у анализа
+                                             адресов нет, причина — в stderr, код 1
   rules [--json]                             реестр машинных правил: код, тяжесть, тяжесть у закрытого анализа, что
                                              проверяет — правила слоя и коды CTX-… общей проверки; другого списка
                                              кодов нет
@@ -40,8 +43,8 @@ docs/ajtbd/) и связи Карты гипотез (её карты в docs/hy
 число строкой; решение на ошибке не действует — рядом с ней CTX-A02.
 
 Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, swot.yaml или prep.yaml
-не проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет анализа, нет PyYAML и
-jsonschema, нет Chromium).
+не проходит схему, у index — swot.yaml анализа не читается и у него нет адресов, самопроверка нашла расхождения;
+2 — ошибка вызова или окружения (нет анализа, нет PyYAML и jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
@@ -348,6 +351,15 @@ def show(p: Path, repo: Path | None = None) -> str:
         except ValueError:
             continue
     return str(p)
+
+
+def index_key(folder: Path, repo: Path) -> str:
+    """Ключ анализа в выводе index --json — по правилу общего модуля (folder_key), как у sim.py index --json: путь
+    его папки от корня репозитория (--repo, иначе репозиторий скилла), POSIX (docs/swot/<analysis>); у папки вне
+    корня — её абсолютный путь. Текущая папка, ближайший .git и хвост пути ключа не дают: иначе ключ разойдётся с
+    модулем, слияние не узнает папку, а одноимённые анализы разных папок смешаются."""
+    p, root = Path(folder).resolve(), Path(repo).resolve()
+    return p.relative_to(root).as_posix() if p.is_relative_to(root) else p.as_posix()
 
 
 def card_area(cid) -> str | None:
@@ -843,6 +855,20 @@ class Checker:
     def readable(self) -> bool:
         return not self.yaml_error and isinstance(self.data, dict)
 
+    def index_problem(self) -> str | None:
+        """Почему у анализа нет адресов для index: swot.yaml не читается, пуст или не проходит схему swot.schema.json —
+        по неполному индексу слияние сочло бы записи общего контекста ничьими и сняло бы решения; как у sim.py index."""
+        if self.yaml_error:
+            return f"swot.yaml не читается ({self.yaml_error})"
+        if not isinstance(self.data, dict):
+            return "swot.yaml пуст или не словарь"
+        errs = schema_errors("swot", self.data)
+        if errs:
+            where = "/".join(str(x) for x in errs[0][0]) or "корень"
+            more = f" и ещё {len(errs) - 1}" if len(errs) > 1 else ""
+            return f"swot.yaml не проходит схему swot.schema.json ({where} — {errs[0][1]}{more})"
+        return None
+
     def sorted_items(self, items=None):
         """Сначала тяжесть; внутри — находки анализа по месту карточки, за ними находки общей проверки в её порядке."""
         def key(f):
@@ -920,7 +946,7 @@ class Checker:
         self.hidden = len(self.items) - len(kept)
         # файл не читается — известен только адрес анализа: его и сверяем, а элементы и поля не с чем
         index = self.index() or {self.path.name: {"map": self.map_ref}}
-        found = ctx.check_folder(self.path.parent, index) + extra + self.neighbor_marks()
+        found = ctx.check_folder(self.path.parent, index, repo=self.repo) + extra + self.neighbor_marks()
         kept += [Finding(self.slug, f.code, f.severity, f.message, f.item, file=f.file) for f in found]
         return self.sorted_items(kept)
 
@@ -1456,19 +1482,28 @@ def cmd_check(paths: list[Path], repo: Path, as_json: bool, today: datetime.date
 
 
 def cmd_index(paths: list[Path], repo: Path, as_json: bool) -> int:
-    """Адреса элементов анализов — те, на которые указывают записи общего контекста приложения."""
+    """Адреса элементов анализов — те, на которые указывают записи общего контекста приложения. Анализу, у которого
+    swot.yaml не читается или не проходит схему, — пустой индекс, причина — в stderr, код 1, как у sim.py index: по
+    неполному индексу записи общего контекста и находки прогона сверять не с чем; индексы остальных анализов вызова
+    выводятся."""
     checkers = [Checker(p, repo) for p in paths]
-    out = {c.arg: c.index() for c in checkers}
-    if as_json:
-        print(json.dumps(out, ensure_ascii=False, indent=1))
-        return EXIT_OK
+    rc = EXIT_OK
+    why = {c.arg: c.index_problem() for c in checkers}
+    for c in checkers:
+        if why[c.arg]:
+            rc = EXIT_FINDINGS
+            print(f"Анализ {c.arg}: адресов нет — {why[c.arg]}, а по неполному индексу записи общего контекста и "
+                  f"находки прогона сверять не с чем: поправьте файл (swot.py check {c.arg})", file=sys.stderr)
+    if as_json:                # ключ — путь папки анализа от корня репозитория (index_key)
+        print(json.dumps({index_key(c.path.parent, repo): {} if why[c.arg] else c.index() for c in checkers},
+                         ensure_ascii=False, indent=1))
+        return rc
     if not paths:
         print(f"анализов нет: в {show(repo / DOCS_SWOT, repo)}/ нет */swot.yaml")
     for c in checkers:
-        idx = out[c.arg]
+        idx = {} if why[c.arg] else c.index()
         if not idx:
-            print(f"Анализ {c.arg}: swot.yaml не читается — адресов нет: сначала swot.py check {c.arg}")
-            continue
+            continue                                  # причина — в stderr
         title = txt(c.m.frame.get("title"))
         print(f"Адреса анализа «{title}» ({c.arg})" if title else f"Адреса анализа {c.arg}")
         for file, part in idx.items():
@@ -1481,7 +1516,7 @@ def cmd_index(paths: list[Path], repo: Path, as_json: bool) -> int:
             if part["links"]:
                 print(f"  записи, на которые анализ ссылается, и ставки соседей на его факторы: "
                       f"{', '.join(part['links'])}")
-    return EXIT_OK
+    return rc
 
 
 def cmd_rules(as_json: bool) -> int:
@@ -2590,8 +2625,9 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
                   dump):
     """Самопроверка общего контекста на временной копии фикстур: адреса анализа и записи, на которые он ссылается;
     подготовка в ветке state; открытые метки держат закрытие анализа — и метка его ставки в файле соседа, — а ветки не
-    мешают; решения человека по машинным находкам; записи не на своём месте; вывод check и index; слияние находок
-    прогона аудита по индексу анализа. Каждый случай возвращает файлы как были."""
+    мешают; решения человека по машинным находкам; записи не на своём месте; вывод check и index — ключ индекса,
+    одноимённые анализы разных папок, анализ, который не читается; слияние находок прогона аудита по индексу анализа.
+    Каждый случай возвращает файлы как были."""
     at = "2026-03-09T12:00:00+03:00"
     clean = fx / "clean" / "swot.yaml"
 
@@ -2642,9 +2678,37 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
     if not any(f.code == "CTX-K04" and f.file == "../neighbor/swot.marks.yaml" for f in items):
         problems.append("clean со status: stable: нет CTX-K04 о метке ставки СТ-1 в файле меток neighbor")
 
-    # swot.yaml не читается — одна находка о нём: записи рядом не с чем сверять, ложных находок об адресах нет
+    # swot.yaml не читается — одна находка о нём: записи рядом не с чем сверять, ложных находок об адресах нет; index
+    # отдаёт анализу пустой индекс, причину — в stderr и код 1, а индекс соседа из того же вызова выводит
     clean.write_text("swot: 1\nanalysis: [\n", encoding="utf-8")
     compare("clean, который не читается, с файлами контекста", check_analysis(clean, root, today), {"SWOT-S01": 1})
+    pair = [str(clean.parent), str(fx / "neighbor"), "--repo", str(root)]
+    rc, out, said = quiet(main, ["index", *pair, "--json"], err=True)
+    try:
+        got = as_dict(json.loads(out))
+    except ValueError:
+        got = {}
+    if rc != EXIT_FINDINGS or got.get("docs/swot/clean") != {} or not got.get("docs/swot/neighbor") or \
+            "swot.yaml не читается" not in said:
+        problems.append(f"index --json с анализом, который не читается: ждём код 1, пустой индекс clean, индекс "
+                        f"neighbor и причину в stderr, а вышло код {rc}, ключи {sorted(got)}, stderr «{short(said)}»")
+    rc, out, said = quiet(main, ["index", *pair], err=True)
+    if rc != EXIT_FINDINGS or "swot.yaml не читается" not in said or "(neighbor)" not in out or "(clean)" in out:
+        problems.append(f"index с анализом, который не читается: ждём код 1, причину в stderr и адреса только "
+                        f"neighbor, а вышло код {rc}, stderr «{short(said)}»")
+    # читается, но не проходит схему (опечатка в ключе области) — тоже пустой индекс, причина и код 1: по неполному
+    # индексу слияние сняло бы решения у карточек, которых в нём не оказалось
+    assert keep.count("\nstrengths:") == 1
+    clean.write_text(keep.replace("\nstrengths:", "\nxstrengths:", 1), encoding="utf-8")
+    rc, out, said = quiet(main, ["index", *pair, "--json"], err=True)
+    try:
+        got = as_dict(json.loads(out))
+    except ValueError:
+        got = {}
+    if rc != EXIT_FINDINGS or got.get("docs/swot/clean") != {} or not got.get("docs/swot/neighbor") or \
+            "не проходит схему" not in said:
+        problems.append(f"index --json с анализом не по схеме: ждём код 1, пустой индекс clean, индекс neighbor и "
+                        f"причину в stderr, а вышло код {rc}, ключи {sorted(got)}, stderr «{short(said)}»")
     clean.write_text(keep, encoding="utf-8")
 
     # решения человека по машинным находкам и записи не на своём месте — на копии посева
@@ -2700,14 +2764,18 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
         rc, out = quiet(main, ["check", str(layer), "--repo", str(root), "--today", today.isoformat()])
         if "решены человеком в файле находок и не показаны: 2" not in out or "swot.marks.yaml · " not in out:
             problems.append("check: нет строки о решённых находках или имени файла у находки общей проверки")
+        # посев не проходит схему: index отдаёт ему пустой индекс и код 1, а общая проверка по такому индексу
+        # отказывает (CTX-M02) — сверять записи общего контекста не с чем; сверка по индексу полного анализа — у
+        # слияния ниже, на clean
         rc, out = quiet(main, ["index", str(cs), "--repo", str(root), "--json"])
         try:
-            got = Counter(f.code for f in ctx.check_folder(cs, json.loads(out)))
+            idx = json.loads(out)
+            got = Counter(f.code for f in ctx.check_folder(cs, idx, repo=root))
         except ValueError:
-            got = None
-        mine = Counter(f.code for f in items if f.code.startswith("CTX-") and f.code != "CTX-A02")
-        if rc != EXIT_OK or got != mine:
-            problems.append(f"index --json: context.py по этому индексу — {dict(got or {})}, а check — {dict(mine)}")
+            idx, got = None, None
+        if rc != EXIT_FINDINGS or idx != {index_key(cs, root): {}} or not got or got.get("CTX-M02") != 1:
+            problems.append(f"index --json посева не по схеме: ждём код 1, пустой индекс и CTX-M02 у общей проверки, "
+                            f"а вышло код {rc}, индекс {idx}, находки {dict(got or {})}")
     shutil.rmtree(cs)
 
     # слияние находок прогона /swot-audit с файлом находок по индексу анализа (context.py merge)
@@ -2724,7 +2792,7 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
         res = ctx.merge_file(fl, [run_finding("swot:factor:clean/СИ-1", field="basis"),
                                   run_finding("swot:factor:neighbor/Т-2"), run_finding("ajtbd:job:nikto")],
                              {"audit": "swot-audit", "lenses": ["basis"]}, index=Checker(clean, root, today).index(),
-                             write=True)
+                             write=True, repo=root)
         sizes = tuple(len(getattr(res, k)) for k in ("added", "updated", "removed", "neighbor", "report", "taken"))
         if sizes != (1, 0, 1, 1, 1, 0):
             problems.append(f"слияние прогона: добавлено, обновлено, убрано, соседу, в отчёт, занято — {sizes}, ждём "
@@ -2743,7 +2811,7 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
                               "findings": [run_finding("swot:factor:clean/СИ-1", field="basis"),
                                            run_finding("swot:factor:clean/СИ-99", field="basis")]},
                              ensure_ascii=False), encoding="utf-8")
-    rm, _ = quiet(ctx.main, ["merge", str(fl), "--run", str(rn), "--index", str(ix), "--write"])
+    rm, _ = quiet(ctx.main, ["merge", str(fl), "--run", str(rn), "--index", str(ix), "--repo", str(root), "--write"])
     got = sorted(r.get("ref") for r in as_list(as_dict(yaml.safe_load(fl.read_text(encoding="utf-8"))).get("findings"))
                  if r.get("at") == at and r.get("code") == "SWOT-M04" and r.get("field") == "basis")
     if (rc, rm) != (EXIT_OK, EXIT_OK) or got != ["swot:factor:clean/СИ-1"]:
@@ -2753,6 +2821,46 @@ def context_cases(fx: Path, root: Path, today: datetime.date, want: dict, proble
     fl.write_text(keep, encoding="utf-8")
     ix.unlink()
     rn.unlink()
+
+    # ключ index --json — путь папки анализа от корня репозитория, чем бы анализ ни назвали: папкой или swot.yaml;
+    # анализ вне корня (--repo) — его абсолютный путь, даже если он лежит в репозитории скилла
+    for arg, key in ((clean.parent, "docs/swot/clean"), (clean, "docs/swot/clean"),
+                     (EXAMPLES / "clinic", (EXAMPLES / "clinic").resolve().as_posix())):
+        rc, out = quiet(main, ["index", str(arg), "--repo", str(root), "--json"])
+        try:
+            keys = list(as_dict(json.loads(out)))
+        except ValueError:
+            keys = None
+        if rc != EXIT_OK or keys != [key]:
+            problems.append(f"index --json {show(arg)}: ждём код 0 и ключ {key} — путь папки анализа, а вышло код "
+                            f"{rc}, ключи {keys}")
+
+    # одноимённые анализы разных папок не смешиваются: у каждого свой ключ, и общая проверка по индексу обоих берёт
+    # индекс своей папки — ветка у фактора, который есть только во втором анализе, на своём месте
+    twin = root / "elsewhere" / "clean"
+    shutil.copytree(clean.parent, twin)
+    d = yaml.safe_load((twin / "swot.yaml").read_text(encoding="utf-8"))
+    d["strengths"].append({"id": "СИ-9", "text": "Мастерская у вокзала принимает велосипеды до полуночи"})
+    dump(twin / "swot.yaml", d)
+    d = yaml.safe_load((twin / "swot.comments.yaml").read_text(encoding="utf-8"))
+    d["comments"].append({"id": 5, "ref": "swot:factor:clean/СИ-9", "state": "открыт",
+                          "posts": [{"by": "аналитик студии", "at": at, "text": "До полуночи — и зимой тоже?"}]})
+    dump(twin / "swot.comments.yaml", d)
+    rc, out = quiet(main, ["index", str(clean.parent), str(twin), "--repo", str(root), "--json"])
+    try:
+        both = as_dict(json.loads(out))
+    except ValueError:
+        both = {}
+    if rc != EXIT_OK or sorted(both) != ["docs/swot/clean", "elsewhere/clean"]:
+        problems.append(f"index --json двух анализов clean: ждём код 0 и ключи docs/swot/clean и elsewhere/clean, а "
+                        f"вышло код {rc}, ключи {sorted(both)}")
+    else:
+        for folder in (clean.parent, twin):
+            got = Counter(f.code for f in ctx.check_folder(folder, both, repo=root))
+            if got:
+                problems.append(f"общая проверка {show(folder, root)} по индексу двух анализов clean: ждём без "
+                                f"находок, а вышло {dict(got)} — индекс взят не у своей папки")
+    shutil.rmtree(twin.parent)
 
     # допущения — по полю элемента: решение по одному не прячет остальные
     cs = fx / "ctx-claims"
@@ -2819,11 +2927,12 @@ def selftest() -> int:
             if f.severity != base and not (f.code == "SWOT-C13" and f.severity == "info"):
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {base}")
 
-    def quiet(fn, *a):
-        buf, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+    def quiet(fn, *a, err=False):
+        """Код выхода и stdout вызова; err — ещё и его stderr."""
+        buf, said = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(said):
             rc = fn(*a)
-        return rc, buf.getvalue()
+        return (rc, buf.getvalue(), said.getvalue()) if err else (rc, buf.getvalue())
 
     def dump(p: Path, d):
         p.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
@@ -3155,10 +3264,15 @@ def parser() -> argparse.ArgumentParser:
     for key, word in (("object", "объект анализа"), ("decision", "какое решение готовит анализ"),
                       ("horizon", "горизонт"), ("owner", "кто принимает решение")):
         p.add_argument(f"--{key}", metavar="ТЕКСТ", help=f"{word} — словами владельца")
-    p = sub.add_parser("index", parents=[common], help="адреса элементов анализа для общего контекста приложения")
+    p = sub.add_parser("index", parents=[common], help="адреса элементов анализа для общего контекста приложения",
+                       description="Адреса элементов анализа для общего контекста приложения. swot.yaml не читается или не "
+                                   "проходит схему — "
+                                   "у анализа адресов нет, причина — в stderr, код 1; индексы остальных анализов "
+                                   "вызова выводятся.")
     p.add_argument("analyses", nargs="*", metavar="ANALYSIS")
     p.add_argument("--json", action="store_true",
-                   help="по анализу — {<файл анализа>: {map, status, elements, links}}, как у sim.py index --json")
+                   help="по анализу — ключ: путь папки анализа от корня репозитория (docs/swot/<analysis>) — и файлу "
+                        "анализа: map, status, elements, links, как у sim.py index --json")
     p = sub.add_parser("rules", help="реестр машинных правил: правила слоя и коды CTX-… общей проверки")
     p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
     p = sub.add_parser("prep-pdf", parents=[common], help="PDF подготовки к сессии из prep.yaml")
