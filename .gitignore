@@ -25,5 +25,7 @@ Thumbs.db
 docs/projects/*/design/*/review/**/*.png
 # Слой SWOT: PNG и PDF доски из приложения lswot-app собираются заново из swot.yaml
 docs/swot/*/export/
+# Слой XPM: PNG и PDF карты из приложения XPM-app собираются заново из map.yaml
+docs/xpm/*/export/
 *.blend
 *.blend1

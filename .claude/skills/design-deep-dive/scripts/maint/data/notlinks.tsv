@@ -36,6 +36,7 @@ state	client-handoff	упаковка передачи клиентского р
 output	sheet.png	выход `ai-media/svg_sheet.py`: лист
 output	metrics.md	выход `ai-media/svg_sheet.py`: метрики
 output	clean	выход `ai-media/svg_sheet.py`: очищенные SVG
+output	.claude/skills/xpm-deep-dive/out	выход `xpm.py prep-pdf`, когда у репозитория нет корня проекта рядом (в `.gitignore` скилла)
 neighbor	docs/reference	справочник код-репо и хаба (`<org>/backend`, `<org>/mobile`, `<org>/infra`)
 neighbor	docs/stack	стек код-репо
 neighbor	.claude/plans	программы сквозных задач хаба `<org>/infra`
@@ -52,6 +53,7 @@ sibling	backend	`<org>/backend`
 sibling	frontend	`<org>/frontend`
 sibling	site	`<org>/site`
 sibling	mobile	`<org>/mobile`
+sibling	local	папка локального у корня проекта: `~/git/<org>/local/` — выгрузки и черновики вне git
 value	N/A	«не применимо» в ячейке таблицы
 value	draft/stable	пара статусов артефакта
 value	motion/react	точка входа пакета Motion для React: `import { motion } from "motion/react"`

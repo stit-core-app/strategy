@@ -49,7 +49,7 @@ description: "Узкий аудит Карт гипотез в `docs/hypothesis-
 
 1. Прочитать `docs/hypothesis-map/README.md`, `.claude/skills/hypothesis-map-deep-dive/references/audit-rules.md`,
    `references/rays.md` и `references/findings-format.md`.
-2. Перечислить карты — `docs/hypothesis-map/*/map.yaml`, по аргументам сузить. Карт нет — сказать и предложить
+2. Перечислить карты — `docs/hypothesis-map/<map>/map.yaml`, по аргументам сузить. Карт нет — сказать и предложить
    `/hypothesis-map-deep-dive`.
 3. Прочитать реестр проблем `docs/business/business-problem.md` — имена проблем для отчёта. Реестра нет — проблемы
    называются адресом из `refs` верхних целей, об этом — строка в отчёте.

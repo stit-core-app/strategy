@@ -23,15 +23,15 @@ description: "Вход аналитика во все слои стратеги�
 | `docs/projects/<slug>/` (продукт: vision, роли, хребет `surface` с родом, объекты и действия, `capability/<surface>`) | `/project-deep-dive <slug>` |
 | `docs/projects/<slug>/` — файлы уровня продукта: факты, голос, слова клиента (`…/facts*.yaml`, `…/voice*.yaml`, `…/voc.yaml`) | `/design-deep-dive <slug>` |
 | `docs/projects/<slug>/site/<surface>/` (слой страницы: `web` рода `landing` · `site`) | `/design-deep-dive <slug> [<surface>]` |
+| `docs/projects/<slug>/design/` (облик продукта: набросок — примерно параллельно продукту, макет — после экранов и текстов интерфейса; `design/<surface>/` — поверхность) | `/design-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/interface/<surface>/` (Карта реализации историй: рабочие истории, формы реализации, блоки; навигация и сценарии) | `/interface-deep-dive <slug> [<surface>]` |
-| `docs/projects/<slug>/services/` (сервисная топология) | `/service-deep-dive <slug>` |
-| `docs/projects/<slug>/services/<svc>/domains/<ctx>/` (по bounded-context) | `/domain-deep-dive <slug> <ctx>` |
-| `docs/projects/infrastructure/` (ИТ-периметр бизнеса) | `/infrastructure-deep-dive` |
 | `docs/projects/<slug>/screens/<surface>/` | `/screen-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/fsd/<surface>/` (фронтовые поверхности, мост к коду фронта) | `/fsd-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/telegram-bot-flow/<surface>/` (bot-поверхности) | `/telegram-bot-flow-deep-dive <slug> [<surface>]` |
 | `docs/projects/<slug>/mobile/<surface>/` (мобильные поверхности, карта приложения и мост к его коду) | `/mobile-deep-dive <slug> [<surface>]` |
-| `docs/projects/<slug>/design/` (облик продукта; `design/<surface>/` — поверхность) | `/design-deep-dive <slug> [<surface>]` |
+| `docs/projects/<slug>/services/` (сервисная топология) | `/service-deep-dive <slug>` |
+| `docs/projects/<slug>/services/<svc>/domains/<ctx>/` (по bounded-context) | `/domain-deep-dive <slug> <ctx>` |
+| `docs/projects/infrastructure/` (ИТ-периметр бизнеса) | `/infrastructure-deep-dive` |
 | `docs/projects/project-map.md` (межпроектные стыки) | `/project-deep-dive <slug>` (авторская сторона — `integration` инициатора) |
 | аудиты | `/swot-audit` · `/hypothesis-map-audit` · `/xpm-audit` · `/ajtbd-audit` · `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>` · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` · `/mobile-audit <slug>` · `/design-audit <slug>` · `/service-audit <slug>` · `/infrastructure-audit` · `/cross-audit` |
 

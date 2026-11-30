@@ -141,7 +141,7 @@ description: "Сквозной семантический аудит между 
    `screens/<surface>/`, `site/<surface>/`, `telegram-bot-flow/<surface>/`,
    `mobile/<surface>/`, файлы уровня продукта (`facts.yaml`), `design/` и
    `design/<surface>/`, `docs/projects/infrastructure/`, карты
-   `docs/xpm/*/map.yaml` и `docs/hypothesis-map/*/map.yaml` — каждый может
+   `docs/xpm/<map>/map.yaml` и `docs/hypothesis-map/<map>/map.yaml` — каждый может
    отсутствовать независимо.
    **Решения по находкам у элементов карт методов:** прочитать файлы
    находок карт и разборов методов, которые проходит прогон (раздел

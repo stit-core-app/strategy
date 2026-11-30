@@ -31,14 +31,17 @@ Claude Design по слою страницы или экранам. Заполн
 |---|---|---|
 | [`business/`](./business/README.md) | **кто этот бизнес заказчика, какие его проблемы решаем и кто в нём принимает решения** (1 singleton + 5 kind + реестр `business-problem` + стейкхолдеры `stakeholder` · `stakeholder-map`) | `/business-deep-dive` (аналитик); клиент — `/entrypoint-for-business` |
 | [`ajtbd/`](./ajtbd/README.md) | **кто наш сегмент по работам, его граф работ и трения** (Advanced JTBD, 5 kind) | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` (аналитик); клиент — `/entrypoint-for-business` |
-| [`swot/`](./swot/README.md) | **за счёт чего возможен следующий шаг** (Связанный SWOT-анализ: папка на анализ `<analysis>/swot.yaml` — рамка, факторы четырёх областей, ставки с опорами и решениями) | `/swot-deep-dive` |
-| [`hypothesis-map/`](./hypothesis-map/README.md) | **под какие метрики целимся** (Карта гипотез: папка на карту `<map>/` — карта `map.yaml` по схеме скилла: цели, метрики, субъекты с мотивами, гипотезы, задачи — по номерам автора, — и её читаемый вид `map.md`; карт несколько — по контурам; холст — приложение Карты гипотез) | `/hypothesis-map-deep-dive` |
+| [`swot/`](./swot/README.md) | **за счёт чего возможен следующий шаг** (Связанный SWOT-анализ: папка на анализ `<analysis>/swot.yaml` — рамка, факторы четырёх областей, ставки с опорами и решениями; доска — приложение lswot-app) | `/swot-deep-dive` (аналитик); клиент — разговор в `/entrypoint-for-business`, анализ строит аналитик |
+| [`hypothesis-map/`](./hypothesis-map/README.md) | **под какие метрики целимся** (Карта гипотез: папка на карту `<map>/` — карта `map.yaml` по схеме скилла: цели, метрики, субъекты с мотивами, гипотезы, задачи — по номерам автора, — и её читаемый вид `map.md`; карт несколько — по контурам; холст — приложение hypothesis-map-app) | `/hypothesis-map-deep-dive` (аналитик); клиент — `/entrypoint-for-business` |
 | [`xpm/`](./xpm/README.md) | **как идёт процесс бизнеса: кто участвует, где решают, меняют и встречаются, где ждут и что мешает** (Карта процесса-опыта: папка на процесс `<map>/` — карта `map.yaml` по схеме скилла и её читаемый вид `map.md`; холст — приложение XPM-app) | `/xpm-deep-dive` |
 | [`projects/`](./projects/README.md) | **продукты под бизнес** (опционально, когда исход — продукт; несколько, см. ниже) | `/project-deep-dive <slug>` (аналитик); клиент — `/entrypoint-for-business` |
 | `projects/_template/` | **канон формы** продуктовых слоёв (образец, не данные) | read-only, наследуется форком |
 | `projects/<slug>/` | **данные одного продукта** (vision + surface-реестр + kind, в том числе `object.md` · `action.md` + файлы уровня продукта `facts.yaml` · `voice*.yaml` + `capability/<surface>` + `interface/<surface>/` (кроме сайта и лендинга) + `screens/<surface>/`, `site/<surface>/`, `telegram-bot-flow/<surface>/` или `mobile/<surface>/` — по `type` и роду поверхности + `fsd/<surface>/` для фронтовых поверхностей кабинета + облик `design/` + `services/`) | скиллы слоёв `<slug>` |
 | `projects/project-map.md` | **карта стыков между продуктами бизнеса** (межпроектный граф) | сводится из `integration`, сверяет `/cross-audit` |
 | [`projects/infrastructure/`](./projects/infrastructure/README.md) | **ИТ-периметр бизнеса** (сервера · рантаймы · общие платформенные ресурсы · джобы · размещение; один на все проекты) | `/infrastructure-deep-dive` |
+
+Приложения слоёв методов, их подключение и работа без них —
+`.claude/rules/method-layers.md` §4.
 
 Поверхность (`surface`) — ось продукта: реестр `surface.md` объявляет
 поверхности, а их slug'и партиционируют возможности, интерфейс и экраны.
@@ -58,8 +61,8 @@ Claude Design по слою страницы или экранам. Заполн
   сообщений, планы и тексты страниц по слотам — вход
   `/design-deep-dive <slug> [<surface>]`.
 - `interface/<surface>/` — Карта реализации историй `story-map.yaml` и навигация
-  со сценариями `ia.yaml` (кроме сайта и лендинга) — вход
-  `/interface-deep-dive <slug> [<surface>]`.
+  со сценариями `ia.yaml` (кроме сайта и лендинга; холст — приложение sim-app) —
+  вход `/interface-deep-dive <slug> [<surface>]`.
 - `screens/<surface>/` — flow / screen / block / shell, карта экранов `map.md`
   и тексты интерфейса `texts.md` (`web` рода `app`; `admin`, `desktop`,
   `embed`) — вход `/screen-deep-dive <slug> [<surface>]`.
@@ -126,14 +129,14 @@ LinkedSWOT, interface по Карте реализации историй — и
 `business:business-problem:<slug>`), род из общего списка (источник,
 раскрывает, соответствует, служит, проверяет, воплощает, возвращает) и
 обязательное пояснение `why`; форма — `.claude/rules/method-layers.md` §2,
-адреса своей карты сверяет утилита слоя (у Карты гипотез — `hm.py check`, у
-SWOT — `swot.py check`, у interface — `sim.py check`).
+адреса своей карты сверяет утилита слоя (у Карты процесса-опыта — `xpm.py check`,
+у Карты гипотез — `hm.py check`, у SWOT — `swot.py check`, у interface —
+`sim.py check`).
 Ссылок вниз карты методов не держат: Карта процесса-опыта держит связи у
 карты, дорожки, канала и узла — вверх, к бизнесу, AJTBD и Карте гипотез, —
 а продукт ссылается на неё сам адресами `xpm:`; обратную сторону сводят
 углы `xpm-*` того же роя. У остальных слоёв связь — поле-ссылка
-(`offering.for-segment`, `vision.addresses-problem`). Подробности каждой
-связи — в README слоёв.
+(`vision.addresses-problem`). Подробности каждой связи — в README слоёв.
 
 | связь | смысл |
 |---|---|
@@ -165,6 +168,7 @@ SWOT — `swot.py check`, у interface — `sim.py check`).
 | `projects/<slug>` → `xpm:point` · `stage` · `lane` | продукт ссылается на карту сам: история interface — на точку и участок, носитель — на дорожку, возможность — на точку со средством «строим»; детали — [`xpm/README.md`](./xpm/README.md) |
 | носитель `interface/<surface>/story-map.yaml` → `project:user` (`соответствует`) | пользователь продукта проявляется носителем действия; связь хранит носитель |
 | история `interface/<surface>/story-map.yaml` → `project:capability` (`воплощает`); `capability/<surface>` → домен сервиса-владельца | возможность реализуется рабочими историями той же поверхности и доменом; связь с историей хранит история |
+| карта, история и форма реализации `interface/<surface>/story-map.yaml`: `refs` → `hm:goal` (`служит`) · `hm:hypothesis` (`источник`) · `hm:task` (`воплощает`) · `ajtbd:job` (`служит`); пробел → `hm:` · `xpm:` (`возвращает`) | карта КРИ строится под гипотезу и служит цели, история служит цели и работе сегмента, история и форма воплощают задачу карты; пробел возвращает вопрос в Карту гипотез или КПО — связь хранит слой КРИ |
 | `surface` → `capability/<surface>` · `interface/` · `screens/` · `site/` · `telegram-bot-flow/` · `mobile/` · `fsd/` · `design/<surface>/` | поверхность — ось партиционирования продуктовых слоёв |
 | `integration` → функции → клиент `services/_shared/integrations/<slug>/` → use-case | бизнес-каталог функций, конкретный клиент, потребление по `slug` (домен transport-agnostic); стык продуктов бизнеса — `project-map.md` |
 | `fsd/<surface>/` ← история `РИ-<N>` · `screen` / `block` · домен | карта слайсов фронта строится из аналитики поверхности |
@@ -326,9 +330,10 @@ SWOT — `swot.py check`, у interface — `sim.py check`).
 `harness-template`, репозиторий `<org>/harness`, — и из него одной сессией Claude
 Code ведётся вся работа — в каждом репо его обвязкой. Проектирование **стартует
 здесь** — стратегия и проектирование продукта до кода, по порядку
-`CLAUDE.md § Роль репо и флоу`: верхние слои по желанию, продукт, набросок облика
-параллельно продукту, интерфейс, макет, FSD-карта после принятого макета, домены,
-сервисы и ИТ-периметр. Реализация — из корня, по stable-артефактам:
+`CLAUDE.md § Роль репо и флоу`: материалы заказчика, верхние слои по желанию,
+продукт, набросок облика параллельно продукту, интерфейс, экраны, тексты
+интерфейса и компоненты дизайн-системы, макет, FSD-карта после принятого макета,
+домены, сервисы и ИТ-периметр. Реализация — из корня, по stable-артефактам:
 `/init-project` в `<org>/infra` читает strategy и проектирует инфру, сквозная
 задача ведётся программой в `.claude/plans/` **хаба `<org>/infra`**, а её фазы
 сессия корня ведёт сама или фоновыми агентами — каждый в папке своего репо и его
@@ -338,7 +343,8 @@ Code ведётся вся работа — в каждом репо его об
 [`docs/reference/ecosystem.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/ecosystem.md)
 шаблона хаба, корня проекта —
 [`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-там же.
+там же. Короткая карта экосистемы для этого репо —
+[`reference/ecosystem.md`](./reference/ecosystem.md).
 
 ## Форку
 
