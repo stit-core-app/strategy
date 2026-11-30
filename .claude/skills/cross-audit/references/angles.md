@@ -48,26 +48,26 @@ Interface поверхности — Карта реализации истор�
 |---|---|---|---|---|
 | `factor-business` | `docs/swot/<analysis>/swot.yaml` (факторы, их `basis` и `refs`) | `docs/business/` (profile, competitor, current-metric, material, stakeholder) | ★ | каждый фактор анализа опирается на картину бизнеса — ссылкой или основанием? |
 | `currentmetric-metric` | `docs/business/current-metric.md` (паспорт: `value`, `unit`, `as-of`, `source`, `calc`) | `docs/hypothesis-map/<map>/map.yaml` (`metrics`: база `base`, `unit`, `passport.calc`, `refs` → `business:current-metric:<slug>`) | ★ | база метрики карты снята с текущего показателя бизнеса тем же расчётом — число, единица, дата, источник и расчёт паспорта строки? |
-| `addresses-problem-bizproblem` | `docs/projects/*/vision.md` (`addresses-problem`) | `docs/business/business-problem.md` | ★ | каждый ref проекта попадает в реальную проблему? есть ли проблема, в которую не бьёт ни один проект? (M:N, обе стороны) |
+| `addresses-problem-bizproblem` | `docs/projects/<slug>/vision.md` (`addresses-problem`) | `docs/business/business-problem.md` | ★ | каждый ref проекта попадает в реальную проблему? есть ли проблема, в которую не бьёт ни один проект? (M:N, обе стороны) |
 | `segmentproblem-bizproblem` | `docs/ajtbd/segment-problem.md` | `docs/business/business-problem.md` | ★ | трение клиента доказывает проблему бизнеса? есть ли проблема бизнеса без единого трения-доказательства? |
-| `segment-subject` | `docs/ajtbd/` (segment, job, segment-problem) | `docs/hypothesis-map/*/map.yaml` (`subjects`: `refs` → `ajtbd:segment:<slug>`, мотивы → `ajtbd:job:` · `ajtbd:segment-problem:`) | ★ | сегменты и трения дошли до субъектов и мотивов карт? субъект-клиент вне сегментов — пропущенная связь или новый сегмент? |
+| `segment-subject` | `docs/ajtbd/` (segment, job, segment-problem) | `docs/hypothesis-map/<map>/map.yaml` (`subjects`: `refs` → `ajtbd:segment:<slug>`, мотивы → `ajtbd:job:` · `ajtbd:segment-problem:`) | ★ | сегменты и трения дошли до субъектов и мотивов карт? субъект-клиент вне сегментов — пропущенная связь или новый сегмент? |
 | `solution-business` | `docs/ajtbd/solution.md` | `docs/business/` (competitor, offering) | ★ | нанятое решение (`maps-to`) сходится с игроком рынка / собственным офером? |
 | `business-segment` | `docs/business/offering.md` (`for-segment`), `channel.md` (`serves-segment`) | `docs/ajtbd/segment.md` | ★ | межслойные ссылки оферов/каналов попадают в реальные сегменты и осмысленны? |
-| `prospective-consistency` | `docs/projects/*/vision.md` (`market-maturity`, `addresses-problem`) | `docs/ajtbd/segment.md`, `docs/business/business-problem.md` (`served`) | ★ | market-maturity продукта согласован с `served` адресуемых проблем и сегментов? проспективная сущность без адресующего проекта? |
-| `provenance-upstream` | `docs/business/{offering,current-metric,business-problem}.md`, `docs/ajtbd/segment.md` (`from-project`, `served`) | `docs/projects/*/vision.md` (`lifecycle`, `market-maturity`, `addresses-problem`) | ★ | `from-project` ведёт в существующий проект? контур market-maturity ↔ served ↔ from-project согласован и замкнут у stable-продуктов? |
-| `stakeholder-subject` | `docs/business/stakeholder.md` (`deal-role`, `attitude`, `motivation`) | `docs/hypothesis-map/*/map.yaml` (`subjects`: `refs` → `business:stakeholder:<slug>`) | ★ | субъект и стейкхолдер, на которого он ссылается, — один портрет мотивов и одна роль в решении? негативный субъект — только с умыслом? |
+| `prospective-consistency` | `docs/projects/<slug>/vision.md` (`market-maturity`, `addresses-problem`) | `docs/ajtbd/segment.md`, `docs/business/business-problem.md` (`served`) | ★ | market-maturity продукта согласован с `served` адресуемых проблем и сегментов? проспективная сущность без адресующего проекта? |
+| `provenance-upstream` | `docs/business/{offering,current-metric,business-problem}.md`, `docs/ajtbd/segment.md` (`from-project`, `served`) | `docs/projects/<slug>/vision.md` (`lifecycle`, `market-maturity`, `addresses-problem`) | ★ | `from-project` ведёт в существующий проект? контур market-maturity ↔ served ↔ from-project согласован и замкнут у stable-продуктов? |
+| `stakeholder-subject` | `docs/business/stakeholder.md` (`deal-role`, `attitude`, `motivation`) | `docs/hypothesis-map/<map>/map.yaml` (`subjects`: `refs` → `business:stakeholder:<slug>`) | ★ | субъект и стейкхолдер, на которого он ссылается, — один портрет мотивов и одна роль в решении? негативный субъект — только с умыслом? |
 | `stakeholder-factor` | `docs/business/stakeholder.md` (`attitude`, `power`) | `docs/swot/<analysis>/swot.yaml` (факторы) | ★ | властный чемпион/противник отражён SWOT-фактором (человек-как-фактор)? |
 | `stakeholder-strategy` | `docs/business/stakeholder.md` (`strategic-stance`) | `docs/swot/<analysis>/swot.yaml` (ставки, `filter`), цели карт `docs/hypothesis-map/<карта>/map.yaml` (`goals`) | ★ | ставка/цель не противоречит стойке властного лица? |
 | `material-refs` | связи `refs` → `business:material:<slug>`: факторы `docs/swot/<analysis>/swot.yaml`, элементы `docs/hypothesis-map/<map>/map.yaml`, истории и формы реализации `docs/projects/*/interface/*/story-map.yaml` | `docs/business/material.md` (`kind`, `source`, `date`, `pointer`, `uri`) | ★ | основание находится: строка реестра есть, а место в `why` — по правилу указателя строки (страница, таймкод, цитата до ~10 слов)? |
-| `xpm-business` | `docs/xpm/*/map.yaml` (`refs` карты, дорожек, участников, каналов и узлов — `business:*`; барьеры) | `docs/business/` (business-problem, offering, stakeholder, channel, material) | ★ | карта служит реальной проблеме и раскрывает услугу бизнеса, за ролями дорожек — кресла людей бизнеса, каналы актора — каналы бизнеса, основания узлов находятся в материалах? барьер — кандидат в проблему? |
-| `xpm-ajtbd` | `docs/xpm/*/map.yaml` (`refs` дорожки актора и её ключевых точек — `ajtbd:*`; барьеры) | `docs/ajtbd/` (segment, job, segment-problem) | ★ | актор карты — сегмент по работам, его точки раскрывают работы, барьер — трение пары «решение + работа»? |
-| `xpm-hypothesis` | `docs/xpm/*/map.yaml` (`map.purpose`, `refs` карты и узлов — `hm:goal` · `hm:hypothesis`; идеи точек) | Карты гипотез `docs/hypothesis-map/<карта>/map.yaml` (цели, гипотезы и их `refs`) | ★ | карта служит своей цели, гипотезы стоят у точек, где сработают, вопросы обратно дошли? идея с замером эффекта — кандидат в гипотезу? |
-| `xpm-project` | продукт: связи `xpm:*` в `docs/projects/<slug>/` (возможности, interface поверхностей, домены) | карты `docs/xpm/*/map.yaml` (точки, этапы, дорожки, события, средства «строим») | ★ | связи продукта с картой резолвятся и по смыслу о том же? средство, которое предстоит построить, — возможность продукта? |
+| `xpm-business` | `docs/xpm/<map>/map.yaml` (`refs` карты, дорожек, участников, каналов и узлов — `business:*`; барьеры) | `docs/business/` (business-problem, offering, stakeholder, channel, material) | ★ | карта служит реальной проблеме и раскрывает услугу бизнеса, за ролями дорожек — кресла людей бизнеса, каналы актора — каналы бизнеса, основания узлов находятся в материалах? барьер — кандидат в проблему? |
+| `xpm-ajtbd` | `docs/xpm/<map>/map.yaml` (`refs` дорожки актора и её ключевых точек — `ajtbd:*`; барьеры) | `docs/ajtbd/` (segment, job, segment-problem) | ★ | актор карты — сегмент по работам, его точки раскрывают работы, барьер — трение пары «решение + работа»? |
+| `xpm-hypothesis` | `docs/xpm/<map>/map.yaml` (`map.purpose`, `refs` карты и узлов — `hm:goal` · `hm:hypothesis`; идеи точек) | Карты гипотез `docs/hypothesis-map/<карта>/map.yaml` (цели, гипотезы и их `refs`) | ★ | карта служит своей цели, гипотезы стоят у точек, где сработают, вопросы обратно дошли? идея с замером эффекта — кандидат в гипотезу? |
+| `xpm-project` | продукт: связи `xpm:*` в `docs/projects/<slug>/` (возможности, interface поверхностей, домены) | карты `docs/xpm/<map>/map.yaml` (точки, этапы, дорожки, события, средства «строим») | ★ | связи продукта с картой резолвятся и по смыслу о том же? средство, которое предстоит построить, — возможность продукта? |
 | `projectmap-reciprocity` | `docs/projects/project-map.md` | каталоги `docs/projects/` + `integration.md` проектов | ★ | рёбра графа стыков осмысленны (оба проекта есть, нет самоссылки, нет дубля вместо duplex, via резолвится)? |
 | `service-placement` | `docs/projects/*/services/service.md` + `platform.md` (`provided-by: own`) | `docs/projects/infrastructure/{placement,runtime,server}.md` | ★ | каждый сервис/own-ресурс размещён хотя бы в prod-рантайм? размещение осмысленно (назначение/ёмкость сервера vs роль юнита)? |
 | `platform-shared` | `docs/projects/*/services/platform.md` (`provided-by: shared:<slug>`) | `docs/projects/infrastructure/shared-platform.md` + `placement.md` | ★ | каждая shared-потребность резолвится в общий ресурс? общий ресурс реально общий (≥1 потребитель) и размещён? технологии не противоречат (проект ждёт kafka — shared даёт nats)? |
-| `goal-vision` | цели и метрики карт `docs/hypothesis-map/*/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/vision.md` (успех → `hm:metric:…` · `hm:goal:…`), `capability/<surface>.md` (`refs` на ветки карты) | проект | успех продукта целит в цель и метрику его проблем (ориентир, не гарантия)? есть ли за продуктом гипотезы карты? |
-| `subject-user` | субъекты карт `docs/hypothesis-map/*/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/user.md` (ссылки `hm:subject:…`) | проект | пользователь, который ссылается на субъекта, — та же роль с тем же портретом мотивов? субъект, чьё поведение меняет продукт, без пользователя? |
+| `goal-vision` | цели и метрики карт `docs/hypothesis-map/<map>/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/vision.md` (успех → `hm:metric:…` · `hm:goal:…`), `capability/<surface>.md` (`refs` на ветки карты) | проект | успех продукта целит в цель и метрику его проблем (ориентир, не гарантия)? есть ли за продуктом гипотезы карты? |
+| `subject-user` | субъекты карт `docs/hypothesis-map/<map>/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/user.md` (ссылки `hm:subject:…`) | проект | пользователь, который ссылается на субъекта, — та же роль с тем же портретом мотивов? субъект, чьё поведение меняет продукт, без пользователя? |
 | `segment-user` | `docs/ajtbd/segment.md` | `docs/projects/<slug>/user.md` (`## Связи`: `refs` → `ajtbd:segment:<slug>` «соответствует») | проект | ссылка пользователя на сегмент ведёт в живой сегмент и по смыслу о том же? сегмент без пользователя / пользователь без сегмента? |
 | `job-vision` | `docs/ajtbd/job.md` (`big`/`core`) | `docs/projects/<slug>/vision.md` (Success) | проект | успех продукта целит в Big/Core Job сегмента? |
 | `segmentproblem-vision` | `docs/ajtbd/segment-problem.md` | `docs/projects/<slug>/vision.md` (Problem) | проект | трение клиента отражено в vision.Problem продукта? |
@@ -78,7 +78,7 @@ Interface поверхности — Карта реализации истор�
 | `surface-capability` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | у поверхности есть возможности? возможности — тем user, кого поверхность обслуживает? |
 | `mechanic-capability` | `docs/ajtbd/job-graph.md` (`value-mechanics`) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | механика ценности из графа реализована capability поверхности? механика без capability? |
 | `bet-capability` | `docs/swot/<analysis>/swot.yaml` (ставки), цели карт `docs/hypothesis-map/<карта>/map.yaml` (по проблемам проекта) | `docs/projects/<slug>/capability/<surface>.md` | проект×поверхность | ставка/цель реализуется хотя бы одной capability поверхности? |
-| `capability-hypothesis` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `hm:hypothesis:…` «источник» · `hm:task:…` «воплощает»; `metric` паспорта → `hm:metric:…`) | `docs/hypothesis-map/*/map.yaml` (гипотезы, задачи, метрики по проблемам проекта) | проект×поверхность | возможность опирается на живую ветку карты и целит в метрику её цели? задача воплощения без возможности? |
+| `capability-hypothesis` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `hm:hypothesis:…` «источник» · `hm:task:…` «воплощает»; `metric` паспорта → `hm:metric:…`) | `docs/hypothesis-map/<map>/map.yaml` (гипотезы, задачи, метрики по проблемам проекта) | проект×поверхность | возможность опирается на живую ветку карты и целит в метрику её цели? задача воплощения без возможности? |
 | `capability-job` | `docs/projects/<slug>/capability/<surface>.md` (`## Связи`: `refs` → `ajtbd:job:<slug>` «служит») | `docs/ajtbd/job.md` | проект×поверхность | ссылка возможности на работу ведёт в живую работу обслуживаемого сегмента? Big/Core Job без возможности, которая ей служит? |
 | `user-carrier` | `docs/projects/<slug>/user.md` | `docs/projects/<slug>/interface/<surface>/story-map.yaml` (`carriers`, связь «соответствует» с пользователем) | проект×поверхность | носитель-человек поверхности сводится к пользователю продукта? пользователь поверхности несёт хотя бы одного носителя? |
 | `surface-zone` | `docs/projects/<slug>/surface.md` (строка `<surface>`) | `docs/projects/<slug>/interface/<surface>/ia.yaml` (`zones`) | проект×поверхность | зоны поверхности образуют целостный UX для её user? |
@@ -135,7 +135,7 @@ competitor и на рынке).
 **Source:** `docs/business/current-metric.md` — паспорт факта: значение
 `value`, единица `unit`, дата `as-of` (у числа за период — последний день
 периода), срез `slice`, источник `source`, расчёт `calc`.
-**Destination:** карты `docs/hypothesis-map/*/map.yaml` — метрики
+**Destination:** карты `docs/hypothesis-map/<map>/map.yaml` — метрики
 (`metrics`): база `base` (значение, дата, источник), единица `unit`, расчёт
 в паспорте измерения (`passport.calc`) и связь с текущим показателем — её
 хранит метрика: `refs` → `business:current-metric:<slug>`, род «источник».
@@ -186,7 +186,7 @@ check. В destination-refs — путь карты и номер метрики 
 
 ## addresses-problem-bizproblem
 
-**Source:** `docs/projects/*/vision.md` (поле `addresses-problem` каждого
+**Source:** `docs/projects/<slug>/vision.md` (поле `addresses-problem` каждого
 проекта, кроме `_template` и `infrastructure`).
 **Destination:** `docs/business/business-problem.md` (таблица проблем).
 **Скоуп:** один раз, **над всеми проектами** (M:N, обе стороны).
@@ -272,7 +272,7 @@ segment-problem — трение клиента с нанятым решение
 
 **Source:** `docs/ajtbd/` — сегменты (`segment.md`), работы (`job.md`),
 трения (`segment-problem.md`).
-**Destination:** карты `docs/hypothesis-map/*/map.yaml` — субъекты
+**Destination:** карты `docs/hypothesis-map/<map>/map.yaml` — субъекты
 (`subjects`) и их мотивы. Связь хранит карта: у субъекта `refs` →
 `ajtbd:segment:<slug>`, у мотива — `ajtbd:job:<slug>` или
 `ajtbd:segment-problem:<slug>`, род «источник».
@@ -391,7 +391,7 @@ served=prospective без оферов/каналов — не finding (разв
 
 ## goal-vision
 
-**Source:** цели и метрики карт `docs/hypothesis-map/*/map.yaml`,
+**Source:** цели и метрики карт `docs/hypothesis-map/<map>/map.yaml`,
 относящиеся к проблемам, которые закрывает проект: верхняя цель
 ссылается на проблему из `vision.addresses-problem` (`refs` →
 `business:business-problem:<slug>`), нижние цели и метрики — по цепочке.
@@ -442,7 +442,7 @@ hm:task) — warning. В destination-refs — путь карты и номер 
 
 ## subject-user
 
-**Source:** субъекты карт `docs/hypothesis-map/*/map.yaml`, относящиеся к
+**Source:** субъекты карт `docs/hypothesis-map/<map>/map.yaml`, относящиеся к
 проблемам, которые закрывает проект, — по цепочке: `targets` субъекта →
 цель или метрика → верхняя цель с проблемой.
 **Destination:** `docs/projects/<slug>/user.md` — связь хранит
@@ -1167,7 +1167,7 @@ Capability/<surface>.md — умения поверхности <surface>. Со�
 
 ## prospective-consistency
 
-**Source:** `docs/projects/*/vision.md` (`market-maturity`,
+**Source:** `docs/projects/<slug>/vision.md` (`market-maturity`,
 `addresses-problem`).
 **Destination:** `docs/ajtbd/segment.md` (`served`),
 `docs/business/business-problem.md` (`served`).
@@ -1200,7 +1200,7 @@ hint, не error. Проспективные сущности как «вися�
 **Source:** `docs/business/offering.md`, `docs/business/current-metric.md`,
 `docs/business/business-problem.md`, `docs/ajtbd/segment.md` (поле
 `from-project` + `served`).
-**Destination:** `docs/projects/*/vision.md` (`lifecycle`,
+**Destination:** `docs/projects/<slug>/vision.md` (`lifecycle`,
 `market-maturity`, `addresses-problem`).
 **Скоуп:** один раз, над всеми проектами.
 **Применим если:** есть хотя бы один проект; наверху есть записи с
@@ -1254,7 +1254,7 @@ lifecycle: stable — несут ли связанные сущности нав
 
 **Source:** `docs/business/stakeholder.md` (`deal-role`, `power`,
 `attitude`, `motivation`, `win`).
-**Destination:** карты `docs/hypothesis-map/*/map.yaml` — субъекты. Связь
+**Destination:** карты `docs/hypothesis-map/<map>/map.yaml` — субъекты. Связь
 хранит субъект: `refs` → `business:stakeholder:<slug>`, род
 «соответствует»; роль в B2B — `decision` (ЛПР или ЛВР), негативный —
 `negative`.
@@ -1425,7 +1425,7 @@ destination-refs — docs/business/material.md:<slug>.
 
 ## xpm-business
 
-**Source:** карты `docs/xpm/*/map.yaml`: связи `refs` с бизнесом — у карты
+**Source:** карты `docs/xpm/<map>/map.yaml`: связи `refs` с бизнесом — у карты
 (`business:business-problem` · служит, `business:offering` · раскрывает), у
 дорожек и участников совместных точек (`business:stakeholder` ·
 соответствует), у каналов (`business:channel` · соответствует), у узлов
@@ -1494,7 +1494,7 @@ stakeholder.md, — hint (кандидат в стейкхолдера); бар�
 
 ## xpm-ajtbd
 
-**Source:** карты `docs/xpm/*/map.yaml`: связи `refs` с AJTBD — у дорожки
+**Source:** карты `docs/xpm/<map>/map.yaml`: связи `refs` с AJTBD — у дорожки
 актора (`ajtbd:segment` · соответствует), у её ключевых точек
 (`ajtbd:job` · раскрывает, `ajtbd:segment-problem` · раскрывает); барьеры
 (`nodes[].barriers` с `basis`).
@@ -1547,7 +1547,7 @@ hint. Связь семантическая. В source-refs — путь кар�
 
 ## xpm-hypothesis
 
-**Source:** карты `docs/xpm/*/map.yaml`: назначение (`map.purpose`), связи
+**Source:** карты `docs/xpm/<map>/map.yaml`: назначение (`map.purpose`), связи
 `refs` с Картой гипотез — у карты (`hm:goal:<карта>/Ц-<n>` · служит,
 `hm:hypothesis:<карта>/Г-<n>` · источник или возвращает), у узлов
 (`hm:hypothesis` · источник или возвращает); идеи точек (`nodes[].ideas`).
@@ -1622,10 +1622,10 @@ warning: связь живёт у одной стороны.
 **Source:** продукт — связи с картами процесса: адреса `xpm:map` ·
 `xpm:lane` · `xpm:stage` · `xpm:point` · `xpm:trigger` · `xpm:event`
 (`docs/xpm/README.md § Адреса карты`) в файлах проектов
-`docs/projects/<slug>/` — возможности (`capability/*.md`, раздел
+`docs/projects/<slug>/` — возможности (`capability/<surface>.md`, раздел
 `## Связи`), interface поверхностей (`interface/*/`), домены сервисов
 (`services/*/domains/`).
-**Destination:** карты `docs/xpm/*/map.yaml`: точки, этапы, дорожки,
+**Destination:** карты `docs/xpm/<map>/map.yaml`: точки, этапы, дорожки,
 события, средства точек со статусом `строим`, каналы точек.
 **Скоуп:** один раз, над всеми картами и проектами (M:N, обе стороны).
 **Применим если:** есть хотя бы одна карта и хотя бы один проект.
@@ -1689,7 +1689,7 @@ warning. Средство status: строим на карте, на котор�
 «воплощает» (задача карты на воплощение, `work: воплощение`); поле `metric`
 паспорта (`## Паспорта`) — метрика карты, `hm:metric:<карта>/М-n` или
 `…/БМ-n`.
-**Destination:** карты `docs/hypothesis-map/*/map.yaml` — гипотезы (ресурс
+**Destination:** карты `docs/hypothesis-map/<map>/map.yaml` — гипотезы (ресурс
 `resource`, проверка `verification`), задачи (`work`, `parked`), метрики —
 по проблемам, которые закрывает проект.
 **Скоуп:** по проекту × поверхность.
@@ -1836,7 +1836,7 @@ project и surface.
 пробел, который возвращает работу вверх, — на гипотезу или цель
 («возвращает»); поле и форма — канон interface
 (`docs/projects/_template/interface/README.md`).
-**Destination:** карты `docs/hypothesis-map/*/map.yaml` (цели, гипотезы,
+**Destination:** карты `docs/hypothesis-map/<map>/map.yaml` (цели, гипотезы,
 задачи, заметки и решения у гипотез) — по проблемам, которые закрывает
 проект.
 **Скоуп:** по проекту × поверхность.

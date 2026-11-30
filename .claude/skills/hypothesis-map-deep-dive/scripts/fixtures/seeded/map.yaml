@@ -1,7 +1,7 @@
 # Фикстура самопроверки hm.py: посев — по одному нарушению на каждое машинное правило (HM-S06 — в прогоне всех карт),
 # ожидаемые коды — ../expected.yaml. Карта — та же сеть пекарен, что в clean, с ошибками.
 hm: 1
-issued: {goal: 2, metric: 3, balancing: 2, subject: 2, pain: 2, desire: 1, hypothesis: 3, task: 6, blocker: 1, note: 1,
+issued: {goal: 2, metric: 3, balancing: 2, subject: 2, pain: 2, desire: 1, hypothesis: 3, task: 7, blocker: 1, note: 1,
          decision: 2, group: 1}
 
 map:
@@ -222,6 +222,10 @@ tasks:
   - id: З-6
     text: Утренняя доставка в офисы бизнес-центра
     work: кандидат в ставку
+  - id: З-7
+    text: Полка предзаказа во всех пекарнях сети
+    hypotheses: [Г-1]
+    work: воплощение
 
 blockers:
   - id: БЛ-1
@@ -235,7 +239,7 @@ notes:
   - id: ЗМ-1
     about: [Г-1]
     kind: возражение
-    text: Старший бариста опасается, что заказы будут остывать на полке.
+    text: Старший бариста опасается, что заказы будут остывать на полке, — уточнить, сколько минут заказ ждёт.
   - id: ЗМ-2
     about: [Г-9]
     kind: контекст

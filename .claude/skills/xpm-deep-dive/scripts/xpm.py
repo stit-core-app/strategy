@@ -22,7 +22,8 @@
   index [MAP…] [--json] [--repo PATH]     адреса элементов карты для общего контекста: карта, её части, подготовка;
                                           ключ --json — путь папки карты от корня репозитория; карта не читается или
                                           не проходит схему — индекс пуст, причина в stderr, код 1
-  rules [--json]                          реестр машинных правил вместе с правилами CTX-… общей проверки
+  rules [--json]                          реестр машинных правил вместе с правилами CTX-… общей проверки: тяжесть и
+                                          какие находки решением не закрывают
   selftest                                check, build и index на фикстурах scripts/fixtures/, файлах общего контекста
                                           и примере examples/clinic/
 
@@ -31,10 +32,11 @@ state/xpm/<slug>/ оркестратора, путь к prep.yaml или к ег
 в котором лежит скилл. Соседние карты (pair, map узла) — папки рядом с папкой карты: у карт проекта это
 docs/xpm/<slug>/.
 
-Предупреждения и сведения, которые человек решил «принята» или «ложная» в файле находок карты (audit: xpm.py,
-lens: check), check не показывает и не считает; ошибку решением не снимают — рядом с ней находка CTX-A02.
+Предупреждения и подсказки, которые человек решил «принята» или «ложная» в файле находок карты (audit: xpm.py,
+lens: check), check не показывает и не считает; на ошибке и на правиле, которое решением не закрывают (rules), решение
+не действует — рядом с находкой CTX-A02.
 
-Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, map.yaml или prep.yaml не
+Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, map.yaml или prep.yaml не
 проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
 нет Chromium).
 """
@@ -55,6 +57,7 @@ import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
@@ -103,44 +106,54 @@ class UsageError(Exception):
 
 # ------------------------------------------------------------------ правила и слова
 
-RULES = {   # код: (тяжесть, что проверяет)
+class Rule(NamedTuple):
+    severity: str          # тяжесть
+    checks: str            # что проверяет
+    act: bool = False      # решением не закрывают: находку закрывает действие или отметка в самой записи (канон
+    #                        слоёв методов §4); суждение — эвристика или то, что метод разрешает оставить
+
+
+ACT = True
+RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, что проверяет, ACT)
     "XPM-SCHEMA": ("error", "файл читается как YAML и проходит схему"),
-    "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors"),
-    "XPM-S02": ("warning", "есть актор; дорожка-агент не стоит выше актора"),
+    "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors", ACT),
+    "XPM-S02": ("warning", "есть актор; дорожка-агент не стоит выше актора", ACT),
     "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id и линии не повторяются"),
-    "XPM-S04": ("warning", "дорожка-машина помечена внешней"),
+    "XPM-S04": ("warning", "дорожка-машина помечена внешней", ACT),
     "XPM-S06": ("error", "взаимодействие связывает ключевые точки разных дорожек"),
-    "XPM-S07": ("warning", "у точки есть вход: входящая линия, связь от старт-события или edge: начало; висячая точка"),
-    "XPM-S08": ("warning", "у точки есть линии тока, а не только взаимодействия"),
-    "XPM-S09": ("warning", "парная карта есть и она другой модальности"),
+    "XPM-S07": ("warning", "у точки есть вход: входящая линия, связь от старт-события или edge: начало; висячая точка",
+                ACT),
+    "XPM-S08": ("warning", "у точки есть линии тока, а не только взаимодействия", ACT),
+    "XPM-S09": ("warning", "парная карта есть и она другой модальности", ACT),
     "XPM-C01": ("warning", "имя точки не начинается с глагола; мысль потребителя — не находка"),
     "XPM-C02": ("warning", "в имени точки нет канала карты"),
     "XPM-C05": ("warning", "у точки есть вход и выход: in или выход точки своей дорожки по линии тока; out или "
-                           "вердикты таблицы решений"),
-    "XPM-C06": ("warning", "у барьера есть средства"),
-    "XPM-C07": ("info", "у точки вне контроля есть причина"),
+                           "вердикты таблицы решений", ACT),
+    "XPM-C06": ("warning", "у барьера есть средства", ACT),
+    "XPM-C07": ("info", "у точки вне контроля есть причина", ACT),
     "XPM-C08": ("warning", "мыслительная позиция не совпадает с актором"),
     "XPM-F01": ("warning", "триггер: вопрос в имени, от двух веток, ветки подписаны или есть таблица решений; строка "
-                           "таблицы триггера ведёт в узел (to), строка таблицы точки даёт вердикт (verdict)"),
-    "XPM-F02": ("warning", "событие без вопроса; у старта есть исходящая линия, у вехи — attach"),
+                           "таблицы триггера ведёт в узел (to), строка таблицы точки даёт вердикт (verdict)", ACT),
+    "XPM-F02": ("warning", "событие без вопроса; у старта есть исходящая линия, у вехи — attach", ACT),
     "XPM-F03": ("info", "развилка у точки без триггера"),
-    "XPM-F04": ("warning", "у задержки есть время и причина"),
+    "XPM-F04": ("warning", "у задержки есть время и причина", ACT),
     "XPM-F05": ("info", "штриховая линия — не знак условия: подпись-ответ без слов об ожидании"),
-    "XPM-F06": ("info", "открытые серые зоны и белые пятна; у карты stable — warning"),
-    "XPM-F08": ("info", "на карте отмечено начало: edge: начало или старт-событие"),
-    "XPM-F09": ("warning", "map.md собран из текущего map.yaml"),
-    "XPM-F11": ("warning", "у опциональной точки есть условие (condition)"),
+    "XPM-F06": ("info", "открытые серые зоны и белые пятна; у карты stable — warning", ACT),
+    "XPM-F08": ("info", "на карте отмечено начало: edge: начало или старт-событие", ACT),
+    "XPM-F09": ("warning", "map.md собран из текущего map.yaml", ACT),
+    "XPM-F11": ("warning", "у опциональной точки есть условие (condition)", ACT),
     "XPM-F12": ("warning", "нет лишнего узла завершения: «Конец», «Процесс завершён» без исходящих линий"),
-    "XPM-F13": ("info", "у возврата есть условие: ветка триггера или подпись"),
+    "XPM-F13": ("info", "у возврата есть условие: ветка триггера или подпись", ACT),
     "XPM-L01": ("error", "связь по форме канона: адрес вида, на который карта ссылается, без ссылок вниз и между картами; "
                          "связь с адресом и родом у сущности одна"),
     "XPM-L02": ("warning", "связь на своём месте и своего рода: вид адреса держит та сущность и тем родом, что в таблице "
-                           "связей слоя"),
-    "XPM-L03": ("info", "пояснение связи — допущение: владелец его не подтвердил; у карты stable — warning"),
-    "XPM-L05": ("warning", "у связи есть пояснение (why): на сессии его дописывают после; у карты stable — error"),
-}
+                           "связей слоя", ACT),
+    "XPM-L03": ("info", "пояснение связи — допущение: владелец его не подтвердил; у карты stable — warning", ACT),
+    "XPM-L05": ("warning", "у связи есть пояснение (why): на сессии его дописывают после; у карты stable — error", ACT),
+}.items()}
+ACTS = frozenset(code for code, r in RULES.items() if r.act)   # решением не закрывают — для общей проверки
 STABLE_SEVERITY = {"XPM-F06": "warning", "XPM-L03": "warning", "XPM-L05": "error"}   # тяжесть у карты stable
-CTX_RULES = {k: (r.severity, r.checks) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
+CTX_RULES = {k: Rule(r.severity, r.checks, r.act) for k, r in ctx.RULES.items()}   # CTX-… — у общей проверки
 ALL_RULES = {**RULES, **CTX_RULES}
 TOOL = "xpm.py"            # audit записи решения человека по машинной находке утилиты (канон слоёв методов §4)
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
@@ -783,7 +796,7 @@ class Checker:
         return self.path.parent.parent / slug
 
     def order(self, items):
-        """Ошибки, предупреждения, сведения; внутри — находки карты по ходу процесса, затем файлов общего контекста."""
+        """Ошибки, предупреждения, подсказки; внутри — находки карты по ходу процесса, затем файлов общего контекста."""
         def key(f):
             return SEV_ORDER[f.severity], f.file != self.path.name, self.m.pos.get(f.node, -1), f.code
         return sorted(items, key=key)
@@ -857,11 +870,12 @@ class Checker:
 
     def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
         """Решения человека по машинным находкам и общая проверка файлов общего контекста рядом с картой (канон слоёв
-        методов §4): предупреждения и сведения, решённые «принята» или «ложная» в файле находок карты (audit: xpm.py,
-        lens: check), не показываются и не считаются, решение на ошибке — находка CTX-A02 рядом с ней; комментарии,
-        журнал правок, метки и находки проверяет общая проверка по индексу карты — коды CTX-…; карта не читается —
-        по тому, что выводится без индекса. → (находки, сколько решённых не показано)."""
-        kept, extra = ctx.apply_decisions(items, self.path, TOOL)
+        методов §4): предупреждения и подсказки, решённые «принята» или «ложная» в файле находок карты (audit: xpm.py,
+        lens: check), не показываются и не считаются; на ошибке и на правиле с признаком act (ACTS) решение не
+        действует — рядом с находкой CTX-A02; комментарии, журнал правок, метки и находки проверяет общая проверка по
+        индексу карты — коды CTX-…; карта не читается — по тому, что выводится без индекса. → (находки, сколько
+        решённых не показано)."""
+        kept, extra = ctx.apply_decisions(items, self.path, TOOL, acts=ACTS)
         hidden = len(items) - len(kept)
         index = {self.path.name: self.index()} if isinstance(self.data, dict) and not self.yaml_error else None
         for f in ctx.check_folder(self.path.parent, index) + extra:
@@ -1543,7 +1557,7 @@ def check_map(path: Path, repo: Path) -> list[Finding]:
 
 
 def check_map_full(path: Path, repo: Path) -> tuple[list[Finding], int]:
-    """Находки карты и файлов общего контекста рядом с ней и число предупреждений и сведений, которые человек решил в
+    """Находки карты и файлов общего контекста рядом с ней и число предупреждений и подсказок, которые человек решил в
     файле находок."""
     c = Checker(path, repo)
     return c.with_context(c.run())
@@ -1647,16 +1661,20 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
     return rc
 
 
+NO_DECISION = "решением не закрывают"
+
+
 def cmd_rules(as_json: bool) -> int:
-    rows = [(k, sev, STABLE_SEVERITY.get(k), text) for k, (sev, text) in ALL_RULES.items()]
     if as_json:
-        print(json.dumps([{"code": k, "severity": sev, "stable_severity": st, "rule": text}
-                          for k, sev, st, text in rows], ensure_ascii=False, indent=1))
+        print(json.dumps([{"code": k, "severity": r.severity, "stable_severity": STABLE_SEVERITY.get(k), "act": r.act,
+                           "rule": r.checks} for k, r in ALL_RULES.items()], ensure_ascii=False, indent=1))
         return EXIT_OK
     print("| код | тяжесть | что проверяет |")
     print("|---|---|---|")
-    for k, sev, st, text in rows:
-        print(f"| {k} | {sev}{' → ' + st + ' у карты stable' if st else ''} | {text} |")
+    for k, r in ALL_RULES.items():
+        st = STABLE_SEVERITY.get(k)
+        print(f"| {k} | {r.severity}{' → ' + st + ' у карты stable' if st else ''}"
+              f"{' · ' + NO_DECISION if r.act else ''} | {r.checks} |")
     return EXIT_OK
 
 
@@ -3188,7 +3206,7 @@ def selftest() -> int:
             return [f for f in items if f.code in CTX_RULES]
 
         # закрытая карта с зоной, связью-допущением и связью без пояснения — F06 и L03 предупреждениями, L05 ошибкой;
-        # решение «принята», которое снимало предупреждение L05 у черновика, ошибку закрытой карты не снимает — CTX-A02
+        # решение «принята», записанное по L05 предупреждением, ошибку закрытой карты не снимает — CTX-A02
         seeded = fx / "seeded" / "map.yaml"
         stable = fx / "seeded-stable"
         stable.mkdir()
@@ -3206,7 +3224,7 @@ def selftest() -> int:
         else:
             ctx_file(stable, "findings", [decision(l05, "принята", "предупреждение", "Связь канала поясним на сессии")])
             items, hidden = check_map_full(stable / "map.yaml", root)
-            compare("закрытая карта: решение у черновика по XPM-L05", items,
+            compare("закрытая карта: решение по XPM-L05", items,
                     Counter(f.code for f in found) + Counter({"CTX-A02": 1}))
             if hidden:
                 problems.append(f"закрытая карта: решение у ошибки скрыло находок {hidden}, а не должно ни одной")
@@ -3295,8 +3313,8 @@ def selftest() -> int:
         compare("общий контекст: элемента нет, поле не по схеме, файл не у карты", ctx_only(check_map(q, root)),
                 {"CTX-K04": 2, "CTX-R01": 1, "CTX-R02": 1, "CTX-F01": 1})
 
-        # решения человека по машинным находкам: «принята» и «ложная» снимают предупреждение и сведение — у элемента,
-        # не у всех находок того же правила; решение на ошибке её не снимает — рядом CTX-A02
+        # решения человека по машинным находкам: «принята» и «ложная» снимают предупреждение и подсказку правила без
+        # признака act — у элемента, не у всех находок того же правила; решение на ошибке её не снимает — рядом CTX-A02
         cs = fx / "ctx-seeded"
         shutil.copytree(fx / "seeded", cs)
         before = check_map(cs / "map.yaml", root)
@@ -3354,10 +3372,44 @@ def selftest() -> int:
             except ctx.MergeError as e:
                 problems.append(f"слияние по индексу карты: {e}")
 
-        # реестр правил: свои коды и коды общей проверки
+        # признак act: решение «принята» у правила, которое решением не закрывают, не действует — находка на месте,
+        # рядом CTX-A02 о ней; решение у правила без act у того же элемента находку снимает
+        ca = fx / "ctx-act"
+        shutil.copytree(fx / "seeded", ca)
+        before = check_map(ca / "map.yaml", root)
+        acted = next((f for f in before if f.code == "XPM-C06" and f.node == "2"), None)
+        judged = next((f for f in before if f.code == "XPM-C01" and f.node == "2"), None)
+        if acted is None or judged is None or not RULES["XPM-C06"].act or RULES["XPM-C01"].act:
+            problems.append("признак act: в посеве нет XPM-C06 и XPM-C01 у точки 2, или act не у XPM-C06, а у XPM-C01")
+        else:
+            ctx_file(ca, "findings", [decision(acted, "принята", "предупреждение", "Средство найдём на сессии"),
+                                      decision(judged, "принята", "предупреждение", "Так назвал точку владелец")])
+            items, hidden = check_map_full(ca / "map.yaml", root)
+            want = Counter(f.code for f in before)
+            want.subtract({"XPM-C01": 1})
+            want["CTX-A02"] += 1
+            compare("признак act: решения у правила с act и без него", items, +want)
+            kept = {(f.code, f.ref, f.field) for f in items}
+            told = [f for f in items if f.code == "CTX-A02" and f.file == "map.findings.yaml"
+                    and f.item == f"находка XPM-C06 · {acted.ref} · {acted.field}"]
+            if hidden != 1 or (acted.code, acted.ref, acted.field) not in kept or len(told) != 1:
+                problems.append(f"признак act: скрыто находок {hidden}, а ждём 1 — XPM-C01 точки 2; XPM-C06 точки 2 "
+                                "остаётся, рядом одна CTX-A02 о ней")
+
+        # реестр правил: свои коды и коды общей проверки; признак act в таблице, в --json и в реестре один, у ошибок
+        # его нет — ошибку решением и так не снимают
         rc, out = quiet(cmd_rules, False)
         if rc != EXIT_OK or any(f"| {k} |" not in out for k in ALL_RULES):
             problems.append("rules: в таблице не все коды XPM-… и CTX-…")
+        cells = {line.split("|")[1].strip(): line.split("|")[2] for line in out.splitlines() if line.startswith("| ")}
+        listed = {r.get("code"): r.get("act") for r in json.loads(quiet(cmd_rules, True)[1])}
+        odd = sorted(k for k, r in ALL_RULES.items()
+                     if listed.get(k) is not r.act or (NO_DECISION in cells.get(k, "")) is not r.act)
+        if odd:
+            problems.append(f"rules: признак act в таблице, в --json и в реестре расходится — {', '.join(odd)}")
+        odd = sorted(k for k, r in RULES.items() if r.act and r.severity == "error")
+        if odd:
+            problems.append(f"признак act у ошибок лишний: ошибку решением и так не снимают — {', '.join(odd)}")
 
         # new: slug, коллизия, форма
         repo2 = root / "repo"
@@ -3500,7 +3552,8 @@ def parser() -> argparse.ArgumentParser:
                                                        "берут context.py check --index и merge --index; карта не "
                                                        "читается или не проходит схему — индекс пуст, код 1")
     p = sub.add_parser("rules", help="реестр машинных правил вместе с правилами CTX-… общей проверки")
-    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, rule")
+    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, stable_severity, act "
+                                                       "(true — решением не закрывают), rule")
     sub.add_parser("selftest", help="самопроверка на фикстурах, файлах общего контекста и примере")
     return ap
 

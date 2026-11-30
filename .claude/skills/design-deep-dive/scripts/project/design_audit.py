@@ -19,7 +19,8 @@
         её с ключом и причиной (поле reason находки)
     design_audit --selftest       фикстуры package-landing и package-cabinet (0 error), package-defects (14
                                   посеянных дефектов — шапки манифестов package-*-defects), сценарии правил на
-                                  копиях фикстур package-landing, input-site и package-cabinet, без сети
+                                  копиях фикстур package-landing, input-site, package-cabinet и
+                                  package-cabinet-defects, без сети
 
 Вывод check: без --json — отчёт по группам (уровень продукта, затем поверхность → категория → error, warning, hint),
 сводка и список правил чтением; с --json — только строки находок контракта `findings.py` (поля rule, severity,
@@ -40,8 +41,9 @@ lint_allow — его заметки.
 (error → error, warning → warning, сведения не переносятся), кроме правил с тяжестью по закрытию файла (R-REF-006 из
 ad_check: warning, error у закрытой арт-дирекции); шкала ворот и приёмки B/S/D → error/warning/hint. R-FRESH-005 —
 статичные копии артбордов — сверяется только при постоянной просьбе заказчика о проверках макета (строка «Проверки
-макета: разрешены» в ARTIFACTS.md): копии нужны скриптам проверок, а оригинал макета — холст в claude.ai; без строки
-копий может не быть, и это не находка и не заметка; манифест кадров kit.json в git не хранится и не сверяется.
+макета: разрешены» в ARTIFACTS.md; строка с заглушкой формы `<…>` — не просьба): копии нужны скриптам проверок, а
+оригинал макета — холст в claude.ai; без строки копий может не быть, и это не находка и не заметка; манифест кадров
+kit.json в git не хранится и не сверяется.
 R-COV-002 — error под гейтом 2: у страницы строка «Приёмка» в REVIEW.md или она в партии действующего входа холста
 (поле units INPUT.md или папка pages/<id>/) этапа mockup или motion; в партии входа направлений или подачи — warning
 (тексты — до макета); закрытый copy deck без текста в слоте — error; слот без текста у образца шаблона
@@ -65,7 +67,10 @@ R-MAT-009 — error у вопроса, который держит закрыт�
 missing[] по id). R-COV-005 «нет карты решений» у сайта до этапа дизайн-системы (арт-дирекция не утверждена, токенов ДС
 нет) — hint. R-COV-007: у продукта без поверхностей рода landing и site профиль голоса один — voice.product.yaml с
 каналом product-ui. R-PROJ-001…003: источник первичен, копия его поля в брифе на вид и арт-дирекции необязательна —
-сверяется только записанная копия, расхождение — warning.
+сверяется только записанная копия, расхождение — warning. Роли статусов R-PROJ-001 сверяет парами «объект ·
+статус»: пара status_roles брифа на вид без статуса в object.md — расхождение, статус без роли — нет (роль цвета нужна
+не каждому статусу); формы статусов ДС (ключи conventions.status_colors карты решений) повторяют status_roles в обе
+стороны.
 Ошибки публикуемости фактов из claims_check.py lint-facts (разрешение, срок, проверка) в R-STRUCT-003 не идут: их сверяет
 R-COV-003 там, где факт стоит (план, copy deck). Предупреждение SM-22 site_validate (служебный шаблон без плана) в
 отчёт не идёт: страницу без плана называет R-COV-001 аудита; PL-U01 (план approved без записи approval) и PL-F08
@@ -153,7 +158,8 @@ READING = {
     "R-COV-009": "мастер-файлы и исходники генераций вне git — `git ls-files` по папкам дизайна; бюджет типа — "
                  "asset_audit.py",
     "R-PROJ-001": "app_type, ai_layer, mobile_scope, constraints.accessibility, раздел surfaces.<surface> — чтением "
-                  "vision, паспортов ai и свода map.md; постуры, указатели, статусы и ограничения сверяет утилита",
+                  "vision, паспортов ai и свода map.md; постуры, указатели, роли статусов брифа, формы статусов ДС и "
+                  "ограничения сверяет утилита",
     "R-MAT-002": "у брифа — вопросы приоритета 1 закрыты: чтением журнала вопросов; записи закрытия, выбор и "
                  "text_hash copy deck, конвенции ДС сверяет утилита",
     "R-MAT-005": "пункты S, принятые строкой итога REVIEW.md, — чтением: кто принял",
@@ -1869,6 +1875,7 @@ class Audit:
                 self.proj_ad(s.slug)
         if self.has_app:
             self.proj_app()
+        self.proj_status_forms()
 
     def proj_ad(self, s):
         adp = self.dsurf(s, "art-direction")
@@ -1955,6 +1962,13 @@ class Audit:
                 o = str(sr).split(".", 1)[0]
                 if objs and o not in objs:
                     diff.append(f"status_roles — объекта {o} нет в object.md")
+            # роль без статуса в object.md — копия отстала; пару объекта, которого нет, уже назвала строка выше. Статус
+            # без роли — не расхождение: роль цвета нужна не каждому статусу
+            have = set(self.status_pairs(prod))
+            extra = [x for x in self.status_keys(core.get("status_roles")) if x.split(".", 1)[0] in objs
+                     and x not in have]
+            if extra:
+                diff.append(f"status_roles — статусов нет в object.md: {listed(extra, 4)}")
         cons = docpaths.project(self.slug, "constraint.md", repo=self.root)
         if listify(core.get("platform_constraints")) and cons.is_file():
             t = L.Md(cons).table(("slug",))
@@ -1967,6 +1981,37 @@ class Audit:
             self.add("R-PROJ-001", "warning", None, "app-brief", "app-brief#/core", abp,
                      "ядро брифа на вид отстало от источников: " + listed(diff, 6, "; "),
                      "копию обновляет этап app-brief: " + self.dd(what="app-brief") + "; источник — его исполнитель")
+
+    @staticmethod
+    def status_pairs(prod):
+        """Пары «объект · статус» object.md — ключи `<object>.<status>` в порядке файла; статус, записанный ключом
+        целиком (`map.draft` у объекта map), — как есть."""
+        return [s if s.startswith(f"{o}.") else f"{o}.{s}" for o, r in prod.objects.items()
+                for s, _name in mod("demo_data")._statuses(r.get("statuses"))]
+
+    @staticmethod
+    def status_keys(copy):
+        """Записанные пары «объект · статус» — элементы списка или ключи словаря без заглушек формы `<…>`; нет — []."""
+        items = copy if isinstance(copy, (list, dict)) else listify(copy)
+        return [str(x) for x in items if not mod("layer").STUB.search(str(x))]
+
+    def proj_status_forms(self):
+        """R-PROJ-001 у карты решений: формы статусов ДС — ключи `conventions.status_colors` — повторяют роли статусов
+        брифа на вид (`core.status_roles`) в обе стороны; форм или ролей не записано — сверять нечего."""
+        sp = self.dprod("system")
+        colors = get(self.load(sp), "conventions", "status_colors")
+        forms = self.status_keys(colors if isinstance(colors, dict) else None)
+        roles = self.status_keys(get(self.load(self.dprod("app-brief")), "core", "status_roles"))
+        if not forms or not roles:
+            return
+        lost, extra = [x for x in roles if x not in set(forms)], [x for x in forms if x not in set(roles)]
+        diff = ([f"у ролей брифа нет форм: {listed(lost, 4)}"] if lost else []) + \
+            ([f"формы без роли в брифе: {listed(extra, 4)}"] if extra else [])
+        if diff:
+            self.add("R-PROJ-001", "warning", None, "design-system", "system#/conventions/status_colors", sp,
+                     "формы статусов ДС не повторяют роли статусов брифа на вид: " + "; ".join(diff),
+                     "формы статусов обновляет этап design-system: " + self.dd(what="design-system")
+                     + "; роли статусов — бриф на вид, этап app-brief")
 
     # ================================================================ R-FRESH
     FROM_INPUT = ("R-FRESH-002", "R-FRESH-003", "R-FRESH-004", "R-MAT-012", "R-MAT-003", "R-MAT-011")
@@ -2008,10 +2053,11 @@ class Audit:
             self.add(f.rule, sev, f.surface, f.kind, f.ref, f.path, f.message, f.fix)
 
     def checks_permitted(self):
-        """Постоянная просьба заказчика о проверках макета: строка «Проверки макета: разрешены» в ARTIFACTS.md."""
+        """Постоянная просьба заказчика о проверках макета: строка «Проверки макета: разрешены» в ARTIFACTS.md; строка
+        с заглушкой формы `<…>` — не просьба (`layer.decision`, как у входа холста)."""
         p = self.dprod("artifacts")
         text = p.read_text(encoding="utf-8") if p.is_file() else ""
-        return bool(re.search(r"^Проверки макета:\s*разрешен", text, re.M | re.I))
+        return bool(re.match(r"разрешен", mod("layer").decision(text, "Проверки макета") or "", re.I))
 
     def fresh_copies(self, s):
         """R-FRESH-005 статичных копий артбордов — только при постоянной просьбе о проверках макета: копии читают
@@ -2939,8 +2985,8 @@ SEEDED_ALSO = (
 
 def _selftest():
     """Фикстуры package-landing, package-cabinet (0 error) и package-defects (14 посеянных дефектов), сценарии правил
-    на копиях фикстур package-landing, input-site и package-cabinet — без валидаторов, а где правило идёт вызовом
-    утилиты базы — с ней; без сети."""
+    на копиях фикстур package-landing, input-site, package-cabinet и package-cabinet-defects — без валидаторов, а где
+    правило идёт вызовом утилиты базы — с ней; без сети."""
     import shutil
     ok = True
 
@@ -3029,6 +3075,31 @@ def _selftest():
               pl is not None and pl.fix.endswith("— page-plan:spasibo") and sb
               and all(f.fix.endswith("— brief") for f in sb)
               and c007 is not None and c007.fix.endswith("— meaning (голос продукта)"))
+    # паспорт возможности не читается — R-MAT-011 PRE-08 контракта доходит до аудита из входа холста
+    with fixture_project.built("package-cabinet-defects") as fx:
+        cap = docpaths.layer(fx.slug, "capability", "office", fx.root)
+        capf = f"docs/projects/{fx.slug}/capability/office.md"
+
+        def rest(items):
+            # кроме находок о паспорте schedule-visit и R-FRESH-002 у файла возможностей: правка источника после
+            # сборки входа — вход устарел
+            return sorted(json.dumps(f, ensure_ascii=False, sort_keys=True) for f in items
+                          if "schedule-visit" not in f["message"]
+                          and not (f["rule"] == "R-FRESH-002" and f["path"] == capf))
+
+        whole = audit(fx.slug, fx.root, today=today)["findings"]
+        cap.write_text(cap.read_text(encoding="utf-8").replace("error-cost: medium — клиент ждёт напрасно",
+                                                                "error-cost: medium — клиент: ждёт напрасно", 1),
+                       encoding="utf-8")
+        broken = audit(fx.slug, fx.root, today=today)["findings"]
+        pp = [f for f in broken if "schedule-visit" in f["message"]]
+        check("паспорт возможности не читается (копия package-cabinet-defects) — одна R-MAT-011 PRE-08 warning о нём "
+              "из входа холста; остальные находки — как у копии с целым паспортом, кроме R-FRESH-002 у правленного "
+              "файла возможностей: источник входа изменился после сборки",
+              not any("schedule-visit" in f["message"] for f in whole)
+              and [(f["rule"], f["severity"], f["kind"]) for f in pp] == [("R-MAT-011", "warning", "capability")]
+              and pp[0]["message"].startswith("PRE-08") and "не читается" in pp[0]["message"]
+              and rest(broken) == rest(whole))
     # сценарии правил на копии чистого лендинга, без валидаторов
     with fixture_project.built("package-landing") as fx:
         root, slug = fx.root, fx.slug
@@ -3808,6 +3879,47 @@ def _selftest():
               and "voice.product.yaml нет" in v_none[0][3]
               and [x[:3] for x in v_bad] == [("R-COV-007", "warning", "voice-product")]
               and "нет канала product-ui" in v_bad[0][3])
+        # роли статусов брифа на вид против object.md, формы статусов ДС против ролей брифа (R-PROJ-001)
+        omp, abp = docpaths.project(slug, "object.md", repo=root), docpaths.design(slug, "app-brief", repo=root)
+        omt, abt = omp.read_text(encoding="utf-8"), abp.read_text(encoding="utf-8")
+        omp.write_text(omt.replace("`` `new` — новая · ", "`` `request.new` — новая · ", 1), encoding="utf-8")
+        ab = y.safe_load(abt)
+        ab["core"]["status_roles"] = ["request.new", "request.scheduled", "request.measured", "request.lost"]
+        abp.write_text(y.safe_dump(ab, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        s_lag = part("proj_app") + part("proj_status_forms")
+        omp.write_text(omt, encoding="utf-8")
+        abp.write_text(abt, encoding="utf-8")
+        s_ok = part("proj_app") + part("proj_status_forms")
+        check("роли статусов (R-PROJ-001 warning): роль брифа на вид без статуса в object.md — находка у брифа, хотя "
+              "объект есть, статус без роли (request.declined) — нет; формы статусов ДС не повторяют роли брифа — "
+              "находка у карты решений в обе стороны; статус, записанный ключом целиком (request.new), — та же пара; "
+              "чистая фикстура — без находки",
+              omt.count("`` `new` — новая · ") == 1 and not s_ok
+              and [x[:3] for x in s_lag] == [("R-PROJ-001", "warning", "app-brief"),
+                                             ("R-PROJ-001", "warning", "design-system")]
+              and "статусов нет в object.md: request.lost" in s_lag[0][3] and "declined" not in s_lag[0][3]
+              and "у ролей брифа нет форм: request.lost" in s_lag[1][3]
+              and "формы без роли в брифе: request.declined" in s_lag[1][3]
+              and not any("request.new" in x[3] for x in s_lag))
+        # строки решений ARTIFACTS.md: образец формы с заглушкой <…> — как строки нет
+        arp = docpaths.design(slug, "artifacts", repo=root)
+        art = arp.read_text(encoding="utf-8")
+        line = next(x for x in art.splitlines() if x.startswith("Проверки макета:"))
+
+        def decisions(text):
+            arp.write_text(text, encoding="utf-8")
+            return (Audit(slug, root, today=today, run_tools=False).checks_permitted(),
+                    mod("canvas_input").artifacts_doc(arp, "office")["checks"], mod("layer").decision(text, "Ссылки"))
+
+        d_stub = decisions(art.replace(line, "Проверки макета: разрешены — <роль>, <дата>, <откуда: сообщение или "
+                                       "ответ на вопрос холста>.\n\nСсылки: публичные — <роль>, <дата>, <откуда: "
+                                       "сообщение или ответ на вопрос при первой публикации>."))
+        d_word = decisions(art.replace(line, f"{line}\n\nСсылки: приватные — {line.split(' — ', 1)[1]}"))
+        arp.write_text(art, encoding="utf-8")
+        check("строки решений ARTIFACTS.md: образец формы с заглушкой <…> — не просьба о проверках (аудит и вход "
+              "холста читают одинаково) и не решение о ссылках; строка со словом заказчика — решение",
+              d_stub == (False, None, None) and d_word[0] and d_word[1] == line.split(":", 1)[1].strip()
+              and str(d_word[2]).startswith("приватные — владелец продукта"))
         abp = docpaths.design(slug, "app-brief", repo=root)
         abt = abp.read_text(encoding="utf-8")
         ab = y.safe_load(abt)

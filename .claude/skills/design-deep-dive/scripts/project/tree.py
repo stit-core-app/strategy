@@ -21,9 +21,11 @@
 
 Правила (`.claude/skills/screen-audit/references/rules.md`):
   R-STRUCT-020  дерево не парсится: YAML блока, форма узла, голова, корни              error
-  R-STRUCT-021  компонент вне словаря и расширений; имя из aka (находка называет тип); часть вне parts   error
+  R-STRUCT-021  компонент вне словаря и расширений; имя из aka (находка называет тип); часть вне parts; карта
+                решений design/system.yaml не разбирается — одна находка о файле с типами, которые не сверить   error
   R-SEM-014     атрибут или ключ структуры вне списка; значения level, justify, align, wrap; gap — имя
-                токена space; illustration — только у EmptyState; fills — только в каркасе; атрибут дважды   warning
+                токена space; illustration — только у EmptyState; fills — только в каркасе; атрибут дважды;
+                токены design/system.tokens.json не разбираются — одна находка о файле              warning
   R-TX-001      ключ text: без строки texts.md (деревья, «Состояния приложения», form[].error, tiles[].no-data)  error
   R-TX-002      роль строки ≠ роль части компонента (text_roles словаря) или ≠ последнему сегменту ключа   error
   R-TX-003      литерал текста в дереве (строка-лист, label колонки)                     error у stable, hint у draft
@@ -675,6 +677,7 @@ class Checker:
         self.rep = F.Report()
         self.ext = lay.design.extensions
         self.space = lay.design.space_tokens
+        self.no_ext, self.gap_used = [], False          # типы, которые не сверить без карты решений; есть ли gap
         self.gaps = self.interface_gaps()
         self.unverified = {}                            # (запись, файл) → [запись, поля со ссылкой]
 
@@ -746,7 +749,25 @@ class Checker:
             self.app_states(p)
         self.texts()
         self.report_unverified()
+        self.design_files()
         return self.rep
+
+    def design_files(self):
+        """Карта решений и токены ДС, которые есть, но не читаются, — одна находка на файл: что из-за него не
+        сверено."""
+        des, fix = self.lay.design, f"/design-deep-dive {self.lay.slug} — поправить файл его этапом"
+        for path, why in des.errors.items():
+            rel = self.lay.rel(path)
+            if path == des.system_path:
+                types = sorted(set(self.no_ext))
+                self.rep.add("R-STRUCT-021", "error" if types else "hint", surface=self.lay.surface, kind="system",
+                             ref="system", path=rel, fix=fix, message=f"карта решений {rel} {why}: расширения "
+                             "словаря не прочитаны — " + (f"типы {', '.join(types)} не сверены" if types else
+                                                          "типов вне словаря в деревьях поверхности нет"))
+            elif path == des.tokens_path:
+                self.rep.add("R-SEM-014", "warning" if self.gap_used else "hint", surface=self.lay.surface,
+                             kind="tokens", ref="tokens", path=rel, fix=fix, message=f"токены {rel} {why}: gap сверен "
+                             "только по форме имени — токены группы space не прочитаны")
 
     # --- узлы
     def nodes(self, p):
@@ -822,6 +843,9 @@ class Checker:
                      f"заменить на `ui:{aka}{'.' + part if part else ''}` — /screen-deep-dive {self.lay.slug} "
                      f"{self.lay.surface} {p.kind}:{p.slug}")
             return
+        if self.lay.design.system_path in self.lay.design.errors:
+            self.no_ext.append(t)                       # карта решений не читается: тип не сверить — находка о файле
+            return
         near = [k for k in types if k.lower() == t.lower()]
         hint = f"; есть тип {near[0]}" if near else ""
         self.add("R-STRUCT-021", "error", p, n.pointer,
@@ -862,6 +886,7 @@ class Checker:
                 self.add("R-SEM-014", "warning", p, n.pointer, f"`{n.head}` — span только у дочернего узла сетки")
 
     def gap(self, p, n, v):
+        self.gap_used = True
         if re.fullmatch(r"-?\d+(?:[.,]\d+)?(?:px|rem|em|%)?", v):
             self.add("R-SEM-014", "warning", p, n.pointer,
                      f"`{n.head}` — gap числом: размер намерения — имя токена группы space дизайн-системы (gap=md)")
@@ -1339,6 +1364,33 @@ def no_interface(check):
               len(bad) == 9 and all("не разбирается" in f.message and "/interface-audit" in f.fix for f in bad))
 
 
+def design_files(check):
+    """Карта решений и токены ДС, которые есть, но не читаются: одна находка на файл — что из-за него не сверено, без
+    находки «типа нет» у каждого узла (копия фикстуры cabinet)."""
+    import shutil
+    import tempfile
+    kbpaths.use("tests")
+    import fixture_project
+    with fixture_project.built("cabinet") as fx, tempfile.TemporaryDirectory(prefix="ddd-tree-design-") as td:
+        root = Path(td) / "r"
+        shutil.copytree(fx.root, root)
+        proj = root / "docs" / "projects" / fx.slug
+        (proj / "design").mkdir(exist_ok=True)
+        (proj / "design" / "system.yaml").write_text("extensions: [не закрыт\n", encoding="utf-8")
+        (proj / "design" / "system.tokens.json").write_text("{\n", encoding="utf-8")
+        blk = proj / "screens" / "office" / "blocks" / "requests-list" / "index.md"
+        blk.write_text(blk.read_text(encoding="utf-8").replace("    - ui:Pagination", "    - ui:Kanban.Column", 1),
+                       encoding="utf-8")
+        items = check_layer(L.Layer(fx.slug, "office", root))
+        ext = [f for f in items if f.rule == "R-STRUCT-021"]
+        tok = [f for f in items if f.rule == "R-SEM-014" and f.path.endswith("design/system.tokens.json")]
+        check("карта решений не разбирается — одна R-STRUCT-021 error о файле с типом Kanban, без находки «типа нет» у "
+              "узла", len(ext) == 1 and ext[0].severity == "error" and ext[0].path.endswith("design/system.yaml")
+              and "Kanban" in ext[0].message and "не разбирается" in ext[0].message)
+        check("токены ДС не разбираются — одна R-SEM-014 warning о файле: gap сверен только по форме имени",
+              len(tok) == 1 and tok[0].severity == "warning" and "по форме имени" in tok[0].message)
+
+
 def _selftest():
     ok = True
 
@@ -1423,6 +1475,7 @@ def _selftest():
 
     selftest_fixtures(check, extra=extra)
     no_interface(check)
+    design_files(check)
     print("tree selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 

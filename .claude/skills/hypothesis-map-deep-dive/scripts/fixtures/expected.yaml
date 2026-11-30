@@ -44,6 +44,7 @@ check:
     HM-C12: {info: 1}        # «если» Г-2 — допущение
     HM-C13: 1                # у БЛ-1 нет срока
     HM-C14: {info: 1}        # у Г-3 нет стоимости проверки
+    HM-C15: 1                # «уточнить» в тексте ЗМ-1
     HM-R01: 1                # З-6 без ветки не на парковке
     HM-R02: 1                # З-1 в работе без исполнителя
     HM-R03: 1                # в карточке Г-1 нет окна
@@ -52,6 +53,7 @@ check:
     HM-R06: {warning: 1}     # следующая каденция прошла
     HM-R07: 1                # М-3 без гипотез
     HM-R08: 1                # к Б-2 силы 1 — только Г-3 силы 3
+    HM-R09: {info: 1}        # З-7 воплощает Г-1 до подтверждения
     HM-F01: 1                # нет map.md
   broken:                    # не проходит схему; остальные правила работают по тому, что читается
     HM-SCHEMA: 20            # kind, адрес Владельца карты, лишнее поле, поле claims, дата, граница у основной, «34,5»,
@@ -134,10 +136,14 @@ cases:                       # подслучаи правил: правка ч�
   - name: воплощение до подтверждения
     set: {tasks.4: {id: З-5, text: Предзаказ во всех пекарнях сети, hypotheses: [Г-1], work: воплощение},
           issued.task: 5}
-    expect: {HM-R02: {info: 1}}
+    expect: {HM-R09: {info: 1}}
+  - name: воплощение двух неподтверждённых гипотез — одна подсказка на задачу
+    set: {tasks.4: {id: З-5, text: Предзаказ во всех пекарнях сети, hypotheses: [Г-1, Г-2], work: воплощение},
+          issued.task: 5}
+    expect: {HM-R09: {info: 1}}
   - name: у выбранной ветки только сделанные задачи
     set: {tasks.0.execution: завершено}
-    expect: {HM-R02: {info: 1}}
+    expect: {HM-R09: {info: 1}}
   - name: задача в работе по невыбранной гипотезе
     set: {tasks.1.execution: в работе, tasks.1.executor: Старший бариста}
     expect: {HM-R02: {warning: 1}}
@@ -215,12 +221,47 @@ cases:                       # подслучаи правил: правка ч�
   - name: шкала из 10 на личной карте
     set: {map.kind: личный, metrics.1.unit: баллов из 10}
     expect: {}
+  - name: обычный субъект без targets
+    del: [subjects.0.targets]
+    only: [HM-C07]
+    expect: {HM-C07: 1}
+  - name: негативный субъект без targets и без ситуации — одна находка, о ситуации
+    base: seeded
+    del: [subjects.1.targets]
+    only: [HM-C07]
+    expect: {HM-C07: 1}
+  - name: негативный субъект без targets, с ситуацией — C07 молчит
+    base: seeded
+    set: {subjects.1.situation: Раздаёт купоны у входа в метро в часы утренней очереди}
+    del: [subjects.1.targets]
+    only: [HM-C07]
+    expect: {}
   - name: заглушка в тексте задачи
     set: {tasks.1.text: "—"}
     expect: {HM-C10: 1}
   - name: «уточнить» в тексте задачи законно
     set: {tasks.1.text: "Уточнить у пекарей, хватит ли печи на вторую закладку"}
     expect: {}
+  - name: «уточнить» в причине блокера законно
+    set: {blockers.0.reason: "Уточнить у подрядчика кассы, как отличить предзаказ от обычного чека"}
+    expect: {}
+  - name: слово неизвестности в «потому что»
+    set: {hypotheses.0.because: "потому что ему не нужно стоять — это предположение управляющей,"}
+    expect: {HM-C15: 1}
+  - name: слова неизвестности в двух частях карточки проверки — одна находка на поле
+    set: {hypotheses.0.check.window: "8 недель со 2 ноября, окно уточнить у управляющей",
+          hypotheses.0.check.exposure: "гости программы в двух пилотных пекарнях — предположение"}
+    expect: {HM-C15: 1}
+  - name: слова неизвестности в «потому что» и в карточке — по находке на поле
+    set: {hypotheses.0.because: "потому что ему не нужно стоять — это предположение управляющей,",
+          hypotheses.0.check.window: "8 недель со 2 ноября, окно уточнить у управляющей"}
+    expect: {HM-C15: 2}
+  - name: слово в скобках — заглушка, а не слово неизвестности
+    set: {hypotheses.0.because: "потому что ему не нужно стоять (уточнить)"}
+    expect: {HM-C10: 1}
+  - name: заглушка и слово в одном тексте — только заглушка
+    set: {hypotheses.0.check.window: "??? — уточнить у управляющей"}
+    expect: {HM-C10: 1}
   - name: дубль мотивов субъекта
     set: {subjects.0.motives.1.text: "Стою в очереди и опаздываю, а к восьми моей выпечки уже нет!"}
     expect: {HM-C11: 1}
@@ -594,6 +635,81 @@ context:                     # общий контекст рядом с кар�
              decided: {by: аналитик, at: "{at}", why: "Гипотезы ищем в следующей волне"}}
       expect: {}
       hidden: 2
+    - name: «принята» по C07, C10 и R02 не скрывает — рядом CTX-A02 на каждое решение
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:subject:{map}/С-2", field: situation, audit: hm.py, lens: check, code: HM-C07,
+             severity: предупреждение, title: "У негативного субъекта нет ситуации", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Ситуацию допишем после интервью"}}
+          - {ref: "hm:hypothesis:{map}/Г-1", field: check, audit: hm.py, lens: check, code: HM-C10,
+             severity: предупреждение, title: "Заглушка в карточке проверки", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Иные причины назовём на каденции"}}
+          - {ref: "hm:task:{map}/З-1", field: executor, audit: hm.py, lens: check, code: HM-R02,
+             severity: предупреждение, title: "Задача в работе без исполнителя", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Исполнителя назначат на планёрке"}}
+      delta: {CTX-A02: 3}
+    - name: «ложная» по C07, C10 и R02 не скрывает — рядом CTX-A02 на каждое решение
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:subject:{map}/С-2", field: situation, audit: hm.py, lens: check, code: HM-C07,
+             severity: предупреждение, title: "У негативного субъекта нет ситуации", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Ситуацию допишем после интервью"}}
+          - {ref: "hm:hypothesis:{map}/Г-1", field: check, audit: hm.py, lens: check, code: HM-C10,
+             severity: предупреждение, title: "Заглушка в карточке проверки", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Иные причины назовём на каденции"}}
+          - {ref: "hm:task:{map}/З-1", field: executor, audit: hm.py, lens: check, code: HM-R02,
+             severity: предупреждение, title: "Задача в работе без исполнителя", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Исполнителя назначат на планёрке"}}
+      delta: {CTX-A02: 3}
+    - name: «принята» скрывает C15 и R09
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:note:{map}/ЗМ-1", field: text, audit: hm.py, lens: check, code: HM-C15,
+             severity: предупреждение, title: "Слово неизвестности в заметке", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Заметка записывает вопрос бариста"}}
+          - {ref: "hm:task:{map}/З-7", field: work, audit: hm.py, lens: check, code: HM-R09,
+             severity: подсказка, title: "Воплощение до подтверждения", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Риск записан заметкой, Владелец решил воплощать сразу"}}
+      delta: {HM-C15: -1, HM-R09: -1}
+      hidden: 2
+    - name: «ложная» скрывает C15 и R09
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:note:{map}/ЗМ-1", field: text, audit: hm.py, lens: check, code: HM-C15,
+             severity: предупреждение, title: "Слово неизвестности в заметке", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Заметка записывает вопрос бариста"}}
+          - {ref: "hm:task:{map}/З-7", field: work, audit: hm.py, lens: check, code: HM-R09,
+             severity: подсказка, title: "Воплощение до подтверждения", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: ложная,
+             decided: {by: аналитик, at: "{at}", why: "Риск записан заметкой, Владелец решил воплощать сразу"}}
+      delta: {HM-C15: -1, HM-R09: -1}
+      hidden: 2
+    - name: решения по C10 и R02 на ключах находок C15 и R09 их не скрывают — код в ключе свой
+      base: seeded
+      files:
+        findings:
+          - {ref: "hm:note:{map}/ЗМ-1", field: text, audit: hm.py, lens: check, code: HM-C10,
+             severity: предупреждение, title: "Маркер неизвестности в заметке", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Заметка записывает вопрос бариста"}}
+          - {ref: "hm:task:{map}/З-7", field: work, audit: hm.py, lens: check, code: HM-R02,
+             severity: подсказка, title: "Воплощение до подтверждения", risk: Карту читают неверно,
+             suggestion: Разобрать находку, evidence: "hm.py check", at: "{at}", state: принята,
+             decided: {by: аналитик, at: "{at}", why: "Риск записан заметкой, Владелец решил воплощать сразу"}}
+      delta: {}
     - name: решение чужой утилиты не действует
       base: seeded
       files:

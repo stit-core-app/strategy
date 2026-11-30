@@ -141,7 +141,8 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
     "SIM-C03": ("warning", None, "у закрытой истории названа частота, у закрытой истории с блоками — отказы (пустой "
                                  "список — «отказов нет»)", ACT),
     "SIM-C04": ("warning", None, "статус формулировки: у закрытой истории нет «допущений» в карточках, формах "
-                                 "реализации и связях; у «подтверждено» назван кто", ACT),
+                                 "реализации и связях, у закрытой карты — в паспорте, этапах, носителях, объектах, "
+                                 "блоках и группах, у закрытого сценария — в нём; у «подтверждено» назван кто", ACT),
     "SIM-C05": ("warning", None, "цель — не переход к следующему шагу и не доступ к системе: «чтобы продолжить», "
                                  "«чтобы войти», «доступ к системе»"),
     "SIM-C06": ("hint", None, "«зачем именно так» названо — в цели (this-way) или в способе действия («…, чтобы …»)"),
@@ -1277,6 +1278,12 @@ class Checker:
                     self.add("SIM-C04", f, f"история {m.word(s)} закрыта, а в ней есть допущения — "
                                            f"{', '.join(where)}: подтвердите у владельца формулировки или верните "
                                            "историю в работу", item=i)
+        if m.passport.get("status") == "stable":
+            where = [word for word, x in entity_claim_holders(m) if unconfirmed(x)]
+            if where:
+                self.add("SIM-C04", f, f"карта закрыта, а в ней есть допущения — {', '.join(where[:8])}"
+                                       f"{' …' if len(where) > 8 else ''}: подтвердите у владельца формулировки или "
+                                       "верните карту в работу")
         for word, x in claim_holders(m):
             for c in claims_of(x):
                 if c.get("state") == "подтверждено" and not txt(c.get("by")):
@@ -1567,18 +1574,21 @@ class Checker:
         known = stakeholder_slugs(self.f)
         for word, x in claim_holders(mf.m):
             for c in claims_of(x):
-                by = txt(c.get("by"))
-                if not by.startswith(STAKEHOLDER_REF):
-                    continue
-                slug = by[len(STAKEHOLDER_REF):]
-                if not SLUG.match(slug):
-                    self.add("SIM-L05", mf.name, f"{word}: «{by}» — не адрес стейкхолдера: business:stakeholder:<slug> — "
-                                                 "по нему кресло не найти: поставьте slug строки "
-                                                 f"{STAKEHOLDERS.as_posix()} или назовите кресло словами")
-                elif known is not None and slug not in known:
-                    self.add("SIM-L05", mf.name, f"{word}: подтвердил «{by}», а строки «{slug}» нет в "
-                                                 f"{STAKEHOLDERS.as_posix()} — подтверждение не проследить до кресла: "
-                                                 "поправьте адрес или заведите строку через /business-deep-dive")
+                self.by_check(mf.name, word, c, known)
+
+    def by_check(self, file: str, word: str, c: dict, known):
+        by = txt(c.get("by"))
+        if not by.startswith(STAKEHOLDER_REF):
+            return
+        slug = by[len(STAKEHOLDER_REF):]
+        if not SLUG.match(slug):
+            self.add("SIM-L05", file, f"{word}: «{by}» — не адрес стейкхолдера: business:stakeholder:<slug> — по нему "
+                                      f"кресло не найти: поставьте slug строки {STAKEHOLDERS.as_posix()} или назовите "
+                                      "кресло словами")
+        elif known is not None and slug not in known:
+            self.add("SIM-L05", file, f"{word}: подтвердил «{by}», а строки «{slug}» нет в {STAKEHOLDERS.as_posix()} — "
+                                      "подтверждение не проследить до кресла: поправьте адрес или заведите строку через "
+                                      "/business-deep-dive")
 
     def cross_maps(self):
         seen = {}
@@ -1640,8 +1650,22 @@ class Checker:
             return
         for path, msg in schema_errors("ia", self.ia_data):
             self.add("IA-SCHEMA", f, f"{fmt_path(path)}: {msg}")
-        for rule in (self.i_s01, self.i_s02, self.i_s03, self.i_zones, self.i_places, self.i_scenarios):
+        for rule in (self.i_s01, self.i_s02, self.i_s03, self.i_zones, self.i_places, self.i_scenarios, self.i_claims):
             rule()
+
+    def i_claims(self):
+        """Статус формулировки сценария: «подтверждено» — кем, у закрытого сценария допущений нет, кресло — по форме."""
+        known = stakeholder_slugs(self.f)
+        for sc in self.ia.scenarios:
+            i, w = sid(sc.get("id")), f"сценарий «{txt(sc.get('name')) or sid(sc.get('id'))}»"
+            for c in claims_of(sc):
+                if c.get("state") == "подтверждено" and not txt(c.get("by")):
+                    self.add("SIM-C04", IA_FILE, f"{w}: «подтверждено», а кем — не названо: допишите by — без него "
+                                                 "подтверждение не проверить", item=i)
+                if c.get("state") == "допущение" and sc.get("status") == "stable":
+                    self.add("SIM-C04", IA_FILE, f"{w} закрыт, а его формулировка — допущение: подтвердите у владельца "
+                                                 "формулировки или верните сценарий в работу", item=i)
+                self.by_check(IA_FILE, w, c, known)
 
     def i_s01(self):
         seen = {}
@@ -2095,10 +2119,21 @@ def entity_links(m: StoryMap):
             yield ent, word, sid(x.get("id")), x
 
 
+CLAIM_WORD = {"stages": "этап", "carriers": "носитель", "data-items": "объект", "ui-blocks": "блок",
+              "ui-groups": "группа"}
+
+
+def entity_claim_holders(m: StoryMap):
+    """Записи карты со своим статусом формулировки вне историй: паспорт, этапы, носители, объекты, блоки и группы."""
+    return [("паспорт карты", m.passport)] + [(f"{w} {sid(x.get('id'))}", x) for k, w in CLAIM_WORD.items()
+                                               for x in m.c[k]]
+
+
 def claim_holders(m: StoryMap):
-    """Записи со статусом формулировки: карточки историй, формы реализации, связи — (имя словами, запись)."""
+    """Записи со статусом формулировки: карточки историй, формы реализации, записи карты, связи — (имя словами, запись)."""
     out = [(f"история {m.word(s)}, карточка {CARD_GEN[k]}", card(s, k)) for s in m.stories for k in CARDS]
     out += [(f"форма {sid(r.get('id'))}", r) for r in m.c["realizations"]]
+    out += entity_claim_holders(m)
     for _, word, _, x in entity_links(m):
         out += [(f"{word}, связь {txt(as_dict(ln).get('ref'))}", ln) for ln in as_list(x.get("refs"))]
     return out
@@ -2321,6 +2356,8 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
             ("Статус", f"{STATUS[p['status']]} (`{p['status']}`)" if p.get("status") in STATUS else ""),
             ("Авторы", ", ".join(texts(p.get("authors")))), ("Единицы оценки", units),
             ("Оценка форм «в плане»", estimate_words(total, units) if total else "")]
+    if claims_of(p):
+        rows.append(("Статус формулировки", claim_words(p)))
     L += ["## Паспорт", "", "| поле | значение |", "|---|---|"]
     L += [f"| {k} | {md_cell(v) if v else '— не заполнено'} |" for k, v in rows]
     L.append("")
@@ -2342,7 +2379,8 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
         for c in m.c["carriers"]:
             kind = txt(c.get("kind")) + (f", инверсия: {txt(c.get('reason')) or 'причина не названа'}"
                                          if c.get("inversion") is True else "")
-            L.append(f"| {md_cell(c.get('name'))} (`{sid(c.get('id'))}`) | {md_cell(kind)} | {md_cell(c.get('note'))} |")
+            L.append(f"| {md_cell(c.get('name'))}{mark(c)} (`{sid(c.get('id'))}`) | {md_cell(kind)} | "
+                     f"{md_cell(c.get('note'))} |")
     else:
         L.append("Носителей пока нет.")
     L.append("")
@@ -2352,7 +2390,7 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
     if not groups:
         L += ["Историй пока нет.", ""]
     for k, (st, items) in enumerate(groups, 1):
-        title = f"### Этап {k}. {txt(st.get('name'))}" if st else "### Без этапа"
+        title = f"### Этап {k}. {txt(st.get('name'))}{mark(st)}" if st else "### Без этапа"
         if st and st.get("depth"):
             title += f" · глубина: {st['depth']}"
         L += [title, ""]
@@ -2441,12 +2479,12 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
                     place = group_place(ia, g)
                     where = f"узел «{place}»" if place else ("место отложено" if gr.get("deferred") is True
                                                             else "узел не назван")
-                    L.append(f"- 📍 {txt(gr.get('name')) or g} — {where}")
+                    L.append(f"- 📍 {txt(gr.get('name')) or g}{mark(gr)} — {where}")
                 for b in blist:
                     sign = "👀" if b.get("type") in SHOW_TYPES else "🕹"
                     src = [m.item_name(sid(x)) if sid(x) in m.by["data-items"] else f"`{sid(x)}`"
                            for x in as_list(b.get("from"))]
-                    L.append(f"  - {sign} {txt(b.get('type'))} · {txt(b.get('name'))}"
+                    L.append(f"  - {sign} {txt(b.get('type'))} · {txt(b.get('name'))}{mark(b)}"
                              + (f" ← {', '.join(src)}" if src else " ← источник не назван"))
             L.append("")
         lines = link_lines(s)
@@ -2461,7 +2499,8 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
             used = [m.word(s) for s in m.stories if i in m.object_items(s)]
             refs = "; ".join(f"{txt(as_dict(ln).get('rel'))} `{txt(as_dict(ln).get('ref'))}`"
                              for ln in as_list(x.get("refs")))
-            L.append(f"| {md_cell(x.get('name'))} (`{i}`) | {md_cell(x.get('nature'))} | {md_cell(x.get('source'))} | "
+            L.append(f"| {md_cell(x.get('name'))}{mark(x)} (`{i}`) | {md_cell(x.get('nature'))} | "
+                     f"{md_cell(x.get('source'))} | "
                      f"{md_cell(', '.join(used))} | {md_cell(refs)} |")
     else:
         L.append("Объектов пока нет.")
@@ -2579,7 +2618,8 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
         L += ["Сценариев пока нет.", ""]
     for sc in ia.scenarios:
         status = sc.get("status") if sc.get("status") in STATUS else "draft"
-        L += [f"### {txt(sc.get('name'))} (`{sid(sc.get('id'))}`) — {SCENARIO_STATUS[status]} (`{status}`)", ""]
+        L += [f"### {txt(sc.get('name'))} (`{sid(sc.get('id'))}`) — {SCENARIO_STATUS[status]} (`{status}`)"
+              f"{mark(sc)}", ""]
         carriers = ", ".join(txt(as_dict(m.by["carriers"].get(sid(x))).get("name")) or str(x)
                              for x in as_list(sc.get("carriers")))
         meta = [("Возможность", f"`{sc['capability']}`" if sid(sc.get("capability")) else ""),
@@ -3820,6 +3860,29 @@ def selftest() -> int:
         want_keys = [ok_dir.relative_to(root.resolve()).as_posix(), ok_dir.as_posix()]
         if keys != want_keys:
             problems.append(f"ключи указателя: ждём {want_keys}, а вышло {keys}")
+
+        # статус формулировки у паспорта, этапа, носителя, объекта, блока, группы и сценария: «подтверждено» — кем,
+        # у закрытой карты и закрытого сценария допущений нет, кресло в by — по форме адреса
+        cl = proj / "interface" / "claims"
+        shutil.copytree(proj / "interface" / "clean", cl)
+        want = Counter(x.code for x in check_folder(fo("claims")))
+        q, qi = cl / MAP_FILE, cl / IA_FILE
+        d, di = yaml.safe_load(q.read_text(encoding="utf-8")), yaml.safe_load(qi.read_text(encoding="utf-8"))
+        d["map"]["claim"] = {"state": "подтверждено", "by": "владелец продукта", "at": "2026-11-30"}
+        d["stages"][0]["claim"] = {"state": "подтверждено"}                               # кем — не названо
+        d["carriers"][0]["claim"] = {"state": "допущение", "origin": "агент"}            # закрытая карта
+        d["data-items"][0]["claim"] = {"state": "подтверждено", "by": "business:stakeholder:Не Slug"}
+        d["ui-blocks"][0]["claim"] = {"state": "подтверждено", "by": "аналитик", "at": "2026-11-30"}
+        d["ui-groups"][0]["claim"] = {"state": "допущение", "origin": "агент"}           # та же находка карты
+        di["scenarios"][0]["claim"] = {"state": "допущение", "origin": "агент"}          # закрытый сценарий
+        q.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        qi.write_text(yaml.safe_dump(di, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        want.update({"SIM-C04": 3, "SIM-L05": 1})
+        compare("статус формулировки записей карты и сценария", check_folder(fo("claims")), +want)
+        rc, out = quiet(build_folder, fo("claims"))
+        built = (cl / "story-map.md").read_text(encoding="utf-8") if rc == EXIT_OK else ""
+        if built.count("_(допущение") < 3 or "| Статус формулировки | подтверждено: владелец продукта" not in built:
+            problems.append(f"читаемый вид: статусы записей карты не показаны (код build {rc})")
 
         # строка ошибок нужна шагу в инструменте: своя глубина истории снимает её, а глубина всей карты — нет
         def bare_steps(name, story=None, passport=None):
