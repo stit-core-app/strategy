@@ -23,9 +23,9 @@ Thumbs.db
 # Слой дизайна: в git — только принятые ассеты с манифестом. Кадры проверок пересоздаются из HTML-копий;
 # файлы Blender, мастер-файлы и исходники генераций лежат у владельца — где, говорит строка манифеста ассета
 docs/projects/*/design/*/review/**/*.png
-# Слой SWOT: PNG и PDF доски из приложения lswot-app собираются заново из swot.yaml
+# Слой SWOT: PNG и PDF доски из приложения собираются заново из swot.yaml
 docs/swot/*/export/
-# Слой XPM: PNG и PDF карты из приложения XPM-app собираются заново из map.yaml
+# Слой XPM: PNG и PDF карты из приложения собираются заново из map.yaml
 docs/xpm/*/export/
 *.blend
 *.blend1

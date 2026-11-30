@@ -4,21 +4,22 @@
 карты, реестр правил и самопроверка.
 
 Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build, и файлы
-общего контекста приложения XPM-app — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
+общего контекста методов — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
 (.claude/rules/method-layers.md §4): их проверяет общая проверка .claude/skills/method-context/ по индексу карты.
 Подготовка к сессии — .claude/skills/entrypoint/state/xpm/<map>/prep.yaml по схеме schemas/prep.schema.json.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/xpm-deep-dive/venv/bin/python -I .claude/skills/xpm-deep-dive/scripts/xpm.py <команда> …
 
-  check [MAP…] [--json] [--repo PATH]     схема, машинные правила и файлы общего контекста рядом с картой (CTX-…);
-                                          без MAP — все docs/xpm/*/map.yaml
+  check [MAP…] [--json] [--repo PATH]     схема, машинные правила, подготовка к сессии (PREP-SCHEMA) и файлы общего
+                                          контекста рядом с картой (CTX-…); без MAP — все docs/xpm/*/map.yaml
   build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--modality "как есть"|"как будет"|гибрид] [--actor ИМЯ] [--repo PATH]
                                           добавить docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                           PDF из prep.yaml (headless Chromium): ведущему — всё и заготовка карты;
-                                          участникам — рассылка заранее: когда, зачем, кто, план, что принести
+                                          участникам — рассылка заранее: когда, зачем, кто, план, что принести;
+                                          без участников или вопросов PDF не собирается
   index [MAP…] [--json] [--repo PATH]     адреса элементов карты для общего контекста: карта, её части, подготовка;
                                           ключ --json — путь папки карты от корня репозитория; карта не читается или
                                           не проходит схему — индекс пуст, причина в stderr, код 1
@@ -32,13 +33,17 @@ state/xpm/<slug>/ оркестратора, путь к prep.yaml или к ег
 в котором лежит скилл. Соседние карты (pair, map узла) — папки рядом с папкой карты: у карт проекта это
 docs/xpm/<slug>/.
 
+Карту и подготовку любая команда читает строго (README method-context, «Строгое чтение своих файлов»): с повтором
+ключа, циклом или бомбой псевдонимов файл не прочитан. У карты check даёт одну XPM-SCHEMA, остальные правила по ней
+молчат, index пуст, build отказывает; у подготовки — одну PREP-SCHEMA, а prep-pdf отказывает.
+
 Предупреждения и подсказки, которые человек решил «принята» или «ложная» в файле находок карты (audit: xpm.py,
 lens: check), check не показывает и не считает; на ошибке и на правиле, которое решением не закрывают (rules), решение
 не действует — рядом с находкой CTX-A02.
 
 Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, map.yaml или prep.yaml не
-проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
-нет Chromium).
+читается или не проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет
+PyYAML и jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
@@ -115,7 +120,8 @@ class Rule(NamedTuple):
 
 ACT = True
 RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, что проверяет, ACT)
-    "XPM-SCHEMA": ("error", "файл читается как YAML и проходит схему"),
+    "XPM-SCHEMA": ("error", "файл читается строго (YAML без повторов ключей) и проходит схему"),
+    "PREP-SCHEMA": ("error", "подготовка к сессии (prep.yaml) читается строго и проходит схему; map — эта карта"),
     "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors", ACT),
     "XPM-S02": ("warning", "есть актор; дорожка-агент не стоит выше актора", ACT),
     "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id и линии не повторяются"),
@@ -180,6 +186,14 @@ ZONE_KIND = ("серая зона", "белое пятно")
 FORMAT = ("очно", "удалённо")
 DEPTH = ("обзор", "детальная проработка")
 SESSION_ROLE = ("выгодополучатель", "эксперт", "решающий", "проектировщик")
+PREP_STATE = ("собирается", "готова", "проведена")
+# Условие в корне prep.schema.json (then): у «готова» и «проведена» есть участники и вопросы. Без них не собрать и PDF —
+# при любом статусе. Ключи — из then, слова — здесь: чего нет, как исправить, что без этого не видно.
+READY_PART = {"participants": ("участников", "добавьте участников", {"готова": "кого звать", "проведена": "кто был"}),
+              "blocks": ("вопросов", "добавьте блок вопросов",
+                         {"готова": "о чём спрашивать", "проведена": "о чём спрашивали"})}
+READY_WHY = {"готова": "с подготовкой идут на встречу", "проведена": "встреча прошла"}
+AT_HINT = "дата и время по RFC 3339 в кавычках: \"2026-11-29T14:05:00+03:00\""
 ENUMS = (   # (схема, путь к списку в ней, список утилиты) — selftest сверяет их
     ("map", "#/$defs/passport/properties/modality", MODALITY),
     ("map", "#/$defs/passport/properties/perspective", PERSPECTIVE),
@@ -202,6 +216,7 @@ ENUMS = (   # (схема, путь к списку в ней, список ут
     ("prep", "#/properties/frame/properties/modality", MODALITY),
     ("prep", "#/properties/frame/properties/perspective", PERSPECTIVE),
     ("prep", "#/properties/participants/items/properties/session_role", SESSION_ROLE),
+    ("prep", "#/$defs/status/properties/state", PREP_STATE),
 )
 STATUS = {"draft": "в работе", "stable": "закрыта"}
 TYPE_WORD = {"point": "точка", "trigger": "триггер", "event": "событие"}
@@ -370,7 +385,9 @@ def norm(s) -> str:
 
 
 def load_yaml(path: Path):
-    """→ (данные, None) или (None, что не так словами)."""
+    """→ (данные, None) или (None, что не так словами и как исправить). Читает строго, как общий модуль (README
+    method-context, «Строгое чтение своих файлов»): повтор ключа, цикл и бомба псевдонимов — файл не прочитан, иначе
+    последний ключ молча затёр бы остальные."""
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
@@ -378,12 +395,18 @@ def load_yaml(path: Path):
     except OSError as e:
         return None, f"не читается: {e.strerror or e}"
     try:
-        return yaml.safe_load(text), None
+        data, errors = ctx.parse_yaml(text, merge=True)
     except yaml.YAMLError as e:
-        mark = getattr(e, "problem_mark", None)
+        mark, cause = getattr(e, "problem_mark", None), e.__cause__   # причина есть, когда не строится значение
         where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
         problem = getattr(e, "problem", None) or str(e).splitlines()[0]
-        return None, f"не читается как YAML{where}: {problem}"
+        fix = 'возьмите значение в кавычки: "2026-11-30"' if isinstance(cause, ValueError) else \
+            "исправьте значение" if cause is not None else "исправьте синтаксис"
+        return None, f"не читается как YAML{where}: {problem} — {fix}"
+    if errors:
+        more = f"; и ещё таких мест: {len(errors) - 5}" if len(errors) > 5 else ""
+        return None, f"не читается строго — {'; '.join(errors[:5])}{more}"
+    return data, None
 
 
 def _canon(x):
@@ -453,11 +476,27 @@ TYPE_WANT = {"string": "строка", "integer": "целое число", "numb
              "array": "список", "object": "словарь"}
 
 
+def required_name(e) -> str:
+    m = re.search(r"'(.+?)' is a required property", e.message)
+    return m.group(1) if m else "?"
+
+
+def ready_message(key: str, state: str) -> str:
+    """Нарушено условие в корне prep.schema.json: статус «готова» или «проведена», а участников или вопросов нет."""
+    none, add, unseen = READY_PART[key]
+    return (f"статус «{state}» значит, что {READY_WHY[state]}, а {none} в подготовке нет: {unseen[state]}, не видно — "
+            f"{add} или верните статус «собирается» без at")
+
+
 def schema_message(e) -> str:
     v, inst = e.validator, e.instance
+    if list(e.absolute_path) == ["status"] and isinstance(inst, dict):
+        if v == "required" and required_name(e) == "at":
+            return f"у статуса «{inst.get('state')}» нет времени (at) — добавьте at, когда статус поставили: {AT_HINT}"
+        if v == "not":
+            return "у статуса «собирается» времени (at) не бывает — уберите at или поставьте «готова» или «проведена»"
     if v == "required":
-        m = re.search(r"'(.+?)' is a required property", e.message)
-        return f"нет обязательного поля «{m.group(1) if m else '?'}» — допишите его"
+        return f"нет обязательного поля «{required_name(e)}» — допишите его"
     if v == "additionalProperties":
         tail = e.message.split("(", 1)[1] if "(" in e.message else ""
         extra = ", ".join(f"«{x}»" for x in re.findall(r"'([^']+)'", tail))
@@ -497,6 +536,8 @@ def schema_message(e) -> str:
         if str(e.validator_value).startswith("^[a-z]+:"):
             return (f"«{inst}» — не адрес связи: запись слоя — <слой>:<вид>:<slug>, элемент метода — "
                     "<код>:<вид>:<карта>/<id>, например business:business-problem:<slug> или hm:goal:<карта>/Ц-1")
+        if "T([01][0-9]" in str(e.validator_value):
+            return f"«{inst}» — не дата и время с часовым поясом: нужны {AT_HINT}"
         if "[0-9]{4}" in str(e.validator_value):
             return f"«{inst}» — не дата: дата — строка ГГГГ-ММ-ДД в кавычках"
         if "a-z0-9" in str(e.validator_value) and "А-Я" not in str(e.validator_value):
@@ -547,9 +588,24 @@ def schema_at(kind: str, pointer: str):
 
 
 def schema_errors(kind: str, data):
-    """→ [(путь, сообщение)] по схеме kind (map · prep)."""
+    """→ [(путь, сообщение)] по схеме kind (map · prep); у подготовки ещё даты at по календарю: образец схемы держит
+    только форму."""
     errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
-    return [(list(e.absolute_path), schema_message(e)) for e in errs]
+    out = []
+    for e in errs:
+        path = list(e.absolute_path)
+        if kind == "prep" and list(e.schema_path)[:1] == ["then"]:     # условие статуса в корне схемы
+            key = required_name(e) if e.validator == "required" else path[0]
+            out.append(([key], ready_message(key, data["status"]["state"])))
+        else:
+            out.append((path, schema_message(e)))
+    return out + (ctx.bad_times(data) if kind == "prep" else [])
+
+
+def prep_gaps(prep: dict) -> list[str]:
+    """Без чего PDF не собрать при любом статусе: участники и вопросы — те же ключи, что в условии схемы (then)."""
+    return [f"{key}: нет {READY_PART[key][0]} — {READY_PART[key][1]}"
+            for key in validator("prep").schema["then"]["required"] if not as_list(prep.get(key))]
 
 
 _FIELDS = {}
@@ -781,16 +837,16 @@ class Checker:
 
     # --- служебное
 
-    def add(self, code, message, node=None, link=None, severity=None, ref=None, field=None):
-        """Находка у элемента: ref — явно (дорожка, этап, канал, зона, коридор), иначе узел, начало линии — линия
-        видна у узла, откуда выходит, — или карта целиком."""
-        key = (code, message, node, link)
+    def add(self, code, message, node=None, link=None, severity=None, ref=None, field=None, file=None):
+        """Находка у элемента: ref — явно (дорожка, этап, канал, зона, коридор, подготовка), иначе узел, начало линии —
+        линия видна у узла, откуда выходит, — или карта целиком."""
+        key = (code, message, node, link, file)
         if key in self._seen:
             return
         self._seen.add(key)
         ref = ref or self.node_ref(node) or self.node_ref(link_src(link)) or self.addr("map")
         self.items.append(Finding(self.slug, code, severity or RULES[code][0], message, node, link, ref, field,
-                                  self.path.name))
+                                  file or self.path.name))
 
     def sibling(self, slug) -> Path:
         return self.path.parent.parent / slug
@@ -878,13 +934,36 @@ class Checker:
         kept, extra = ctx.apply_decisions(items, self.path, TOOL, acts=ACTS)
         hidden = len(items) - len(kept)
         index = {self.path.name: self.index()} if isinstance(self.data, dict) and not self.yaml_error else None
-        for f in ctx.check_folder(self.path.parent, index) + extra:
+        unread = {self.path.name} if self.yaml_error else ()     # эту ошибку уже назвала XPM-SCHEMA — CTX-F04 о ней нет
+        for f in ctx.check_folder(self.path.parent, index, reported=unread) + extra:
             kept.append(Finding(self.slug, f.code, f.severity, f.message, file=f.file, item=f.item))
         return self.order(kept), hidden
 
+    def check_prep(self):
+        """Подготовка к сессии: читается строго, проходит схему, map — эта карта. Файл свой, поэтому она проверяется и у
+        карты, которая не прочиталась."""
+        p = self.prep_path()
+        if p is None:
+            return
+
+        def add(message, field=None):
+            self.add("PREP-SCHEMA", message, ref=f"xpm:prep:{self.slug}", field=field, file=p.name)
+
+        data, err = load_yaml(p)
+        if err or not isinstance(data, dict):
+            add(f"{p.name} {err or 'пуст или не словарь — нужна подготовка по схеме prep.schema.json'}")
+            return
+        errs = schema_errors("prep", data)
+        for path, msg in errs:
+            add(f"{fmt_path(path)}: {msg}", path[0] if path and isinstance(path[0], str) else None)
+        own = data.get("map")
+        if isinstance(own, str) and own != self.slug and not any(path[:1] == ["map"] for path, _ in errs):
+            add(f"map: подготовка карты «{own}» лежит у карты «{self.slug}» — измените map или перенесите файл", "map")
+
     def run(self) -> list[Finding]:
+        self.check_prep()
         if self.yaml_error:
-            self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error} — исправьте синтаксис")
+            self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error}")
             return self.sorted_items()
         if not isinstance(self.data, dict):
             self.add("XPM-SCHEMA", "map.yaml пуст или не словарь — нужна карта по схеме map.schema.json "
@@ -1638,8 +1717,8 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
         why = c.broken()
         if why:
             rc = EXIT_FINDINGS
-            print(f"Карта {c.arg}: адресов нет — map.yaml {why}, а по неполному индексу общая проверка и слияние "
-                  f"находок потеряли бы записи: исправьте файл (xpm.py check {c.arg})", file=sys.stderr)
+            print(f"Карта {c.arg}: адресов нет, потому что map.yaml {why}. По неполному индексу общая проверка и "
+                  f"слияние находок потеряли бы записи: исправьте файл (xpm.py check {c.arg})", file=sys.stderr)
     out = indexes(maps, repo, checkers)
     if as_json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
@@ -1941,8 +2020,8 @@ LEGEND_SIGNS = (
 
 def render_md(m: Model, slug: str, h: str) -> str:
     p = m.passport
-    L = [f"<!-- Производный файл: собирает xpm.py build из map.yaml — правится map.yaml или приложение XPM-app, не "
-         f"этот файл. Хэш map.yaml: sha256:{h} -->", ""]
+    L = ["<!-- Производный файл: собирает xpm.py build из map.yaml — правится map.yaml, не этот файл. "
+         f"Хэш map.yaml: sha256:{h} -->", ""]
     name = txt(p.get("name")) or slug
     L.append(f"# {name}")
     L.append("")
@@ -2084,7 +2163,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
 def build_one(path: Path, repo: Path) -> int:
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — исправьте map.yaml")
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь — исправьте map.yaml'}")
         return EXIT_FINDINGS
     errs = schema_errors("map", data)
     if errs:
@@ -2133,7 +2212,7 @@ def yq(s: str) -> str:
 def new_map_text(name: str, modality: str, actor: str) -> str:
     actor_id = slugify(actor, 24).replace("-", "_") or "actor"
     return f"""# Карта процесса-опыта: узлы и связи по схеме .claude/skills/xpm-deep-dive/schemas/map.schema.json.
-# Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение XPM-app.
+# Читаемый вид — map.md рядом, его собирает xpm.py build; раскладку и вид строит приложение.
 xpm: 4
 map:
   name: {yq(name)}
@@ -2276,7 +2355,7 @@ def wrap_label(text: str, chars: int, lines: int = 3) -> list[str]:
 
 def layout_columns(m: Model) -> dict:
     """Столбцы узлов для заготовки карты: ток слева направо, пары синхронного взаимодействия — на одной вертикали,
-    `at` — левый предел, узлы одного ряда не делят столбец. Раскладку на холсте строит XPM-app; здесь — эскиз."""
+    `at` — левый предел, узлы одного ряда не делят столбец. Раскладку на холсте строит приложение; здесь — эскиз."""
     ids = list(m.node)
     if not ids:
         return {}
@@ -3040,13 +3119,17 @@ def resolve_prep(arg: str, repo: Path) -> Path:
 
 
 def load_prep(path: Path, repo: Path):
-    """→ (prep, модель карты или None, путь карты для титула, предупреждения); ошибка схемы — UsageError(1)."""
+    """→ (prep, модель карты или None, путь карты для титула, предупреждения); не читается, не по схеме или без
+    участников и вопросов — PrepError."""
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        raise PrepError([f"{show(path, repo)} {err or 'пуст или не словарь'}"])
+        raise PrepError(err or "пуст или не словарь — нужна подготовка по схеме prep.schema.json")
     errs = schema_errors("prep", data)
     if errs:
-        raise PrepError([f"{fmt_path(p)}: {msg}" for p, msg in errs])
+        raise PrepError("не проходит схему prep.schema.json", [f"{fmt_path(p)}: {msg}" for p, msg in errs])
+    gaps = prep_gaps(data)
+    if gaps:
+        raise PrepError("заполнен не до конца", gaps)
     warn = []
     slug = sid(data.get("map")) or ""
     m, map_rel = None, f"docs/xpm/{slug}/map.yaml (ещё не заведена)"
@@ -3054,7 +3137,7 @@ def load_prep(path: Path, repo: Path):
         if cand.is_file():
             mdata, merr = load_yaml(cand)
             if merr or not isinstance(mdata, dict):
-                warn.append(f"карта {show(cand, repo)} {merr or 'пуста'} — заготовка без узлов")
+                warn.append(f"заготовка без узлов: карта {show(cand, repo)} {merr or 'пуста или не словарь'}")
             else:
                 if schema_errors("map", mdata):
                     warn.append(f"карта {show(cand, repo)} не проходит схему — заготовка по тому, что читается "
@@ -3077,9 +3160,11 @@ def load_prep(path: Path, repo: Path):
 
 
 class PrepError(Exception):
-    def __init__(self, lines):
-        super().__init__("\n".join(lines))
-        self.lines = lines
+    """Подготовка, по которой PDF не собрать: why — что не так с файлом, lines — подробности по местам."""
+
+    def __init__(self, why, lines=()):
+        super().__init__("; ".join([why, *lines]))
+        self.why, self.lines = why, list(lines)
 
 
 def default_pdf_path(repo: Path, slug: str, audience: str = "facilitator") -> Path:
@@ -3096,7 +3181,7 @@ def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audienc
     try:
         prep, m, map_rel, warn = load_prep(path, repo)
     except PrepError as e:
-        print(f"{show(path, repo)} не проходит схему prep.schema.json:")
+        print(f"PDF не собран: {show(path, repo)} {e.why}{':' if e.lines else ''}")
         for line in e.lines:
             print(f"  {line}")
         return EXIT_FINDINGS
@@ -3240,7 +3325,7 @@ def selftest() -> int:
         # вид map.md
         md = (fx / "clean" / "map.md").read_text(encoding="utf-8")
         first = md.split("\n", 1)[0]
-        if not (first.startswith("<!-- Производный файл") and MD_HASH.search(first) and "XPM-app" in first):
+        if not (first.startswith("<!-- Производный файл") and MD_HASH.search(first) and "не этот файл" in first):
             problems.append("map.md: первая строка — не пометка сборки с хэшем")
         for needle in ("## Паспорт", "## Легенда", "## Дорожки", "## Этапы", "## Ход процесса", "## Барьеры и средства",
                        "## Зоны", "## Связи с другими слоями и методами", "→ ", "⇢ ", "(не обеспечен", "↶ ", "(возврат",
@@ -3263,7 +3348,8 @@ def selftest() -> int:
         shutil.copytree(fx / "clean", cc)
         prep = root / STATE_XPM / "ctx-clean" / "prep.yaml"
         prep.parent.mkdir(parents=True)
-        shutil.copyfile(EXAMPLES / "clinic" / "prep.yaml", prep)
+        prep.write_text((EXAMPLES / "clinic" / "prep.yaml").read_text(encoding="utf-8")
+                        .replace("map: clinic\n", "map: ctx-clean\n"), encoding="utf-8")
         idx = Checker(cc / "map.yaml", root).index()
         els = as_dict(idx.get("elements"))
         for ref in ("xpm:map:ctx-clean", "xpm:lane:ctx-clean/buyer", "xpm:stage:ctx-clean/s2",
@@ -3276,6 +3362,8 @@ def selftest() -> int:
                             "xpm:map:ctx-clean и draft")
         if [a for a, e in els.items() if "status" in e] != ["xpm:map:ctx-clean"]:
             problems.append("index ctx-clean: статус закрытия — только у карты целиком, у частей карты его нет")
+        if "status" not in as_dict(els.get("xpm:prep:ctx-clean")).get("fields", []):
+            problems.append("index ctx-clean: у подготовки нет поля status — ключи корня prep.schema.json")
         if not {"means", "out", "refs"} <= set(as_dict(els.get("xpm:point:ctx-clean/3")).get("fields", [])) or \
                 not {"pair", "status", "refs", "links", "legend"} <= set(as_dict(els.get("xpm:map:ctx-clean")).get(
                     "fields", [])):
@@ -3441,6 +3529,153 @@ def selftest() -> int:
                     "адресов нет" not in err.getvalue():
                 problems.append(f"index --json карты, которая не читается или не проходит схему ({text!r}): код "
                                 f"{rc}, вывод {out.strip()[:80]} — ждём 1, пустой индекс и причину в stderr")
+        # строгое чтение (README method-context, «Строгое чтение своих файлов»): карта с повтором ключа или битым
+        # синтаксисом — одна XPM-SCHEMA, хотя рядом файлы общего контекста: правила карты молчат, CTX-F04 её не
+        # повторяет; индекс пуст, build не трогает map.md. Сначала целая карта: ошибка не оттого, что папка пуста
+        cr = fx / "ctx-read"
+        shutil.copytree(fx / "clean", cr)
+        ctx_file(cr, "comments", [{"id": 1, "ref": "xpm:point:ctx-read/2", "state": "открыт", "posts": post}])
+        ctx_file(cr, "marks", [{"ref": "xpm:point:ctx-read/99", "kind": "перепроверить", "why": "Точки нет",
+                                "by": "аналитик", "at": at}])
+        rm = cr / "map.yaml"
+        whole, md_before = rm.read_text(encoding="utf-8"), (cr / "map.md").read_text(encoding="utf-8")
+        compare("строгое чтение, целая карта", check_map(rm, root),
+                {**as_dict(as_dict(expected.get("check")).get("clean")), "CTX-R01": 1})
+        for label, tail, words in (("повтор ключа", "\nmap: {name: Другая}\n", "ключ «map» повторяется"),
+                                   ("битый синтаксис", "\nx: [1\n", "исправьте синтаксис")):
+            rm.write_text(whole + tail, encoding="utf-8")
+            items = check_map(rm, root)
+            compare(f"строгое чтение, {label}", items, {"XPM-SCHEMA": 1})
+            if not any(words in f.message for f in items):
+                problems.append(f"строгое чтение, {label}: в XPM-SCHEMA нет «{words}»")
+            rc, out = quiet(build_one, rm, root)
+            if rc != EXIT_FINDINGS or words not in out or (cr / "map.md").read_text(encoding="utf-8") != md_before:
+                problems.append(f"строгое чтение, {label}: build — код {rc}, вывод {out.strip()[:120]}; ждём 1, "
+                                f"«{words}» и прежний map.md")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc, out = quiet(cmd_index, [rm], root, True)
+            if rc != EXIT_FINDINGS or json.loads(out) != {"docs/xpm/ctx-read": {}} or words not in err.getvalue():
+                problems.append(f"строгое чтение, {label}: index — код {rc}, вывод {out.strip()[:80]}; ждём 1, пустой "
+                                f"индекс и «{words}» в stderr")
+
+        # подготовка не прочитана — prep-pdf отказывает; не прочитана карта — заготовка без узлов с предупреждением
+        pr = root / "prep-read" / "prep.yaml"
+        pr.parent.mkdir()
+        ready = (EXAMPLES / "clinic" / "prep.yaml").read_text(encoding="utf-8")
+        pr.write_text(ready + "\ntitle: Другой заголовок\n", encoding="utf-8")
+        rc, out = quiet(cmd_prep_pdf, str(pr), str(pr.with_suffix(".pdf")), False, root)
+        if rc != EXIT_FINDINGS or "PDF не собран" not in out or "ключ «title» повторяется" not in out or \
+                pr.with_suffix(".pdf").exists():
+            problems.append(f"строгое чтение, повтор ключа в подготовке: prep-pdf — код {rc}, вывод "
+                            f"{out.strip()[:160]}; ждём 1, «PDF не собран», сам ключ и никакого файла")
+        pr.write_text(ready, encoding="utf-8")
+        pr.with_name("map.yaml").write_text("xpm: 4\nmap: {}\nmap: {}\n", encoding="utf-8")
+        try:
+            _, pm, _, warn = load_prep(pr, root)
+            if pm is not None or not any("заготовка без узлов" in w and "повторяется" in w for w in warn):
+                problems.append(f"строгое чтение, повтор ключа в карте подготовки: модель {pm}, предупреждения {warn}; "
+                                "ждём заготовку без узлов")
+        except PrepError as e:
+            problems.append(f"строгое чтение, повтор ключа в карте подготовки: {e}; ждём только предупреждение")
+
+        # статус подготовки (канон слоёв методов §4): check проверяет подготовку вместе с картой — PREP-SCHEMA у
+        # xpm:prep:<карта>. Черновику без статуса или со статусом «собирается» участники и вопросы не нужны, а PDF без
+        # них не собирается при любом статусе
+        cs = fx / "prep-status"
+        shutil.copytree(fx / "clean", cs)
+        ps = root / STATE_XPM / "prep-status" / "prep.yaml"
+        ps.parent.mkdir(parents=True)
+        full = yaml.safe_load(ready)
+        full["map"] = "prep-status"
+        full.pop("status", None)
+        bare = {k: v for k, v in full.items() if k not in ("participants", "blocks")}
+        when = "2026-11-29T14:05:00+03:00"
+
+        def put_prep(doc):
+            ps.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        def prep_items():
+            return [f for f in check_map(cs / "map.yaml", root) if f.code == "PREP-SCHEMA"]
+
+        for label, doc in (("без статуса", full), ("собирается", {**full, "status": {"state": "собирается"}}),
+                           ("готова", {**full, "status": {"state": "готова", "at": when}}),
+                           ("проведена", {**full, "status": {"state": "проведена", "at": when}}),
+                           ("черновик без статуса", bare),
+                           ("черновик «собирается»", {**bare, "status": {"state": "собирается"}})):
+            put_prep(doc)
+            items = prep_items()
+            if items:
+                problems.append(f"статус подготовки, {label}: ждём без находок, а вышло {items[0].message}")
+        for label, doc, field, words in (
+                ("готова без at", {**full, "status": {"state": "готова"}}, "status", "нет времени (at)"),
+                ("собирается с at", {**full, "status": {"state": "собирается", "at": when}}, "status",
+                 "времени (at) не бывает"),
+                ("готова без участников", {**full, "participants": [], "status": {"state": "готова", "at": when}},
+                 "participants", "кого звать, не видно"),
+                ("проведена без вопросов", {**{k: v for k, v in full.items() if k != "blocks"},
+                                            "status": {"state": "проведена", "at": when}}, "blocks",
+                 "о чём спрашивали, не видно"),
+                ("не то слово", {**full, "status": {"state": "готово"}}, "status", "не из списка"),
+                ("только дата", {**full, "status": {"state": "готова", "at": "2026-11-29"}}, "status",
+                 "с часовым поясом"),
+                ("тридцатое февраля", {**full, "status": {"state": "готова", "at": "-".join(("2026", "02", "30")) +
+                                                          "T10:00:00+03:00"}}, "status", "такой даты"),
+                ("чужая карта", {**full, "map": "drugaya"}, "map", "лежит у карты «prep-status»")):
+            put_prep(doc)
+            items = prep_items()
+            got = [(f.ref, f.field, f.file, f.severity) for f in items]
+            if got != [("xpm:prep:prep-status", field, "prep.yaml", "error")] or words not in items[0].message:
+                problems.append(f"статус подготовки, {label}: ждём одну ошибку поля {field} со словами «{words}», "
+                                f"а вышло {[(f.field, f.message) for f in items]}")
+
+        # ошибка подготовки карте не мешает, ошибка карты — подготовке: каждая одна
+        ps.write_text(ready.replace("map: clinic\n", "map: prep-status\n") + "\ntitle: Другой\n", encoding="utf-8")
+        whole = Counter(f.code for f in check_map(cs / "map.yaml", root))
+        if whole != Counter({**as_dict(as_dict(expected.get("check")).get("clean")), "PREP-SCHEMA": 1}):
+            problems.append(f"подготовка с повтором ключа: находки {dict(whole)} — ждём её PREP-SCHEMA и находки чистой "
+                            "карты")
+        (cs / "map.yaml").write_text((cs / "map.yaml").read_text(encoding="utf-8") + "\nmap: {}\n", encoding="utf-8")
+        compare("подготовка и карта с повтором ключа", check_map(cs / "map.yaml", root),
+                {"XPM-SCHEMA": 1, "PREP-SCHEMA": 1})
+
+        for label, doc, keys in (("без участников и вопросов", bare, ("participants", "blocks")),
+                                 ("«собирается» без вопросов",
+                                  {**full, "blocks": [], "status": {"state": "собирается"}}, ("blocks",))):
+            put_prep(doc)
+            rc, out = quiet(cmd_prep_pdf, str(ps), str(ps.with_suffix(".pdf")), False, root)
+            told = [k for k in ("participants", "blocks") if f"{k}: нет " in out]
+            if rc != EXIT_FINDINGS or told != list(keys) or ps.with_suffix(".pdf").exists():
+                problems.append(f"PDF подготовки {label}: код {rc}, вывод {out.strip()[:200]}; ждём 1, «{keys}» и "
+                                "никакого файла")
+
+        # слова о нехватке — к тем же ключам и статусам, что в схеме; образец времени — как у файлов общего контекста
+        cond = validator("prep").schema
+        states = as_dict(as_dict(as_dict(cond.get("if")).get("properties")).get("status"))
+        states = as_dict(as_dict(states.get("properties")).get("state")).get("enum")
+        if list(READY_PART) != as_dict(cond.get("then")).get("required") or list(READY_WHY) != states or \
+                any(list(unseen) != states for _, _, unseen in READY_PART.values()):
+            problems.append("условие статуса: ключи и статусы READY_PART и READY_WHY расходятся с prep.schema.json")
+        shared = json.loads((Path(ctx.__file__).resolve().parent.parent / "schemas" / "context.schema.json")
+                            .read_text(encoding="utf-8"))
+        if schema_at("prep", "#/$defs/at").get("pattern") != as_dict(as_dict(shared.get("$defs")).get("at")).get(
+                "pattern"):
+            problems.append("prep.schema.json: образец at не такой, как у файлов общего контекста")
+
+        # что вернёт load_yaml: << читается, остальное — причина словами и как исправить
+        q = root / "load.yaml"
+        q.write_text("x: &x {k: 1}\ny: {<<: *x, n: 2}\n", encoding="utf-8")
+        if load_yaml(q) != ({"x": {"k": 1}, "y": {"k": 1, "n": 2}}, None):
+            problems.append(f"load_yaml, «<<»: {load_yaml(q)} — ждём обычное чтение")
+        for text, words in (("map: {\n", "исправьте синтаксис"),
+                            ("at: " + "-".join(("2026", "13", "45")), "возьмите значение в кавычки"),
+                            ("a: !!bool abc\n", "исправьте значение"), ("a: " + "[" * 3000, "исправьте значение"),
+                            ("a: &a [*a]\n", "цикл псевдонимов"), ("a: {b: 1, b: 2}\n", "ключ «b» повторяется"),
+                            ("".join(f"k{n}: 1\nk{n}: 2\n" for n in range(7)), "и ещё таких мест: 2")):
+            q.write_text(text, encoding="utf-8")
+            data, why = load_yaml(q)
+            if data is not None or words not in (why or ""):
+                problems.append(f"load_yaml, «{short(text, 20)}»: ждём «{words}», а вышло «{short(why, 200)}»")
         if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
             problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
 
@@ -3486,7 +3721,7 @@ def selftest() -> int:
                 for w in warn:
                     problems.append(f"подготовка {name}: {w}")
             except PrepError as e:
-                problems.append(f"prep.yaml примера {name} не проходит схему: {'; '.join(e.lines)}")
+                problems.append(f"prep.yaml примера {name}: {e}")
 
     if problems:
         print(f"расхождений: {len(problems)}")

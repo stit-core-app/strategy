@@ -1,7 +1,8 @@
 # Ожидаемые находки hm.py check: код → сколько находок, или код → {тяжесть: сколько}. selftest копирует фикстуры во
-# временную папку docs/hypothesis-map/ рядом со строками слоёв из layers, собирает map.md картам из build и сверяет
-# числа точно: лишняя или пропавшая находка — расхождение. Тяжесть сверяется с таблицей правил утилиты (RULES), у
-# кодов CTX-… — с реестром общей проверки method-context.
+# временную папку docs/hypothesis-map/ рядом со строками слоёв из layers, рабочие файлы карты (prep.yaml,
+# transcripts.yaml, transcripts/) — в её ветку state, собирает map.md картам из build и сверяет числа точно: лишняя
+# или пропавшая находка — расхождение. Тяжесть сверяется с таблицей правил утилиты (RULES), у кодов CTX-… — с реестром
+# общей проверки method-context.
 
 today: "2026-11-29"          # дата сверки сроков (HM-R06) — фиксированная
 
@@ -16,6 +17,11 @@ layers:                      # строки слоёв стратегии во �
   business/profile:          # HM-S04: mission — образец шаблона с заглушкой; <уточнить> — черновик настоящей записи
     - {slug: mission, text: "<зачем компания существует — словами владельцев>"}
     - {slug: value-chestnost, text: "<уточнить>"}
+  business/material:         # учёт записей (HM-P03): obrazets — образец шаблона, uri zapis-v-vetke — файл ветки seeded
+    - {slug: konspekt-sozvona, uri: "https://disk.example.com/transcripts/2026-10-05--stratsessiya.md"}
+    - {slug: obrazets, uri: "<URL или путь>"}
+    - {slug: zapis-v-vetke, uri: ".claude/skills/entrypoint/state/hypothesis-map/seeded/transcripts/2026-11-13--\
+         razgovor-s-upravlyayushchey.md"}
   ajtbd/segment: [gost-po-puti-na-rabotu]
   projects/pekarni/capability/web: [zakazat-zaranee]
 
@@ -55,6 +61,12 @@ check:
     HM-R08: 1                # к Б-2 силы 1 — только Г-3 силы 3
     HM-R09: {info: 1}        # З-7 воплощает Г-1 до подтверждения
     HM-F01: 1                # нет map.md
+    HM-P01: 4                # подготовка и учёт — другой карты; вторая сдача участника, вторая строка записи
+    HM-P02: 4                # пекарь в домашке, кондитер в вопросах и кассир в возражении — не участники; сдача бариста
+                             # отмечена в чужом задании
+    HM-P03: 7                # нет файла записи, строки материала, строка-образец, файл ветки назван адресом; номер
+                             # правки без журнала; номер элемента не выдан; чужое поле
+    HM-P04: {info: 3}        # запись не разобрана; файл не в учёте; файл не в учёте и без даты в имени
   broken:                    # не проходит схему; остальные правила работают по тому, что читается
     HM-SCHEMA: 20            # kind, адрес Владельца карты, лишнее поле, поле claims, дата, граница у основной, «34,5»,
                              # origin «факт», номер балансирующей, deflects без negative, «C-1» латиницей, сила 5, номер
@@ -71,6 +83,57 @@ check:
     HM-R04: 1
     HM-R07: {info: 2}
     HM-F01: 1
+    HM-P01: 26               # рабочие файлы проверяются и у сломанной карты. Подготовка — 8: «готова» без at,
+                             # участников и вопросов; сдачи без at, с датой без времени, с лишним полем, 30 февраля,
+                             # вторая.
+                             # Учёт — 18: source без папки; статус; лишнее поле; место с n и ref, без обоих, без where и
+                             # quote, с field без ref (при n и без него — там нет и ref); n 0; where списком, без скобок
+                             # и числом; пустая цитата; ref номером; field кириллицей; не словарь; повтор места
+    HM-P02: 2                # задание не участнику; сдача в чужом задании
+    HM-P03: 2                # нет файла записи; номера правок без журнала — адреса мест без указателя не сверяются
+
+says:                        # слова находок о рабочих файлах
+  seeded:
+    - "map: подготовка карты chuzhaya-karta лежит у карты seeded"
+    - "map: учёт записей карты chuzhaya-karta лежит у карты seeded"
+    - "homework[0].submitted: сдача участника «belova» записана 2 раза"
+    - "запись «transcripts/2026-11-12--poteryannaya-zapis.md» стоит в учёте 2 раза"
+    - "задание 1 домашки «Принести возврат гостей по каждой пекарне»: участника «pekar» нет в participants"
+    - "задание 1 домашки «Принести возврат гостей по каждой пекарне»: отмечена сдача участника «barista» (Старший
+       бариста), а задание дано другим: «belova» (Мария Белова), «pekar» — кто сдал, а кто молчит, не видно"
+    - "блок 1 «Гость по пути на работу»: участника «konditer» нет в participants"
+    - "возражение «Предзаказ отнимет время у кассы»: участника «kassir» нет в participants"
+    - "запись «transcripts/2026-11-12--poteryannaya-zapis.md»: такого файла нет в
+       .claude/skills/entrypoint/state/hypothesis-map/seeded/"
+    - "строки net-takoy-stroki нет в docs/business/material.md"
+    - "строка obrazets в docs/business/material.md — образец шаблона"
+    - "запись «business:material:zapis-v-vetke»: её файл лежит в ветке карты —
+       transcripts/2026-11-13--razgovor-s-upravlyayushchey.md, а файл ветки называют путём"
+    - "номер правки 2 есть, а самой правки рядом с картой нет: нет журнала map.changes.yaml"
+    - "hm:task:seeded/З-9 — не элемент этой карты, не сама карта и не её подготовка"
+    - "у hm:hypothesis:seeded/Г-1 нет поля «text»"
+    - "запись «transcripts/2026-11-10--obuchayushchaya-vstrecha.md» не разобрана"
+    - "файла transcripts/2026-11-14--razgovor-s-barista.md нет в учёте"
+    - "исправить: переименуйте файл в <YYYY-MM-DD>--<тема>.md и добавьте запись в учёт"
+  broken:
+    - "status: у статуса «готова» нет времени (at)"
+    - "submitted[1].at: «2026-11-20» — не дата и время с часовым поясом"
+    - "submitted[2].at: «2026-02-30T10:00:00+03:00» — такой даты в календаре нет"
+    - "submitted[2]: лишнее поле «state»"
+    - "source: «2026-11-20--bez-papki.md» — не запись встречи"
+    - "places[0]: у места есть и n, и ref"
+    - "places[1]: у места нет ни n, ни ref"
+    - "places[2]: у места нет ни where, ни quote"
+    - "уберите field: элемент и поле называет сама правка n"
+    - "добавьте ref — адрес элемента, чьё это поле"
+    - "places[6].where: место [14:32] без кавычек прочитано списком"
+    - "возьмите его в кавычки — \"[14:32]\""
+    - "places[7].where: «14:32» — не место в записи"
+    - "places[8].where: здесь нужна строка, а стоит «число»"
+    - "places[10].ref: «Г-1» — не адрес элемента"
+    - "places[11].field: «Текст» — не поле элемента"
+    - "places[12]: здесь нужен тип «словарь», а стоит «строка»"
+    - "номера правок 3, 4 есть, а самих правок рядом с картой нет"
 
 all:                         # прогон всех карт: строка реестра без цели
   HM-S06: 1
@@ -331,6 +394,413 @@ cases:                       # подслучаи правил: правка ч�
           subjects.0.motives.2: {id: Б-2, kind: боль, text: "Боюсь, что кофе остынет по дороге", weight: 1}}
     only: [HM-R07, HM-R08]
     expect: {HM-R08: {warning: 2}}
+
+work:                        # рабочие файлы карты и строгое чтение. Случай: карта и рабочие файлы фикстуры base (по
+                             # умолчанию clean), в files правки файлов: null — файла нет, text — файл целиком, set и
+                             # del — правка по путям, add — текст в конец ({map} — имя карты случая, {at} — время из
+                             # context); map.yaml и журнал — у карты, остальное — в её ветке. layers — свои строки
+                             # слоя, null — файла слоя нет; expect — точные находки, says — их слова или {файл
+                             # находки: слова}, pdf — строки отказа prep-pdf списком ([] — PDF соберётся) или слова
+                             # отказа строкой, refuse — у карты, которая не читается или читается не строго: слова
+                             # отказа build, next и index и предупреждения prep-pdf. У рабочих файлов каждого случая —
+                             # круг «прочитать → записать → прочитать»: YAML, YAML с датами и временем без кавычек,
+                             # JSON; whole — ещё карты и находок check, как у фикстур и примера
+  - name: полная подготовка без статуса и сдач
+    files: {prep.yaml: {del: [status, homework.0.submitted, homework.1.submitted]}}
+    expect: {}
+    pdf: []
+  - name: черновик — рамка и business, статуса нет
+    files:
+      prep.yaml:
+        text: &draft |
+          hm-prep: 1
+          map: {map}
+          title: Черновик подготовки
+          contour: {goal: Чтобы утренние гости не уходили из-за очереди}
+          business: {summary: Пять пекарен у станций метро}
+    expect: {}
+    whole: true
+    pdf: &no_lists
+      - "(корень): нет обязательного поля «participants» — допишите его"
+      - "(корень): нет обязательного поля «blocks» — допишите его"
+  - name: черновик — статус «собирается»
+    files: {prep.yaml: {text: *draft, set: {status: {state: собирается}}}}
+    expect: {}
+    pdf: *no_lists
+  - name: черновик — пустые списки участников и вопросов, статуса нет
+    files: {prep.yaml: {text: *draft, set: {participants: [], blocks: []}}}
+    expect: {}
+    pdf: &empty_lists
+      - "blocks: список пуст — нужно хотя бы 1"
+      - "participants: список пуст — нужно хотя бы 1"
+  - name: черновик — статус «собирается» и пустые списки
+    files: {prep.yaml: {text: *draft, set: {status: {state: собирается}, participants: [], blocks: []}}}
+    expect: {}
+    whole: true
+    pdf: *empty_lists
+  - name: «готова» без участников и вопросов
+    files: {prep.yaml: {text: *draft, set: {status: {state: готова, at: "{at}"}}}}
+    expect: {HM-P01: 2}
+    says:
+      - "participants: статус «готова» значит, что с подготовкой идут на встречу, а участников в подготовке нет: кого
+         звать, не видно"
+      - "исправить: добавьте участников или верните статус «собирается» — без at"
+      - "blocks: статус «готова» значит, что с подготовкой идут на встречу, а вопросов в подготовке нет: о чём
+         спрашивать, не видно"
+      - "исправить: добавьте блок вопросов или верните статус «собирается» — без at"
+    pdf: *no_lists
+  - name: «проведена» без участников и вопросов
+    files: {prep.yaml: {text: *draft, set: {status: {state: проведена, at: "{at}"}}}}
+    expect: {HM-P01: 2}
+    says:
+      - "participants: статус «проведена» значит, что встреча прошла, а участников в подготовке нет: кто на ней был,
+         не видно"
+      - "blocks: статус «проведена» значит, что встреча прошла, а вопросов в подготовке нет: о чём спрашивали, не
+         видно"
+    pdf: *no_lists
+  - name: «готова» с пустыми списками
+    files: {prep.yaml: {text: *draft, set: {status: {state: готова, at: "{at}"}, participants: [], blocks: []}}}
+    expect: {HM-P01: 2}
+    says: ["а участников в подготовке нет", "а вопросов в подготовке нет"]
+    pdf: *empty_lists
+  - name: «проведена» с пустыми списками
+    files: {prep.yaml: {text: *draft, set: {status: {state: проведена, at: "{at}"}, participants: [], blocks: []}}}
+    expect: {HM-P01: 2}
+    says: ["а участников в подготовке нет", "а вопросов в подготовке нет"]
+    pdf: *empty_lists
+  - name: «готова» с вопросами, но без участников
+    files:
+      prep.yaml:
+        text: *draft
+        set: {status: {state: готова, at: "{at}"},
+              blocks: [{id: b1, title: Цель, questions: [{text: "Что вы видите в пекарне?"}]}]}
+    expect: {HM-P01: 1}
+    says: ["а участников в подготовке нет"]
+    pdf: ["(корень): нет обязательного поля «participants» — допишите его"]
+  - name: «проведена» с участником, а список вопросов пуст
+    files:
+      prep.yaml:
+        text: *draft
+        set: {status: {state: проведена, at: "{at}"}, blocks: [],
+              participants: [{id: belova, role: Управляющая сетью, session_role: владелец}]}
+    expect: {HM-P01: 1}
+    says: ["а вопросов в подготовке нет"]
+    pdf: ["blocks: список пуст — нужно хотя бы 1"]
+  - name: «проведена» без времени
+    files: {prep.yaml: {del: [status.at]}}
+    expect: {HM-P01: 1}
+    says: ["status: у статуса «проведена» нет времени (at)"]
+  - name: у «собирается» есть время
+    files: {prep.yaml: {set: {status.state: собирается}}}
+    expect: {HM-P01: 1}
+    says: ["status: у статуса «собирается» времени (at) не бывает"]
+  - name: статус без state и не из списка
+    files: {prep.yaml: {set: {status: {at: "{at}"}}}}
+    expect: {HM-P01: 1}
+    says: ["status: нет обязательного поля «state»"]
+  - name: время статуса — 30 февраля
+    files: {prep.yaml: {set: {status.at: "2026-02-30T13:10:00+03:00"}}}
+    expect: {HM-P01: 1}
+    says: ["status.at: «2026-02-30T13:10:00+03:00» — такой даты в календаре нет"]
+  - name: время статуса без часового пояса
+    files: {prep.yaml: {set: {status.at: "2026-10-05T13:10:00"}}}
+    expect: {HM-P01: 1}
+    says: ["status.at: «2026-10-05T13:10:00» — не дата и время с часовым поясом"]
+  - name: сдача участника, которому задание не давали
+    files: {prep.yaml: {set: {homework.1.submitted.1: {from: belova, at: "{at}"}}}}
+    expect: {HM-P02: 1}
+    says:
+      - "задание 2 домашки «Неделю отмечать, когда кончается выпечка"
+      - "отмечена сдача участника «belova» (Мария Белова), а задание дано другим: «barista» (Старший бариста),
+         «kassir» (Кассир утренней смены) — кто сдал, а кто молчит, не видно"
+    pdf: []
+  - name: подготовка не читается
+    files: {prep.yaml: {text: "hm-prep: 1\nhomework: [\n"}}
+    expect: {HM-P01: 1}
+    says: ["подготовка: файл не читается как YAML"]
+    pdf: не читается как YAML
+  - name: повтор ключа в подготовке — одна ошибка, правки и место учёта о подготовке её не множат
+    files: {prep.yaml: {add: "\nhomework: []\n"}}
+    expect: {HM-P01: 1}
+    says: [{prep.yaml: "«homework»"}]
+    pdf: "«homework»"
+  - name: повторы ключа в подготовке — в корне и в задании
+    files:
+      prep.yaml:
+        text: |
+          hm-prep: 1
+          map: {map}
+          title: Черновик подготовки
+          homework:
+            - for: [belova]
+              text: Принести возврат гостей
+              text: Принести чеки
+          materials: [Выгрузка программы лояльности]
+          materials: []
+    expect: {HM-P01: 2}
+    says: [{prep.yaml: "«materials»"}, {prep.yaml: "«text»"}]
+    pdf: "«materials»"
+  - name: повтор ключа в учёте — верить ли его записям, неизвестно, и ссылки не сверяются
+    files:
+      transcripts.yaml:
+        text: |
+          hm-transcripts: 1
+          map: {map}
+          transcripts:
+            - source: transcripts/2026-11-01--net-fayla.md
+              state: не разобрана
+              state: разобрана
+    expect: {HM-P01: 1}
+    says: [{transcripts.yaml: "«state»"}]
+  - name: цикл псевдонимов в подготовке
+    files: {prep.yaml: {text: "hm-prep: 1\nmap: {map}\ntitle: Черновик\nhomework: &all [*all]\n"}}
+    expect: {HM-P01: 1}
+    says: [{prep.yaml: цикл псевдонимов}]
+    pdf: цикл псевдонимов
+  - name: якорь, псевдоним и слияние << — обычный YAML
+    files:
+      prep.yaml:
+        text: |
+          hm-prep: 1
+          map: {map}
+          title: Черновик подготовки
+          participants:
+            - &belova {id: belova, role: &role Управляющая сетью, session_role: владелец}
+            - {<<: *belova, id: analyst, role: Аналитик проекта, session_role: фасилитатор-технолог}
+          homework:
+            - {for: &who [belova], text: Принести возврат гостей, submitted: [{from: belova, at: &at "{at}"}]}
+            - {for: *who, text: Принести чеки за сентябрь, branch: *role, submitted: [{from: belova, at: *at}]}
+      transcripts.yaml:
+        text: |
+          hm-transcripts: 1
+          map: {map}
+          transcripts:
+            - &first
+              source: transcripts/2026-09-21--obuchayushchaya-vstrecha.md
+              state: &done разобрана
+              places: [{n: 4, where: &time "[14:32]"}]
+            - <<: *first
+              source: transcripts/2026-10-05--stratsessiya.md
+              state: *done
+              places: [{n: 5, where: *time}]
+    expect: {}
+  - name: время без кавычек вне календаря называет схема
+    files:
+      prep.yaml:
+        text: |
+          hm-prep: 1
+          map: {map}
+          title: Черновик подготовки
+          homework:
+            - for: [belova]
+              text: Принести возврат гостей
+              submitted:
+                - {from: belova, at: 2026-02-30T10:00:00+03:00}
+          participants: [{id: belova, role: Управляющая сетью, session_role: владелец}]
+    expect: {HM-P01: 1}
+    says: ["homework[0].submitted[0].at: «2026-02-30T10:00:00+03:00» — такой даты в календаре нет"]
+  - name: подготовка и учёт пусты
+    files: {prep.yaml: {text: ""}, transcripts.yaml: {text: ""}}
+    expect: {HM-P01: 2}
+    says: ["подготовка: файл пуст или не словарь", "учёт записей: файл пуст или не словарь"]
+  - name: учёта нет — о файлах transcripts/ правило молчит
+    files: {transcripts.yaml: null}
+    expect: {}
+  - name: список записей пуст, а файлы есть
+    files: {transcripts.yaml: {set: {transcripts: []}}}
+    expect: {HM-P01: 1, HM-P04: {info: 2}}
+    says: ["transcripts: список записей пуст", "добавьте запись или удалите файл: пустого учёта не бывает"]
+  - name: записи учёта — не список
+    files: {transcripts.yaml: {set: {transcripts: {source: transcripts/2026-10-05--stratsessiya.md}}}}
+    expect: {HM-P01: 1}
+    says: ["transcripts: здесь нужен тип «список», а стоит «словарь»"]
+  - name: часовая отметка без кавычек
+    files:
+      transcripts.yaml:
+        text: |
+          hm-transcripts: 1
+          map: {map}
+          transcripts:
+            - {source: transcripts/2026-09-21--obuchayushchaya-vstrecha.md, state: разобрана}
+            - source: transcripts/2026-10-05--stratsessiya.md
+              state: разобрана
+              places:
+                - n: 4
+                  where: [1:05:10]
+    expect: {HM-P01: 1}
+    says: ["место [1:05:10] без кавычек прочитано списком", "возьмите его в кавычки — \"[1:05:10]\""]
+  - name: номеров правок нет в журнале
+    files: {transcripts.yaml: {set: {transcripts.1.places.0.n: 99, transcripts.1.places.1.n: 12}}}
+    expect: {HM-P03: 1}
+    says: ["запись «transcripts/2026-10-05--stratsessiya.md»: правок 12, 99 нет в журнале map.changes.yaml"]
+  - name: журнала нет
+    files: {map.changes.yaml: null}
+    expect: {HM-P03: 2}
+    says:
+      - "запись «transcripts/2026-10-05--stratsessiya.md»: номер правки 4 есть, а самой правки рядом с картой нет"
+      - "запись «business:material:konspekt-sozvona»: номер правки 5 есть, а самой правки рядом с картой нет"
+  - name: журнал не читается — номера правок сверить не с чем, о журнале говорит общая проверка
+    files:
+      map.changes.yaml: {text: "context: [\n"}
+      transcripts.yaml: &lost {set: {transcripts.1.places.0.n: 99}}
+    expect: {CTX-SCHEMA: 1}
+  - name: повтор ключа в журнале — номера правок не сверяются
+    files: {map.changes.yaml: {add: "\nchanges: []\n"}, transcripts.yaml: *lost}
+    expect: {CTX-SCHEMA: 1}
+  - name: правки журнала не списком — номера правок не сверяются
+    files: {map.changes.yaml: {set: {changes: {n: 1}}}, transcripts.yaml: *lost}
+    expect: {CTX-SCHEMA: 1}
+  - name: место у удалённого элемента с выданным номером
+    files:
+      map.yaml: {set: {issued.note: 2}}
+      transcripts.yaml:
+        set: {transcripts.0.places.4: {ref: "hm:note:{map}/ЗМ-2", field: text, where: "[20:05]"}}
+    expect: {}
+  - name: у удалённого элемента поле не его вида
+    files:
+      map.yaml: {set: {issued.note: 2}}
+      transcripts.yaml:
+        set: {transcripts.0.places.4: {ref: "hm:note:{map}/ЗМ-2", field: reason, where: "[20:05]"}}
+    expect: {HM-P03: 1}
+    says: ["у hm:note:{map}/ЗМ-2 нет поля «reason»"]
+  - name: номер не выдан, вид не по номеру, чужая карта, другой метод
+    files:
+      transcripts.yaml:
+        set:
+          transcripts.0.places:
+            - {ref: "hm:note:{map}/ЗМ-2", quote: первая}
+            - {ref: "hm:goal:{map}/Г-1", quote: вторая}
+            - {ref: "hm:goal:seeded/Ц-1", quote: третья}
+            - {ref: "xpm:point:clinic/6", quote: четвёртая}
+    expect: {HM-P03: 4}
+    says:
+      - "hm:note:{map}/ЗМ-2 — не элемент этой карты"
+      - "hm:goal:{map}/Г-1 — не элемент этой карты"
+      - "hm:goal:seeded/Ц-1 — не элемент этой карты"
+      - "xpm:point:clinic/6 — не элемент этой карты"
+  - name: чужие поля карты целиком и подготовки
+    files:
+      transcripts.yaml:
+        set: {transcripts.0.places.1.field: text, transcripts.0.places.2.field: cadence}
+    expect: {HM-P03: 2}
+    says: ["у hm:map:{map} нет поля «text»", "у hm:prep:{map} нет поля «cadence»"]
+  - name: место у подготовки, которой нет
+    files:
+      prep.yaml: null
+      map.changes.yaml: null
+      transcripts.yaml: {del: [transcripts.2, transcripts.1]}
+    expect: {HM-P03: 1, HM-P04: {info: 1}}
+    says: ["адрес hm:prep:{map} ведёт к подготовке, а файла prep.yaml нет"]
+  - name: повтор ключа в карте, рядом файлы общего контекста и учёт — одна ошибка, элементы карты ни с чем не сверяются
+    files:
+      map.yaml: {add: "\nhypotheses: []\n"}
+      map.marks.yaml:
+        text: &marks |
+          context: 1
+          map: hm:map:{map}
+          marks:
+            - {ref: "hm:hypothesis:{map}/Г-1", field: if, kind: перепроверить, by: аналитик, at: "{at}", why: Проба}
+            - {ref: "hm:hypothesis:{map}/Г-9", kind: перепроверить, by: аналитик, at: "{at}", why: Проба}
+      transcripts.yaml: {set: {transcripts.0.places.0.ref: "hm:note:{map}/ЗМ-9"}}
+    expect: {HM-SCHEMA: 1}
+    says: [{map.yaml: "«hypotheses»"}]
+    refuse: "«hypotheses»"
+  - name: повтор ключа в карте без файлов общего контекста — в элементе
+    files:
+      map.yaml: {text: "hm: 1\nmap: {name: Проба, name: Утро, kind: командный, status: draft}\n"}
+      map.changes.yaml: null
+      transcripts.yaml: null
+    expect: {HM-SCHEMA: 1}
+    says: [{map.yaml: "«name»"}]
+    refuse: "«name»"
+  - name: цикл псевдонимов в карте
+    files:
+      map.yaml: {add: "\nblockers: &all [*all]\n", del: [blockers]}
+      map.changes.yaml: null
+      transcripts.yaml: null
+    expect: {HM-SCHEMA: 1}
+    says: [{map.yaml: цикл псевдонимов}]
+    refuse: цикл псевдонимов
+  - name: карта с якорем, псевдонимом и слиянием <<
+    files:
+      map.yaml:
+        set: {issued.note: 3}
+        del: [notes]
+        add: |
+          notes:
+            - &note {id: ЗМ-1, about: &about [Г-1], kind: &kind возражение, text: Заказы остынут на полке}
+            - {<<: *note, id: ЗМ-2, text: Полка займёт проход к кассе}
+            - {id: ЗМ-3, about: *about, kind: *kind, text: Гости не заметят полку выдачи}
+    expect: {}
+  - name: карта не читается, рядом файлы общего контекста и учёт — одна ошибка
+    files:
+      map.yaml: &unread {text: "hm: 1\nmap: [\n"}
+      map.marks.yaml: {text: *marks}
+    expect: {HM-SCHEMA: 1}
+    refuse: не читается как YAML
+  - name: карта не читается — адреса мест не сверяются, файл записи и номер правки сверяются
+    files:
+      map.yaml: *unread
+      transcripts.yaml: &gaps
+        set: {transcripts.0.places.0.ref: "hm:note:{map}/ЗМ-9", transcripts.0.places.1.field: text,
+              transcripts.1.places.0.n: 99, transcripts.1.source: transcripts/2026-10-06--net-fayla.md}
+    expect: {HM-SCHEMA: 1, HM-P03: 2, HM-P04: {info: 1}}
+    says:
+      - "запись «transcripts/2026-10-06--net-fayla.md»: такого файла нет"
+      - "запись «transcripts/2026-10-06--net-fayla.md»: правки 99 нет в журнале"
+  - name: карта и журнал не читаются — по одной ошибке у каждого, номер правки не сверяется, файл записи сверяется
+    files: {map.yaml: *unread, map.changes.yaml: {text: "context: [\n"}, transcripts.yaml: *gaps}
+    expect: {HM-SCHEMA: 1, CTX-SCHEMA: 1, HM-P03: 1, HM-P04: {info: 1}}
+    says:
+      - "запись «transcripts/2026-10-06--net-fayla.md»: такого файла нет"
+      - {map.changes.yaml: файл не читается как YAML}
+  - name: в слое бизнеса нет файла материалов
+    layers: {business/material: null}
+    expect: {HM-P03: 1}
+    says: ["запись «business:material:konspekt-sozvona»: в слое docs/business/ нет файла material.md"]
+  - name: uri материала — ссылка Markdown от папки слоя на файл ветки, которого нет в учёте
+    files: {transcripts/2026-10-20--sozvon.md: {text: "# Созвон"}}
+    layers:
+      business/material:
+        - slug: konspekt-sozvona
+          uri: "[созвон](../../.claude/skills/entrypoint/state/hypothesis-map/{map}/transcripts/2026-10-20--sozvon.md)"
+    expect: {HM-P03: 1}
+    says:
+      - "запись «business:material:konspekt-sozvona»: её файл лежит в ветке карты — transcripts/2026-10-20--sozvon.md"
+  - name: uri материала — файл ветки другой карты
+    layers:
+      business/material:
+        - {slug: konspekt-sozvona,
+           uri: ".claude/skills/entrypoint/state/hypothesis-map/seeded/transcripts/2026-11-14--razgovor-s-barista.md"}
+    expect: {}
+  - name: тема кириллицей — в учёте «й» одним знаком, в имени файла двумя, как у macOS
+    files:
+      "transcripts/2026-10-20--созвон с бухгалтерие\u0438\u0306.md": {text: "# Созвон"}
+      transcripts.yaml:
+        set: {transcripts.3: {source: "transcripts/2026-10-20--созвон с бухгалтерией.md", state: разобрана}}
+    expect: {}
+  - name: одна запись двумя строками учёта — «й» одним знаком и двумя
+    files:
+      transcripts/2026-10-20--созвон с бухгалтерией.md: {text: "# Созвон"}
+      transcripts.yaml:
+        set: {transcripts.3: {source: "transcripts/2026-10-20--созвон с бухгалтерией.md", state: разобрана},
+              transcripts.4: {source: "transcripts/2026-10-20--созвон с бухгалтерие\u0438\u0306.md", state: разобрана}}
+    expect: {HM-P01: 1}
+    says: ["стоит в учёте 2 раза"]
+
+neighbor:                    # соседняя карта upper — копия clean: text — файл целиком, add — текст в конец, null —
+                             # карты нет; нижняя карта — clean с правкой set: родитель и ссылка ведут на номера,
+                             # которых в upper нет. expect — находки прогона всех карт, обеих и реестра проблем, new —
+                             # слова отказа new --parent
+  set:
+    map.parent: {map: upper, element: З-99}
+    hypotheses.0.refs: [{ref: "hm:hypothesis:upper/Г-99", rel: источник, why: Принцип взят из верхней карты}]
+  cases:
+    - {name: читается, upper: {}, expect: {HM-S03: 1, HM-S04: 1, HM-S06: 1}, new: в карте upper нет З-99}
+    - {name: карты нет, upper: null, expect: {HM-S03: 1, HM-S04: 1, HM-S06: 1}, new: верхней карты нет}
+    - {name: повтор ключа, upper: {add: "\ngoals: []\n"}, expect: {HM-SCHEMA: 1}, new: читается не строго}
+    - {name: не читается, upper: {text: "hm: 1\nmap: [\n"}, expect: {HM-SCHEMA: 1}, new: не читается как YAML}
+    - {name: файл пуст, upper: {text: ""}, expect: {HM-SCHEMA: 1}, new: пуста или не словарь}
 
 md:                          # что должно быть в map.md чистой фикстуры
   - "## Паспорт"
@@ -774,10 +1244,12 @@ prep:                        # HTML обоих PDF из examples/<имя>/prep.y
     facilitator: [Рамка стратегии, На карте сейчас, Что знаем о бизнесе, Участники, что спросить, куда копать,
                   Как приоритизируем, План по минутам, Месяц подготовки, Домашка, Что принести на сессию,
                   Вопросы по шагам и веткам, Возражения и как с ними работать, Политика и интересы,
-                  Что попросить заранее, Как пройдёт разговор, Памятка ведущему, Карта сейчас, Блокеры и вопросы]
+                  Что попросить заранее, Как пройдёт разговор, Памятка ведущему, Карта сейчас, Блокеры и вопросы,
+                  "сдано 2026-11-20, 17:40 (+03:00)", "сдано 2026-11-17, 12:15 (+03:00)", ещё не сдано]
     participants: [Зачем встречаемся, Рамка, Кто участвует, Как расставим приоритеты, План встречи, Месяц до встречи,
                    Домашка, Что подготовить и принести, Как пройдёт разговор]
-  out:
-    facilitator: ["{{"]
+  out:                       # сдачи домашки — только ведущему; статус подготовки (2026-11-27) — ни в одном документе
+    facilitator: ["{{", "2026-11-27"]
     participants: ["{{", что спросить, куда копать, Политика, Памятка, Возражения, Вопросы по шагам,
-                   Что знаем о бизнесе, Карта сейчас, По каким признакам через полгода]
+                   Что знаем о бизнесе, Карта сейчас, По каким признакам через полгода, сдано, "2026-11-20",
+                   "2026-11-17", "2026-11-27"]

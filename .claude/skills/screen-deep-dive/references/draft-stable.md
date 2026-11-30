@@ -82,8 +82,8 @@ hint, но не блокирует stable.
   `/interface-deep-dive <project-slug> <surface> РИ-<N>`.
 - Экран с `place` **сходится** со своим узлом навигации (`ia.yaml`,
   `places[]`): `zone` — зона узла; `carriers` — среди носителей узла,
-  когда они у узла названы; `ui-group` блоков экрана — среди групп узла.
-  При расхождении — `**blocker**` в state, не stable. Группа с пометкой
+  когда они у узла названы; `ui-group` блоков экрана — среди групп узла
+  или каркаса (`shell.groups`). При расхождении — `**blocker**` в state, не stable. Группа с пометкой
   «отложено» (`deferred: true`) — не расхождение: её место решает экран,
   а решение возвращается в `ia.yaml` —
   `/interface-deep-dive <project-slug> <surface> place:<id>`; в заметке

@@ -6,7 +6,8 @@
 
 Папка поверхности — docs/projects/<проект>/interface/<поверхность>/, канон — docs/projects/_template/interface/README.md:
 story-map.yaml по схеме schemas/story-map.schema.json, ia.yaml по схеме schemas/ia.schema.json, рядом — story-map.md,
-его собирает build. Вторая карта поверхности, другого масштаба, — story-map.<имя>.yaml со своим story-map.<имя>.md.
+его собирает build. Вторая карта поверхности — другого масштаба или отдельного режима инструмента —
+story-map.<имя>.yaml со своим story-map.<имя>.md.
 Подготовка к сессии — .claude/skills/entrypoint/state/projects/<проект>/interface/<поверхность>/prep.yaml по схеме
 schemas/prep.schema.json; у примера и у папки вне docs/projects/ — prep.yaml рядом с картой.
 
@@ -20,7 +21,8 @@ schemas/prep.schema.json; у примера и у папки вне docs/project
   migrate [ПУТЬ…] [--repo PATH]          перевести ia.yaml на текущий формат (ia: 2); без ПУТИ — все папки
   prep-pdf ПОДГОТОВКА [--for facilitator|participants] [--out PATH] [--html] [--repo PATH]
                                          PDF из prep.yaml (headless Chromium): ведущему — всё и лист «Карта сейчас»;
-                                         участникам — рассылка заранее; --html — и HTML рядом
+                                         участникам — рассылка заранее; без участников или вопросов PDF не
+                                         собирается; --html — и HTML рядом
   index [ПУТЬ…] [--json] [--repo PATH]   адреса элементов папки по канону слоёв методов: файл карты, адрес, статус
                                          закрытия и запись, закрытию которой мешает метка элемента; --json — по
                                          папкам, ключ — путь папки от корня репозитория; карта или ia.yaml не
@@ -41,14 +43,16 @@ docs/ajtbd/job.md, docs/business/material.md и competitor.md, когда эти
 docs/business/stakeholder.md, когда он есть; связи в Карту гипотез — /cross-audit. Форма связи, адреса и статус
 формулировки — канон слоёв методов .claude/rules/method-layers.md.
 
-Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, файл не проходит схему,
-самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет папки, нет PyYAML и jsonschema, нет Chromium).
+Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, файл не читается или не
+проходит схему, в подготовке нет участников или вопросов для PDF, самопроверка нашла расхождения; 2 — ошибка вызова
+или окружения (нет папки, нет PyYAML и jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
 import copy
+import datetime
 import hashlib
 import html
 import io
@@ -128,46 +132,53 @@ class Rule(NamedTuple):
 
 ACT = True
 RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяжесть у закрытой записи или None, что проверяет, ACT)
-    "SIM-SCHEMA": ("error", None, "story-map.yaml читается как YAML и проходит схему story-map.schema.json"),
-    "SIM-S01": ("error", None, "id не повторяются в карте, id историй — во всех картах поверхности"),
+    "SIM-SCHEMA": ("error", None, "story-map.yaml читается как YAML, ключи не повторяются, и проходит схему "
+                                  "story-map.schema.json"),
+    "SIM-S01": ("error", None, "id не повторяются в карте, id историй, групп и блоков — во всех картах поверхности"),
     "SIM-S02": ("error", None, "ссылки внутри карты целы: этап, носитель, пара, объекты и схема карточки О, история "
                                "формы реализации, история и источники блока, блоки группы, объекты схемы и пробела; "
                                "отказы — ключи групп «отказ» и «доступ и правила» словаря состояний экрана"),
     "SIM-S03": ("warning", None, "паспорт заполнен: инструмент, контекст изменений, рамка, масштаб, глубина, "
                                  "авторы", ACT),
-    "SIM-S04": ("warning", None, "story-map.md собран из текущих story-map.yaml и ia.yaml", ACT),
+    "SIM-S04": ("warning", None, "story-map.md собран из текущих story-map.yaml и ia.yaml, а у поверхности с "
+                                 "несколькими картами — и из имён и мест, которые вид берёт из соседних файлов", ACT),
+    "SIM-S05": ("warning", None, "один id носителя или объекта в разных картах поверхности — одна и та же запись: имя, "
+                                 "вид носителя или природа объекта и связь с продуктом не расходятся", ACT),
     "SIM-C01": ("error", None, "опущенная цель или носитель наследует карточку слева: у первой истории их не опускают"),
     "SIM-C02": ("error", None, "у закрытой истории все пять карточек на месте и выяснены"),
     "SIM-C03": ("warning", None, "у закрытой истории названа частота, у закрытой истории с блоками — отказы (пустой "
                                  "список — «отказов нет»)", ACT),
     "SIM-C04": ("warning", None, "статус формулировки: у закрытой истории нет «допущений» в карточках, формах "
                                  "реализации и связях, у закрытой карты — в паспорте, этапах, носителях, объектах, "
-                                 "блоках и группах, у закрытого сценария — в нём; у «подтверждено» назван кто", ACT),
+                                 "схемах, блоках, группах и пробелах, у закрытой архитектуры — в зонах и узлах, у "
+                                 "закрытого сценария — в нём; у «подтверждено» назван кто", ACT),
     "SIM-C05": ("warning", None, "цель — не переход к следующему шагу и не доступ к системе: «чтобы продолжить», "
                                  "«чтобы войти», «доступ к системе»"),
     "SIM-C06": ("hint", None, "«зачем именно так» названо — в цели (this-way) или в способе действия («…, чтобы …»)"),
     "SIM-C07": ("warning", None, "над чертой нет интерфейса, ИТ и каналов: кнопок, экранов, нажатий, фильтров, "
                                  "авторизации, СМС, серверов, сайта, приложения, личного кабинета, файлов, выгрузки в "
-                                 "систему"),
+                                 "систему; термин слоя метода с таким словом («фильтр через ценности») — не находка"),
     "SIM-C08": ("warning", None, "носитель — роль, позиция, группа или часть системы, а не «пользователь», «любой» или "
                                  "разработчик"),
     "SIM-C09": ("warning", None, "объекты меняются: у карточки О есть объекты на входе, у «преобразуя» — и на выходе, "
                                  "и выход не равен входу", ACT),
     "SIM-C10": ("hint", None, "алиас — 1–3 слова"),
     "SIM-C11": ("warning", None, "у инверсии названа причина", ACT),
+    "SIM-C12": ("hint", None, "у истории с показом данных (блоки «инфо», «список») среди названных отказов есть "
+                              "error-load; «отказов нет» — решение аналитика"),
     "SIM-D01": ("error", None, "глубина: у закрытой истории есть формы реализации (глубина «реализация» и "
                                "«интерфейс») и блоки (глубина «интерфейс», носитель — не машина)"),
     "SIM-R01": ("warning", None, "варианты различимы: у истории с вариантами их не меньше двух", ACT),
     "SIM-R02": ("warning", None, "работа идёт только по решённой форме: у отложенной и отклонённой формы нет "
                                  "work", ACT),
     "SIM-R03": ("warning", None, "в формах реализации нет облика — цвета, шрифта, размеров, primary, hex: облик живёт в "
-                                 "слое дизайна"),
+                                 "слое дизайна; требование доступности о цвете («не одним цветом») — не облик"),
     "SIM-U01": ("warning", "error", "у блока есть источник — объект или форма реализации; у блока закрытой истории — "
                                     "error", ACT),
     "SIM-U02": ("warning", None, "источник блока — из своей истории: объект — из её карточки О, форма — её", ACT),
     "SIM-U03": ("hint", None, "блок стоит в одной смысловой группе", ACT),
-    "SIM-U04": ("warning", None, "у группы есть узел навигации (её называет узел ia.yaml) или пометка «отложено»; "
-                                 "отложенная группа не стоит в узле", ACT),
+    "SIM-U04": ("warning", None, "у группы есть место — узел навигации или каркас (shell) в ia.yaml — или пометка "
+                                 "«отложено»; отложенная группа не стоит ни в узле, ни в каркасе", ACT),
     "SIM-U05": ("warning", None, "источник блока — объект или форма: не отложенная и не отклонённая, а у закрытой "
                                  "истории — решённая («в эксплуатации», «в плане»)", ACT),
     "SIM-M01": ("warning", None, "этапы: истории этапа идут подряд и в порядке этапов; когда этапы названы, у каждой "
@@ -189,11 +200,11 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
                                  "раскрывают историю карты крупнее", ACT),
     "SIM-L07": ("warning", "error", "у связи есть пояснение (why): на сессии его дописывают после; у закрытой истории "
                                     "или карты — error", ACT),
-    "IA-SCHEMA": ("error", None, "ia.yaml читается как YAML и проходит схему ia.schema.json"),
+    "IA-SCHEMA": ("error", None, "ia.yaml читается как YAML, ключи не повторяются, и проходит схему ia.schema.json"),
     "IA-S01": ("error", None, "id зон, узлов навигации и сценариев не повторяются"),
     "IA-S02": ("error", None, "ссылки целы: родитель зоны, зона узла, переходы, входящие зоны, носители и группы узла, "
-                              "участники и шаги сценария, ветвления, ошибки и ходы по номерам шагов; ключ ошибки — из "
-                              "словаря состояний экрана"),
+                              "группы каркаса, участники и шаги сценария, ветвления, ошибки и ходы по номерам "
+                              "шагов; ключ ошибки — из словаря состояний экрана"),
     "IA-S03": ("error", None, "возможность сценария и объект зоны есть в продукте (когда его файлы есть)"),
     "IA-Z01": ("error", None, "у зон нет цикла по родителю"),
     "IA-Z02": ("warning", None, "дерево зон не глубже рабочего потолка приложения (ux 02/01 §3.3)"),
@@ -212,7 +223,9 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
     "IA-P03": ("error", None, "у поверхности с узлами навигации есть стартовый узел (entry)"),
     "IA-P04": ("warning", "error", "узел достижим от стартового: своя зона, переход, входящая зона или зона навигации; "
                                    "у закрытой архитектуры — error", ACT),
-    "IA-P05": ("warning", None, "группа живёт в одном узле навигации", ACT),
+    "IA-P05": ("warning", None, "у группы одно место: один узел навигации или каркас (shell.groups) — для группы, "
+                                "видимой на любом экране, где ей есть что показать, а не для общей у двух-трёх "
+                                "соседних узлов", ACT),
     "IA-N01": ("error", None, "у закрытого сценария заполнены возможность, участники, цель, частота, опыт, точки входа, "
                               "обратимость, основной путь, ветвления, ошибки, что меняется, приёмка"),
     "IA-N02": ("warning", None, "у закрытого сценария у каждого шага основного пути, который делают в инструменте, "
@@ -226,15 +239,16 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, тяж
     "IA-N06": ("hint", None, "у закрытого сценария истории шагов закрыты: сценарий закрывают после историй", ACT),
     "IA-N07": ("hint", None, "ключ ошибки шага из групп «отказ» и «доступ и правила» словаря состояний экрана — среди "
                              "отказов истории этого шага", ACT),
-    "PREP-SCHEMA": ("error", None, "prep.yaml читается как YAML и проходит схему prep.schema.json"),
+    "PREP-SCHEMA": ("error", None, "prep.yaml читается как YAML, ключи не повторяются, и проходит схему "
+                                   "prep.schema.json; дата в status.at есть в календаре"),
     "PREP-S01": ("error", None, "подготовка — к карте своей поверхности: map — «<проект>.<поверхность>» её папки"),
     "PREP-S02": ("warning", None, "id участников и блоков не повторяются; адресаты блоков (for) и авторы решений "
                                   "(from) — участники файла", ACT),
     "PREP-L01": ("warning", None, "истории и носители, на которые ссылается подготовка, есть в картах "
                                   "поверхности", ACT),
     "PREP-L02": ("warning", None, "стейкхолдер участника — строка docs/business/stakeholder.md (когда файл есть)", ACT),
-    "PREP-C01": ("warning", None, "состав по книге: среди участников есть носитель — человек с места", ACT),
-    "PREP-C02": ("warning", None, "состав по книге: среди участников есть разработчик"),
+    "PREP-C01": ("warning", None, "состав по книге: участники названы — среди них есть носитель, человек с места", ACT),
+    "PREP-C02": ("warning", None, "состав по книге: участники названы — среди них есть разработчик"),
     "PREP-T01": ("warning", None, "сессия — до полутора часов, план длиннее часа — с перерывом", ACT),
 }.items()}
 ACTS = frozenset(code for code, r in RULES.items() if r.act)
@@ -309,8 +323,17 @@ IT_WORDS = re.compile(r"(?<!\w)(кнопк\w*|экран\w*|вкладк\w*|ик
                       r"баз\w+\s+данных|личн\w*\s+кабинет\w*|файл\w*|"
                       r"выгру\w*(?:\s+\w+){0,3}\s+(?:в|из)\s+"     # выгрузка в систему: товар тоже выгружают
                       r"(?:1[сc]|excel|эксел\w*|crm|срм|систем\w*|таблиц\w*))(?!\w)", re.I)
+# термины канонов слоёв методов, где слово ИТ — часть термина, а не интерфейс: по термину на строку, с адресом канона
+METHOD_TERMS = re.compile(r"(?<!\w)(?:"
+                          r"фильтр\w*\s+(?:ставок\s+)?через\s+(?:мисси|ценност|видени)\w*"     # docs/swot/README.md
+                          r")", re.I)
 CARRIER_BAD = {"пользователь", "любой", "любой пользователь", "кто угодно", "все", "система", "разработчик",
                "программист", "команда разработки"}
+# требование доступности о цвете (WCAG 1.4.1: цвет — не единственный признак) — не облик
+A11Y_COLOR = re.compile(r"(?<!\w)не\s+(?:одн\w+|только|лишь)\s+(?:по\s+|на\s+)?цвет\w*|"
+                        r"(?<!\w)не\s+(?:полага\w+|опира\w+|держ\w+)\s+(?:только\s+)?на\s+цвет\w*|"
+                        r"(?<!\w)(?:без\s+опоры\s+на|независимо\s+от|не\s+завис\w+\s+от)\s+цвет\w*|"
+                        r"(?<!\w)цвет\w*\s+(?:—\s+)?не\s+единственн\w+", re.I)
 LOOK = re.compile(r"(?<![\w-])(primary|secondary|hex|xs|sm|md|lg|xl)(?![\w-])|#[0-9a-f]{3,8}\b|(?<!\w)(цвет\w*|"
                   r"шрифт\w*|размер\w*|иконк\w*)|(?<!\w)ui:\w+", re.I)
 
@@ -383,7 +406,9 @@ def short(s, n=60) -> str:
 
 
 def load_yaml(path: Path):
-    """→ (данные, None) или (None, что не так словами)."""
+    """→ (данные, None) или (None, что не так словами). Читает строго, как общий модуль (README method-context, «Строгое
+    чтение своих файлов»): повтор ключа, цикл и бомба псевдонимов — файл не прочитан, иначе последний ключ молча
+    затёр бы остальные."""
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
@@ -391,15 +416,18 @@ def load_yaml(path: Path):
     except OSError as e:
         return None, f"не читается: {e.strerror or e}"
     try:
-        return yaml.safe_load(text), None
+        data, errors = ctx.parse_yaml(text, merge=True)
     except yaml.YAMLError as e:
-        mark = getattr(e, "problem_mark", None)
+        mark, cause = getattr(e, "problem_mark", None), e.__cause__   # причина есть, когда не строится значение
         where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
         problem = getattr(e, "problem", None) or str(e).splitlines()[0]
-        return None, f"не читается как YAML{where}: {problem} — исправьте синтаксис"
-    except (ValueError, TypeError, OverflowError) as e:   # неверная дата или число без кавычек: 2026-13-45, !!int ''
-        return None, (f"не читается: значение не разбирается ({e}) — дату и число, которые не разбираются, возьмите в "
-                      "кавычки: \"2026-11-30\"")
+        fix = 'возьмите значение в кавычки: "2026-11-30"' if isinstance(cause, ValueError) else \
+            "исправьте значение" if cause is not None else "исправьте синтаксис"
+        return None, f"не читается как YAML{where}: {problem} — {fix}"
+    if errors:
+        more = f"; и ещё таких мест: {len(errors) - 5}" if len(errors) > 5 else ""
+        return None, f"не читается строго — {'; '.join(errors[:5])}{more}"
+    return data, None
 
 
 def _canon(x):
@@ -456,6 +484,13 @@ def card_state(c) -> str:
 def real_story(rid) -> str | None:
     m = REAL_ID.match(rid or "")
     return m.group(1) if m else None
+
+
+def words_outside(words, text: str, terms) -> list[str]:
+    """Слова по образцу words вне устойчивых оборотов terms — строчными, без повторов, по алфавиту."""
+    spans = [m.span() for m in terms.finditer(text)]
+    return sorted({h.group(0).lower() for h in words.finditer(text)
+                   if not any(a <= h.start() and h.end() <= b for a, b in spans)})
 
 
 def claims_of(x) -> list[dict]:
@@ -521,14 +556,38 @@ def _type_word(x) -> str:
 TYPE_WANT = {"string": "строка", "integer": "целое число", "number": "число", "boolean": "да/нет (true/false)",
              "array": "список", "object": "словарь"}
 CARD_KEYS = {"goal", "carrier", "when", "method", "objects"}
+# Условие в корне prep.schema.json (then): у «готова» и «проведена» есть участники и вопросы. Без них не собрать и PDF —
+# при любом статусе. Ключи — из then, слова — здесь: чего нет, что добавить, чего без этого не видно.
+READY_PART = {"participants": ("участников", "добавьте участников", {"готова": "кого звать", "проведена": "кто был"}),
+              "blocks": ("вопросов", "добавьте блок вопросов",
+                         {"готова": "о чём спрашивать", "проведена": "о чём спрашивали"})}
+READY_WHY = {"готова": "с подготовкой идут на встречу", "проведена": "встреча прошла"}
+AT_HINT = "дата и время по RFC 3339 в кавычках, например \"2026-11-29T14:05:00+03:00\""
+
+
+def required_name(e) -> str:
+    m = re.search(r"'(.+?)' is a required property", e.message)
+    return m.group(1) if m else "?"
+
+
+def ready_message(key: str, state: str) -> str:
+    """Нарушено условие в корне prep.schema.json: статус «готова» или «проведена», а участников или вопросов нет."""
+    none, add, unseen = READY_PART[key]
+    return (f"статус «{state}» значит, что {READY_WHY[state]}, а {none} в подготовке нет: {unseen[state]}, не видно — "
+            f"{add} или верните статус «собирается» без at")
 
 
 def schema_message(e) -> str:
     v, inst, path = e.validator, e.instance, list(e.absolute_path)
     last = path[-1] if path else None
+    if path == ["status"] and isinstance(inst, dict):          # статус подготовки: у карты и архитектуры он — строка
+        if v == "required" and required_name(e) == "at":
+            return (f"у статуса «{inst.get('state')}» нет времени (at) — добавьте, когда его поставили: "
+                    f"{AT_HINT}")
+        if v == "not":
+            return "у статуса «собирается» времени (at) не бывает — уберите at или поставьте «готова» или «проведена»"
     if v == "required":
-        m = re.search(r"'(.+?)' is a required property", e.message)
-        field = m.group(1) if m else "?"
+        field = required_name(e)
         if last in CARD_KEYS and field in ("text", "ref", "verb"):
             return (f"у заполненной карточки {CARD_GEN[last]} нет поля «{field}» — допишите его или отметьте "
                     f"card: не выяснено")
@@ -556,6 +615,9 @@ def schema_message(e) -> str:
         want = e.validator_value
         if want == "string" and isinstance(inst, (int, float)) and not isinstance(inst, bool):
             return f"значение {inst} — число, а нужна строка: возьмите в кавычки — \"{inst}\""
+        if want == "string" and isinstance(inst, datetime.date):           # и дата со временем: datetime — тоже date
+            return (f"{inst.isoformat()} без кавычек читается датой, а нужна строка: возьмите в кавычки — "
+                    f"\"{inst.isoformat()}\"")
         want = want if isinstance(want, str) else "/".join(want)
         return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{_type_word(inst)}»"
     if v == "minLength":
@@ -576,6 +638,8 @@ def schema_message(e) -> str:
             return f"«{inst}» — не адрес связи: <код метода или слой>:<вид>:<id>, например xpm:point:<карта>/<узел>"
         if pat.startswith("^business:stakeholder:"):
             return f"«{inst}» — не адрес стейкхолдера: business:stakeholder:<slug строки docs/business/stakeholder.md>"
+        if pat == ctx.AT.pattern:
+            return f"«{inst}» — не дата и время с часовым поясом: нужны {AT_HINT}"
         if "[0-9]{4}" in pat:
             return f"«{inst}» — не дата: ГГГГ-ММ-ДД"
         if "\\." in pat and last == "map":
@@ -596,9 +660,24 @@ def schema_message(e) -> str:
 
 
 def schema_errors(kind: str, data):
-    """→ [(путь, сообщение)] по схеме kind (story-map · ia · prep)."""
+    """→ [(путь, сообщение)] по схеме kind (story-map · ia · prep); у подготовки ещё даты at по календарю: образец схемы
+    держит только форму."""
     errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
-    return [(list(e.absolute_path), schema_message(e)) for e in errs]
+    out = []
+    for e in errs:
+        path = list(e.absolute_path)
+        if kind == "prep" and list(e.absolute_schema_path)[:1] == ["then"]:          # условие статуса в корне схемы
+            key = required_name(e) if e.validator == "required" else path[0]
+            out.append(([key], ready_message(key, data["status"]["state"])))
+        else:
+            out.append((path, schema_message(e)))
+    return out + (ctx.bad_times(data) if kind == "prep" else [])
+
+
+def prep_gaps(prep: dict) -> list[str]:
+    """Без чего PDF не собрать при любом статусе: участники и вопросы — те же ключи, что в условии схемы (then)."""
+    return [f"{key}: нет {READY_PART[key][0]} — {READY_PART[key][1]}"
+            for key in validator("prep").schema["then"]["required"] if not as_list(prep.get(key))]
 
 
 # ------------------------------------------------------------------ соседние слои
@@ -739,6 +818,7 @@ class IAModel:
             return [x for x in as_list(d.get(key)) if isinstance(x, dict)]
 
         self.zones, self.places, self.scenarios = coll("zones"), coll("places"), coll("scenarios")
+        self.shell = [g for g in map(sid, as_list(as_dict(d.get("shell")).get("groups"))) if g is not None]
         self.zone, self.place = {}, {}
         for x in self.zones:
             self.zone.setdefault(sid(x.get("id")), x)
@@ -875,6 +955,7 @@ class MapFile:
     def __init__(self, path: Path):
         self.path, self.name = path, path.name
         self.data, self.error = load_yaml(path)
+        self.read = not self.error and isinstance(self.data, dict)
         self.m = StoryMap(self.data)
         self.main = path.name == MAP_FILE
 
@@ -889,6 +970,9 @@ class Checker:
         self.ia_file = folder.ia_path() if folder.ia_path().is_file() else None
         self.ia_data, self.ia_error = load_yaml(self.ia_file) if self.ia_file else (None, None)
         self.ia = IAModel(self.ia_data)
+        # файл не прочитался — его ошибка одна: правила соседних файлов, которым нужны его записи, по ним молчат
+        self.maps_read = all(mf.read for mf in self.maps)
+        self.ia_read = self.ia_file is None or (not self.ia_error and isinstance(self.ia_data, dict))
         self._broken = None
         self.u_stories, self.u_carriers, self.u_groups = {}, {}, {}
         for mf in self.maps:
@@ -994,10 +1078,8 @@ class Checker:
         """Файлы папки, по которым указатель адресов вышел бы неполным: карта или ia.yaml не читается, не словарь или
         не проходит свою схему. Такой папке index() отдаёт пустой указатель."""
         if self._broken is None:
-            self._broken = [mf.name for mf in self.maps
-                            if mf.error or not isinstance(mf.data, dict) or schema_errors("story-map", mf.data)]
-            if self.ia_file and (self.ia_error or not isinstance(self.ia_data, dict)
-                                 or schema_errors("ia", self.ia_data)):
+            self._broken = [mf.name for mf in self.maps if not mf.read or schema_errors("story-map", mf.data)]
+            if self.ia_file and (not self.ia_read or schema_errors("ia", self.ia_data)):
                 self._broken.append(IA_FILE)
         return self._broken
 
@@ -1032,7 +1114,8 @@ class Checker:
             kept += k
             extra += e
         hidden = len(items) - len(kept)
-        for f in ctx.check_folder(self.f.path, self.index() or None) + extra:
+        unread = {mf.name for mf in self.maps if mf.error}   # эту ошибку уже назвала SIM-SCHEMA — CTX-F04 о ней нет
+        for f in ctx.check_folder(self.f.path, self.index() or None, reported=unread) + extra:
             kept.append(Finding(self.f.label, f.file, f.code, f.severity, f.message, f.item))
         return self.ordered(kept), hidden
 
@@ -1063,8 +1146,8 @@ class Checker:
         for path, msg in schema_errors("story-map", mf.data):
             self.add("SIM-SCHEMA", mf.name, f"{fmt_path(path)}: {msg}")
         for rule in (self.k_s01, self.k_s02, self.k_s03, self.k_s04, self.k_cards, self.k_c02_c03_d01, self.k_c04,
-                     self.k_real, self.k_ui, self.k_m01, self.k_m02, self.k_m03, self.k_m04, self.k_o01, self.k_links,
-                     self.k_by):
+                     self.k_c12, self.k_real, self.k_ui, self.k_m01, self.k_m02, self.k_m03, self.k_m04, self.k_o01,
+                     self.k_links, self.k_by):
             rule(mf)
 
     def k_s01(self, mf: MapFile):
@@ -1174,14 +1257,13 @@ class Checker:
         if not mt:
             self.add("SIM-S04", mf.name, f"в {md.name} нет отметки сборки — файл правили руками: пересоберите — "
                                          f"sim.py build {arg}")
-        elif mt.group(1) != self.md_hash(mf):
+        elif self.ia_read and (self.maps_read or not mf.main) and mt.group(1) != self.md_hash(mf):
             self.add("SIM-S04", mf.name, f"{md.name} собран из другой версии файлов — пересоберите: sim.py build "
                                          f"{arg}")
 
     def md_hash(self, mf: MapFile) -> str:
-        if mf.main:
-            return source_hash({"story-map": mf.data, "ia": self.ia_data if self.ia_file else None})
-        return source_hash({"story-map": mf.data})
+        ia = self.ia if self.ia_file else None
+        return view_hash(mf.data, self.ia_data if self.ia_file else None, mf.main, foreign(self.maps, mf, ia))
 
     def k_cards(self, mf: MapFile):
         """C01, C05–C10: карточки над чертой."""
@@ -1209,7 +1291,7 @@ class Checker:
                                        "действия («…, чтобы …»): без него способ не с чем сверить", item=i, field="goal")
             over = [("goal", gtext), ("when", txt(as_dict(card(s, "when")).get("text"))), ("method", mtext)]
             for k, t in over:
-                hits = sorted({h.group(0).lower() for h in IT_WORDS.finditer(t)})
+                hits = words_outside(IT_WORDS, t, METHOD_TERMS)
                 if hits:
                     self.add("SIM-C07", f, f"{w}: в карточке «{CARD_WORD[k]}» над чертой — {', '.join(hits)}: интерфейс, "
                                            "ИТ и каналы — решение, его место под чертой, в формах реализации; над "
@@ -1240,6 +1322,17 @@ class Checker:
                 self.add("SIM-C11", f, f"носитель «{txt(c.get('name'))}» — инверсия без причины: назовите интерес "
                                        "бизнеса, который несёт машина и который некому из людей защитить (reason)",
                          item=sid(c.get("id")), field="reason")
+
+    def k_c12(self, mf: MapFile):
+        m, f = mf.m, mf.name
+        for s in m.stories:
+            i, named = sid(s.get("id")), [x for x in as_list(s.get("refusals")) if isinstance(x, str)]
+            show = [txt(b.get("name")) or sid(b.get("id")) for b in m.blocks.get(i, []) if b.get("type") in SHOW_TYPES]
+            if show and named and "error-load" not in named:          # не названы — SIM-C03, пустой список — решение
+                self.add("SIM-C12", f, f"история {m.word(s)}: показ ({'; '.join(show)}) берёт данные, а среди отказов "
+                                       "нет error-load — экран, бот и мобильное приложение не узнают, что показать, "
+                                       "когда данные не пришли: добавьте error-load в отказы (refusals); данные уже "
+                                       "у шага — решите находку «принята» с этой причиной", item=i, field="refusals")
 
     def k_c02_c03_d01(self, mf: MapFile):
         m, f = mf.m, mf.name
@@ -1312,7 +1405,7 @@ class Checker:
                 self.add("SIM-R02", f, f"форма {rid}: решение «{r.get('decision')}», а работа «{r.get('work')}» — по "
                                        "отложенной и отклонённой форме работу не ведут: снимите work или смените "
                                        "решение", item=rid)
-            hits = sorted({h.group(0).lower() for h in LOOK.finditer(txt(r.get("text")))})
+            hits = words_outside(LOOK, txt(r.get("text")), A11Y_COLOR)
             if hits:
                 self.add("SIM-R03", f, f"форма {rid}: облик в форме реализации — {', '.join(hits)}: облик выбирают в "
                                        "слое дизайна, здесь — что и зачем", item=rid, field="text")
@@ -1357,16 +1450,20 @@ class Checker:
                                                              "каждый блок получает смысловую группу" if not gs else
                                                              f"стоит в {len(gs)} группах — у блока одна смысловая "
                                                              "группа"), item=bid)
-        for g in m.c["ui-groups"]:
+        for g in m.c["ui-groups"] if self.ia_read else []:
             gid, name = sid(g.get("id")), txt(g.get("name")) or sid(g.get("id"))
             where = placed.get(gid, [])
             if g.get("deferred") is True and where:
                 pname = txt(as_dict(self.ia.place.get(where[0])).get("name")) or where[0]
                 self.add("SIM-U04", f, f"группа «{name}»: место отложено, а узел навигации «{pname}» её уже держит — "
                                        "снимите deferred или уберите группу из узла", item=gid)
-            elif g.get("deferred") is not True and not where:
-                self.add("SIM-U04", f, f"группа «{name}»: нет узла навигации — назовите группу в узле ia.yaml "
-                                       "(places.groups) или отметьте deferred: true, если место отложено", item=gid)
+            elif g.get("deferred") is True and gid in self.ia.shell:
+                self.add("SIM-U04", f, f"группа «{name}»: место отложено, а она уже стоит в каркасе (shell.groups) — "
+                                       "снимите deferred или уберите группу из каркаса", item=gid)
+            elif g.get("deferred") is not True and not where and gid not in self.ia.shell:
+                self.add("SIM-U04", f, f"группа «{name}»: нет места — назовите группу в узле ia.yaml (places.groups), "
+                                       "а если она видна на любом экране, где ей есть что показать, — в каркасе "
+                                       "(shell.groups), или отметьте deferred: true, если место отложено", item=gid)
 
     def k_m01(self, mf: MapFile):
         m, f = mf.m, mf.name
@@ -1531,6 +1628,8 @@ class Checker:
                                    "своей поверхности, общее с другой поверхностью сводит /cross-audit", item=i)
             return
         hit = self.u_stories.get(story)
+        if hit is None and not self.maps_read:
+            return
         if hit is None:
             self.add("SIM-L06", f, f"{word}: в картах поверхности нет истории «{story}» — связь ведёт в пустоту, и по "
                                    "ней не дойти до истории крупнее: измените номер или добавьте историю в карте "
@@ -1603,13 +1702,40 @@ class Checker:
                                       "/business-deep-dive")
 
     def cross_maps(self):
-        seen = {}
-        for mf in self.maps:
-            for i in mf.m.by["stories"]:
-                if i in seen and seen[i] != mf.name:
-                    self.add("SIM-S01", mf.name, f"id истории «{i}» есть и в {seen[i]} — id историй уникальны на всю "
-                                                 "поверхность: дайте одной из них другой id", item=i)
-                seen.setdefault(i, mf.name)
+        """SIM-S01 и SIM-S05 — id между картами поверхности. Историю, группу и блок ia.yaml, экраны и окна бота называют
+        без карты, поэтому их id в другой карте не повторяют. Носитель или объект под тем же id в другой карте — та же
+        запись: по id берут первую."""
+        why = {"stories": ("истории", "id историй уникальны на всю поверхность: дайте одной из них другой id"),
+               "ui-groups": ("группы", "ia.yaml и экраны называют группу без карты и возьмут первую: разным группам "
+                                       "дайте разные id, а одну и ту же оставьте в одной карте"),
+               "ui-blocks": ("блока", "экраны называют блок без карты, и какой из двух имелся в виду, не понять: "
+                                      "разным блокам дайте разные id, а один и тот же оставьте в одной карте")}
+        for coll, (word, risk) in why.items():
+            seen = {}
+            for mf in self.maps:
+                for i in mf.m.by[coll]:
+                    if seen.setdefault(i, mf.name) != mf.name:
+                        self.add("SIM-S01", mf.name, f"id {word} «{i}» есть и в {seen[i]} — {risk}", item=i)
+        for coll, kind, key, label in (("carriers", "project:user:", "kind", "вид"),
+                                       ("data-items", "project:object:", "nature", "природа")):
+            seen = {}
+            for mf in self.maps:
+                for i, x in mf.m.by[coll].items():
+                    links = {r for r in (txt(as_dict(ln).get("ref")) for ln in as_list(x.get("refs")))
+                             if r.startswith(kind)}
+                    if i not in seen:
+                        seen[i] = (mf.name, x, links)
+                        continue
+                    first, y, other = seen[i]
+                    diff = [f"{w}: «{txt(y.get(k))}» и «{txt(x.get(k))}»" for k, w in (("name", "имя"), (key, label))
+                            if norm(y.get(k)) and norm(x.get(k)) and norm(y.get(k)) != norm(x.get(k))]
+                    if links and other and not links & other:
+                        diff.append(f"связь с продуктом: {', '.join(sorted(other))} и {', '.join(sorted(links))}")
+                    if diff:
+                        self.add("SIM-S05", mf.name, f"{COLL_WORD[coll]} «{i}» есть и в {first}, но записи расходятся "
+                                                     f"({'; '.join(diff)}) — узлы, сценарии и экраны возьмут первую: "
+                                                     "сведите записи, если это одно и то же, иначе дайте одной другой "
+                                                     "id", item=i)
 
     def cross_items(self):
         """SIM-O02: один объект деятельности — один id на всю поверхность. Объекты с разными id — во всех картах
@@ -1666,18 +1792,26 @@ class Checker:
             rule()
 
     def i_claims(self):
-        """Статус формулировки сценария: «подтверждено» — кем, у закрытого сценария допущений нет, кресло — по форме."""
-        known = stakeholder_slugs(self.f)
-        for sc in self.ia.scenarios:
-            i, w = sid(sc.get("id")), f"сценарий «{txt(sc.get('name')) or sid(sc.get('id'))}»"
-            for c in claims_of(sc):
-                if c.get("state") == "подтверждено" and not txt(c.get("by")):
-                    self.add("SIM-C04", IA_FILE, f"{w}: «подтверждено», а кем — не названо: допишите by — без него "
-                                                 "подтверждение не проверить", item=i)
-                if c.get("state") == "допущение" and sc.get("status") == "stable":
-                    self.add("SIM-C04", IA_FILE, f"{w} закрыт, а его формулировка — допущение: подтвердите у владельца "
-                                                 "формулировки или верните сценарий в работу", item=i)
-                self.by_check(IA_FILE, w, c, known)
+        """Статус формулировки зон, узлов и сценариев: «подтверждено» — кем, у закрытой архитектуры допущений в зонах и
+        узлах нет, у закрытого сценария — в нём, кресло — по форме."""
+        known, guess = stakeholder_slugs(self.f), []
+        for word, coll in (("зона", self.ia.zones), ("узел", self.ia.places), ("сценарий", self.ia.scenarios)):
+            for x in coll:
+                i, w = sid(x.get("id")), f"{word} «{txt(x.get('name')) or sid(x.get('id'))}»"
+                for c in claims_of(x):
+                    if c.get("state") == "подтверждено" and not txt(c.get("by")):
+                        self.add("SIM-C04", IA_FILE, f"{w}: «подтверждено», а кем — не названо: допишите by — без него "
+                                                     "подтверждение не проверить", item=i)
+                    if c.get("state") == "допущение" and coll is not self.ia.scenarios:
+                        guess.append(w)
+                    elif c.get("state") == "допущение" and x.get("status") == "stable":
+                        self.add("SIM-C04", IA_FILE, f"{w} закрыт, а его формулировка — допущение: подтвердите у "
+                                                     "владельца формулировки или верните сценарий в работу", item=i)
+                    self.by_check(IA_FILE, w, c, known)
+        if guess and self.ia_data.get("status") == "stable":
+            self.add("SIM-C04", IA_FILE, f"архитектура закрыта, а в ней есть допущения — {', '.join(guess[:8])}"
+                                         f"{' …' if len(guess) > 8 else ''}: подтвердите у владельца формулировки "
+                                         "или верните архитектуру в работу")
 
     def i_s01(self):
         seen = {}
@@ -1698,6 +1832,9 @@ class Checker:
         def miss(item, what, ref, where):
             self.add("IA-S02", f, f"{item}: {what} «{ref}» — нет среди {where} — измените ссылку")
 
+        def lost(x, known) -> bool:                       # ссылка в карты поверхности ведёт в пустоту
+            return self.maps_read and x not in known
+
         for z in ia.zones:
             p = sid(z.get("parent"))
             if p is not None and p not in ia.zone:
@@ -1713,22 +1850,25 @@ class Checker:
                 if sid(x) not in ia.zone:
                     miss(w, "входящая зона", x, "зон")
             for x in as_list(p.get("carriers")):
-                if sid(x) not in self.u_carriers:
+                if lost(sid(x), self.u_carriers):
                     miss(w, "носитель", x, "носителей карт поверхности")
             for x in as_list(p.get("groups")):
-                if sid(x) not in self.u_groups:
+                if lost(sid(x), self.u_groups):
                     miss(w, "группа", x, "групп карт поверхности")
+        for x in ia.shell:
+            if lost(x, self.u_groups):
+                miss("каркас (shell)", "группа", x, "групп карт поверхности")
         st = screen_states()
         for sc in ia.scenarios:
             w = f"сценарий «{txt(sc.get('name')) or sid(sc.get('id'))}»"
             steps = as_list(sc.get("steps"))
             n = len(steps)
             for x in as_list(sc.get("carriers")):
-                if sid(x) not in self.u_carriers:
+                if lost(sid(x), self.u_carriers):
                     miss(w, "участник", x, "носителей карт поверхности")
             for k, step in enumerate(steps, 1):
                 s = sid(as_dict(step).get("story"))
-                if s is not None and s not in self.u_stories:
+                if s is not None and lost(s, self.u_stories):
                     self.add("IA-S02", f, f"{w}, шаг {k}: истории «{s}» нет среди историй карт поверхности — шаг "
                                           "сценария — рабочая история: добавьте её хотя бы заготовкой или измените шаг")
             for b in as_list(sc.get("branches")):
@@ -1737,7 +1877,7 @@ class Checker:
                 if (to is None) == (step is None):
                     self.add("IA-S02", f, f"{w}: ветвление «{short(b.get('condition'))}» — нужна ровно одна цель: "
                                           "история (to) или шаг этого сценария (to-step)")
-                elif to is not None and to not in self.u_stories:
+                elif to is not None and lost(to, self.u_stories):
                     miss(f"{w}, ветвление «{short(b.get('condition'))}»", "история", to, "историй карт поверхности")
                 elif isinstance(step, int) and not 1 <= step <= n:
                     self.add("IA-S02", f, f"{w}: ветвление ведёт в шаг {step}, а шагов {n}")
@@ -1754,7 +1894,7 @@ class Checker:
                 t = as_dict(t)
                 if isinstance(t.get("at"), int) and not 1 <= t["at"] <= n:
                     self.add("IA-S02", f, f"{w}: ход на шаге {t['at']}, а шагов {n}")
-                if sid(t.get("holder")) is not None and sid(t.get("holder")) not in self.u_carriers:
+                if sid(t.get("holder")) is not None and lost(sid(t.get("holder")), self.u_carriers):
                     miss(f"{w}, чей ход", "носитель", t.get("holder"), "носителей карт поверхности")
 
     def i_s03(self):
@@ -1823,7 +1963,7 @@ class Checker:
                     where = f"у зоны «{txt(as_dict(ia.zone.get(parent)).get('name'))}»" if parent else "у корня"
                     self.add("IA-Z06", f, f"{where} {c} дочерних зоны с order {o} — порядок в навигации неоднозначен: "
                                           "разведите номера по частоте")
-        rank, scale = self.zone_freq(), list(FREQ)
+        rank, scale = self.zone_freq() if self.maps_read else {}, list(FREQ)
         stable = self.ia_data.get("status") == "stable"
         sibs = {}
         for z in ia.zones:
@@ -1899,10 +2039,17 @@ class Checker:
             for g in as_list(p.get("groups")):
                 where.setdefault(sid(g), []).append(name)
         for g, names in where.items():
-            if len(names) > 1:
-                gname = txt(as_dict(self.u_groups.get(g, (None, {}))[1]).get("name")) or g
-                self.add("IA-P05", f, f"группа «{gname}» живёт в узлах {', '.join(f'«{x}»' for x in names)} — у смысловой "
-                                      "группы одно место: оставьте её в одном узле", item=g)
+            gname = txt(as_dict(self.u_groups.get(g, (None, {}))[1]).get("name")) or g
+            nodes = f"{'узлах' if len(names) > 1 else 'узле'} {', '.join(f'«{x}»' for x in names)}"
+            if g in ia.shell:
+                self.add("IA-P05", f, f"группа «{gname}» живёт и в каркасе (shell.groups), и в {nodes} — у смысловой "
+                                      "группы одно место: видна на любом экране, где ей есть что показать, — уберите "
+                                      "её из узлов, иначе — из каркаса", item=g)
+            elif len(names) > 1:
+                self.add("IA-P05", f, f"группа «{gname}» живёт в {nodes} — у смысловой группы одно место: оставьте её "
+                                      "в одном узле. Каркас (shell.groups) — для группы, видимой на любом экране, где "
+                                      "ей есть что показать; общая для двух-трёх соседних узлов туда не подходит",
+                         item=g)
         start = [p for p in ia.places if p.get("entry") is True]
         if not start:
             self.add("IA-P03", f, "стартового узла нет — на поверхность не войти: отметьте entry: true у узла, с "
@@ -1955,7 +2102,7 @@ class Checker:
                 have = {as_dict(e).get("at") for e in as_list(sc.get("errors"))}
                 bare = [str(k) for k, st in enumerate(steps, 1)
                         if k not in have and not self.outside_tool(sid(st.get("story")))]
-                if bare and sc.get("errors"):
+                if bare and sc.get("errors") and self.maps_read:
                     self.add("IA-N02", f, f"{w}: у шагов {', '.join(bare)} нет строки ошибок — ошибки описывают на "
                                           "каждом шаге, который делают в инструменте; шаг делают не в нём — задайте "
                                           "его истории или этапу свою глубину (depth)", item=sid_)
@@ -2013,6 +2160,10 @@ class Checker:
 
     # --- подготовка к сессии
 
+    def known(self):
+        """Истории и носители карт поверхности для правил подготовки; карта не прочиталась — сверять не с чем."""
+        return (self.u_stories, self.u_carriers) if self.maps_read else (None, None)
+
     def check_prep(self):
         f = PREP_FILE
         data, err = load_yaml(self.prep_file)
@@ -2028,8 +2179,7 @@ class Checker:
             self.add("PREP-SCHEMA", f, f"{fmt_path(path)}: {msg}")
         if errs:
             return
-        for code, msg, item in prep_rules(data, self.f.map_address, self.u_stories, self.u_carriers,
-                                          stakeholder_slugs(self.f)):
+        for code, msg, item in prep_rules(data, self.f.map_address, *self.known(), stakeholder_slugs(self.f)):
             self.add(code, f, msg, item=item)
 
 
@@ -2041,10 +2191,11 @@ def stakeholder_slugs(folder: Folder) -> set | None:
     return table_slugs(path, ("slug",))
 
 
-def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, stakeholders: set | None) -> list:
+def prep_rules(prep: dict, address: str | None, stories: dict | None, carriers: dict | None,
+               stakeholders: set | None) -> list:
     """Машинные правила подготовки PREP-… поверх схемы → [(код, сообщение, id записи)]. address — имя карты папки
-    «<проект>.<поверхность>» (у примера — None); stories и carriers — записи карт поверхности по id; stakeholders —
-    slug строк docs/business/stakeholder.md или None, когда сверять не с чем."""
+    «<проект>.<поверхность>» (у примера — None); stories и carriers — записи карт поверхности по id, stakeholders —
+    slug строк docs/business/stakeholder.md; None — сверять не с чем."""
     out = []
     mp = sid(prep.get("map"))
     if address and mp != address:
@@ -2073,18 +2224,18 @@ def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, s
                                     "участника", None))
     for b in blocks:
         for x in as_list(b.get("stories")):
-            if sid(x) not in stories:
+            if stories is not None and sid(x) not in stories:
                 out.append(("PREP-L01", f"блок «{txt(b.get('title'))}»: истории «{sid(x)}» нет в картах поверхности — "
                                         "блок углубляет пустое место: измените номер или добавьте историю "
                                         "заготовкой", sid(b.get("id"))))
     for s in sols:
-        if sid(s.get("story")) is not None and sid(s.get("story")) not in stories:
+        if stories is not None and sid(s.get("story")) is not None and sid(s.get("story")) not in stories:
             out.append(("PREP-L01", f"решение «{short(s.get('text'), 50)}»: истории «{sid(s.get('story'))}» нет в "
                                     "картах поверхности — решению не найти места под чертой: измените номер или "
                                     "добавьте историю заготовкой", None))
     for p in people:
         c = sid(p.get("carrier"))
-        if c is not None and c not in carriers:
+        if carriers is not None and c is not None and c not in carriers:
             out.append(("PREP-L01", f"участник «{txt(p.get('name')) or txt(p.get('role'))}»: носителя «{c}» нет в картах "
                                     "поверхности — не видно, за чьи истории он говорит: измените id или добавьте "
                                     "носителя", sid(p.get("id"))))
@@ -2096,12 +2247,12 @@ def prep_rules(prep: dict, address: str | None, stories: dict, carriers: dict, s
                                         f"«{ref.rsplit(':', 1)[-1]}» нет в {STAKEHOLDERS.as_posix()} — человек не связан "
                                         "с картой стейкхолдеров: измените адрес или добавьте строку через "
                                         "/business-deep-dive", sid(p.get("id"))))
-    roles = {p.get("session_role") for p in people}
-    if "носитель" not in roles:
+    roles = {p.get("session_role") for p in people}             # участников ещё нет — судить о составе рано
+    if people and "носитель" not in roles:
         out.append(("PREP-C01", "среди участников нет носителя — человека с места, который сам делает эту работу: без "
                                 "него истории выйдут выдумкой — позовите тех, кто делает шаги карты, или будущих "
                                 "потребителей изменений", None))
-    if "разработчик" not in roles:
+    if people and "разработчик" not in roles:
         out.append(("PREP-C02", "среди участников нет разработчика — команда, которая не писала карту вместе со всеми, "
                                 "требования не возьмёт: позовите её на сессию", None))
     session = as_dict(prep.get("session"))
@@ -2132,12 +2283,13 @@ def entity_links(m: StoryMap):
             yield ent, word, sid(x.get("id")), x
 
 
-CLAIM_WORD = {"stages": "этап", "carriers": "носитель", "data-items": "объект", "ui-blocks": "блок",
-              "ui-groups": "группа"}
+CLAIM_WORD = {"stages": "этап", "carriers": "носитель", "data-items": "объект", "schemes": "схема",
+              "ui-blocks": "блок", "ui-groups": "группа", "gaps": "пробел"}
 
 
 def entity_claim_holders(m: StoryMap):
-    """Записи карты со своим статусом формулировки вне историй: паспорт, этапы, носители, объекты, блоки и группы."""
+    """Записи карты со своим статусом формулировки вне историй: паспорт, этапы, носители, объекты, схемы, блоки, группы
+    и пробелы."""
     return [("паспорт карты", m.passport)] + [(f"{w} {sid(x.get('id'))}", x) for k, w in CLAIM_WORD.items()
                                                for x in m.c[k]]
 
@@ -2346,7 +2498,7 @@ def stage_groups(m: StoryMap):
     return out
 
 
-def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_from: str) -> str:
+def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_from: str, extra: dict) -> str:
     m, p = mf.m, mf.m.passport
     units = txt(p.get("estimate-units"))
     L = [f"<!-- Производный файл: собирает sim.py build из {built_from} — правятся они, не этот файл. "
@@ -2489,9 +2641,8 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
                     L.append("- вне групп:")
                 else:
                     gr = as_dict(m.by["ui-groups"].get(g))
-                    place = group_place(ia, g)
-                    where = f"узел «{place}»" if place else ("место отложено" if gr.get("deferred") is True
-                                                            else "узел не назван")
+                    place = as_dict(extra.get("places")).get(g) or group_place(ia, g)
+                    where = place or ("место отложено" if gr.get("deferred") is True else "место не названо")
                     L.append(f"- 📍 {txt(gr.get('name')) or g}{mark(gr)} — {where}")
                 for b in blist:
                     sign = "👀" if b.get("type") in SHOW_TYPES else "🕹"
@@ -2521,7 +2672,7 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
     if m.c["schemes"]:
         L += ["## Схемы объектов", ""]
         for sc in m.c["schemes"]:
-            L += [f"### {txt(sc.get('name'))} (`{sid(sc.get('id'))}`) — {txt(sc.get('kind'))}", ""]
+            L += [f"### {txt(sc.get('name'))} (`{sid(sc.get('id'))}`) — {txt(sc.get('kind'))}{mark(sc)}", ""]
             L.append("Объекты: " + ", ".join(m.item_name(sid(x)) for x in as_list(sc.get("items"))) + ".")
             for ln in as_list(sc.get("links")):
                 ln = as_dict(ln)
@@ -2537,14 +2688,14 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
         for g in m.c["gaps"]:
             on = ", ".join(m.word(m.by["stories"][x]) if x in m.by["stories"] else f"`{x}`"
                            for x in (sid(y) for y in as_list(g.get("about"))))
-            L.append(f"| `{sid(g.get('id'))}` | {md_cell(g.get('kind'))} | {md_cell(g.get('text'))} | "
+            L.append(f"| `{sid(g.get('id'))}` | {md_cell(g.get('kind'))} | {md_cell(g.get('text'))}{mark(g)} | "
                      f"{md_cell(on or 'карта')} | {md_cell(g.get('owner'))} |")
     else:
         L.append("Пробелов нет.")
     L.append("")
 
     if ia is not None:
-        L += render_ia(m, ia)
+        L += render_ia(m, ia, as_dict(extra.get("names")))
 
     L += ["## Связи со слоями и методами", ""]
     rows = []
@@ -2560,16 +2711,58 @@ def render_md(folder: Folder, mf: MapFile, ia: IAModel | None, h: str, built_fro
     return "\n".join(L).rstrip() + "\n"
 
 
+def foreign(maps: list[MapFile], mf: MapFile, ia: IAModel | None) -> dict:
+    """Что читаемый вид карты берёт не из своего файла: основная — имена групп, носителей и историй других карт, которые
+    называет ia.yaml, вторая — места своих групп в нём. Брать нечего — пусто. Входит в хэш вида: сменилось имя или
+    место — вид устарел, а другие правки соседнего файла его не трогают."""
+    if ia is None:
+        return {}
+    if not mf.main:
+        places = {g: group_place(ia, g) for g in mf.m.by["ui-groups"]}
+        places = {g: place for g, place in places.items() if place}
+        return {"places": places} if places else {}
+    rows = {key: [as_dict(x) for sc in ia.scenarios for x in as_list(sc.get(key))] for key in ("steps", "branches",
+                                                                                              "turns")}
+    used = {"ui-groups": [g for p in ia.places for g in as_list(p.get("groups"))] + list(ia.shell),
+            "carriers": [c for x in (*ia.places, *ia.scenarios) for c in as_list(x.get("carriers"))]
+                        + [x.get("holder") for x in rows["turns"]],
+            "stories": [x.get("story") for x in rows["steps"]] + [x.get("to") for x in rows["branches"]]}
+    names = {}
+    for kind, ids in used.items():
+        for i in dict.fromkeys(sid(x) for x in ids):
+            if i is None or i in mf.m.by[kind]:
+                continue
+            for other in maps:
+                x = other.m.by[kind].get(i)
+                if x is not None:
+                    names.setdefault(kind, {})[i] = other.m.word(x) if kind == "stories" else txt(x.get("name"))
+                    break
+    return {"names": names} if names else {}
+
+
+def view_hash(data, ia_data, main: bool, extra: dict) -> str:
+    """Хэш того, из чего собран читаемый вид карты; extra — то, что он берёт из соседних файлов (foreign)."""
+    return source_hash({"story-map": data, **({"ia": ia_data} if main else {}), **({"extra": extra} if extra else {})})
+
+
+def named(m: StoryMap, names: dict, kind: str, i) -> str:
+    """Имя записи словами: из своей карты, из другой карты поверхности (foreign), иначе — id."""
+    x = as_dict(m.by[kind].get(sid(i)))
+    own = (m.word(x) if kind == "stories" else txt(x.get("name"))) if x else ""
+    return own or as_dict(names.get(kind)).get(sid(i)) or str(i)
+
+
 def group_place(ia: IAModel | None, gid) -> str:
+    """Где живёт группа — словами: узел навигации или каркас; места нет — пусто."""
     if ia is None:
         return ""
     for p in ia.places:
         if gid in {sid(x) for x in as_list(p.get("groups"))}:
-            return txt(p.get("name")) or sid(p.get("id"))
-    return ""
+            return f"узел «{txt(p.get('name')) or sid(p.get('id'))}»"
+    return "каркас" if gid in ia.shell else ""
 
 
-def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
+def render_ia(m: StoryMap, ia: IAModel, names: dict) -> list[str]:
     status = ia.data.get("status")
     L = ["## Информационная архитектура", ""]
     if status in STATUS:
@@ -2598,14 +2791,15 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
                 extra.append(f"объект `{z['object']}`")
             if places_of.get(zid):
                 extra.append("узлы: " + ", ".join(places_of[zid]))
-            L.append(f"{'  ' * level}- {order}**{txt(z.get('name'))}** (`{zid}`) — {'; '.join(extra)}")
+            L.append(f"{'  ' * level}- {order}**{txt(z.get('name'))}** (`{zid}`) — {'; '.join(extra)}{mark(z)}")
             tree(zid, level + 1, seen)
 
     seen = set()
     tree(None, 0, seen)
     rest = [z for z in ia.zones if sid(z.get("id")) not in seen]
     for z in rest:
-        L.append(f"- **{txt(z.get('name'))}** (`{sid(z.get('id'))}`) — родитель «{z.get('parent')}» не найден или цикл")
+        L.append(f"- **{txt(z.get('name'))}** (`{sid(z.get('id'))}`) — родитель «{z.get('parent')}» не найден или "
+                 f"цикл{mark(z)}")
     if ia.zones:
         L.append("")
     L += ["### Узлы навигации", ""]
@@ -2613,18 +2807,20 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
         L += ["| узел | зона | носители | группы | вход | переходы |", "|---|---|---|---|---|---|"]
         for p in ia.places:
             zone = txt(as_dict(ia.zone.get(sid(p.get("zone")))).get("name")) or str(p.get("zone") or "")
-            carriers = ", ".join(txt(as_dict(m.by["carriers"].get(sid(x))).get("name")) or str(x)
-                                 for x in as_list(p.get("carriers")))
-            groups = ", ".join(txt(as_dict(m.by["ui-groups"].get(sid(x))).get("name")) or str(x)
-                               for x in as_list(p.get("groups")))
+            carriers = ", ".join(named(m, names, "carriers", x) for x in as_list(p.get("carriers")))
+            groups = ", ".join(named(m, names, "ui-groups", x) for x in as_list(p.get("groups")))
             moves = [f"→ {txt(as_dict(ia.place.get(sid(x))).get('name')) or x}" for x in as_list(p.get("to"))]
             moves += [f"из зоны «{txt(as_dict(ia.zone.get(sid(x))).get('name')) or x}»"
                       for x in as_list(p.get("from-zones"))]
-            L.append(f"| {md_cell(p.get('name'))} (`{sid(p.get('id'))}`) | {md_cell(zone)} | {md_cell(carriers)} | "
+            L.append(f"| {md_cell(p.get('name'))}{mark(p)} (`{sid(p.get('id'))}`) | {md_cell(zone)} | "
+                     f"{md_cell(carriers)} | "
                      f"{md_cell(groups)} | {'стартовый' if p.get('entry') is True else '—'} | "
                      f"{md_cell('; '.join(moves))} |")
     else:
         L.append("Узлов навигации пока нет.")
+    if ia.shell:
+        shell = ", ".join(named(m, names, "ui-groups", g) for g in ia.shell)
+        L += ["", f"**Каркас** — группы, видимые на любом экране, где им есть что показать: {shell}."]
     L.append("")
     L += ["## Сценарии", ""]
     if not ia.scenarios:
@@ -2633,8 +2829,7 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
         status = sc.get("status") if sc.get("status") in STATUS else "draft"
         L += [f"### {txt(sc.get('name'))} (`{sid(sc.get('id'))}`) — {SCENARIO_STATUS[status]} (`{status}`)"
               f"{mark(sc)}", ""]
-        carriers = ", ".join(txt(as_dict(m.by["carriers"].get(sid(x))).get("name")) or str(x)
-                             for x in as_list(sc.get("carriers")))
+        carriers = ", ".join(named(m, names, "carriers", x) for x in as_list(sc.get("carriers")))
         meta = [("Возможность", f"`{sc['capability']}`" if sid(sc.get("capability")) else ""),
                 ("Участники", carriers), ("Цель", txt(sc.get("goal"))),
                 ("Частота", f"{FREQ[sc['frequency']]} (`{sc['frequency']}`)" if sc.get("frequency") in FREQ else ""),
@@ -2651,14 +2846,14 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
         if steps:
             L += ["| # | история | что делает пользователь | что показывает система |", "|---|---|---|---|"]
             for k, st in enumerate(steps, 1):
-                s = as_dict(m.by["stories"].get(sid(st.get("story"))))
-                L.append(f"| {k} | {md_cell(m.word(s) if s else st.get('story'))} | {md_cell(st.get('user'))} | "
+                story = named(m, names, "stories", st.get("story"))
+                L.append(f"| {k} | {md_cell(story)} | {md_cell(st.get('user'))} | "
                          f"{md_cell(st.get('system'))} |")
         else:
             L.append("Шагов пока нет.")
         L.append("")
         sections = (("Ветвления", "branches", ("условие", "на шаге", "куда", "что меняется"),
-                     lambda b: (b.get("condition"), b.get("at"), branch_to(m, b), b.get("change"))),
+                     lambda b: (b.get("condition"), b.get("at"), branch_to(m, names, b), b.get("change"))),
                     ("Ошибки", "errors", ("шаг", "что не сработало", "что видит", "как выйти"),
                      lambda e: (e.get("at"), e.get("what"), f"`{e.get('state')}` — {txt(e.get('see'))}".rstrip(" —"),
                                 e.get("exit"))),
@@ -2667,8 +2862,8 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
                                 "; ".join(texts(o.get("next"))) or (f"не применимо: {txt(o.get('na'))}"
                                                                      if txt(o.get("na")) else ""))),
                     ("Чей ход", "turns", ("шаг", "у кого объект", "что видят остальные", "при бездействии"),
-                     lambda t: (t.get("at"), txt(as_dict(m.by["carriers"].get(sid(t.get("holder")))).get("name"))
-                                or t.get("holder"), t.get("others"), t.get("idle"))))
+                     lambda t: (t.get("at"), named(m, names, "carriers", t.get("holder")) if t.get("holder") else None,
+                                t.get("others"), t.get("idle"))))
         for title, key, cols, row in sections:
             items = [as_dict(x) for x in as_list(sc.get(key))]
             if not items:
@@ -2693,10 +2888,9 @@ def render_ia(m: StoryMap, ia: IAModel) -> list[str]:
     return L
 
 
-def branch_to(m: StoryMap, b: dict) -> str:
+def branch_to(m: StoryMap, names: dict, b: dict) -> str:
     if sid(b.get("to")):
-        s = as_dict(m.by["stories"].get(sid(b.get("to"))))
-        return m.word(s) if s else str(b.get("to"))
+        return named(m, names, "stories", b.get("to"))
     return f"шаг {b.get('to-step')}" if b.get("to-step") is not None else ""
 
 
@@ -2715,8 +2909,10 @@ def build_folder(folder: Folder) -> int:
     if ia_file and (ia_err or not isinstance(ia_data, dict) or schema_errors("ia", ia_data)):
         print(f"не собран: {show(ia_file, folder.repo)} не проходит схему — сначала sim.py check {folder.label}")
         return EXIT_FINDINGS
-    for p in paths:
-        data, err = load_yaml(p)
+    ia = IAModel(ia_data) if ia_file else None
+    maps = [MapFile(p) for p in paths]
+    for mf in maps:
+        p, data, err = mf.path, mf.data, mf.error
         if err or not isinstance(data, dict):
             print(f"не собран: {show(p, folder.repo)} {err or 'пуст или не словарь'} — исправьте файл")
             rc = EXIT_FINDINGS
@@ -2730,12 +2926,11 @@ def build_folder(folder: Folder) -> int:
                 print(f"  … и ещё {len(errs) - 20}")
             rc = EXIT_FINDINGS
             continue
-        main = p.name == MAP_FILE
-        h = source_hash({"story-map": data, "ia": ia_data if ia_file else None}) if main else \
-            source_hash({"story-map": data})
-        built_from = f"{p.name}" + (f" и {IA_FILE}" if main and ia_file else "")
-        mf = MapFile(p)
-        md = render_md(folder, mf, IAModel(ia_data) if main and ia_file else None, h, built_from)
+        extra = foreign(maps, mf, ia)
+        h = view_hash(data, ia_data if ia_file else None, mf.main, extra)
+        files = [p.name] + ([IA_FILE] if ia_file and (mf.main or extra) else [])
+        built_from = f"{', '.join(files)} и имён из других карт" if "names" in extra else " и ".join(files)
+        md = render_md(folder, mf, ia if mf.main else None, h, built_from, extra)
         target = folder.md_for(p)
         old = target.read_text(encoding="utf-8") if target.is_file() else None
         if old == md:
@@ -3491,9 +3686,11 @@ def render_prep(prep: dict, m: StoryMap | None, map_rel: str, audience: str = "f
 
 
 class PrepError(Exception):
-    def __init__(self, lines):
-        super().__init__("\n".join(lines))
-        self.lines = lines
+    """Подготовка, по которой PDF не собрать: why — что не так с файлом, lines — подробности по местам."""
+
+    def __init__(self, why, lines=()):
+        super().__init__("; ".join([why, *lines]))
+        self.why, self.lines = why, list(lines)
 
 
 def state_address(path: Path, repo: Path) -> str | None:
@@ -3537,13 +3734,17 @@ def prep_folder(path: Path, prep: dict, repo: Path) -> Folder:
 
 def load_prep(path: Path, repo: Path):
     """→ (prep, главная карта поверхности или None, путь карты для титула, вторых карт, предупреждения); файл не
-    проходит схему — PrepError. Предупреждения — находки правил PREP-… и нечитаемая карта."""
+    читается, не проходит схему или в нём нет участников или вопросов — PrepError. Предупреждения — находки правил
+    PREP-… и нечитаемая карта."""
     data, err = load_yaml(path)
     if err or not isinstance(data, dict):
-        raise PrepError([f"{show(path, repo)} {err or 'пуст или не словарь'}"])
+        raise PrepError(err or "пуст или не словарь — нужна подготовка по схеме prep.schema.json")
     errs = schema_errors("prep", data)
     if errs:
-        raise PrepError([f"{fmt_path(p)}: {msg}" for p, msg in errs])
+        raise PrepError("не проходит схему prep.schema.json", [f"{fmt_path(p)}: {msg}" for p, msg in errs])
+    gaps = prep_gaps(data)
+    if gaps:
+        raise PrepError("заполнен не до конца", gaps)
     folder = prep_folder(path, data, repo)
     ck = Checker(folder)
     main = next((mf for mf in ck.maps if mf.main), None)
@@ -3557,7 +3758,7 @@ def load_prep(path: Path, repo: Path):
                     f"{folder.label}")
     map_rel = show(main.path, repo) if main is not None else f"{show(folder.path / MAP_FILE, repo)} (ещё не заведена)"
     address = state_address(path, repo) or folder.map_address
-    warn += [f"{msg} ({code})" for code, msg, _ in prep_rules(data, address, ck.u_stories, ck.u_carriers,
+    warn += [f"{msg} ({code})" for code, msg, _ in prep_rules(data, address, *ck.known(),
                                                                stakeholder_slugs(folder))]
     extra = sum(1 for mf in ck.maps if not mf.main)
     return data, (main.m if main is not None else None), map_rel, extra, warn
@@ -3577,7 +3778,7 @@ def cmd_prep_pdf(arg: str, out: str | None, keep_html: bool, repo: Path, audienc
     try:
         prep, m, map_rel, extra, warn = load_prep(path, repo)
     except PrepError as e:
-        print(f"PDF не собран: {show(path, repo)} не проходит схему prep.schema.json:")
+        print(f"PDF не собран: {show(path, repo)} {e.why}{':' if e.lines else ''}")
         for line in e.lines:
             print(f"  {line}")
         return EXIT_FINDINGS
@@ -3824,6 +4025,73 @@ def selftest() -> int:
             if hidden != 1:
                 problems.append(f"общий контекст: решённых и не показанных {hidden}, а ждём 1 — SIM-C05")
 
+        # файл не прочитался — одна ошибка: правила соседних файлов по его записям молчат, CTX-F04 её не повторяет;
+        # повтор ключа — как нечитаемый файл. Рядом с картой — файл меток, в ветке state — подготовка
+        def unread(name, file, tail):
+            d, prep = proj / "interface" / name, root / STATE_PROJECTS / "fx" / "interface" / name / PREP_FILE
+            shutil.copytree(cc, d)
+            shutil.copytree(root / STATE_PROJECTS / "fx" / "interface" / "clean", prep.parent)
+            for q in (*d.glob("*.yaml"), prep):
+                q.write_text(q.read_text(encoding="utf-8").replace("fx.ctx-clean", f"fx.{name}")
+                             .replace("fx.clean", f"fx.{name}"), encoding="utf-8")
+            quiet(build_folder, fo(name))
+            whole = Counter(x.code for x in check_folder(fo(name)))
+            q = prep if file == PREP_FILE else d / file
+            q.write_text(q.read_text(encoding="utf-8") + tail, encoding="utf-8")
+            return whole, q
+
+        for word, tails in (("синтаксис", dict.fromkeys((MAP_FILE, IA_FILE, PREP_FILE), "\nx: [1\n")),
+                            ("повтор ключа", {MAP_FILE: "\nmap: {}\n", IA_FILE: "\nstatus: draft\n",
+                                              PREP_FILE: "\ntitle: Второй заголовок\n"})):
+            for (file, tail), code in zip(tails.items(), ("SIM-SCHEMA", "IA-SCHEMA", "PREP-SCHEMA")):
+                name = f"unread-{code.split('-')[0].lower()}-{'key' if 'ключ' in word else 'syntax'}"
+                whole, q = unread(name, file, tail)
+                # SIM-L03 — связь карты с возможностью fx/clean; метки закрытой истории (CTX-K04) сверяют по
+                # указателю, а он пуст, пока не прочитаны карта и ia.yaml
+                if whole != Counter({"SIM-L03": 1, "CTX-K04": 2}):
+                    problems.append(f"не прочитан {file}, {word}: до порчи в папке {dict(whole)} — ждём SIM-L03 и две "
+                                    "CTX-K04")
+                want = {MAP_FILE: {}, IA_FILE: {"SIM-L03": 1}, PREP_FILE: whole}[file]
+                compare(f"не прочитан {file}, {word}", check_folder(fo(name)), {**want, code: 1})
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc_, out_ = quiet(cmd_index, [fo(name)], True)
+                empty = not any(json.loads(out_).values())
+                if file == PREP_FILE:
+                    rc_, out_ = quiet(cmd_prep_pdf, str(q), None, False, root)
+                    if rc_ != EXIT_FINDINGS or "PDF не собран" not in out_ or "не проходит схему" in out_:
+                        problems.append(f"не прочитан {file}, {word}: prep-pdf — ждём код 1 и причину без слов о "
+                                        f"схеме, а вышло {rc_}: {out_.strip()[:160]}")
+                    try:
+                        load_prep(q, root)
+                        problems.append(f"не прочитан {file}, {word}: prep-pdf его принял")
+                    except PrepError:
+                        pass
+                elif rc_ != EXIT_FINDINGS or not empty or file not in err.getvalue() \
+                        or quiet(build_folder, fo(name))[0] != EXIT_FINDINGS:
+                    problems.append(f"не прочитан {file}, {word}: ждём код index 1, пустой указатель, причину в stderr "
+                                    f"и отказ сборки, а вышло: код {rc_}, пуст — {empty}, stderr «{err.getvalue()}»")
+
+        # вторая карта не прочиталась: ссылки в карты поверхности, порядок зон и строки ошибок по её записям не судим
+        before = check_folder(fo("seeded"))
+        second = proj / "interface" / "seeded" / "story-map.vtoraya.yaml"
+        second.write_text("story-map: 2\nmap: [1\n", encoding="utf-8")
+        want = Counter(x.code for x in before)
+        want.update({"SIM-SCHEMA": 1})
+        want.subtract({"IA-S02": 6, "SIM-L06": 1, "IA-N02": 1, "IA-Z07": 1, "PREP-L01": 3})
+        compare("вторая карта не прочиталась", check_folder(fo("seeded")), +want)
+        second.unlink()
+
+        # что сказано о файле, который не читается: совет — по причине, повторов показано не больше пяти
+        q = root / "read.yaml"
+        for text, words in (("a: [1\n", "исправьте синтаксис"), ("a: 2026-13-45\n", "возьмите значение в кавычки"),
+                            ("a: !!bool abc\n", "исправьте значение"), ("a: " + "[" * 3000, "исправьте значение"),
+                            ("".join(f"k{n}: 1\nk{n}: 2\n" for n in range(7)), "и ещё таких мест: 2")):
+            q.write_text(text, encoding="utf-8")
+            data, why = load_yaml(q)
+            if data is not None or words not in (why or ""):
+                problems.append(f"load_yaml, «{short(text, 20)}»: ждём «{words}», а вышло «{short(why, 200)}»")
+
         # своя глубина истории: шаг вне инструмента закрывают без блоков
         ds = proj / "interface" / "depth-seeded"
         shutil.copytree(proj / "interface" / "seeded", ds)
@@ -3920,6 +4188,59 @@ def selftest() -> int:
             qi.write_text(yaml.safe_dump(di, allow_unicode=True, sort_keys=False), encoding="utf-8")
             return Counter(x.code for x in check_folder(fo(name)))
 
+        # claim у схемы, пробела, зоны и узла: у закрытых карты и архитектуры допущения — по находке на карту и на
+        # архитектуру, «подтверждено» без имени — по находке на запись, в работе — ничего; неверный адрес кресла —
+        # находка; в читаемом виде статус стоит у каждой записи, и у зоны без родителя тоже
+        def claims(state, only=("schemes", "gaps", "zones", "places"), by=None, drafts=()):
+            claim = {"state": state, **({"by": by} if by else {})}
+
+            def map_edit(d):
+                if "schemes" in only:
+                    d["schemes"][0]["claim"] = dict(claim)
+                if "gaps" in only:
+                    d["gaps"].append({"id": "kto-reshaet", "kind": "вопрос", "text": "Кто решает", "owner": "аналитик",
+                                      "claim": dict(claim)})
+                if "map" in drafts:
+                    d["map"]["status"] = "draft"
+
+            def ia_edit(di):
+                for k in ("zones", "places"):
+                    if k in only:
+                        di[k][0]["claim"] = dict(claim)
+                if "ia" in drafts:
+                    di["status"] = "draft"
+            return dict(edit_map=map_edit, edit_ia=ia_edit)
+
+        base4 = variant("claim4-base")
+        guessed, named = "допущение", "подтверждено"
+        for n, (label, args, code, more) in enumerate((
+                ("все четыре допущением, всё закрыто", claims(guessed), "SIM-C04", 2),
+                *((f"допущение только у {k}", claims(guessed, only=(k,)), "SIM-C04", 1)
+                  for k in ("schemes", "gaps", "zones", "places")),
+                ("допущения, а карта в работе", claims(guessed, only=("schemes", "gaps"), drafts=("map",)),
+                 "SIM-C04", 0),
+                ("допущения, а архитектура в работе", claims(guessed, only=("zones", "places"), drafts=("ia",)),
+                 "SIM-C04", 0),
+                ("«подтверждено» без имени у четырёх", claims(named), "SIM-C04", 4),
+                ("«подтверждено» с именем у четырёх", claims(named, by="владелец продукта"), "SIM-C04", 0),
+                ("неверный адрес кресла у четырёх", claims(named, by="business:stakeholder:Не Slug"), "SIM-L05", 4))):
+            got = variant(f"claim4-{n}", **args)
+            if got[code] - base4[code] != more:
+                problems.append(f"claim записей, {label}: ждём новых {code} {more}, а вышло {got[code] - base4[code]}")
+        sc, ia_edit = claims(guessed)["edit_map"], claims(guessed)["edit_ia"]
+
+        def lost_zone(di):
+            ia_edit(di)
+            di["zones"].append({"id": "poteryannaya", "name": "Потерянная", "parent": "net-takoj",
+                                "claim": {"state": guessed}})
+        variant("claim4-md", edit_map=sc, edit_ia=lost_zone)
+        quiet(build_folder, fo("claim4-md"))
+        md = (proj / "interface" / "claim4-md" / MD_FILE).read_text(encoding="utf-8")
+        for needle in (" — отношения _(допущение)_", "| Кто решает _(допущение)_ |", "узлы: Выбор велосипеда _(допущение)_",
+                       "не найден или цикл _(допущение)_", "| Выбор велосипеда _(допущение)_ (`vybor`)"):
+            if needle not in md:
+                problems.append(f"story-map.md, claim записей: нет «{needle}»")
+
         # неверная дата без кавычек — находка схемы и пустой указатель с кодом 1, а не падение
         codes = variant("bad-date", raw=lambda s: s.replace("'2026-11-20'", "2026-13-45", 1))
         err = io.StringIO()
@@ -3942,6 +4263,56 @@ def selftest() -> int:
             problems.append(f"стартовый узел без групп: ждём IA-P01 0 с переходом дальше и 1 без него, а вышло "
                             f"{with_to} и {no_to}")
 
+        # каркас (shell.groups) — место группы: без узла её хватает, рядом с узлом — лишнее место; «отложено» с ним не
+        # сочетается, ссылка цела. Общая для двух соседних узлов группа остаётся находкой: каркас её не снимает.
+        # Группа в своём узле, чей блок стоит ещё и в каркасах, — не находка: каркасы слоя экранов утилита не читает
+        def shell(groups, keep=False, both=False, deferred=False):
+            def ia_edit(di):
+                if groups is not None:
+                    di["shell"] = {"groups": groups}
+                if not keep:
+                    di["places"][0]["groups"] = []
+                    di["places"][0]["to"] = ["zavershenie"]        # узел без групп только ведёт дальше
+                if both:
+                    di["places"][1]["groups"].append("vybor")
+            def map_edit(d):
+                if deferred:
+                    d["ui-groups"][0]["deferred"] = True
+            return ia_edit, map_edit
+        for label, args, want in (
+                ("группа в каркасе", dict(groups=["vybor"]), {}),
+                ("группа и в каркасе, и в узле", dict(groups=["vybor"], keep=True), {"IA-P05": 1}),
+                ("группа и в каркасе, и в двух узлах", dict(groups=["vybor"], keep=True, both=True), {"IA-P05": 1}),
+                ("две соседние группы, каркаса нет", dict(groups=None, keep=True, both=True), {"IA-P05": 1}),
+                ("две соседние группы, в каркасе другая", dict(groups=["zavershenie"], keep=True, both=True),
+                 {"IA-P05": 2}),
+                ("группы нет нигде", dict(groups=None), {"SIM-U04": 1}),
+                ("отложена и в каркасе", dict(groups=["vybor"], deferred=True), {"SIM-U04": 1}),
+                ("чужая группа в каркасе", dict(groups=["vybor", "net-takoj"]), {"IA-S02": 1})):
+            name = f"shell-{len(list((proj / 'interface').glob('shell-*')))}"
+            ia_edit, map_edit = shell(**args)
+            base_ia = variant(f"{name}-base")                # до правки — та же копия, без каркаса
+            got = variant(name, edit_map=map_edit, edit_ia=ia_edit)
+            extra = {c: n for c, n in (got - base_ia).items() if c in ("IA-P05", "SIM-U04", "IA-S02", "IA-P01")}
+            if extra != want:
+                problems.append(f"каркас, {label}: ждём новые {want}, а вышло {extra}")
+        for label, value in (("без групп", {"groups": []}), ("с лишним ключом", {"groups": ["vybor"], "shells": []})):
+            name = f"shell-{len(list((proj / 'interface').glob('shell-*')))}"
+            got = variant(name, edit_ia=lambda di, v=value: di.update(shell=v))
+            if not got["IA-SCHEMA"]:
+                problems.append(f"каркас {label}: ждём IA-SCHEMA, а вышло {dict(got)}")
+        if "shell" not in schema_fields("ia-map"):
+            problems.append("каркас: поля shell нет у архитектуры — запись общего контекста о нём не сверить")
+        variant("shell-md", edit_ia=shell(["vybor"])[0])
+        quiet(build_folder, fo("shell-md"))
+        md = (proj / "interface" / "shell-md" / MD_FILE).read_text(encoding="utf-8")
+        for needle in ("**Каркас** — группы, видимые на любом экране, где им есть что показать: Выбор велосипеда.",
+                       "Выбор велосипеда — каркас", "Завершение поездки — узел «Завершение поездки»"):
+            if needle not in md:
+                problems.append(f"story-map.md с каркасом: нет «{needle}»")
+        if "**Каркас**" in (proj / "interface" / "clean" / MD_FILE).read_text(encoding="utf-8"):
+            problems.append("story-map.md без каркаса: строка «Каркас» лишняя")
+
         # слова ИТ над чертой: личный кабинет, файл и выгрузка в названную систему — находки; выгрузка товара, «выгрузки
         # из той же подготовки», «коммитом выгрузки в стратегии» и лист ожидания — нет
         base = variant("c07-base")["SIM-C07"]
@@ -3957,6 +4328,45 @@ def selftest() -> int:
         if got != [3, 0]:
             problems.append(f"SIM-C07: ждём три находки у слов ИТ — «личный кабинет», выгрузка в 1С и «файл» в разных "
                             f"карточках — и ни одной у обычных слов, а вышло {got}")
+
+        # термин слоя метода со словом ИТ — не находка, то же слово вне термина — находка; требование доступности о цвете —
+        # не облик, а цвет как облик рядом с ним — облик
+        def over(text):
+            return lambda d: d["stories"][0]["goal"].update(text=d["stories"][0]["goal"]["text"] + " " + text)
+
+        def form(text):
+            return lambda d: d["realizations"][0].update(text=text)
+        for kind, code, cases in (
+                (over, "SIM-C07", (
+                    ("фильтром через ценности", 0), ("фильтр ставок через миссию, ценности и видение лидеров", 0),
+                    ("с фильтром по дате", 1), ("с фильтром миссий", 1), ("через фильтр ценностей", 1),
+                    ("фильтром через ценности и фильтром по дате", 1), ("кнопкой фильтра через ценности", 1))),
+                (form, "SIM-R03", (
+                    ("Области различаются подписями, а не одним цветом", 0), ("Статус виден не только по цвету", 0),
+                    ("Статус понятен, не опираясь на цвет", 0), ("Статус читается без опоры на цвет", 0),
+                    ("Статус читается независимо от цвета", 0), ("Цвет — не единственный признак статуса", 0),
+                    ("Статус выделен цветом", 1), ("Статус виден не только по цвету, строка красного цвета", 1),
+                    ("Не одним цветом, но крупным шрифтом", 1)))):
+            base_n = variant(f"{code}-base")[code]
+            for n, (text, more) in enumerate(cases):
+                got = variant(f"{code}-{n}", edit_map=kind(text))[code] - base_n
+                if got != more:
+                    problems.append(f"{code}, «{text}»: ждём новых находок {more}, а вышло {got}")
+
+        # показ данных без error-load — находка, только когда отказы названы: есть ключ, «отказов нет» и неназванные
+        # отказы находки не дают
+        def refusals(value):
+            def edit(d):
+                story = next(x for x in d["stories"] if x["id"] == "РИ-1")
+                story.pop("refusals", None)
+                if value is not None:
+                    story["refusals"] = value
+            return edit
+        got = [variant(f"c12-{n}", edit_map=refusals(v))["SIM-C12"] for n, v in (
+            ("load", ["error-load", "offline"]), ("none", []), ("unnamed", None), ("action", ["error-action"]))]
+        if got != [0, 0, 0, 1]:
+            problems.append("SIM-C12: у истории с показом ждём находку, только когда отказы названы без error-load, — "
+                            f"[0, 0, 0, 1], а вышло {got}")
 
         # блок закрытой истории из нерешённой формы — SIM-U05 у каждого такого блока
         base = variant("u05-base")["SIM-U05"]
@@ -4019,8 +4429,9 @@ def selftest() -> int:
             problems.append(f"строка ошибок: шаги без неё — ждём 2, 3 · у шага вне инструмента 2 · при глубине карты "
                             f"«реализация» 2, 3, а нашлось {got}")
 
-        # вторая карта поверхности: свой story-map.<имя>.md, общий счёт id историй, связь в историю основной карты и
-        # один id объекта на всю поверхность — тот же объект под другим id найдётся по имени из основной карты
+        # вторая карта поверхности: свой story-map.<имя>.md, общий счёт id историй, групп и блоков, связь в историю
+        # основной карты и один id объекта на всю поверхность: тот же объект под другим id найдётся по имени из
+        # основной карты, а носитель и объект под тем же id с теми же полями — та же запись
         extra = proj / "interface" / "clean" / "story-map.detail.yaml"
         d = yaml.safe_load((proj / "interface" / "clean" / MAP_FILE).read_text(encoding="utf-8"))
         d["map"]["name"] += ": подробнее"
@@ -4033,15 +4444,176 @@ def selftest() -> int:
         if not (proj / "interface" / "clean" / "story-map.detail.md").is_file():
             problems.append(f"вторая карта: story-map.detail.md не собран — {out.strip()}")
         got = Counter(x.code for x in check_folder(fo("clean")) if x.file == extra.name)
-        if got["SIM-S01"] != len(d["stories"]):
-            problems.append(f"вторая карта: SIM-S01 — ждём {len(d['stories'])} (id историй те же), нашлось "
+        again = sum(len(d[key]) for key in ("stories", "ui-groups", "ui-blocks"))
+        if got["SIM-S01"] != again:
+            problems.append(f"вторая карта: SIM-S01 — ждём {again} (id историй, групп и блоков те же), нашлось "
                             f"{got['SIM-S01']}")
+        if got["SIM-S05"]:
+            problems.append(f"вторая карта: те же носители и объекты — ждём без SIM-S05, нашлось {got['SIM-S05']}")
         if any(code.startswith("SIM-L") for code in got):
             problems.append(f"вторая карта: связь в историю основной карты — ждём без находок связей, нашлось "
                             f"{sorted(c for c in got if c.startswith('SIM-L'))}")
         if got["SIM-O02"] != 1:
             problems.append(f"вторая карта: объект «Велосипед» под другим id — ждём SIM-O02 1, нашлось "
                             f"{got['SIM-O02']}")
+
+        # две карты без повторов: основная показывает словами чужие группу, носителя и истории, вторая — место своей
+        # группы. Вид устаревает от имени или места, которое берёт у соседа, но не от другой правки соседа
+        clean, main_map = proj / "interface" / "clean", proj / "interface" / "clean" / MAP_FILE
+
+        def put(path, data):
+            path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        d = yaml.safe_load(main_map.read_text(encoding="utf-8"))
+        own = {x["id"] for key in ("ui-groups", "ui-blocks") for x in d[key]}
+
+        def renamed(v):
+            if isinstance(v, dict):
+                return {k: renamed(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [renamed(x) for x in v]
+            if not isinstance(v, str):
+                return v
+            return f"{v}-detail" if v in own else re.sub(r"РИ-(\d+)", lambda n: f"РИ-{int(n[1]) + 100}", v)
+
+        d = renamed(d)
+        d["map"]["name"] += ": подробнее"
+        for x in d["ui-groups"]:
+            x["name"] += " (подробнее)"
+        d["carriers"] += [{"id": "mehanik", "name": "Механик", "kind": "роль"},
+                          {"id": "kurer", "name": "Курьер", "kind": "роль"},
+                          {"id": "dispetcher", "name": "Диспетчер", "kind": "роль"}]
+        put(extra, d)
+        ia_path = clean / IA_FILE
+        arch = yaml.safe_load(ia_path.read_text(encoding="utf-8"))
+        place, scenario = arch["places"][0], arch["scenarios"][0]
+        group, frame, story, other_story = d["ui-groups"][0], d["ui-groups"][1], d["stories"][0], d["stories"][2]
+        place["groups"].append(group["id"])
+        place["carriers"].append("mehanik")
+        arch["shell"] = {"groups": [frame["id"]]}
+        scenario["carriers"].append("kurer")
+        scenario["steps"].append({"story": story["id"]})
+        scenario["turns"].append({**scenario["turns"][0], "holder": "dispetcher"})
+        branch = {k: v for k, v in scenario["branches"][0].items() if k != "to-step"}
+        scenario["branches"].append({**branch, "to": other_story["id"]})
+        put(ia_path, arch)
+        rc, out = quiet(build_folder, fo("clean"))
+        texts_ = [(clean / n).read_text(encoding="utf-8") if (clean / n).is_file() else ""
+                  for n in ("story-map.md", "story-map.detail.md")]
+        row = next((ln for ln in texts_[0].splitlines() if ln.startswith(f"| {place['name']} (`{place['id']}`)")), "")
+        here = f"{story['id']} «{story['alias']}»"
+        there = f"{other_story['id']} «{other_story['alias']}»"
+        for word, ok in (("сборка обеих карт", rc == EXIT_OK),
+                         ("имя группы второй карты в узле основной", group["name"] in row and group["id"] not in row),
+                         ("имя группы второй карты в каркасе", f"показать: {frame['name']}." in texts_[0]),
+                         ("имя носителя второй карты в узле", "Механик" in row and "mehanik" not in texts_[0]),
+                         ("имя участника из второй карты", "| Участники | Арендатор, Замок стойки, Курьер |"
+                          in texts_[0]),
+                         ("имя носителя в «чей ход»", "| Диспетчер |" in texts_[0]
+                          and "dispetcher" not in texts_[0]),
+                         ("шаг второй карты с алиасом", f"| {here} |" in texts_[0]),
+                         ("ветвление в историю второй карты", f"| {there} |" in texts_[0]),
+                         ("место группы во второй карте", f"📍 {group['name']} — узел «{place['name']}»" in texts_[1]
+                          and f"📍 {frame['name']} — каркас" in texts_[1]),
+                         ("источники в шапке", "story-map.yaml, ia.yaml и имён из других карт" in texts_[0]
+                          and "из story-map.detail.yaml и ia.yaml —" in texts_[1])):
+            if not ok:
+                problems.append(f"две карты, вид: нет — {word} ({out.strip()[:120]})")
+
+        def stale():
+            return sorted(x.file for x in check_folder(fo("clean")) if x.code == "SIM-S04")
+
+        both = sorted([MAP_FILE, extra.name])
+
+        def edit(label, want, *changes):
+            """Правка на копии двух файлов: каждая changes — (файл, что поменять); файлы возвращаются как были."""
+            keep = {q: q.read_bytes() for q in (extra, ia_path)}
+            for q, change in changes:
+                data = yaml.safe_load(q.read_text(encoding="utf-8"))
+                change(data)
+                put(q, data)
+            got_ = stale()
+            if got_ != want:
+                problems.append(f"две карты, {label}: устарели {got_ or 'никто'}, ждём {want or 'никто'}")
+            for q, raw in keep.items():
+                q.write_bytes(raw)
+
+        edit("без правок", [])
+        edit("алиас истории, которой нет в ia.yaml", [extra.name],
+             (extra, lambda x: x["stories"][1].update(alias="Другой алиас")))
+        edit("имя группы из узла", both, (extra, lambda x: x["ui-groups"][0].update(name="Другое имя")))
+        edit("имя группы из каркаса", both, (extra, lambda x: x["ui-groups"][1].update(name="Другое имя")))
+        for at, where in ((-3, "узла"), (-2, "участников"), (-1, "«чей ход»")):
+            edit(f"имя носителя из {where}", both, (extra, lambda x, at=at: x["carriers"][at].update(name="Слесарь")))
+        edit("алиас истории из шага", both, (extra, lambda x: x["stories"][0].update(alias="Другой алиас")))
+        edit("алиас истории из ветвления", both, (extra, lambda x: x["stories"][2].update(alias="Другой алиас")))
+        edit("группа в другом узле", both, (ia_path, lambda x: (x["places"][0]["groups"].remove(group["id"]),
+                                                                x["places"][1]["groups"].append(group["id"]))))
+        edit("ia.yaml без места групп второй карты", [MAP_FILE],
+             (ia_path, lambda x: x["scenarios"][0].update(name="Другое имя")))
+
+        # файл соседа не читается — чего не хватает виду, неизвестно: устаревание не судим
+        for q, label in ((extra, "вторая карта"), (ia_path, "ia.yaml")):
+            raw = q.read_bytes()
+            q.write_text("a: [1\n", encoding="utf-8")
+            if stale():
+                problems.append(f"две карты, {label} не читается: ждём без SIM-S04, нашлось {stale()}")
+            q.write_bytes(raw)
+
+        # повтор id группы и блока между картами — ошибка; носитель и объект под тем же id — та же запись, расхождение в
+        # имени, виде (природе) и связи с продуктом — находка, а связь только у одной записи — нет
+        main_data = yaml.safe_load(main_map.read_text(encoding="utf-8"))
+
+        def again_(label, code, word, change):
+            data = yaml.safe_load(extra.read_text(encoding="utf-8"))
+            raw = extra.read_bytes()
+            item = change(data)
+            put(extra, data)
+            hits = [x for x in check_folder(fo("clean")) if x.code in ("SIM-S01", "SIM-S05")]
+            extra.write_bytes(raw)
+            if word is None:
+                if hits:
+                    problems.append(f"две карты, {label}: ждём без находок, нашлось {[x.message for x in hits]}")
+            elif [(x.code, x.file, x.item) for x in hits] != [(code, extra.name, item)] or word not in hits[0].message:
+                problems.append(f"две карты, {label}: ждём одну {code} у «{item}» со словом «{word}», нашлось "
+                                f"{[(x.code, x.file, x.item, x.message) for x in hits]}")
+            else:
+                seen.add(code)
+
+        def twin(key):
+            def change(x):
+                old, new = x[key][0]["id"], main_data[key][0]["id"]
+                x[key][0]["id"] = new
+                for g in x["ui-groups"]:
+                    g["blocks"] = [new if b == old else b for b in g["blocks"]]
+                return new
+            return change
+
+        def field(key, at, name, value):
+            def change(x):
+                x[key][at][name] = value
+                return x[key][at]["id"]
+            return change
+
+        def link(key, at, ref):
+            def change(x):
+                x[key][at]["refs"] = [{"ref": ref, "rel": "соответствует", "why": "Проверка"}] if ref else []
+                return x[key][at]["id"]
+            return change
+
+        again_("группа с id из основной карты", "SIM-S01", "id группы", twin("ui-groups"))
+        again_("блок с id из основной карты", "SIM-S01", "id блока", twin("ui-blocks"))
+        again_("носитель под тем же id с другим именем", "SIM-S05", "имя: «", field("carriers", 0, "name", "Курьер"))
+        again_("носитель под тем же id, имя в другом регистре", None, None, field("carriers", 0, "name", "АРЕНДАТОР"))
+        again_("носитель под тем же id другого вида", "SIM-S05", "вид: «", field("carriers", 0, "kind", "группа"))
+        again_("носитель под тем же id с другой связью", "SIM-S05", "связь с продуктом: ",
+               link("carriers", 0, "project:user:fx/drugoy"))
+        again_("носитель под тем же id без связи", None, None, link("carriers", 0, None))
+        again_("объект под тем же id с другим именем", "SIM-S05", "имя: «", field("data-items", 1, "name", "Самокат"))
+        again_("объект под тем же id другой природы", "SIM-S05", "природа: «",
+               field("data-items", 1, "nature", "данные"))
+        again_("объект под тем же id с другой связью", "SIM-S05", "связь с продуктом: ",
+               link("data-items", 1, "project:object:fx/samokat"))
 
         # migrate: чистая фикстура в формате 1 — check и build отсылают к migrate, перевод возвращает файл как был
         prev = proj / "interface" / "clean-ia1"
@@ -4181,7 +4753,64 @@ def selftest() -> int:
                 problems.append(f"подготовка чистой фикстуры: ждём лист «Карта сейчас» с её историями и бланк без "
                                 f"предупреждений — {warn}")
         except PrepError as e:
-            problems.append(f"подготовка чистой фикстуры не проходит схему: {'; '.join(e.lines)}")
+            problems.append(f"подготовка чистой фикстуры: {e}")
+
+        # статус подготовки (канон слоёв методов §4): черновику — без статуса или «собирается» — участники и вопросы не
+        # нужны, у «готова» и «проведена» обязательны они и время; PDF без участников или вопросов не собирается никогда
+        shutil.copytree(proj / "interface" / "clean", proj / "interface" / "prep-status")
+        ps = root / STATE_PROJECTS / "fx" / "interface" / "prep-status" / PREP_FILE
+        ps.parent.mkdir(parents=True)
+        full = {**as_dict(load_yaml(FIXTURES / "clean" / PREP_FILE)[0]), "map": "fx.prep-status"}
+        bare = {k: v for k, v in full.items() if k not in ("participants", "blocks", "solutions")}
+        buyer = [p for p in full["participants"] if p["session_role"] == "заказчик"]
+        when = "2026-11-29T14:05:00+03:00"
+
+        def status(state, at=None):
+            return {"status": {"state": state, **({"at": at} if at else {})}}
+
+        def prep_items(doc):
+            ps.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            return [x for x in check_folder(fo("prep-status")) if x.file == PREP_FILE]
+
+        for label, doc, want in (
+                ("без статуса", full, {}), ("собирается", {**full, **status("собирается")}, {}),
+                ("готова", {**full, **status("готова", when)}, {}),
+                ("проведена", {**full, **status("проведена", when)}, {}),
+                ("черновик без статуса", bare, {}), ("черновик «собирается»", {**bare, **status("собирается")}, {}),
+                ("черновик с пустыми списками", {**bare, "participants": [], "blocks": []}, {}),
+                ("черновик, назван только заказчик", {**bare, "participants": buyer}, {"PREP-C01": 1, "PREP-C02": 1})):
+            compare(f"статус подготовки, {label}", prep_items(doc), want)
+        for label, doc, words in (
+                ("готова без at", {**full, **status("готова")}, "status: у статуса «готова» нет времени (at)"),
+                ("собирается с at", {**full, **status("собирается", when)},
+                 "status: у статуса «собирается» времени (at) не бывает"),
+                ("готова, участников нет", {**full, "participants": [], **status("готова", when)},
+                 "participants: статус «готова» значит, что с подготовкой идут на встречу"),
+                ("проведена без вопросов", {**{k: v for k, v in full.items() if k != "blocks"},
+                                            **status("проведена", when)}, "о чём спрашивали, не видно"),
+                ("не то слово", {**full, **status("готово", when)}, "status.state: значение \"готово\" не из списка"),
+                ("только дата", {**full, **status("готова", when[:10])}, "status.at: «2026-11-29» — не дата и время"),
+                ("время без кавычек", {**full, **status("готова", datetime.datetime.fromisoformat(when))},
+                 f"status.at: {when} без кавычек читается датой"),
+                ("тридцатое февраля", {**full, **status("готова", when.replace("11-29", "02-30"))},
+                 "такой даты или времени нет")):
+            got = [(x.code, x.severity, x.ref, x.message) for x in prep_items(doc)]
+            if [x[:3] for x in got] != [("PREP-SCHEMA", "error", "sim:prep:fx.prep-status")] or words not in got[0][3]:
+                problems.append(f"статус подготовки, {label}: ждём одну PREP-SCHEMA со словами «{words}», а вышло "
+                                f"{got}")
+        for label, doc, want in (
+                ("черновик без участников и вопросов", bare, ["participants", "blocks"]),
+                ("без статуса, участников нет", {**full, "participants": []}, ["participants"]),
+                ("собирается, вопросов нет", {**full, "blocks": [], **status("собирается")}, ["blocks"])):
+            prep_items(doc)
+            rc_, out_ = quiet(cmd_prep_pdf, str(ps), str(ps.with_suffix(".pdf")), False, root)
+            told = [k for k in READY_PART if f"  {k}: нет " in out_]
+            if rc_ != EXIT_FINDINGS or "PDF не собран" not in out_ or told != want or ps.with_suffix(".pdf").exists():
+                problems.append(f"PDF подготовки, {label}: ждём код 1, нехватку {want} и без файла, а вышло {rc_}: "
+                                f"{out_.strip()[:200]}")
+        els = as_dict(as_dict(Checker(fo("prep-status")).index().get(MAP_FILE)).get("elements"))
+        if "status" not in as_list(as_dict(els.get("sim:prep:fx.prep-status")).get("fields")):
+            problems.append("указатель: у подготовки нет поля status")
 
     # перечни схемы подготовки — те же, что знает утилита
     sch = json.loads((SCHEMAS / "prep.schema.json").read_text(encoding="utf-8"))
@@ -4193,6 +4822,14 @@ def selftest() -> int:
                             ("session.kind", sch["properties"]["session"]["properties"]["kind"]["enum"], SESSION_KIND)):
         if set(got) != set(want):
             problems.append(f"prep.schema.json: перечень {what} расходится с утилитой — {sorted(set(got) ^ set(want))}")
+    states = as_dict(as_dict(as_dict(sch.get("if")).get("properties")).get("status"))
+    states = as_dict(as_dict(states.get("properties")).get("state")).get("enum")
+    if list(READY_PART) != as_dict(sch.get("then")).get("required") or list(READY_WHY) != states \
+            or any(list(unseen) != states for _, _, unseen in READY_PART.values()):
+        problems.append("prep.schema.json: условие статуса расходится с READY_PART и READY_WHY утилиты")
+    shared = json.loads((SKILLS / "method-context" / "schemas" / "context.schema.json").read_text(encoding="utf-8"))
+    if {sch["$defs"]["at"]["pattern"], shared["$defs"]["at"]["pattern"]} != {ctx.AT.pattern}:
+        problems.append("prep.schema.json: образец at не такой, как у файлов общего контекста")
 
     # примеры: проверка папки с подготовкой и HTML обоих документов подготовки — без печати PDF
     for name, want in as_dict(expected.get("example")).items():

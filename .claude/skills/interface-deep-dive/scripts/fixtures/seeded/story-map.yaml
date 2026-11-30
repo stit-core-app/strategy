@@ -99,6 +99,7 @@ stories:
       in: [{item: upakovki, state: на палете}]
       out: [{item: upakovki, state: на палете}]                         # SIM-C09: выход равен входу
     frequency: rare                                                     # IA-Z07: редкая зона — у её узла блок РИ-6
+    refusals: [error-action]                                            # SIM-C12: показ есть, а error-load нет
   - id: РИ-7
     alias: Седьмая
     stage: Э-9                                                           # SIM-S02: этапа нет

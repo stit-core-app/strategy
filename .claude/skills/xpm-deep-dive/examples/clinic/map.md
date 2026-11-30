@@ -1,4 +1,4 @@
-<!-- Производный файл: собирает xpm.py build из map.yaml — правится map.yaml или приложение XPM-app, не этот файл. Хэш map.yaml: sha256:4f498f1dde54e913cbe51f325150e80a293b2f829791c33cf07439c244459b0b -->
+<!-- Производный файл: собирает xpm.py build из map.yaml — правится map.yaml, не этот файл. Хэш map.yaml: sha256:4f498f1dde54e913cbe51f325150e80a293b2f829791c33cf07439c244459b0b -->
 
 # Запись к врачу
 

@@ -1,0 +1,67 @@
+# Фикстура самопроверки hm.py: журнал правок чистой карты. Правки 1–3 — о подготовке (домашка и статус), правка 4 —
+# агента по записи стратсессии, правка 5 её подтверждает; правки 4 и 5 называет учёт записей (transcripts.yaml).
+context: 1
+map: hm:map:clean
+changes:
+  - n: 1
+    at: "2026-09-25T18:25:00+03:00"
+    by: аналитик студии
+    action: mark-homework
+    items:
+      - ref: hm:prep:clean
+        field: homework
+        op: изменение
+        before:
+          - {for: [belova], text: Принести возврат гостей по каждой пекарне за три месяца}
+        after:
+          - for: [belova]
+            text: Принести возврат гостей по каждой пекарне за три месяца
+            submitted: [{from: belova, at: "2026-09-25T18:20:00+03:00"}]
+  - n: 2
+    at: "2026-10-02T17:00:00+03:00"
+    by: аналитик студии
+    action: set-status
+    items:
+      - ref: hm:prep:clean
+        field: status
+        op: изменение
+        before: {state: собирается}
+        after: {state: готова, at: "2026-10-02T17:00:00+03:00"}
+  - n: 3
+    at: "2026-10-05T13:10:00+03:00"
+    by: аналитик студии
+    action: set-status
+    items:
+      - ref: hm:prep:clean
+        field: status
+        op: изменение
+        before: {state: готова, at: "2026-10-02T17:00:00+03:00"}
+        after: {state: проведена, at: "2026-10-05T13:10:00+03:00"}
+  - n: 4
+    at: "2026-10-05T16:00:00+03:00"
+    by: агент
+    action: rename
+    items:
+      - ref: hm:goal:clean/Ц-1
+        field: name
+        op: добавление
+        after: Утро без очереди
+      - ref: hm:goal:clean/Ц-1
+        field: claims
+        op: добавление
+        after:
+          name: {state: допущение, by: агент, at: "2026-10-05", origin: агент}
+    state: подтверждено
+    decided: {by: Мария Белова, at: "2026-10-05T18:30:00+03:00", n: 5}
+  - n: 5
+    at: "2026-10-05T18:30:00+03:00"
+    by: Мария Белова
+    action: confirm
+    items:
+      - ref: hm:goal:clean/Ц-1
+        field: claims
+        op: изменение
+        before:
+          name: {state: допущение, by: агент, at: "2026-10-05", origin: агент}
+        after:
+          name: {state: подтверждено, by: Мария Белова, at: "2026-10-05", origin: агент}

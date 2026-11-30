@@ -2,14 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stit.tech/schemas/hypothesis-map/prep.schema.json",
   "title": "Подготовка к стратсессии (Карта гипотез)",
-  "description": "Файл .claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml: рамка стратегии, кто придёт и с какой веткой, как приоритизируем, месяц подготовки, домашка, что принести, вопросы и план встречи. По нему утилита собирает два PDF: ведущему — всё; участникам — встреча, рамка, люди, способ приоритизации, план, месяц, домашка, что принести и подготовить, как пройдёт разговор. Только ведущему: business, blocks, objections, politics, memo. Ключи английские; тексты и значения закрытых списков — по-русски, словами автора метода, латиницей — коды частей карты в fills: они называют ключи файла карты.",
+  "description": "Файл .claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml: рамка стратегии, кто придёт и с какой веткой, как приоритизируем, месяц подготовки, домашка, что принести, вопросы и план встречи, статус подготовки. По нему утилита собирает два PDF: ведущему — всё, кроме статуса; участникам — встреча, рамка, люди, способ приоритизации, план, месяц, домашка без отметок о сдаче, что принести и подготовить, как пройдёт разговор. Только ведущему: business, homework[].submitted, blocks, objections, politics, memo. Файл проверяет hm.py check вместе с картой. Ключи английские; тексты и значения закрытых списков — по-русски, словами автора метода, латиницей — коды частей карты в fills: они называют ключи файла карты.",
   "type": "object",
-  "required": ["hm-prep", "map", "title", "participants", "blocks"],
+  "required": ["hm-prep", "map", "title"],
   "additionalProperties": false,
+  "if": {
+    "required": ["status"],
+    "properties": {
+      "status": {
+        "type": "object",
+        "required": ["state"],
+        "properties": { "state": { "enum": ["готова", "проведена"] } }
+      }
+    }
+  },
+  "then": {
+    "required": ["participants", "blocks"],
+    "properties": { "participants": { "minItems": 1 }, "blocks": { "minItems": 1 } }
+  },
   "properties": {
     "hm-prep": { "const": 1, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/slug", "description": "Карта, под которую встреча: папка docs/hypothesis-map/<map>/." },
     "title": { "$ref": "#/$defs/text" },
+    "status": { "$ref": "#/$defs/status" },
     "session": {
       "type": "object",
       "description": "Встреча: какая, когда, кто ведёт.",
@@ -64,8 +79,7 @@
     },
     "participants": {
       "type": "array",
-      "minItems": 1,
-      "description": "Кто придёт, в какой роли и с какой веткой.",
+      "description": "Кто придёт, в какой роли и с какой веткой. Пока подготовка собирается, участников может не быть; у «готова» и «проведена» есть хотя бы один.",
       "items": {
         "type": "object",
         "required": ["id", "role", "session_role"],
@@ -123,7 +137,20 @@
           "for": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "Участники." },
           "text": { "$ref": "#/$defs/text" },
           "branch": { "$ref": "#/$defs/text", "description": "К какой ветке." },
-          "due": { "$ref": "#/$defs/text", "description": "К какому сроку — словами." }
+          "due": { "$ref": "#/$defs/text", "description": "К какому сроку — словами." },
+          "submitted": {
+            "type": "array",
+            "description": "Кто сдал и когда: по записи на участника, новая — в конец; записи нет — участник не сдал. Одной отметки на всё задание нет: в for бывает несколько человек, а важно, кто именно молчит.",
+            "items": {
+              "type": "object",
+              "required": ["from", "at"],
+              "additionalProperties": false,
+              "properties": {
+                "from": { "$ref": "#/$defs/id", "description": "Кто сдал — участник из for этого задания." },
+                "at": { "$ref": "#/$defs/at" }
+              }
+            }
+          }
         }
       }
     },
@@ -155,8 +182,7 @@
     },
     "blocks": {
       "type": "array",
-      "minItems": 1,
-      "description": "Вопросы по шагам и веткам. Только ведущему.",
+      "description": "Вопросы по шагам и веткам. Только ведущему. Пока подготовка собирается, вопросов может не быть; у «готова» и «проведена» есть хотя бы один блок.",
       "items": {
         "type": "object",
         "required": ["id", "title", "questions"],
@@ -212,6 +238,30 @@
     "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+      "description": "Дата и время по RFC 3339 с часовым поясом, строкой в кавычках: \"2026-11-29T14:05:00+03:00\". Образец — тот же, что у at файлов общего контекста (.claude/skills/method-context/schemas/context.schema.json); дата — настоящая (2026-02-30 не бывает: календарь сверяет утилита)."
+    },
+    "status": {
+      "type": "object",
+      "description": "Статус подготовки к встрече. Поля нет — подготовка собирается. К следующей встрече правят ту же подготовку, и статус возвращается в «собирается».",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": ["собирается", "готова", "проведена"],
+          "description": "Собирается — её ещё пополняют; готова — с ней можно идти на встречу; проведена — встреча прошла."
+        },
+        "at": { "$ref": "#/$defs/at", "description": "Когда поставили статус: у «готова» и «проведена» обязательно, у «собирается» времени нет." }
+      },
+      "if": { "properties": { "state": { "enum": ["готова", "проведена"] } }, "required": ["state"] },
+      "then": { "required": ["at"] },
+      "else": {
+        "if": { "properties": { "state": { "const": "собирается" } }, "required": ["state"] },
+        "then": { "not": { "required": ["at"] } }
+      }
+    },
     "stakeholder": {
       "type": "string",
       "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",

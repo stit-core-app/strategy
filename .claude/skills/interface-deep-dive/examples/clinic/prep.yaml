@@ -6,6 +6,7 @@
 sim-prep: 1
 map: clinic.patient-web
 title: До визита — напоминание, отмена и лист ожидания
+status: {state: готова, at: "2026-11-25T17:30:00+03:00"}
 
 session:
   kind: картирование

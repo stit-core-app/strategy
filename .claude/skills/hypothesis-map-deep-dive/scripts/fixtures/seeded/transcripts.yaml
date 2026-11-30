@@ -1,0 +1,22 @@
+# Фикстура самопроверки hm.py: учёт записей с нарушениями, которых схема не видит, — HM-P01, HM-P03 и HM-P04; журнала
+# правок у этой карты нет. Ожидаемые коды — ../expected.yaml.
+hm-transcripts: 1
+map: chuzhaya-karta                           # P01: учёт другой карты
+transcripts:
+  - source: transcripts/2026-11-10--obuchayushchaya-vstrecha.md
+    state: не разобрана                       # P04
+    places:
+      - {ref: "hm:hypothesis:seeded/Г-1", field: then, where: "[10:05]"}
+      - {ref: "hm:task:seeded/З-9", where: "[11:20]"}                   # P03: такого номера карта не выдавала
+      - {ref: "hm:hypothesis:seeded/Г-1", field: text, where: "[12:40]"}          # P03: у гипотезы нет поля text
+      - {n: 2, where: "[13:15]"}              # P03: номер правки есть, а журнала нет
+  - source: transcripts/2026-11-12--poteryannaya-zapis.md               # P03: файла нет
+    state: разобрана
+  - source: transcripts/2026-11-12--poteryannaya-zapis.md               # P01: вторая строка той же записи
+    state: разобрана
+  - source: business:material:net-takoy-stroki                          # P03: строки нет
+    state: разобрана
+  - source: business:material:obrazets        # P03: строка-образец
+    state: разобрана
+  - source: business:material:zapis-v-vetke   # P03: uri ведёт к файлу ветки
+    state: разобрана

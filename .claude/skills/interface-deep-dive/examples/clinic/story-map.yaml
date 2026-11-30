@@ -130,7 +130,7 @@ stories:
       out: [{item: zapis-na-priyom, state: отменена или перенесена}, {item: okno, state: свободно}]
     goal: {text: Чтобы не тратить время на дозвон и не числиться неявившимся}
     frequency: rare
-    refusals: [error-action, not-found]
+    refusals: [error-load, error-action, not-found]
     status: stable
     refs:
       - ref: "xpm:point:clinic/6"
@@ -195,7 +195,7 @@ stories:
       out: [{item: dannye-polisa, state: в карте пациента}, {item: soglasiya, state: подписаны}]
     goal: {text: "Чтобы прийти к своему времени, а не стоять в очереди у стойки"}
     frequency: rare
-    refusals: [error-action]
+    refusals: [error-load, error-action]
     status: draft
     refs:
       - ref: "xpm:point:clinic/9"

@@ -2,14 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stit.tech/schemas/xpm/prep.schema.json",
   "title": "Подготовка к сессии картирования (XPM)",
-  "description": "Файл state/xpm/<map>/prep.yaml: зачем карта, кто придёт, что спросить и куда копать. По нему скилл собирает PDF к звонку. Ключи — английские, тексты — по-русски; значения закрытых списков — по-русски, словами автора метода, латиницей — версия формата, id и значения, которые называют ключи и виды элементов карты (fills, hypotheses.kind) (.claude/rules/method-layers.md §1).",
+  "description": "Файл state/xpm/<map>/prep.yaml: зачем карта, кто придёт, что спросить и куда копать, статус подготовки. По нему скилл собирает PDF к звонку; xpm.py check проверяет файл вместе с картой. Ключи — английские, тексты — по-русски; значения закрытых списков — по-русски, словами автора метода, латиницей — версия формата, id и значения, которые называют ключи и виды элементов карты (fills, hypotheses.kind) (.claude/rules/method-layers.md §1).",
   "type": "object",
-  "required": ["xpm-prep", "map", "title", "participants", "blocks"],
+  "required": ["xpm-prep", "map", "title"],
   "additionalProperties": false,
+  "if": {
+    "required": ["status"],
+    "properties": {
+      "status": {
+        "type": "object",
+        "required": ["state"],
+        "properties": { "state": { "enum": ["готова", "проведена"] } }
+      }
+    }
+  },
+  "then": {
+    "required": ["participants", "blocks"],
+    "properties": { "participants": { "minItems": 1 }, "blocks": { "minItems": 1 } }
+  },
   "properties": {
     "xpm-prep": { "const": 3, "description": "Версия формата файла." },
     "map": { "$ref": "#/$defs/slug", "description": "Карта, под которую сессия: папка docs/xpm/<map>/." },
     "title": { "$ref": "#/$defs/text" },
+    "status": { "$ref": "#/$defs/status" },
     "session": {
       "type": "object",
       "additionalProperties": false,
@@ -80,8 +95,7 @@
     },
     "participants": {
       "type": "array",
-      "minItems": 1,
-      "description": "Кто придёт: за какой участок процесса отвечает и что у него спросить.",
+      "description": "Кто придёт: за какой участок процесса отвечает и что у него спросить. Пока подготовка собирается, участников может не быть; у «готова» и «проведена» есть хотя бы один.",
       "items": {
         "type": "object",
         "required": ["id", "role", "area"],
@@ -114,8 +128,7 @@
     },
     "blocks": {
       "type": "array",
-      "minItems": 1,
-      "description": "Вопросы по участкам процесса.",
+      "description": "Вопросы по участкам процесса. Пока подготовка собирается, вопросов может не быть; у «готова» и «проведена» есть хотя бы один блок.",
       "items": {
         "type": "object",
         "required": ["id", "title", "questions"],
@@ -178,6 +191,30 @@
       "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
       "description": "Адрес строки стейкхолдера — business:stakeholder:<slug>, slug строки docs/business/stakeholder.md (.claude/rules/method-layers.md §1)."
     },
-    "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" }
+    "id": { "type": "string", "pattern": "^[0-9A-Za-zА-Яа-яЁё][0-9A-Za-zА-Яа-яЁё._-]*$" },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+      "description": "Дата и время по RFC 3339 с часовым поясом, строкой в кавычках: \"2026-11-29T14:05:00+03:00\". Образец — тот же, что у at файлов общего контекста (.claude/skills/method-context/schemas/context.schema.json); дата — настоящая (2026-02-30 не бывает: календарь сверяет утилита)."
+    },
+    "status": {
+      "type": "object",
+      "description": "Статус подготовки к сессии, форма — одна у методов (.claude/rules/method-layers.md §4). Поля нет — подготовка собирается. К следующей сессии подготовку собирают заново, и статус снова «собирается».",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": ["собирается", "готова", "проведена"],
+          "description": "Собирается — её ещё пополняют; готова — с ней можно идти на встречу; проведена — встреча прошла."
+        },
+        "at": { "$ref": "#/$defs/at", "description": "Когда поставили статус: у «готова» и «проведена» обязательно, у «собирается» времени нет." }
+      },
+      "if": { "properties": { "state": { "enum": ["готова", "проведена"] } }, "required": ["state"] },
+      "then": { "required": ["at"] },
+      "else": {
+        "if": { "properties": { "state": { "const": "собирается" } }, "required": ["state"] },
+        "then": { "not": { "required": ["at"] } }
+      }
+    }
   }
 }

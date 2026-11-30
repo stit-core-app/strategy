@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """context.py — общая часть утилит слоёв методов (xpm.py, hm.py, swot.py, sim.py): схема и проверка файлов общего
-контекста приложений методов — комментариев, журнала правок, меток и находок аудита рядом с файлом карты или разбора
+контекста методов — комментариев, журнала правок, меток и находок аудита рядом с файлом карты или разбора
 (.claude/rules/method-layers.md §4, «Общий контекст»). Утилита метода зовёт проверку из своего check, показывает коды
 CTX-… в своём rules и снимает свои предупреждения и подсказки, решённые человеком в файле находок; аудиты методов
 сливают здесь находки прогона с файлом находок. Это не скилл: у папки нет SKILL.md.
@@ -333,8 +333,10 @@ def read_yaml(path: Path, parse=yaml.safe_load):
 
 
 YAML_TAG = "tag:yaml.org,2002:"
-REPEAT = "прочитается только последний, остальные молча потеряются, и с ними может потеряться решение человека: " \
-         "оставьте один ключ и перенесите в него нужное из остальных"
+REPEAT_FIX = "оставьте один ключ и перенесите в него нужное из остальных"
+REPEAT = f"прочитается только последний, остальные молча потеряются: {REPEAT_FIX}"          # слой, подготовка и прочее
+REPEAT_DECISION = ("прочитается только последний, остальные молча потеряются, и с ними может потеряться решение "
+                   f"человека: {REPEAT_FIX}")                              # файлы общего контекста, прогон и индекс
 
 
 def key_errors(loader, root, merge=False) -> list:
@@ -368,7 +370,8 @@ def key_errors(loader, root, merge=False) -> list:
             names = " = ".join(f"«{x}»" for x in dict.fromkeys(name for _, name in at))
             lines = [str(x) for x in dict.fromkeys(line for line, _ in at)]
             where = f"строка {lines[0]}" if len(lines) == 1 else f"строки {', '.join(lines[:-1])} и {lines[-1]}"
-            out.append((at[0][0], f"{fmt_path(path)}: ключ {names} повторяется ({where}) — {REPEAT}"))
+            out.append((at[0][0], f"{fmt_path(path)}: ключ {names} повторяется ({where}) — "
+                                  f"{REPEAT if merge else REPEAT_DECISION}"))
     return [text for _, text in sorted(out)]
 
 
@@ -424,8 +427,10 @@ def data_kids(x) -> list:
 
 
 def parse_yaml(text, merge=False):
-    """safe_load со сверкой ключей и псевдонимов: → (данные, []) или (None, ошибки строками); merge — << разрешено.
-    Значение, которое не строится, и вложенность глубже стека — YAMLError, а не падение."""
+    """safe_load со сверкой ключей и псевдонимов: → (данные, []) или (None, ошибки строками) — повтор ключа на любом
+    уровне, цикл и бомба псевдонимов; merge — << разрешено. Что не читается вовсе — синтаксис, значение, которое не
+    строится, вложенность глубже стека, — YAMLError; пустой текст — (None, []). Так утилиты строго читают свои файлы
+    (README, «Строгое чтение своих файлов»): сигнатура и результат — часть договора с ними."""
     loader = yaml.SafeLoader(text)                        # те же шаги, что у safe_load, между ними — сверка ключей
     try:
         root = loader.get_single_node()
@@ -468,7 +473,7 @@ def parse_json(text):
     while stack:
         x, path = stack.pop()
         if isinstance(x, Pairs):
-            errors += [f"{fmt_path(path)}: ключ «{k}» повторяется — {REPEAT}"
+            errors += [f"{fmt_path(path)}: ключ «{k}» повторяется — {REPEAT_DECISION}"
                        for k, n in Counter(k for k, _ in x).items() if n > 1]
         if isinstance(x, list):
             inner = x if isinstance(x, Pairs) else enumerate(x)
@@ -1174,8 +1179,11 @@ def other_map(m, ix: Index):
 
 
 class Checker:
-    def __init__(self, layer: Path, index=None, repo=None):
+    def __init__(self, layer: Path, index=None, repo=None, reported=()):
         self.layer = Path(layer)
+        names = (reported,) if isinstance(reported, (str, os.PathLike)) else reported
+        self.reported = any(x.name == self.layer.name and (len(x.parts) == 1 or x.resolve() == self.layer.resolve())
+                            for x in map(Path, names))    # ошибку чтения файла назвала утилита; путь — целиком
         self.folder = self.layer.parent
         self.paths = {k: p for k, p in context_paths(self.layer).items() if p.is_file()}
         self.ix, self.own, self.index_problem = complete(index, self.layer, repo)
@@ -1205,7 +1213,7 @@ class Checker:
         # видит и теряет элементы, слияние отказывает — та же мерка; не читается вовсе — это называет утилита слоя
         loose = [x.removeprefix(f"{self.layer.name}: ") for x in layer_refusal(self.layer)[1:]] \
             if self.paths and not problem and isinstance(read_yaml(self.layer)[0], dict) else []
-        for why in loose:
+        for why in [] if self.reported else loose:        # одна причина — одна ошибка: утилита её уже назвала
             self.add("CTX-F04", self.layer.name, f"{why}; пока файл слоя так не читается, элементов карты по нему не "
                                                  "понять — записи файлов общего контекста о них не сверены, а слияние "
                                                  "находок отказывает")
@@ -1561,11 +1569,13 @@ class Checker:
             self.check_ref(f, item, who, ref, field, "machine" if machine else "finding")
 
 
-def check(layer, index=None, repo=None) -> list:
+def check(layer, index=None, repo=None, reported=()) -> list:
     """Файлы общего контекста карты или разбора рядом с файлом слоя layer: схема и правила CTX-…. index — индекс слоя
     (Index, словарь одной карты или вывод утилиты по файлам карт или по папкам); без него — то, что выводится без слоя.
-    repo — корень репозитория для ключей индекса по папкам; без него — репозиторий, где лежит модуль, как у утилит."""
-    return Checker(Path(layer), index, repo).run()
+    repo — корень репозитория для ключей индекса по папкам; без него — репозиторий, где лежит модуль, как у утилит.
+    reported — имена файлов слоя этой папки, ошибку чтения которых утилита уже назвала: CTX-F04 о них нет, а записи об
+    их элементах так же не сверяются. Путь с папкой сравнивается целиком: одноимённый файл другой папки — не тот."""
+    return Checker(Path(layer), index, repo, reported).run()
 
 
 def strays(folder) -> list:
@@ -1590,12 +1600,13 @@ def map_layers(folder) -> list:
     return [n for n in names if layer_problem(folder / n) is None]
 
 
-def check_folder(folder, indexes=None, repo=None) -> list:
+def check_folder(folder, indexes=None, repo=None, reported=()) -> list:
     """Все файлы общего контекста папки: у каждой карты рядом — check по её индексу из indexes ({<файл слоя>: индекс}
-    или по папкам, как у sim.py index --json), без него — то, что выводится без слоя; остальные — strays."""
+    или по папкам, как у sim.py index --json), без него — то, что выводится без слоя; остальные — strays. reported —
+    как у check: файлы слоя, ошибку чтения которых утилита уже назвала."""
     out = []
     for name in map_layers(folder):
-        out += check(Path(folder) / name, indexes, repo)
+        out += check(Path(folder) / name, indexes, repo, reported)
     return out + strays(folder)
 
 
@@ -2514,6 +2525,16 @@ def selftest() -> int:
             compare(f"повтор ключа в файле слоя, {label}", found, {"CTX-F04": 1})
             if not any("ключ «items» повторяется" in f.message for f in found):
                 problems.append(f"повтор ключа в файле слоя, {label}: CTX-F04 не называет ключ")
+        # утилита уже назвала ошибку файла слоя — CTX-F04 о нём нет, записи об элементах так же не сверены; чужое имя
+        # в reported ничего не снимает
+        for label, reported, want in (("имя", "map.yaml", {}), ("список путей", [twice / "map.yaml"], {}),
+                                      ("чужое имя", {"other.yaml"}, {"CTX-F04": 1}),
+                                      ("тот же файл в другой папке", [twice.parent / "other" / "map.yaml"],
+                                       {"CTX-F04": 1})):
+            for how, idx_ in (("по индексу", {"map.yaml": lax}), ("без индекса", None)):
+                compare(f"ошибку файла слоя назвала утилита: {label}, {how}",
+                        check(twice / "map.yaml", idx_, reported=reported), want)
+        compare("ошибку файла слоя назвала утилита, вся папка", check_folder(twice, reported={"map.yaml"}), {})
         # повтор status: утилита взяла последний, stable, — такому статусу не верят, и ложного CTX-K04 об открытых
         # метках нет; у той же закрытой карты без повтора метки — CTX-K04
         for n, (label, tail, want) in enumerate((("без повтора ключа", "", {"CTX-K04": 2}),
@@ -2527,6 +2548,24 @@ def selftest() -> int:
                                                                                        "status": "stable"}}), want)
         if load_yaml(twice / "map.yaml") != (yaml.safe_load((twice / "map.yaml").read_text(encoding="utf-8")), None):
             problems.append("load_yaml: файл слоя с повтором ключа читается не так, как он есть")
+        # договор parse_yaml с утилитами: ошибки — ключи и псевдонимы, не читается — YAMLError, пустой — (None, [])
+        for label, text, data_, errors_n in (
+                ("обычный файл", "a: 1\n", {"a": 1}, 0), ("пустой файл", "", None, 0),
+                ("<< с merge", "x: &x {k: 1}\ny: {<<: *x, n: 2}\n", {"x": {"k": 1}, "y": {"k": 1, "n": 2}}, 0),
+                ("повтор ключа внутри", "a: {b: 1, b: 2}\n", None, 1), ("цикл псевдонимов", "a: &a [*a]\n", None, 1)):
+            data, errors = parse_yaml(text, merge=True)
+            if data != data_ or len(errors) != errors_n:
+                problems.append(f"parse_yaml, {label}: {data}, ошибок {len(errors)}; ждём {data_} и {errors_n}")
+            if any("решение человека" in e for e in errors):
+                problems.append(f"parse_yaml, {label}: у файла слоя — слова о решении человека: {errors}")
+        if not any("решение человека" in e for e in parse_yaml("a: 1\na: 2\n")[1]):
+            problems.append("parse_yaml: у файла общего контекста нет слов о решении человека")
+        for label, text in (("синтаксис", "a: [1\n"), ("дата вне календаря", "at: " + "-".join(("2026", "13", "45"))),
+                            ("тег, который не строится", "a: !!bool abc\n"), ("вложенность", "a: " + "[" * 3000)):
+            try:
+                problems.append(f"parse_yaml, {label}: не YAMLError, а {parse_yaml(text, merge=True)}")
+            except yaml.YAMLError:
+                pass
         # решение по форме, а в файле повтор ключа в другом месте — решений из такого файла нет; без повтора — есть
         dup = Path(td) / "decisions-dup"
         dup.mkdir()

@@ -39,6 +39,7 @@ Forward-only: закрытое **удаляется**, история живёт
 │   ├── <map>.md                 (заметка карты)
 │   ├── prep.yaml                (подготовка к встрече по схеме скилла — из неё PDF ведущему и участникам)
 │   ├── transcripts/<YYYY-MM-DD>--<тема>.md
+│   ├── transcripts.yaml         (учёт записей по схеме скилла — разобрана ли запись, из какого места пришла правка)
 │   └── candidates/<YYYY-MM-DD>--<тема>.md
 ├── xpm/<map>/               ← xpm-deep-dive            (папка на карту docs/xpm/<map>/)
 │   ├── <map>.md                 (заметка карты)
@@ -54,7 +55,7 @@ Forward-only: закрытое **удаляется**, история живёт
     │   ├── story-map.md                         заметка карты: открытые вопросы, решения о самой карте, что копать дальше
     │   ├── prep.yaml                            подготовка к сессии по схеме скилла — из неё PDF ведущему и участникам
     │   ├── _phase-jump.md                       заметка пропусков: фазы карты
-    │   └── transcripts/<YYYY-MM-DD>--<тема>.md  стенограмма, разбор которой не закончен в сессии
+    │   └── transcripts/<YYYY-MM-DD>--<тема>.md  стенограммы сессий и бесед, хранятся и после разбора
     ├── services/<kind>/<slug>.md              ← service-deep-dive (kind: service · platform · architecture)
     ├── domains/<context>/...                  ← domain-deep-dive (по bounded-context; ключ — контекст, не сервис)
     ├── screens/<surface>/<kind>/<slug>.md     ← screen-deep-dive (_phase-jump.md)
@@ -124,18 +125,22 @@ state-ветки `project-map` не держим — заметки идут в 
 стратсессии или каденции — `prep.yaml` по схеме
 `.claude/skills/hypothesis-map-deep-dive/schemas/prep.schema.json` (из неё
 утилита скилла собирает PDF ведущему и PDF участникам), расшифровки встреч
-`transcripts/`, кандидаты разбора `candidates/` и заметка карты `<map>.md`.
-Расшифровки остаются свидетелями аудита, разобранный кандидат удаляется;
-элементы карты в заметке названы номерами карты (Ц-1, Г-2).
+`transcripts/` и их учёт `transcripts.yaml` по схеме
+`.claude/skills/hypothesis-map-deep-dive/schemas/transcripts.schema.json` —
+какие записи разобраны и из какого места пришла правка, — кандидаты разбора
+`candidates/` и заметка карты `<map>.md`. Расшифровки и учёт остаются
+свидетелями аудита, разобранный кандидат удаляется; элементы карты в заметке
+названы номерами карты (Ц-1, Г-2).
 
 Ветка `projects/<project-slug>/interface/<surface>/` — сырьё Карты
 реализации историй поверхности: заметка карты `story-map.md`, заметка
 пропусков `…/_phase-jump.md`, подготовка к сессии `prep.yaml` по схеме
 `.claude/skills/interface-deep-dive/schemas/prep.schema.json` (из неё
 `sim.py prep-pdf` собирает PDF ведущему и PDF участникам) и стенограммы
-`transcripts/` до разбора. Самой карты в state нет: она в
-`docs/projects/<project-slug>/interface/<surface>/`, разобранная стенограмма
-удаляется.
+`transcripts/`. Стенограмма хранится и после разбора — это сырьё для
+повторного разбора; незаконченный разбор — строка «Что копать дальше»
+заметки карты. Самой карты в state нет: она в
+`docs/projects/<project-slug>/interface/<surface>/`.
 
 Оркестратор владеет **только** `index.md` + `threads/` — это срез и
 маршрут. Детальную per-kind проработку держат **исполнители** в своих

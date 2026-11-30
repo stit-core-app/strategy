@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stit.tech/schemas/hypothesis-map/transcripts.schema.json",
+  "title": "Учёт записей встреч (Карта гипотез)",
+  "description": "Файл .claude/skills/entrypoint/state/hypothesis-map/<map>/transcripts.yaml — рядом с prep.yaml, у примера рядом с map.yaml: какие записи встреч разобраны в карту и из какого места записи пришла правка. Запись — расшифровка или конспект; её текста в учёте нет. Учёт — не элемент: адреса у него нет, в журнал правок он не идёт и версию карты не двигает; приложение выгружает его как файл слоя. Файл необязательный; новое — в конец. Значение времени в квадратных скобках берут в кавычки: \"[14:32]\" — без них YAML читает список. Файл проверяет hm.py check вместе с картой.",
+  "type": "object",
+  "required": ["hm-transcripts", "map", "transcripts"],
+  "additionalProperties": false,
+  "properties": {
+    "hm-transcripts": { "const": 1, "description": "Версия формата файла." },
+    "map": { "$ref": "#/$defs/slug", "description": "Карта, к которой записи: папка docs/hypothesis-map/<map>/." },
+    "transcripts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Записи встреч. Пустого списка не бывает: нечего держать — нет файла.",
+      "items": { "$ref": "#/$defs/transcript" }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "transcript": {
+      "type": "object",
+      "required": ["source", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^(transcripts/[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])--[^/\\\\]+\\.md|business:material:[a-z0-9]+(-[a-z0-9]+)*)$",
+          "description": "Запись встречи, одна строка учёта на запись. Файл лежит в ветке карты — путь от неё: transcripts/<YYYY-MM-DD>--<тема>.md, тема бывает и кириллицей. Файла в ветке нет — адрес строки docs/business/material.md: business:material:<slug>."
+        },
+        "state": {
+          "enum": ["не разобрана", "разобрана"],
+          "description": "Не разобрана — сказанное ещё не перенесли в карту; разобрана — каждый кандидат из записи в карте, отклонён или стал блокером либо заметкой."
+        },
+        "places": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Места записи, из которых пришли правки; новое — в конец. Главная — ссылка самого элемента на материал с местом в why: если у элемента есть такая ссылка на эту запись, место здесь не повторяют.",
+          "items": { "$ref": "#/$defs/place" }
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "description": "Место записи. К чему оно относится — ровно одно: правка (n) или элемент (ref). Где оно в записи — where, quote или оба. У одной правки мест бывает несколько, у каждого — своя строка.",
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Номер правки в журнале карты (map.changes.yaml). Журнал есть — место пишут с n; место по ref, которое записали до журнала, остаётся."
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[a-z]+:[a-z][a-z0-9-]*(:\\S+)?$",
+          "description": "Адрес элемента этой карты, карты целиком или её подготовки по .claude/rules/method-layers.md §1 и §4, «Элемент»: hm:hypothesis:growth/Г-2. Образец — тот же, что у ref файлов общего контекста (.claude/skills/method-context/schemas/context.schema.json)."
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "Поле первого уровня элемента по ключу схемы слоя — только при ref, когда место об одном поле: then у гипотезы. Образец — тот же, что у field файлов общего контекста."
+        },
+        "where": {
+          "type": "string",
+          "pattern": "^(\\[[0-9]+:[0-5][0-9](:[0-5][0-9])?\\]|(стр\\.|слайд) [1-9][0-9]*)$",
+          "description": "Место в записи, как в ссылках на материал (docs/business/material.md), строкой в кавычках: отметка времени \"[14:32]\" или \"[1:05:10]\", минут бывает и больше 59; страница \"стр. 12\"; слайд \"слайд 7\"."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Цитата из записи до ~10 слов — когда отметок времени и страниц нет или нужна опора на слова."
+        }
+      },
+      "oneOf": [{ "required": ["n"] }, { "required": ["ref"] }],
+      "anyOf": [{ "required": ["where"] }, { "required": ["quote"] }],
+      "dependentRequired": { "field": ["ref"] }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Пример учёта записей встреч: расшифровка обучающей встречи, которую провели за три недели до стратсессии.
+# Форма — ../../schemas/transcripts.schema.json. В проекте файл лежит рядом с prep.yaml, в
+# .claude/skills/entrypoint/state/hypothesis-map/<map>/. Журнала правок у примера нет, поэтому места названы адресами
+# элементов (ref), а не номерами правок (n).
+hm-transcripts: 1
+map: clinic
+transcripts:
+  - source: transcripts/2026-11-10--obuchayushchaya-vstrecha.md
+    state: разобрана
+    places:
+      - ref: "hm:blocker:clinic/БЛ-1"
+        field: reason
+        where: "[15:30]"
+        quote: телефония не хранит время ожидания
+      - {ref: "hm:note:clinic/ЗМ-2", field: text, where: "[41:05]"}
+      - ref: "hm:subject:clinic/С-3"
+        field: situation
+        where: "[1:13:20]"
+        quote: покупает рекламу по названию нашей сети
