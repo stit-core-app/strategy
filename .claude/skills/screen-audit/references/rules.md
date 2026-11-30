@@ -658,7 +658,7 @@ warning не превращается в правку.
   FSD-имена через `/screen-deep-dive <project-slug> <surface>
   <kind>:<slug>`».
 
-### R-SEM-004 «breakpoints в `slot-fills` или `block.tree`»
+### R-SEM-004 «брейкпоинты в `slot-fills` или `block.tree`»
 
 - **severity**: `warning`.
 - **scope**: `screens/` (slot-fills, states), `blocks/` (tree).
@@ -1499,7 +1499,7 @@ warning не превращается в правку.
 ## R-MB (узкий экран)
 
 Правила раздела не применяются, если vision (`Devices and
-accessibility`) записал «только десктоп». Нативное приложение — отдельная
+accessibility`) записал мобильный объём «нет». Нативное приложение — отдельная
 поверхность `type: mobile` со своим слоем и аудитом (`/mobile-audit`).
 
 ### R-MB-001 «способ реализации мобильного не решён»

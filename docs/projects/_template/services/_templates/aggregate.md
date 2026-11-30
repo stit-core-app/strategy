@@ -18,7 +18,7 @@ consumes: []
 - **ID type:** <тип, напр. UUID v7 / natural key / composite>
 - **Mutable:** yes/no — изменяется ли entity после создания
 - **Visibility:** in-context | published — видна ли снаружи bounded context'а
-- **Concurrency:** optimistic-lock (version) | last-write-wins | single-writer — как разруливается параллельная мутация одного экземпляра; для immutable — `N/A`
+- **Concurrency:** optimistic-lock (version) | last-write-wins | single-writer — как разрешается параллельная мутация одного экземпляра; для immutable — `N/A`
 
 ## Properties
 
@@ -57,7 +57,7 @@ consumes: []
 - **returns:** `*<Name>` или sentinel-ошибка из `errors.go`
 - **preconditions:** все Required-поля заданы и проходят валидацию
 - **postconditions:** `ID` сгенерирован; `CreatedAt = UpdatedAt = now` (если применимо)
-- **events emitted:** <`<Context>.<Name>Created` или _нет_>
+- **events emitted:** <`<context>.<Name>Created` или _нет_>
 
 ### `<Mutator>(args) error`
 
@@ -69,7 +69,7 @@ consumes: []
 
 ## Invariants
 
-> Нумерованный список falsifiable утверждений. Каждый — гарантируется конкретным методом / репозиторием / БД.
+> Нумерованный список проверяемых утверждений. Каждое гарантируется конкретным методом / репозиторием / БД.
 
 1. **<Инвариант 1>.** Гарантируется <конструктором / методом / БД-constraint>.
 2. **<Инвариант 2>.** Гарантируется <…>.
@@ -97,7 +97,7 @@ consumes: []
 - root: `<Name>` (этот файл)
 - _нет child entities — aggregate-of-one_
 
-<!-- Если есть child entity сильной сложности — отдельный файл `<Child>.md` (kind: entity); -->
+<!-- Если есть сложная child entity — отдельный файл `<Child>.md` (kind: entity); -->
 <!-- остальные child'ы документируем подсекцией здесь.                                  -->
 
 ## Spanning Invariants
@@ -108,7 +108,7 @@ consumes: []
 
 ## Value Objects
 
-> Внутри-контекстные VO живут здесь inline. Кросс-контекстные платформенные VO (`PhotoRef` и т. п.) — в `_shared/<Name>.md`, ссылка тут одной строкой.
+> Внутриконтекстные VO живут здесь inline. Кросс-контекстные платформенные VO (`PhotoRef` и т. п.) — в `_shared/<Name>.md`, ссылка тут одной строкой.
 
 ### `<Name>ID`
 

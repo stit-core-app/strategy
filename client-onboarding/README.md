@@ -3,7 +3,8 @@
 **[META / handoff]** Это не аналитический артефакт, а готовый комплект,
 который мы (stit) отдаём заказчику, чтобы он за ~10 минут поставил
 **Claude Desktop**, скачал свой форк `<org>/strategy` и сам поработал через
-`/entrypoint-for-business` (homework: профиль бизнеса, проблемы, продукт).
+`/entrypoint-for-business` (подготовка к встрече с аналитиком: профиль
+бизнеса, проблемы, продукт).
 
 Заказчик получает **один** файл под свою ОС:
 
@@ -51,5 +52,5 @@ Desktop и CLI — один движок и общий конфиг (CLAUDE.md, 
 **аналитика** (форк → deep-dive-скиллы → `/cross-audit`). Этот комплект —
 про **заказчика**: только как поставить инструмент и попасть в
 `/entrypoint-for-business`. Связь со слоями (что заполняется) — в README
-самих слоёв (`docs/business/`, `docs/swot/`, `docs/hypothesis-map/`,
-`docs/projects/`).
+самих слоёв (`docs/business/`, `docs/ajtbd/`, `docs/swot/`,
+`docs/hypothesis-map/`, `docs/xpm/`, `docs/projects/`).

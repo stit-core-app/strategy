@@ -77,7 +77,7 @@
 > Асинхронный обмен через брокер. `broker` — реф в `../platform.md`
 > (`type: message-broker`); `topic` — сквозной идентификатор: пара
 > `(broker, topic)` у консьюмера обязана существовать у продюсера с тем же
-> событием. `event` — payload-контракт, реф на доменное событие; produces
+> событием. `event` — payload-контракт, реф на доменное событие; `produces`
 > пишет только сервис-владелец контекста события.
 
 | direction | broker | topic | event | purpose | status |

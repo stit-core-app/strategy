@@ -31,21 +31,21 @@ consumes: []
 
 ## Dependencies
 
-Колонка `integration` говорит, чей это порт: для внутренней инфры
-(репозиторий, `Clock`, in-process reader другого контекста **этого же
-сервиса**) — `—`; для **другого сервиса этого проекта** —
-`` `service:<svc-slug>` `` (его функции — из `## Exposes` паспорта
-провайдера); для **внешних** интеграций (платёж, email, SMS, IDP) и
-**межпроектных** портов (обмен с соседним проектом бизнеса) — slug
-провайдера из продуктового `integration.md`. Колонка `functions` — **какие
-функции** этот use-case дёргает, записями `<integration>.<fn-slug>` (слаг
-провайдера — сервиса или интеграции — точкой перед слагом функции из
-`Exposes` сервиса / `## Функции` `integration.md` / клиента `_shared/`;
-формат однозначен при нескольких провайдерах в одной таблице); для
-внутренней инфры — `—`. Домен **transport-agnostic**: он зовёт функцию по `slug`, а как именно
-(HTTP / gRPC / очередь) — знает только клиент `_shared/integrations/<slug>/`
-или код сервиса-провайдера. Контекст **другого сервиса** in-process
-недостижим — только `service:`-порт или событие.
+> Колонка `integration` говорит, чей это порт: для внутренней инфры
+> (репозиторий, `Clock`, in-process reader другого контекста **этого же
+> сервиса**) — `—`; для **другого сервиса этого проекта** —
+> `` `service:<svc-slug>` `` (его функции — из `## Exposes` паспорта
+> провайдера); для **внешних** интеграций (платёж, email, SMS, IDP) и
+> **межпроектных** портов (обмен с соседним проектом бизнеса) — slug
+> провайдера из продуктового `integration.md`. Колонка `functions` — **какие
+> функции** этот use-case дёргает, записями `<integration>.<fn-slug>` (слаг
+> провайдера — сервиса или интеграции — точкой перед слагом функции из
+> `Exposes` сервиса / `## Функции` `integration.md` / клиента `_shared/`;
+> формат однозначен при нескольких провайдерах в одной таблице); для
+> внутренней инфры — `—`. Домен **transport-agnostic**: он зовёт функцию по `slug`, а как именно
+> (HTTP / gRPC / очередь) — знает только клиент `_shared/integrations/<slug>/`
+> или код сервиса-провайдера. Контекст **другого сервиса** in-process
+> недостижим — только `service:`-порт или событие.
 
 | port | purpose | adapter | integration | functions |
 |---|---|---|---|---|
@@ -69,15 +69,15 @@ consumes: []
 > видны в `## Steps` отдельным шагом; асинхронный обмен — через события
 > (`## Events emitted` / `consumes`) и `## Messaging` паспортов.
 
-> **Авторизация** — на уровне HTTP-middleware (`platform/authgate`), не в use-case'е. Use-case не имеет `Authorizer`-порта и не возвращает `ErrForbidden`, если репо-конвенция «есть валидная сессия → can do everything». Если в конкретном домене нужны fine-grained роли — заводи policy в `<ctx>/policies/` и **явно** добавь её здесь.
+> **Авторизация** — на уровне HTTP-middleware (`platform/authgate`), не в use-case'е. Use-case не имеет `Authorizer`-порта и не возвращает `ErrForbidden`, если репо-конвенция «есть валидная сессия → можно всё». Если в конкретном домене нужны fine-grained роли — заводи policy в `<ctx>/policies/` и **явно** добавь её здесь.
 
 ## Steps
 
-> Нумерованный список шагов. Каждый — observable действие (Validate / Load / Construct / Apply / Persist / Emit / Return).
+> Нумерованный список шагов. Каждый — наблюдаемое действие (Validate / Load / Construct / Apply / Persist / Emit / Return).
 > Шаг с I/O называет порт из `## Dependencies` (`repo.…`, `<Client>.…`); порт, не появившийся ни в одном шаге, — сирота. Транзакция одна и мутирует **один** агрегат (инвариант слоя); вторая мутация — отдельный use-case, запущенный событием.
 
 1. **Validate inputs:** базовая валидация формата (детальная — в VO-конструкторах)
-2. **Load:** `repo.GetByID(ctx, id)` → `ErrNotFound` если нет (для Update/Delete; не нужно для Create)
+2. **Load:** `repo.GetByID(ctx, id)` → `ErrNotFound`, если нет (для Update/Delete; не нужно для Create)
 3. **Construct aggregate / Apply method:** `<Aggregate>.New<Name>(...)` или `agg.<Mutator>(...)`
 4. **Persist:** `repo.Insert(ctx, agg)` / `repo.Update(ctx, agg)` — в одной транзакции с outbox-записью (если есть events)
 5. **Emit:** `<Event>` через `outboxkit.Publisher` (если есть events)
@@ -85,10 +85,10 @@ consumes: []
 
 ## Called aggregate methods
 
-- [`<Aggregate>.New<Name>`](../<Aggregate>.md#new<name>)
-- [`<Aggregate>.<Mutator>`](../<Aggregate>.md#<mutator>)
+- [`<Aggregate>.New<Name>`](../<Aggregate>.md)
+- [`<Aggregate>.<Mutator>`](../<Aggregate>.md)
 
-<!-- Если методов агрегата нет (например DELETE напрямую в репозитории): -->
+<!-- Если методов агрегата нет (например, DELETE напрямую в репозитории): -->
 <!-- - _нет_ (удаление выполняется репозиторием напрямую) -->
 
 ## Events emitted
@@ -120,7 +120,7 @@ consumes: []
 
 ## Side effects beyond the aggregate
 
-> Что меняется кроме самого агрегата. Outbox-события — **нет** (они часть транзакции). Sending real email, billing, audit log, FK-каскады в БД — да, перечислить.
+> Что меняется кроме самого агрегата. Outbox-события — **нет** (они часть транзакции). Отправка реального письма, billing, audit log, FK-каскады в БД — да, перечислить.
 
 - _нет_
 

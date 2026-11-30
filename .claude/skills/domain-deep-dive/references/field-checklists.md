@@ -82,7 +82,7 @@ composition).
    агрегата; для aggregate-of-one — `_нет (aggregate-of-one)_`.
 9. **Value Objects** — inline VO внутри агрегата. Раунд: на каждый VO
    — Properties, Invariants, Equality (by value | structural),
-   Constructor. Cross-context VO — ссылка одной строкой на `_shared/<X>.md`.
+   Constructor. Кросс-контекстный VO — ссылка одной строкой на `_shared/<X>.md`.
 10. **Events** — emits (список ссылок на `events/<X>.md`) + consumes
     (список `<other-ctx>.<Event>`).
 11. **Relations** — таблица `target | cardinality | type | description`.
@@ -169,10 +169,11 @@ ID-ссылки на child entity (только через parent).
 каналом — HTTP retry, топик — секция ожидаема), `Side effects beyond the
 aggregate`.
 
-**Когда файл вообще нужен**: запись — всегда; чтение — только с
-бизнес-правилами (видимость по ролям, доменная агрегация); тривиальный
-`Get`/`List` — строка без ссылки в README контекста, не файл (канон
-`docs/projects/_template/services/README.md § Use-case'ы чтения`).
+**Когда файл вообще нужен**: запись — всегда; чтение — только с бизнес-правилами
+(видимость по ролям, доменная агрегация); тривиальный `Get`/`List` — строка без
+ссылки в README контекста, не файл (канон
+`docs/projects/_template/services/README.md § Обязательные секции по kind`,
+абзац «Use-case'ы чтения»).
 
 **Frontmatter**: `id: <ctx>.<Name>`, `kind: use-case`, `relations:
 [<ctx>.<Aggregate>]`, `emits`, `consumes`.

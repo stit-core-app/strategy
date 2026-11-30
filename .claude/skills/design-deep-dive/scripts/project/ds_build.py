@@ -22,7 +22,7 @@
                                              color с темами, type (fonts — файлы шрифта по манифесту ассетов
                                              продукта, families → `--font-<ключ>`, groups со стилями), spacing,
                                              radius, shadow и свои семейства по первому сегменту пути
-  design/_design-system/project/README.md    бренд-бук артефакта — проза DESIGN.md без передней части
+  design/_design-system/project/README.md    брендбук артефакта — проза DESIGN.md без передней части
 
 Узкая ширина: ниже первой границы `breakpoint.*` основной текст `type.body` — не меньше 16 px в любом пресете
 (ux/09-mobile/03-mobile-content-tables-forms-dashboards.md §7.1, строка NU-15 `kb/common/canon.tsv`): сборка кладёт это

@@ -14,8 +14,8 @@ kind, факты и голос продукта), UX-интерфейс (`interf
 (`design/`: бренд, дизайн-система, ассеты, макет) и сервисная топология
 бэкенда (`services/`: сервисы, их паспорта и домены внутри них).
 Рядом с проектами живёт общий **ИТ-периметр бизнеса**
-(`infrastructure/`: сервера, рантаймы, общие платформенные ресурсы,
-размещение сервисов) — один на все проекты.
+(`infrastructure/`: серверы, рантаймы, общие платформенные ресурсы,
+джобы, размещение сервисов) — один на все проекты.
 
 **Поверхность (surface) — ось продукта.** Реестр `surface.md` объявляет
 поверхности (web, mobile, бот, API …) с родом веб-поверхности (`web-kind`:
@@ -33,7 +33,7 @@ docs/projects/
 ├── project-map.md       ← карта стыков между продуктами бизнеса (singleton: канон формы + данные)
 ├── infrastructure/      ← ИТ-периметр бизнеса (один на все проекты: server.md, runtime.md, shared-platform.md, job.md, placement.md)
 ├── _template/           ← КАНОН формы (образец, не данные проекта)
-│   ├── project/         канон продуктового слоя (vision + surface-реестр + kind)
+│   ├── project/         канон продуктового слоя (vision + реестр поверхностей + kind)
 │   ├── interface/       канон слоя интерфейса одной поверхности (story-map.yaml, ia.yaml)
 │   ├── screens/         канон слоя экранов одной поверхности (flow/screen/block/shell, map.md, texts.md)
 │   ├── fsd/             канон FSD-карты одной фронтовой поверхности (8 файлов слайсов, мост к коду фронта)
@@ -43,7 +43,6 @@ docs/projects/
 │   ├── mobile/          канон карты приложения одной мобильной поверхности (12 файлов: экраны, сценарии, фичи, входы, разрешения, системные действия, виджеты, фон; мост к коду приложения)
 │   └── services/        канон сервисного слоя (реестры, паспорт, _templates/, _shared/)
 └── <project-slug>/      ← ДАННЫЕ одного проекта
-    ├── README.md        чем продукт, какие проблемы закрывает
     ├── vision.md        singleton + addresses-problem (M:N → business-problem)
     ├── surface.md       РЕЕСТР-ХРЕБЕТ поверхностей (type, web-kind)
     ├── user.md  object.md  action.md … market.md   кросс-поверхностные kind продукта
@@ -62,7 +61,7 @@ docs/projects/
 ```
 
 Канон формы живёт **один раз** в `_template/`; папки проектов держат только
-данные. Скилы читают форму из `_template/<слой>/`, пишут данные в
+данные. Скиллы читают форму из `_template/<слой>/`, пишут данные в
 `<project-slug>/...`. `_template/` — read-only образец: его не правят под
 конкретный проект. Форма `_template/interface/`, `_template/screens/`,
 `_template/fsd/`, `_template/site/`, `_template/telegram-bot-flow/` и
@@ -89,9 +88,9 @@ docs/projects/
 их в граф; техническое воплощение — порт/события в `services/`.
 Согласованность трёх сторон сверяет `/cross-audit`.
 
-## Выбор проекта и поверхности в скилах
+## Выбор проекта и поверхности в скиллах
 
-Скилы слоёв project / interface / services / domain / screen / fsd / design /
+Скиллы слоёв project / interface / services / domain / screen / fsd / design /
 telegram-bot-flow / mobile работают **в контексте одного проекта**;
 interface, screen, fsd, telegram-bot-flow и mobile — ещё и **в контексте
 одной поверхности**, а `design-deep-dive` — продукта (без поверхности: факты,
@@ -104,17 +103,18 @@ interface, screen, fsd, telegram-bot-flow и mobile — ещё и **в конт�
 (`/entrypoint-for-business`) всегда ведёт дружелюбными пикерами «какой
 продукт» и «где он работает», без slug.
 
-Новый проект заводит `/project-deep-dive` (копирует форму из
-`_template/project/` в новую папку проекта); папки поверхностей под
+Новый проект заводит `/project-deep-dive`: копирует формы из
+`_template/project/` в новую папку проекта, а README-канон оставляет в
+`_template/`. Папки поверхностей под
 `interface/`/`screens/`/`fsd/`/`site/`/`design/`/`telegram-bot-flow/`/`mobile/`
-заводят их скилы (`/interface-deep-dive`, `/screen-deep-dive`,
+заводят их скиллы (`/interface-deep-dive`, `/screen-deep-dive`,
 `/fsd-deep-dive`, `/design-deep-dive`, `/telegram-bot-flow-deep-dive`,
 `/mobile-deep-dive`) при первом заходе на поверхность — каталоги руками не
 создаём.
 
 ## Каноны слоёв
 
-- [`_template/project/README.md`](_template/project/README.md) — продукт (vision + surface-реестр + kind).
+- [`_template/project/README.md`](_template/project/README.md) — продукт (vision + реестр поверхностей + kind).
 - [`_template/interface/README.md`](_template/interface/README.md) — интерфейс одной поверхности.
 - [`_template/screens/README.md`](_template/screens/README.md) — экраны одной поверхности.
 - [`_template/fsd/README.md`](_template/fsd/README.md) — FSD-карта одной фронтовой поверхности кабинета (мост к коду `<org>/frontend`).
@@ -123,14 +123,14 @@ interface, screen, fsd, telegram-bot-flow и mobile — ещё и **в конт�
 - [`_template/telegram-bot-flow/README.md`](_template/telegram-bot-flow/README.md) — диалоги одной bot-поверхности.
 - [`_template/mobile/README.md`](_template/mobile/README.md) — карта приложения одной мобильной поверхности (мост к коду `<org>/mobile`).
 - [`_template/services/README.md`](_template/services/README.md) — сервисная топология и домены бэкенда.
-- [`infrastructure/README.md`](infrastructure/README.md) — ИТ-периметр бизнеса (сервера · рантаймы · общие ресурсы · джобы · размещение).
+- [`infrastructure/README.md`](infrastructure/README.md) — ИТ-периметр бизнеса (серверы · рантаймы · общие ресурсы · джобы · размещение).
 - [`project-map.md`](project-map.md) — карта стыков между проектами (singleton, бизнес-язык).
 
 ## Anti-patterns
 
 - ❌ Данные проекта в `_template/` (там только форма-образец).
 - ❌ Дублирование канона в папку проекта (`<slug>/interface/README.md`
-  и т.п.) — форма живёт один раз в `_template/`.
+  и т. п.) — форма живёт один раз в `_template/`.
 - ❌ Папка поверхности (`capability/<surface>.md`, `interface/<surface>/`,
   `screens/<surface>/`, `fsd/<surface>/`, `site/<surface>/`,
   `design/<surface>/`, `telegram-bot-flow/<surface>/`, `mobile/<surface>/`)
@@ -142,13 +142,13 @@ interface, screen, fsd, telegram-bot-flow и mobile — ещё и **в конт�
   на их месте слой страницы.
 - ❌ `design/<surface>/` у `mobile`, `bot`, `api`, `other` — их облик — токены
   дизайн-системы продукта и голос.
-- ❌ Создание каталога проекта или папки поверхности руками вместо скила.
+- ❌ Создание каталога проекта или папки поверхности руками вместо скилла.
 - ❌ Жёсткие slug-валидации между проектом и `business-problem`. Связь
   семантическая (`addresses-problem`), ловит `/cross-audit`.
 - ❌ Стык между продуктами бизнеса как обычная внешняя `integration`
   (`target: external`) — для соседнего проекта `target: sibling-project`
   + ребро в `project-map.md`.
-- ❌ Домены в корне папки продукта мимо сервиса. Bounded context живёт внутри
-  сервиса-владельца: `services/<svc>/domains/<ctx>/`.
+- ❌ Домены в корне папки продукта мимо сервиса. Домен (`bounded-context`)
+  живёт внутри сервиса-владельца: `services/<svc>/domains/<ctx>/`.
 - ❌ Размещение (сервер/рантайм) в слоях проекта. «Кто где живёт» — только
   `infrastructure/placement.md`.

@@ -31,7 +31,7 @@
 | `windows` | `[window-slug]` | yes | окна по порядку шагов (= порядок состояний) |
 | `started-by` | `[command:<slug> \| notification:<slug> \| feature:<slug>]` | yes | точки входа |
 | `launch-mode` | `standard \| root \| single-top \| exclusive` | yes | режим запуска (root — главное меню) |
-| `start-data` | string | optional | что передаётся при старте (JSON-примитивы), `—` если ничего |
+| `start-data` | string | optional | что передаётся при старте (JSON-примитивы), `—`, если ничего |
 | `carriers` | `[carrier-slug]` | yes | носители-люди карты interface, для которых сценарий существует: роль, позиция, группа; не машина |
 | `status` | `draft \| stable` | yes | зрелость записи |
 

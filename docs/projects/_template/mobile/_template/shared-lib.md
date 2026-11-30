@@ -42,7 +42,7 @@
 
 | флаг | зачем | используется | дефолт офлайн | status |
 |---|---|---|---|---|
-| `demo_login` | demo-режим в prod для ревью | [`<feature>`] | `false` | `draft` |
+| `demo_login` | демо-режим в обычной сборке для ревью | [`<feature>`] | `false` | `draft` |
 | `<flag>` | <зачем> | [`<feature>`] | `<value>` | `draft` \| `stable` |
 
 ## Analytics events

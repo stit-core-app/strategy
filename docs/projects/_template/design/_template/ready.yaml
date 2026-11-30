@@ -66,11 +66,12 @@ perf: plans                           # сайт — профили budgets.yaml
                                       # кабинет — {field: p75, rum: true, lab: [AC-PRF-04, AC-PRF-05, AC-PRF-06]}:
                                       # лабораторных порогов для экранов в базе нет (ux 12/03 §9)
 
-frontend_design:                      # бриф скиллу frontend-design в репозитории кода; облик — только токены и проза ДС
+frontend_design:                      # бриф скиллу плагина frontend-design в репозитории кода;
+                                      # облик — только токены и проза ДС
   surface: <род или тип>              # landing · site · app · admin · desktop · embed
   ambition: <уровень>                 # сайт — L0 · L1 · L2 из брифа; кабинет — "—": рабочие экраны вне уровней амбиций
   motion_cap: <потолок>               # сайт — ambition.motion_cap брифа; кабинет — "—"
-  app_screens: "—"                    # кабинет — поправки ui/CONTRADICTIONS.md §[C25]: фон сплошной, градиент
+  app_screens: "—"                    # кабинет — поправки kb/ui/CONTRADICTIONS.md §[C25]: фон сплошной, градиент
                                       # только в названных местах, без оркестрованной загрузки, гарнитура
                                       # с проверенной кириллицей
 

@@ -67,4 +67,4 @@ screens?»
 
 | slug | name | description | screen | path | guard | widgets | features | entities | status |
 |---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что происходит> | `<screen>` | </path> | `public` \| `authenticated` \| [`<carrier>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |
+| `<slug>` | <имя> | <что происходит> | `<screen>` | `/<path>` | `public` \| `authenticated` \| [`<carrier>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |

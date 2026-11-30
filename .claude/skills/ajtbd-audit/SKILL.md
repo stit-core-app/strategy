@@ -242,7 +242,7 @@ Findings «false positive» → `audit-state/suppressions.md` (lens + segment
 
 ## Что дальше (next-actions)
 
-Аудит сам ничего не правит и скилы не вызывает — в конце отчёта предлагает
+Аудит сам ничего не правит и скиллы не вызывает — в конце отчёта предлагает
 аналитику руками:
 
 - по находкам сегментов/Score — `/segment-deep-dive <segment-slug>`;

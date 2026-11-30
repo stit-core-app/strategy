@@ -3,7 +3,7 @@ name: domain-deep-dive
 description: "Проектирование бизнес-домена проекта в `docs/projects/<slug>/services/<svc>/domains/<context>/`: DDD-артефакты `aggregate`, `entity`, `vo`, `event`, `use-case`, `policy` и README контекста — единственная точка входа в домены. Сервис-владелец выводится из пути, для нового контекста — выбор по реестру сервисов. Инварианты, предусловия и бизнес-правила даёт архитектор, скилл их не выдумывает. Звать, когда нужен новый или углублённый домен, разбор интервью, заметок или наброска кода под DDD, закрытие записей или удаление с каскадом; точечная правка stable-артефакта — прямой правкой."
 ---
 
-# Skill: domain-deep-dive
+# domain-deep-dive
 
 Проектирование бизнес-домена. Превращает минимальные драфты артефактов
 (frontmatter + properties + методы по имени) в полные `status: stable`
@@ -54,9 +54,9 @@ preconditions и business rules — его экспертиза (`CLAUDE.md` §3
 - решение «как обычно делают» и молча достроенные «очевидные» секции —
   догадка, а не решение архитектора; при сомнении нужен ещё один раунд
   вопросов;
-- скилл формулирует falsifiable-вопрос: anti-patterns канона даёт
-  опциями, а тексты доменных полей (инварианты, preconditions, имена,
-  описания) — только через свободную форму (Other).
+- скилл формулирует вопрос с проверяемым ответом: anti-patterns канона
+  даёт опциями, а тексты доменных полей (инварианты, preconditions,
+  имена, описания) — только через свободную форму (Other).
 
 ## Выбор проекта
 
@@ -190,7 +190,7 @@ aggregate-файле и kind-ом отдельно не заводится).
 
 1. **Properties (детали)** — constraints/default/source каждого property всех aggregate'ов.
 2. **Methods (детали)** — params/returns/preconditions/postconditions/events для каждого метода.
-3. **Invariants** — собрать falsifiable-список и привязать каждый к owning method.
+3. **Invariants** — собрать список проверяемых утверждений и привязать каждое к owning method.
 4. **Lifecycle** — таблица переходов (stateful aggregate) или `_N/A (stateless)_`;
    сверка с enum-статусом Properties (все значения покрыты, терминальные названы).
 5. **Identity** — ID type, mutability, visibility, concurrency.

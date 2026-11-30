@@ -1,6 +1,7 @@
 # Информационная архитектура и сценарии поверхности — дополнение к Карте реализации историй рядом.
 # Форма — .claude/skills/interface-deep-dive/schemas/ia.schema.json, канон — docs/projects/_template/interface/README.md.
-# Носители, группы и истории (РИ-<N>) — id из story-map.yaml этой папки; межметодных связей у файла нет.
+# Носители, группы и истории (РИ-<N>) — id из карт этой папки: story-map.yaml и story-map.<имя>.yaml;
+# межметодных связей у файла нет.
 ia: 2
 status: draft                       # draft — в работе, stable — закрыта
 
