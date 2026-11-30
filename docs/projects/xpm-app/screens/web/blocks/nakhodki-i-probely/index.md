@@ -1,7 +1,7 @@
 ---
 slug: nakhodki-i-probely
 name: 'Находки и серые зоны'
-description: 'Панель у края полотна: находки проверки карты и смыслового аудита с ответом на них, серые зоны и переход к следующей'
+description: 'Панель у края полотна: находки проверки карты и смыслового аудита, серые зоны и переход к следующей'
 ui-group: nakhodki-i-probely
 ui-blocks:
   - nakhodki-spisok
@@ -11,25 +11,8 @@ data:
   findings: data:nakhodka
   gaps: data:seraya-zona
 source: own
-form:
-  - field: data:nakhodka.state
-    control: RadioGroup
-    required: true
-    format: 'три ответа: «Нужна правка» — править, «Так задумано» — принята, «Находка ложная» — ложная'
-    validation: 'выбран один ответ; проверка при «Ответить»'
-    error: text:karta.nakhodki-i-probely.answer-choice.error
-    default: 'нет: ответ на находку — решение человека'
-    autocomplete: 'нет: выбор из трёх'
-  - field: data:nakhodka.decided
-    control: Textarea
-    required: —
-    format: 'почему так задумано или почему находка ложная'
-    validation: 'не пустое у «Так задумано» и «Находка ложная»; проверка при «Ответить»'
-    error: text:karta.nakhodki-i-probely.answer-why.error
-    default: 'нет: причину называет человек'
-    autocomplete: 'нет: свободный текст'
 collection:
-  task: act
+  task: find
   volume: —
   filters: —
   sort: {by: severity, direction: desc}
@@ -57,9 +40,8 @@ status: draft
 по частям: что нарушено, чем грозит, как исправить и на чём основана (возможность `see-findings`). Находка — `ui:Alert`:
 так её рисует дизайн-система и здесь, и в панели элемента. Это содержимое панели, а не состояние блока.
 
-**Ответ на находку** — «Нужна правка», «Так задумано» или «Находка ложная»; у двух последних нужна причина (действие
-`answer`). Ответ видно у находки — кто, когда и почему. Ошибку проверки карты ответом не закрыть: вместо ответа у неё
-сказано, что её исправляют. На устойчивой карте на находки отвечают как обычно, в архивном проекте и без связи — нет. Истории и блока ответа на карте КРИ нет — каскад interface.
+**Ответ на находку** — блок `otvet-na-nakhodku` под списком: выбранная находка открывает его, а у находки в списке
+видно, какой ответ на неё дан, кто, когда и почему.
 
 Источник — свой: находки даёт проверка карты после каждой правки (форма `РИ-14.Р1`), отдельно от загрузки самой карты.
 Не ответила проверка — карта работает, а панель говорит, что находок не видно; отсюда свои состояния блока. Порядок
@@ -109,28 +91,6 @@ tree:
                                         - data:nakhodka.evidence
                             - data:nakhodka.where
                             - data:nakhodka.decided
-                            - text:karta.nakhodki-i-probely.error-not-answered.caption
-                            - layout:stack gap=xs:
-                                - ui:Field:
-                                    - ui:Field.Label:
-                                        - text:karta.nakhodki-i-probely.answer-choice.label
-                                    - ui:RadioGroup value=data:nakhodka.state:
-                                        - ui:RadioGroup.Item:
-                                            - text:karta.nakhodki-i-probely.answer-fix.label
-                                        - ui:RadioGroup.Item:
-                                            - text:karta.nakhodki-i-probely.answer-accepted.label
-                                        - ui:RadioGroup.Item:
-                                            - text:karta.nakhodki-i-probely.answer-false.label
-                                    - ui:Field.Error:
-                                        - text:karta.nakhodki-i-probely.answer-choice.error
-                                - ui:Field:
-                                    - ui:Field.Label:
-                                        - text:karta.nakhodki-i-probely.answer-why.label
-                                    - ui:Textarea value=data:nakhodka.decided
-                                    - ui:Field.Error:
-                                        - text:karta.nakhodki-i-probely.answer-why.error
-                                - ui:Button level=secondary action=answer:
-                                    - text:karta.nakhodki-i-probely.answer.action
         - ui:Accordion.Item:
             - ui:Accordion.Trigger:
                 - text:karta.nakhodki-i-probely.zones.section-title

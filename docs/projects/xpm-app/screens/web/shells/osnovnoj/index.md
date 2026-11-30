@@ -29,12 +29,12 @@ status: draft
 нечего — пункт ведёт туда, где выбирают: к картам последнего проекта, а если проекта не было — к списку проектов.
 «Правки агента» показаны под «Картой», пока открыт раздел карты, и относятся к открытой карте.
 
-**Меню кабинета** — кнопка справа на верхней панели, в нём подпись и «Выйти». Подпись — имя или роль, которой
+**Меню кабинета** — кнопка справа на верхней панели, в нём «Подпись» и «Выйти». Подпись — имя или роль, которой
 подписаны правки, комментарии, метки, подтверждения и ответы; учётной записи за ней нет (канон общего контекста, «Кто»).
-Её задают в меню: «Задать подпись», рядом — «Подпись задана» (действие `set`). Подписи нет — перед первой записью, где
-она нужна, кабинет открывает окно «Задать подпись». Окно открывает действие человека, а не система; введённое в поле
-правки остаётся на месте, и запись идёт сразу после подписи, а «Отмена» закрывает окно — правка не записана, введённое в
-поле. У истории `РИ-28` на карте КРИ нет блоков, поэтому подпись живёт в каркасе.
+Пункт «Подпись» открывает окно «Задать подпись» (узел `nastrojka-podpisi`, блок `podpis-zapisej`), и то же окно
+кабинет открывает перед первой записью, когда подписи нет. Окно одно на оба случая и на оба каркаса; открывает его
+действие человека, а не система. Введённое в поле правки остаётся на месте: задали подпись — запись идёт сразу,
+«Закрыть» закрывает окно, правка не записана, а введённое в поле.
 
 Диапазоны ширины — по границам дизайн-системы `breakpoint.desktop` 1024 и `breakpoint.wide` 1440: `xs` — окно уже
 1024 CSS px, то есть увеличение страницы на ноутбуке, до 400 % (WCAG 1.4.10), `sm` — ноутбук, `md` — большой и широкий
@@ -63,49 +63,27 @@ tree:
                   - data:instrukciya
                   - ui:Link:
                       - text:app.shell.help-learning.link
-          - ui:Popover:
-              - ui:Popover.Trigger:
+          - ui:Menu:
+              - ui:Menu.Trigger:
                   - ui:IconButton:
                       - icon:user
                       - text:app.shell.account.tooltip
-              - ui:Popover.Content:
-                  - layout:stack gap=sm:
-                      - text:app.shell.account.section-title
-                      - ui:Field:
-                          - ui:Field.Label:
-                              - text:app.shell.signature.label
-                          - ui:TextInput value=data:podpis.name
-                          - ui:Field.Hint:
-                              - text:app.shell.signature.hint
-                          - ui:Field.Error:
-                              - text:app.shell.signature.error
-                      - layout:row align=center gap=sm:
-                          - ui:Button level=secondary action=set:
-                              - text:app.shell.signature-set.action
-                          - text:app.shell.signature-set.status
-                      - text:app.shell.signature-failed.caption
-                      - ui:Button level=tertiary:
-                          - text:app.shell.logout.action
+              - ui:Menu.Content:
+                  - ui:Menu.Item:
+                      - text:app.shell.signature.action
+                  - ui:Menu.Item:
+                      - text:app.shell.logout.action
       - layout:stack fills=$main
       - layout:layer fills=$overlay
       - ui:Modal:
           - ui:Modal.Header:
               - text:app.shell.signature-dialog.title
           - ui:Modal.Body:
-              - layout:stack gap=md:
-                  - text:app.shell.signature-dialog.body
-                  - ui:Field:
-                      - ui:Field.Label:
-                          - text:app.shell.signature-dialog-name.label
-                      - ui:TextInput value=data:podpis.name
-                      - ui:Field.Hint:
-                          - text:app.shell.signature-dialog-name.hint
-                      - ui:Field.Error:
-                          - text:app.shell.signature-dialog-name.error
+              - block:podpis-zapisej
           - ui:Modal.Footer:
               - layout:row justify=end gap=sm:
                   - ui:Button level=secondary:
-                      - text:app.shell.signature-dialog-cancel.action
+                      - text:app.shell.signature-dialog-close.action
                   - ui:Button level=primary action=set:
                       - text:app.shell.signature-dialog-submit.action
 ```

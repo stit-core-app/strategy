@@ -9,8 +9,8 @@ key-action: open
 zone: proekty
 place: vse-proekty
 shell: osnovnoj
-blocks: [proekty-zakazchikov]
-stories: [РИ-1]
+blocks: [proekty-zakazchikov, arkhiv-proekta]
+stories: [РИ-1, РИ-32]
 carriers: [analitik]
 route: /
 params: —
@@ -38,14 +38,16 @@ status: draft
 проектов всего, и страницы; номер страницы — в адресе (`page`). Когда такой список нужен, решит объём коллекции: его
 назовёт владелец.
 
-Архив и возврат — в меню проекта (блок `proekty-zakazchikov`). Уведомление «Проект в архиве» держит «Вернуть из архива»
+Архив и возврат — в меню проекта в его строке (история `РИ-32`, блок `arkhiv-proekta`). Уведомление «Проект в архиве» держит «Вернуть из архива»
 и живёт до закрытия, а постоянное место того же возврата — меню проекта на вкладке «В архиве». Возврат говорит о себе
 уведомлением без действия, 6 с. Кабинет не записал архив или возврат — сообщение над списком с «Повторить»
 (`error-action`), проект остаётся на своей вкладке.
 
 ```yaml
 slot-fills:
-  main: block:proekty-zakazchikov
+  main:
+    - block:proekty-zakazchikov
+    - block:arkhiv-proekta
   overlay: —
 
 states:
@@ -60,6 +62,7 @@ states:
       - ui:Spinner:
           - text:proekty.vse-proekty.loading-refresh.status
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
   error-load:
     main:
       - layout:stack gap=md:
@@ -71,6 +74,7 @@ states:
   empty-first-run:
     main:
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
       - ui:EmptyState:
           - text:proekty.vse-proekty.empty-first-run.empty
           - ui:Link:
@@ -78,6 +82,7 @@ states:
   empty-filtered:
     main:
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
       - ui:EmptyState:
           - text:proekty.vse-proekty.no-active.empty
           - ui:Button level=tertiary:
@@ -90,6 +95,7 @@ states:
   overflow-many:
     main:
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
       - text:proekty.vse-proekty.overflow-many.status
       - ui:Pagination
   error-action:
@@ -99,9 +105,11 @@ states:
           - ui:Button level=secondary:
               - text:proekty.vse-proekty.action-retry.action
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
   success:
     main:
       - block:proekty-zakazchikov
+      - block:arkhiv-proekta
       - ui:Toast:
           - text:proekty.vse-proekty.archived.toast
           - ui:Button level=tertiary action=unarchive:

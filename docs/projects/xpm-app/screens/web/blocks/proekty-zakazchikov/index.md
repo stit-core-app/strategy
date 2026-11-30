@@ -26,9 +26,8 @@ status: draft
 окна подключения в кабинете нет. В строке — имя заказчика, организация и карты проекта, строка открывает карты.
 Источник данных общий с экраном: загрузку, пустоту и ошибку описывает экран `vse-proekty`.
 
-У проекта в меню — «Архивировать» на вкладке «В работе» и «Вернуть из архива» на вкладке «В архиве» (действия
-`archive` и `unarchive`; заготовка истории `РИ-32`). Архив действует только на этом устройстве: на новом проект
-подключается в работе. Архивный проект и его карты только читают — возврат из архива остаётся.
+Меню проекта в строке — архив и возврат из него — блок `arkhiv-proekta` (история `РИ-32`). Архивный проект и его карты
+только читают.
 
 ```yaml
 tree:
@@ -47,14 +46,4 @@ tree:
                     - data:proekt.name
                     - data:proekt.id
                     - data:proekt.maps
-                    - ui:Menu:
-                        - ui:Menu.Trigger:
-                            - ui:IconButton:
-                                - icon:dots
-                                - text:proekty.proekty-zakazchikov.more.tooltip
-                        - ui:Menu.Content:
-                            - ui:Menu.Item action=archive:
-                                - text:proekty.proekty-zakazchikov.archive.action
-                            - ui:Menu.Item action=unarchive:
-                                - text:proekty.proekty-zakazchikov.unarchive.action
 ```

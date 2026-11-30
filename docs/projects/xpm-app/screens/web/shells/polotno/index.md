@@ -27,8 +27,8 @@ status: draft
 Полноэкранная капсула трёх экранов карты: сам холст (`holst`), элемент (`element`) и разбор правок агента
 (`spisok-pravok`). Под верхней панелью приложения — шапка карты, под ней окно полотна до низа окна браузера, без полей
 страницы. Полотно прокручивается полосами прокрутки и масштабируется в своём окне. Верхняя панель с навигацией,
-помощью и меню та же, что у основного каркаса `osnovnoj`, как и правило, куда ведут её пункты. Меню кабинета с подписью
-и окно «Задать подпись» перед первой записью — тоже оттуда.
+помощью и меню та же, что у основного каркаса `osnovnoj`, как и правило, куда ведут её пункты. Меню кабинета и окно «Задать
+подпись» — тоже оттуда.
 
 **Места частей над полотном** — одни на трёх экранах, чтобы части не закрывали друг друга (дизайн-система, раздел
 Layout, «Каркас полотна»):
@@ -70,29 +70,16 @@ tree:
                   - data:instrukciya
                   - ui:Link:
                       - text:app.shell.help-learning.link
-          - ui:Popover:
-              - ui:Popover.Trigger:
+          - ui:Menu:
+              - ui:Menu.Trigger:
                   - ui:IconButton:
                       - icon:user
                       - text:app.shell.account.tooltip
-              - ui:Popover.Content:
-                  - layout:stack gap=sm:
-                      - text:app.shell.account.section-title
-                      - ui:Field:
-                          - ui:Field.Label:
-                              - text:app.shell.signature.label
-                          - ui:TextInput value=data:podpis.name
-                          - ui:Field.Hint:
-                              - text:app.shell.signature.hint
-                          - ui:Field.Error:
-                              - text:app.shell.signature.error
-                      - layout:row align=center gap=sm:
-                          - ui:Button level=secondary action=set:
-                              - text:app.shell.signature-set.action
-                          - text:app.shell.signature-set.status
-                      - text:app.shell.signature-failed.caption
-                      - ui:Button level=tertiary:
-                          - text:app.shell.logout.action
+              - ui:Menu.Content:
+                  - ui:Menu.Item:
+                      - text:app.shell.signature.action
+                  - ui:Menu.Item:
+                      - text:app.shell.logout.action
       - layout:stack fills=$canvas
       - layout:layer fills=$panel
       - layout:layer fills=$overlay
@@ -100,20 +87,11 @@ tree:
           - ui:Modal.Header:
               - text:app.shell.signature-dialog.title
           - ui:Modal.Body:
-              - layout:stack gap=md:
-                  - text:app.shell.signature-dialog.body
-                  - ui:Field:
-                      - ui:Field.Label:
-                          - text:app.shell.signature-dialog-name.label
-                      - ui:TextInput value=data:podpis.name
-                      - ui:Field.Hint:
-                          - text:app.shell.signature-dialog-name.hint
-                      - ui:Field.Error:
-                          - text:app.shell.signature-dialog-name.error
+              - block:podpis-zapisej
           - ui:Modal.Footer:
               - layout:row justify=end gap=sm:
                   - ui:Button level=secondary:
-                      - text:app.shell.signature-dialog-cancel.action
+                      - text:app.shell.signature-dialog-close.action
                   - ui:Button level=primary action=set:
                       - text:app.shell.signature-dialog-submit.action
 ```

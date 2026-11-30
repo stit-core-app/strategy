@@ -21,26 +21,25 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `app.shell.help.section-title` | `section-title` | Подсказка метода | 50 | — | `hint` | — | заголовок поповера помощи, под ним — текст из скилла метода | `approved` |
 | `app.shell.help-learning.link` | `link` | Обучение методу | 40 | — | — | — | ссылка в поповере помощи, ведёт в «Обучение» | `approved` |
 | `app.shell.account.tooltip` | `tooltip` | Меню кабинета | 40 | — | — | — | кнопка с иконкой на верхней панели: в меню подпись и выход | `approved` |
-| `app.shell.account.section-title` | `section-title` | Подпись и выход | 50 | — | — | — | заголовок поповера меню кабинета | `approved` |
-| `app.shell.signature.label` | `label` | Подпись | 30 | — | `signature` | — | поле подписи в меню кабинета | `approved` |
-| `app.shell.signature.hint` | `hint` | Имя или роль для подписи правок, комментариев, меток, подтверждений и ответов | 90 | — | `signature` | — | подсказка поля подписи: учётной записи за подписью нет | `approved` |
-| `app.shell.signature.error` | `error` | Укажите имя или роль | 70 | — | `signature` | — | ошибка поля подписи: пусто | `approved` |
-| `app.shell.signature-set.action` | `action` | Задать подпись | 20 | `set` | `signature` | — | кнопка меню кабинета, записывает подпись | `approved` |
-| `app.shell.signature-set.status` | `status` | Подпись задана | 40 | `set` | `signature` | — | строка рядом с кнопкой после записи подписи | `approved` |
-| `app.shell.signature-failed.caption` | `caption` | Кабинет не записал подпись, но введённое не пропало — повторите | 90 | — | `signature` | — | отказ записи подписи в меню кабинета, причина неизвестна | `approved` |
-| `app.shell.logout.action` | `action` | Выйти | 20 | — | — | — | кнопка меню кабинета, выход из кабинета | `approved` |
-| `app.shell.signature-dialog.title` | `title` | Задать подпись | 50 | `set` | `signature` | — | заголовок окна перед первой записью, когда подписи нет | `approved` |
-| `app.shell.signature-dialog.body` | `body` | Подпись нужна, чтобы записать правку: ею подписаны правки, комментарии, метки, подтверждения и ответы | 140 | — | `signature` | — | текст окна перед первой записью; введённое в поле правки на месте | `approved` |
-| `app.shell.signature-dialog-name.label` | `label` | Подпись | 30 | — | `signature` | — | поле окна перед первой записью | `approved` |
-| `app.shell.signature-dialog-name.hint` | `hint` | Имя или роль, например «аналитик студии» | 90 | — | `signature` | — | подсказка поля подписи в окне; пример — из канона общего контекста | `approved` |
-| `app.shell.signature-dialog-name.error` | `error` | Укажите подпись: имя или роль | 70 | — | `signature` | — | ошибка поля подписи в окне: пусто | `approved` |
-| `app.shell.signature-dialog-cancel.action` | `action` | Отмена | 20 | — | — | — | закрывает окно: правка не записана, введённое в поле | `approved` |
-| `app.shell.signature-dialog-submit.action` | `action` | Задать подпись | 20 | `set` | `signature` | — | кнопка окна: записывает подпись, и правка записывается | `approved` |
+| `app.shell.signature.action` | `action` | Подпись | 20 | — | `signature` | меню кабинета | пункт меню кабинета, открывает окно «Задать подпись» | `approved` |
+| `app.shell.logout.action` | `action` | Выйти | 20 | — | — | меню кабинета | пункт меню кабинета, выход из кабинета | `approved` |
+| `app.shell.signature-dialog.title` | `title` | Задать подпись | 50 | `set` | `signature` | — | заголовок окна подписи: из меню кабинета и перед первой записью, когда подписи нет | `approved` |
+| `app.shell.signature-dialog-close.action` | `action` | Закрыть | 20 | — | — | — | закрывает окно подписи; перед первой записью правка не записана, введённое в поле | `approved` |
+| `app.shell.signature-dialog-submit.action` | `action` | Задать подпись | 20 | `set` | `signature` | — | кнопка окна: записывает подпись; перед первой записью следом записывается правка | `approved` |
 | `app.shell.service-unavailable.banner` | `banner` | Сервис кабинета не отвечает. Проверьте, что он запущен, или попросите агента запустить его | 110 | — | — | — | баннер под верхней панелью: бэкенд кабинета не отвечает; кабинет поднимает агент | `approved` |
 | `app.shell.session-expiry.banner` | `banner` | Через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}} придётся войти заново, введённое не пропадёт | 120 | — | — | — | {minutes} — сколько осталось до конца сеанса; строка под верхней панелью, без окна | `approved` |
 | `app.shell.session-extend.action` | `action` | Продлить | 20 | — | — | — | кнопка строки сеанса; продлевать можно сколько угодно раз | `approved` |
 | `app.shell.session-logout.action` | `action` | Выйти | 20 | — | — | — | кнопка строки сеанса | `approved` |
 | `app.shell.connection-lost.banner` | `banner` | Нет связи с сервисом кабинета, правки не записываются. Введённое не пропадёт: повторите, когда связь вернётся | 120 | — | — | — | баннер под верхней панелью на всех экранах: правки без связи не копятся и сами не уходят | `approved` |
+| `podpis.podpis-zapisej.loading-initial.status` | `status` | Подпись открывается | 40 | `open` | — | — | окно подписи, первый показ | `approved` |
+| `podpis.podpis-zapisej.error-load.inline-message` | `inline-message` | Кабинет не открыл подпись: {reason} | 100 | `open` | — | — | {reason} — причина словами, от сервера | `approved` |
+| `podpis.podpis-zapisej.retry.action` | `action` | Повторить | 20 | — | — | — | кнопка у сообщения: подпись не открылась | `approved` |
+| `podpis.podpis-zapisej.error-action.inline-message` | `inline-message` | Кабинет не записал подпись, но введённое не пропало — повторите | 100 | — | `signature` | — | отказ записи подписи, причина неизвестна; «Задать подпись» повторяет запись | `approved` |
+| `podpis.podpis-zapisej.name.label` | `label` | Подпись | 30 | — | `signature` | — | поле окна подписи | `approved` |
+| `podpis.podpis-zapisej.set.status` | `status` | Подпись задана | 40 | `set` | `signature` | — | в окне, открытом из меню, после «Задать подпись» | `approved` |
+| `podpis.podpis-zapisej.why.body` | `body` | {reason, select, first {Подпись нужна, чтобы записать правку: ею подписаны правки, комментарии, метки, подтверждения и ответы} other {Подписью отмечены правки, комментарии, метки, подтверждения и ответы, учётной записи за ней нет}} | 140 | — | `signature` | — | {reason} — окно открыли перед первой записью или из меню кабинета | `approved` |
+| `podpis.podpis-zapisej.name.hint` | `hint` | Имя или роль, например «аналитик студии» | 90 | — | `signature` | — | подсказка поля; пример — из канона общего контекста | `approved` |
+| `podpis.podpis-zapisej.name.error` | `error` | Укажите подпись: имя или роль | 70 | — | `signature` | — | ошибка поля: пусто | `approved` |
 | `proekty.karty-v-proekte.loading.title` | `title` | Карты проекта | 50 | — | `map` | — | заголовок экрана, пока список открывается: на него ставят фокус | `approved` |
 | `proekty.karty-v-proekte.loading-initial.status` | `status` | Карты открываются | 40 | `open` | `map` | — | первый показ списка карт | `approved` |
 | `proekty.karty-v-proekte.loading-refresh.status` | `status` | Список обновляется | 40 | — | `map` | — | повторный запрос: список карт остаётся видимым | `approved` |
@@ -80,6 +79,9 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `proekty.vse-proekty.archived.toast` | `toast` | Проект «{project}» в архиве | 60 | `archive` | `project` | — | {project} — имя заказчика; уведомление живёт до закрытия | `approved` |
 | `proekty.vse-proekty.archived-return.action` | `action` | Вернуть из архива | 20 | `unarchive` | `project` | — | кнопка уведомления; то же — в меню проекта на вкладке «В архиве» | `approved` |
 | `proekty.vse-proekty.unarchived.toast` | `toast` | Проект «{project}» вернули из архива | 60 | `unarchive` | `project` | — | {project} — имя заказчика; уведомление без действия, 6 с | `approved` |
+| `proekty.arkhiv-proekta.more.tooltip` | `tooltip` | Действия с проектом «{project}» | 110 | — | `project` | — | {project} — имя заказчика; кнопка меню в строке проекта | `approved` |
+| `proekty.arkhiv-proekta.archive.action` | `action` | Архивировать | 20 | `archive` | `project` | меню проекта | пункт меню на вкладке «В работе»; архив — только на этом устройстве | `approved` |
+| `proekty.arkhiv-proekta.unarchive.action` | `action` | Вернуть из архива | 20 | `unarchive` | `project` | меню проекта | пункт меню на вкладке «В архиве» | `approved` |
 | `proekty.karty-proekta.all-projects.link` | `link` | Все проекты | 40 | — | `project` | — | ссылка над заголовком: назад к списку проектов | `approved` |
 | `proekty.karty-proekta.title.title` | `title` | Карты проекта «{project}» | 80 | — | `map` | — | {project} — имя заказчика; заголовок экрана | `approved` |
 | `proekty.karty-proekta.add.action` | `action` | Добавить карту | 20 | `add` | `map` | — | главная кнопка экрана, открывает окно новой карты | `approved` |
@@ -96,18 +98,22 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `proekty.karty-proekta.add-failed.inline-message` | `inline-message` | Кабинет не добавил карту, но введённое не пропало — повторите | 90 | `add` | `map` | — | вверху окна: отказ записи новой карты, причина неизвестна | `approved` |
 | `proekty.karty-proekta.map-name.label` | `label` | Название процесса | 30 | — | `map` | — | поле окна новой карты | `approved` |
 | `proekty.karty-proekta.map-name.error` | `error` | Укажите название процесса | 70 | — | `map` | — | ошибка поля: пусто | `approved` |
-| `proekty.karty-proekta.purpose.label` | `label` | Цель картирования (необязательно) | 50 | — | `map` | — | поле окна новой карты | `approved` |
-| `proekty.karty-proekta.purpose.hint` | `hint` | Зачем нужна карта | 90 | — | `map` | — | подсказка поля цели | `approved` |
-| `proekty.karty-proekta.purpose.error` | `error` | Сократите до {max} знаков | 70 | — | — | — | {max} — предел атрибута | `approved` |
-| `proekty.karty-proekta.boundary-start.label` | `label` | С чего процесс начинается (необязательно) | 50 | — | `map` | — | поле границы процесса в окне новой карты | `approved` |
-| `proekty.karty-proekta.boundary.error` | `error` | Сократите границу до {max} знаков | 70 | — | — | — | {max} — предел атрибута; ошибка полей границы | `approved` |
-| `proekty.karty-proekta.boundary-end.label` | `label` | Чем процесс кончается (необязательно) | 50 | — | `map` | — | поле границы процесса в окне новой карты | `approved` |
 | `proekty.karty-proekta.modality.label` | `label` | Модальность | 30 | — | `map` | — | поле окна новой карты | `approved` |
 | `proekty.karty-proekta.modality-as-is.label` | `label` | Как есть | 30 | — | `map` | модальность | вариант модальности | `approved` |
 | `proekty.karty-proekta.modality-to-be.label` | `label` | Как будет | 30 | — | `map` | модальность | вариант модальности | `approved` |
 | `proekty.karty-proekta.modality-hybrid.label` | `label` | Гибрид | 30 | — | `map` | модальность | вариант модальности | `approved` |
 | `proekty.karty-proekta.modality.error` | `error` | Выберите модальность | 70 | — | `map` | — | ошибка поля: не выбрано | `approved` |
-| `proekty.karty-proekta.relation.label` | `label` | Пара или точка (необязательно) | 50 | — | `map` | — | поле окна новой карты | `approved` |
+| `proekty.karty-proekta.optional.section-title` | `section-title` | Цель, граница, контекст и пара — необязательно | 60 | — | `map` | — | свёрнутый раздел необязательных полей окна новой карты | `approved` |
+| `proekty.karty-proekta.purpose.label` | `label` | Цель картирования | 30 | — | `map` | — | поле окна новой карты | `approved` |
+| `proekty.karty-proekta.purpose.hint` | `hint` | Зачем нужна карта | 90 | — | `map` | — | подсказка поля цели | `approved` |
+| `proekty.karty-proekta.purpose.error` | `error` | Сократите до {max} знаков | 70 | — | — | — | {max} — предел атрибута | `approved` |
+| `proekty.karty-proekta.boundary-start.label` | `label` | С чего процесс начинается | 30 | — | `map` | — | поле границы процесса в окне новой карты | `approved` |
+| `proekty.karty-proekta.boundary.error` | `error` | Сократите границу до {max} знаков | 70 | — | — | — | {max} — предел атрибута; ошибка полей границы | `approved` |
+| `proekty.karty-proekta.boundary-end.label` | `label` | Чем процесс кончается | 30 | — | `map` | — | поле границы процесса в окне новой карты | `approved` |
+| `proekty.karty-proekta.context.label` | `label` | Контекст создания | 30 | — | `map` | — | поле окна новой карты | `approved` |
+| `proekty.karty-proekta.context.hint` | `hint` | Домен, цели процесса, как он идёт сейчас и что в нём мешает | 90 | — | `map` | — | подсказка поля контекста | `approved` |
+| `proekty.karty-proekta.context.error` | `error` | Сократите контекст до {max} знаков | 70 | — | `map` | — | {max} — предел атрибута | `approved` |
+| `proekty.karty-proekta.relation.label` | `label` | Пара или точка | 30 | — | `map` | — | поле окна новой карты | `approved` |
 | `proekty.karty-proekta.relation.hint` | `hint` | Карта другой модальности — пара, или точка, которую раскроет эта карта | 90 | — | `map` | — | подсказка поля «Пара или точка» | `approved` |
 | `proekty.karty-proekta.cancel.action` | `action` | Отмена | 20 | — | — | — | закрывает окно без изменений | `approved` |
 | `proekty.karty-proekta.add-submit.action` | `action` | Добавить | 20 | `add` | `map` | — | кнопка окна: новая карта открывается на холсте | `approved` |
@@ -118,9 +124,6 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `proekty.proekty-zakazchikov.title.title` | `title` | Проекты заказчиков | 50 | — | `project` | — | заголовок стартового экрана | `approved` |
 | `proekty.proekty-zakazchikov.active.tab` | `tab` | В работе | 20 | — | `project` | вкладки проектов | вкладка списка проектов; «в работе» — статус проекта | `approved` |
 | `proekty.proekty-zakazchikov.archived.tab` | `tab` | В архиве | 20 | — | `project` | вкладки проектов | вкладка списка проектов; «в архиве» — статус проекта | `approved` |
-| `proekty.proekty-zakazchikov.more.tooltip` | `tooltip` | Действия с проектом «{project}» | 110 | — | `project` | — | {project} — имя заказчика; кнопка меню в строке проекта | `approved` |
-| `proekty.proekty-zakazchikov.archive.action` | `action` | Архивировать | 20 | `archive` | `project` | меню проекта | пункт меню на вкладке «В работе»; архив — только на этом устройстве | `approved` |
-| `proekty.proekty-zakazchikov.unarchive.action` | `action` | Вернуть из архива | 20 | `unarchive` | `project` | меню проекта | пункт меню на вкладке «В архиве» | `approved` |
 | `karta.element.written.status` | `status` | Записано в {time} | 40 | — | `change` | строка записи | {time} — время последней записи; у панели правки | `approved` |
 | `karta.element.kind.caption` | `caption` | {kind, select, point {Ключевая точка} lane {Дорожка} trigger {Триггер} event {Событие} link {Линия} barrier {Барьер} stage {Этап} zone {Серая зона} blank {Белое пятно} corridor {Коридор} map {Табличка карты} other {Элемент карты}} | 30 | — | — | — | {kind} — вид открытого элемента; над его именем в шапке панели | `approved` |
 | `karta.element.close.tooltip` | `tooltip` | Закрыть | 40 | — | — | — | кнопка с иконкой в шапке панели элемента, как Esc | `approved` |
@@ -273,6 +276,14 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `karta.dvizhenie-po-karte.to-point.error` | `error` | Точки {number} на карте нет | 70 | — | `point` | — | {number} — введённый номер точки | `approved` |
 | `karta.dvizhenie-po-karte.to-point.action` | `action` | Перейти | 20 | `navigate` | `point` | — | ведёт вид карты к точке с введённым номером | `approved` |
 | `karta.dvizhenie-po-karte.blocks-in-details.hint` | `hint` | Блоки под точками видны в подробностях | 90 | — | `point` | — | подсказка на общем виде карты | `approved` |
+| `karta.istoriya-pravok.loading-initial.status` | `status` | История правок открывается | 40 | `open` | `change` | — | первый показ истории в панели элемента | `approved` |
+| `karta.istoriya-pravok.error-load.inline-message` | `inline-message` | Кабинет не открыл историю правок. Остальное работает | 100 | `open` | `change` | — | журнал правок не ответил, панель работает | `approved` |
+| `karta.istoriya-pravok.retry.action` | `action` | Повторить | 20 | — | — | — | кнопка у сообщения: история правок не открылась | `approved` |
+| `karta.istoriya-pravok.empty-first-run.empty` | `empty` | Правок у элемента ещё нет | 120 | — | `change` | — | у элемента нет ни одной правки | `approved` |
+| `karta.istoriya-pravok.title.section-title` | `section-title` | История правок: {count} | 50 | — | `change` | — | {count} — сколько правок у элемента, у таблички — у карты; раздел свёрнут до счётчика | `approved` |
+| `karta.istoriya-pravok.before.label` | `label` | Было | 30 | — | `change` | было и стало | значение до правки | `approved` |
+| `karta.istoriya-pravok.after.label` | `label` | Стало | 30 | — | `change` | было и стало | значение после правки | `approved` |
+| `karta.istoriya-pravok.decided.label` | `label` | Ответ по правке | 30 | — | `change` | — | у правки агента: кто и когда ответил | `approved` |
 | `karta.karta-processa.title.title` | `title` | Карта «{map}» | 100 | — | `map` | — | {map} — название процесса; заголовок экранов полотна | `approved` |
 | `karta.karta-processa.changes.link` | `link` | Неразобранные правки: {count} | 40 | — | `change` | — | {count} — сколько правок агента ждёт ответа; ссылка в шапке карты | `approved` |
 | `karta.karta-processa.version.link` | `link` | Версия и выгрузка | 40 | — | `map` | — | ссылка в шапке карты на лист версии | `approved` |
@@ -293,6 +304,13 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `karta.kommentarii-elementa.text.hint` | `hint` | Вопрос, сомнение или поправка — себе и тому, кому передадут карту | 90 | — | `comment` | — | подсказка поля комментария | `approved` |
 | `karta.kommentarii-elementa.text.error` | `error` | Введите текст комментария | 70 | — | `comment` | — | ошибка поля: пусто | `approved` |
 | `karta.kommentarii-elementa.comment.action` | `action` | Прокомментировать | 20 | `comment` | `point` | — | кнопка под полем комментария | `approved` |
+| `karta.metki.title.section-title` | `section-title` | Метки «перепроверить» | 50 | — | `mark` | — | заголовок блока в панели элемента | `approved` |
+| `karta.metki.recheck.inline-message` | `inline-message` | Перепроверить: то, на что элемент опирается, изменилось | 100 | — | `mark` | — | метка у элемента; ниже — что изменилось и что проверить, кто и когда поставил | `approved` |
+| `karta.metki.recheck.action` | `action` | Снять метку | 20 | `recheck` | `mark` | — | кнопка у метки: проверили, элемент держится | `approved` |
+| `karta.metki.add.section-title` | `section-title` | Добавить метку | 50 | `add` | `mark` | — | раскрывает поле новой метки, когда метки нет | `approved` |
+| `karta.metki.why.label` | `label` | Что изменилось и что проверить | 40 | — | `mark` | — | поле новой метки | `approved` |
+| `karta.metki.why.error` | `error` | Укажите, что изменилось и что проверить | 70 | — | `mark` | — | ошибка поля: пусто | `approved` |
+| `karta.metki.add.action` | `action` | Добавить метку | 20 | `add` | `mark` | — | кнопка под полем новой метки | `approved` |
 | `karta.nakhodki-i-probely.loading-initial.status` | `status` | Проверка карты идёт | 40 | — | `finding` | — | панель находок, первый показ | `approved` |
 | `karta.nakhodki-i-probely.error-load.inline-message` | `inline-message` | Кабинет не открыл находки проверки. Остальное работает | 100 | `open` | `finding` | — | панель находок: проверка не ответила, карта работает | `approved` |
 | `karta.nakhodki-i-probely.retry.action` | `action` | Повторить | 20 | — | — | — | кнопка у сообщения панели находок | `approved` |
@@ -307,22 +325,17 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `karta.nakhodki-i-probely.risk.label` | `label` | Чем грозит | 30 | — | `finding` | части находки | часть находки смыслового аудита | `approved` |
 | `karta.nakhodki-i-probely.suggestion.label` | `label` | Как исправить | 30 | — | `finding` | части находки | часть находки смыслового аудита | `approved` |
 | `karta.nakhodki-i-probely.evidence.label` | `label` | Основание | 30 | — | `finding` | части находки | часть находки смыслового аудита | `approved` |
-| `karta.nakhodki-i-probely.error-not-answered.caption` | `caption` | Ошибку ответом не закрыть, её исправляют | 70 | `answer` | `finding` | — | у ошибки проверки карты вместо ответа | `approved` |
-| `karta.nakhodki-i-probely.answer-choice.label` | `label` | Ответ на находку | 30 | `answer` | `finding` | — | поле ответа: три варианта | `approved` |
-| `karta.nakhodki-i-probely.answer-fix.label` | `label` | Нужна правка | 30 | — | `finding` | ответ на находку | вариант ответа | `approved` |
-| `karta.nakhodki-i-probely.answer-accepted.label` | `label` | Так задумано | 30 | — | `finding` | ответ на находку | вариант ответа, нужна причина | `approved` |
-| `karta.nakhodki-i-probely.answer-false.label` | `label` | Находка ложная | 30 | — | `finding` | ответ на находку | вариант ответа, нужна причина | `approved` |
-| `karta.nakhodki-i-probely.answer-choice.error` | `error` | Выберите ответ | 70 | `answer` | `finding` | — | ошибка поля: ответ не выбран | `approved` |
-| `karta.nakhodki-i-probely.answer-why.label` | `label` | Почему | 30 | — | `finding` | — | поле причины у «Так задумано» и «Находка ложная» | `approved` |
-| `karta.nakhodki-i-probely.answer-why.error` | `error` | Напишите почему: без этого ответ не записать | 70 | `answer` | `finding` | — | ошибка поля причины | `approved` |
-| `karta.nakhodki-i-probely.answer.action` | `action` | Ответить | 20 | `answer` | `finding` | — | кнопка ответа у находки | `approved` |
 | `karta.nakhodki-i-probely.zones.section-title` | `section-title` | Серые зоны: {count} | 50 | — | `zone` | — | {count} — сколько серых зон и белых пятен; раздел свёрнут до счётчика | `approved` |
-| `karta.podrobnosti-elementa.recheck.inline-message` | `inline-message` | Метка «перепроверить»: то, на что элемент опирается, изменилось | 100 | — | `mark` | — | в панели элемента; ниже — что изменилось и что проверить, кто и когда поставил | `approved` |
-| `karta.podrobnosti-elementa.recheck-done.action` | `action` | Снять метку | 20 | `recheck` | `mark` | — | кнопка у метки: проверили, элемент держится | `approved` |
-| `karta.podrobnosti-elementa.mark-add.section-title` | `section-title` | Добавить метку | 50 | `add` | `mark` | — | раскрывает поле новой метки | `approved` |
-| `karta.podrobnosti-elementa.mark-why.label` | `label` | Что изменилось и что проверить | 40 | — | `mark` | — | поле новой метки | `approved` |
-| `karta.podrobnosti-elementa.mark-why.error` | `error` | Укажите, что изменилось и что проверить | 70 | — | `mark` | — | ошибка поля: пусто | `approved` |
-| `karta.podrobnosti-elementa.mark-add.action` | `action` | Добавить метку | 20 | `add` | `mark` | — | кнопка под полем новой метки | `approved` |
+| `karta.otvet-na-nakhodku.title.section-title` | `section-title` | Ответ на находку | 50 | `answer` | `finding` | — | заголовок блока под списком находок | `approved` |
+| `karta.otvet-na-nakhodku.error-not-answered.caption` | `caption` | Ошибку ответом не закрыть, её исправляют | 70 | `answer` | `finding` | — | у ошибки проверки карты вместо ответов | `approved` |
+| `karta.otvet-na-nakhodku.answer-choice.label` | `label` | Ответ | 30 | `answer` | `finding` | — | поле ответа: три варианта | `approved` |
+| `karta.otvet-na-nakhodku.answer-fix.label` | `label` | Нужна правка | 30 | — | `finding` | ответ на находку | вариант ответа | `approved` |
+| `karta.otvet-na-nakhodku.answer-accepted.label` | `label` | Так задумано | 30 | — | `finding` | ответ на находку | вариант ответа, нужна причина | `approved` |
+| `karta.otvet-na-nakhodku.answer-false.label` | `label` | Находка ложная | 30 | — | `finding` | ответ на находку | вариант ответа, нужна причина | `approved` |
+| `karta.otvet-na-nakhodku.answer-choice.error` | `error` | Выберите ответ | 70 | `answer` | `finding` | — | ошибка поля: ответ не выбран | `approved` |
+| `karta.otvet-na-nakhodku.answer-why.label` | `label` | Почему | 30 | — | `finding` | — | поле причины у «Так задумано» и «Находка ложная» | `approved` |
+| `karta.otvet-na-nakhodku.answer-why.error` | `error` | Напишите почему: без этого ответ не записать | 70 | `answer` | `finding` | — | ошибка поля причины | `approved` |
+| `karta.otvet-na-nakhodku.answer.action` | `action` | Ответить | 20 | `answer` | `finding` | — | кнопка ответа на выбранную находку | `approved` |
 | `karta.podrobnosti-elementa.findings.section-title` | `section-title` | Находки проверки: {count} | 50 | — | `finding` | — | {count} — сколько находок у элемента | `approved` |
 | `karta.podrobnosti-elementa.to-findings.link` | `link` | К находкам | 40 | — | `finding` | — | закрывает панель элемента и открывает эту находку в панели находок, где на неё отвечают | `approved` |
 | `karta.podrobnosti-elementa.nested-map.section-title` | `section-title` | Вложенная карта | 50 | — | `map` | — | у точки, которую раскрывает другая карта | `approved` |
@@ -475,7 +488,7 @@ ux 07/02: кабинет обращается на «вы», говорит ко
 | `karta.svyazi-s-metodami.address-direction.error` | `error` | Эта запись опирается на карту: связь ставят с её стороны | 70 | — | `method-link` | — | ошибка поля адреса: запись ниже по потоку держит связь сама | `approved` |
 | `karta.svyazi-s-metodami.rel.label` | `label` | Род связи | 30 | — | `method-link` | — | поле новой связи: один из пяти родов | `approved` |
 | `karta.svyazi-s-metodami.rel.error` | `error` | Выберите род связи | 70 | — | `method-link` | — | ошибка поля: не выбрано | `approved` |
-| `karta.svyazi-s-metodami.why.label` | `label` | Почему связаны | 30 | — | `method-link` | — | поле пояснения связи | `approved` |
+| `karta.svyazi-s-metodami.why.label` | `label` | Почему связаны (необязательно) | 40 | — | `method-link` | — | поле пояснения связи | `approved` |
 | `karta.svyazi-s-metodami.why.hint` | `hint` | Пояснение можно дописать позже, но сделать карту устойчивой без него нельзя | 90 | `promote` | `map` | — | подсказка поля пояснения | `approved` |
 | `karta.svyazi-s-metodami.relate.action` | `action` | Связать | 20 | `relate` | `method-link` | — | кнопка формы новой связи | `approved` |
 | `karta.versiya-karty.title.section-title` | `section-title` | Версия карты | 50 | — | `map` | — | заголовок части листа | `approved` |

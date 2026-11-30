@@ -15,6 +15,7 @@ data:
   project: data:proekt
   items: data:karta
   points: data:tochka
+  context: data:kontekst-karty
 source: screen
 form:
   - field: data:karta.name
@@ -57,6 +58,14 @@ form:
     error: text:proekty.karty-proekta.boundary.error
     default: 'нет: конец процесса называет аналитик'
     autocomplete: 'нет: свободный текст'
+  - field: data:kontekst-karty
+    control: Textarea
+    required: —
+    format: 'домен, цели процесса, как он идёт сейчас и что в нём мешает'
+    validation: 'не длиннее предела атрибута; проверка при вводе'
+    error: text:proekty.karty-proekta.context.error
+    default: 'нет: контекст создания пишет аналитик или агент'
+    autocomplete: 'нет: свободный текст'
   - field: data:karta.pair
     control: Combobox
     required: —
@@ -85,12 +94,13 @@ status: draft
 начата файлами: строка говорит об этом и ведёт на лист версии, где «Перенести из файлов» ставит её в кабинет одной
 правкой (канон общего контекста, «Выгрузка»).
 
-Новую карту руками начинают окном «Добавить карту» (форма `РИ-22.Р2`): название процесса, модальность, а необязательные
-— цель картирования, с чего процесс начинается и чем кончается и «Пара или точка». В последнем выбирают карту или
-точку: карта — пара, вторая модальность того же процесса; точка — новая карта раскроет её подробности (форма
-`РИ-22.Р4`). Решение сессии: граница — двумя полями, как в паспорте карты, поэтому полей в окне шесть при норме около
-пяти (ux 04/07 §1.2); четыре из них необязательные, у них в подписи — «необязательно» (конвенция `map.md`). Новая карта сразу открывается на холсте. Основной путь другой:
-карту заводит агент (форма `РИ-22.Р1`), об этом говорит пустое состояние экрана.
+Новую карту руками начинают окном «Добавить карту» (форма `РИ-22.Р2`). На виду — то, без чего карту не начать:
+название процесса и модальность. Необязательное собрано в свёрнутый раздел с «необязательно» в заголовке: цель
+картирования, с чего процесс начинается и чем кончается, контекст создания и «Пара или точка» (конвенция `map.md`). Так
+в окне на виду два поля, а не семь (ux 04/07 §1.2). В «Пара или точка» выбирают карту или точку: карта — пара, вторая
+модальность того же процесса; точка — новая карта раскроет её подробности (форма `РИ-22.Р4`). Новая карта сразу
+открывается на холсте, остальное в паспорте правят потом. Основной путь другой: карту заводит агент (форма `РИ-22.Р1`),
+об этом говорит пустое состояние экрана.
 
 Нашла «Добавить» ошибки — вверху окна их сводка, фокус — на первом поле с ошибкой (конвенция `map.md`). Не записал
 кабинет новую карту — окно остаётся открытым с введённым, а вверху окна сказано, что повторить. Сообщение — содержимое
@@ -156,27 +166,6 @@ tree:
                         - text:proekty.karty-proekta.map-name.error
                 - ui:Field:
                     - ui:Field.Label:
-                        - text:proekty.karty-proekta.purpose.label
-                    - ui:Textarea value=data:karta.purpose
-                    - ui:Field.Hint:
-                        - text:proekty.karty-proekta.purpose.hint
-                    - ui:Field.Error:
-                        - text:proekty.karty-proekta.purpose.error
-                - layout:row align=start gap=sm:
-                    - ui:Field:
-                        - ui:Field.Label:
-                            - text:proekty.karty-proekta.boundary-start.label
-                        - ui:TextInput value=data:karta.boundary-start
-                        - ui:Field.Error:
-                            - text:proekty.karty-proekta.boundary.error
-                    - ui:Field:
-                        - ui:Field.Label:
-                            - text:proekty.karty-proekta.boundary-end.label
-                        - ui:TextInput value=data:karta.boundary-end
-                        - ui:Field.Error:
-                            - text:proekty.karty-proekta.boundary.error
-                - ui:Field:
-                    - ui:Field.Label:
                         - text:proekty.karty-proekta.modality.label
                     - ui:RadioGroup value=data:karta.modality:
                         - ui:RadioGroup.Item:
@@ -187,16 +176,51 @@ tree:
                             - text:proekty.karty-proekta.modality-hybrid.label
                     - ui:Field.Error:
                         - text:proekty.karty-proekta.modality.error
-                - ui:Field:
-                    - ui:Field.Label:
-                        - text:proekty.karty-proekta.relation.label
-                    - ui:Combobox value=data:karta.pair:
-                        - ui:Combobox.Option:
-                            - data:karta.name
-                        - ui:Combobox.Option:
-                            - data:tochka.name
-                    - ui:Field.Hint:
-                        - text:proekty.karty-proekta.relation.hint
+                - ui:Accordion:
+                    - ui:Accordion.Item:
+                        - ui:Accordion.Trigger:
+                            - text:proekty.karty-proekta.optional.section-title
+                        - ui:Accordion.Content:
+                            - layout:stack gap=md:
+                                - ui:Field:
+                                    - ui:Field.Label:
+                                        - text:proekty.karty-proekta.purpose.label
+                                    - ui:Textarea value=data:karta.purpose
+                                    - ui:Field.Hint:
+                                        - text:proekty.karty-proekta.purpose.hint
+                                    - ui:Field.Error:
+                                        - text:proekty.karty-proekta.purpose.error
+                                - layout:row align=start gap=sm:
+                                    - ui:Field:
+                                        - ui:Field.Label:
+                                            - text:proekty.karty-proekta.boundary-start.label
+                                        - ui:TextInput value=data:karta.boundary-start
+                                        - ui:Field.Error:
+                                            - text:proekty.karty-proekta.boundary.error
+                                    - ui:Field:
+                                        - ui:Field.Label:
+                                            - text:proekty.karty-proekta.boundary-end.label
+                                        - ui:TextInput value=data:karta.boundary-end
+                                        - ui:Field.Error:
+                                            - text:proekty.karty-proekta.boundary.error
+                                - ui:Field:
+                                    - ui:Field.Label:
+                                        - text:proekty.karty-proekta.context.label
+                                    - ui:Textarea value=data:kontekst-karty
+                                    - ui:Field.Hint:
+                                        - text:proekty.karty-proekta.context.hint
+                                    - ui:Field.Error:
+                                        - text:proekty.karty-proekta.context.error
+                                - ui:Field:
+                                    - ui:Field.Label:
+                                        - text:proekty.karty-proekta.relation.label
+                                    - ui:Combobox value=data:karta.pair:
+                                        - ui:Combobox.Option:
+                                            - data:karta.name
+                                        - ui:Combobox.Option:
+                                            - data:tochka.name
+                                    - ui:Field.Hint:
+                                        - text:proekty.karty-proekta.relation.hint
         - ui:Modal.Footer:
             - layout:row justify=end gap=sm:
                 - ui:Button level=secondary:

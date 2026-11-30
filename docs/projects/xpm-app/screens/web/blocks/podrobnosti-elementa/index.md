@@ -1,7 +1,7 @@
 ---
 slug: podrobnosti-elementa
 name: 'Подробности элемента'
-description: 'Всё об открытом элементе по его виду: метка, находки, свойства или паспорт карты, вложенная карта и откуда факт'
+description: 'Всё об открытом элементе по его виду: находки, свойства или паспорт карты, вложенная карта и откуда факт'
 ui-group: podrobnosti-elementa
 ui-blocks:
   - podrobnosti-elementa-info
@@ -15,20 +15,11 @@ data:
   trigger: data:trigger
   stage: data:etap
   corridor: data:koridor
-  mark: data:metka
   passport: data:karta
   findings: data:nakhodka
   source: data:material-zakazchika
 source: screen
 form:
-  - field: data:metka.why
-    control: Textarea
-    required: true
-    format: —
-    validation: 'не пустое; проверка при «Добавить метку»'
-    error: text:karta.podrobnosti-elementa.mark-why.error
-    default: 'нет: что изменилось и что проверить, пишет человек'
-    autocomplete: 'нет: свободный текст'
   - field: data:karta.name
     control: TextInput
     required: true
@@ -134,21 +125,17 @@ status: draft
 «Изменить» и «Прокомментировать» — стоит на экране `element`: её действия зависят от состояния экрана. Здесь — то, что
 под шапкой, сверху вниз:
 
-- **метка «перепроверить»** — что изменилось и что проверить, кто и когда поставил, и «Снять метку» (действие
-  `recheck`). Ниже — «Добавить метку»: поле «Что изменилось и что проверить» и кнопка с тем же именем (действие `add`).
-  Метка на элементе одна (канон общего контекста);
 - **находки проверки у элемента** — так же, как в панели находок холста: род, тяжесть, статус, у находки проверки карты
   её строка целиком, у находки смыслового аудита — что нарушено, чем грозит, как исправить и основание, у отвеченной —
-  ответ. Ответить на находку можно в панели находок холста: «К находкам» закрывает панель элемента и открывает там эту
-  находку;
+  ответ. Отвечают на находку в панели находок холста: «К находкам» закрывает панель элемента и открывает там эту
+  находку с ответом на неё (блок `otvet-na-nakhodku`);
 - **свойства** по виду элемента, парами «подпись — значение» (таблица ниже), у точки — ссылка на вложенную карту;
 - **откуда факт** — материал заказчика: что это, вид, чей, когда создан, место внутри и ссылка на него. Материал здесь
   только читают.
 
 Открыта табличка карты — вместо свойств её паспорт: название процесса, модальность, статус, цель, целевая система,
-позиция, перспектива, граница, контекст создания, авторы, пара и свои знаки (форма `РИ-18.Р1`; паспорт меняют так же,
-как элемент, — возможность `edit-map`). Поля паспорта открывает «Изменить», «Закончить правку» возвращает чтение.
-Истории и блока правки паспорта на карте КРИ нет — каскад interface.
+позиция, перспектива, граница, контекст создания, авторы, пара и свои знаки (форма `РИ-18.Р1`); паспорт правят так же,
+как элемент (форма `РИ-12.Р7`). Поля паспорта открывает «Изменить», «Закончить правку» возвращает чтение.
 
 | вид | свойства | «Изменить» | комментарий |
 |---|---|---|---|
@@ -166,35 +153,13 @@ status: draft
 У линии и барьера своего адреса нет, поэтому комментарий к ним пишут у их точки (форма `РИ-20.Р3`). Сообщения здесь —
 содержимое панели, а не состояние блока.
 
-**Только чтение.** На устойчивой карте полей паспорта и свойств нет, а метку снимают и добавляют: в журнал правок метки
-не идут и версию не двигают (канон общего контекста). В архивном проекте и без связи (`read-only`, `offline`) блок
-только читают.
+Метка «перепроверить» элемента — следующий блок панели, `metki`. **Только чтение:** на устойчивой карте, в архивном
+проекте и без связи (`read-only`, `offline` экрана) полей паспорта и свойств нет.
 
 ```yaml
 tree:
   block-body:
     - layout:stack gap=md:
-        - ui:Alert:
-            - text:karta.podrobnosti-elementa.recheck.inline-message
-            - data:metka.why
-            - data:metka.by
-            - data:metka.at
-            - ui:Button level=tertiary action=recheck:
-                - text:karta.podrobnosti-elementa.recheck-done.action
-        - ui:Accordion:
-            - ui:Accordion.Item:
-                - ui:Accordion.Trigger:
-                    - text:karta.podrobnosti-elementa.mark-add.section-title
-                - ui:Accordion.Content:
-                    - layout:stack gap=sm:
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.podrobnosti-elementa.mark-why.label
-                            - ui:Textarea value=data:metka.why
-                            - ui:Field.Error:
-                                - text:karta.podrobnosti-elementa.mark-why.error
-                        - ui:Button level=secondary action=add:
-                            - text:karta.podrobnosti-elementa.mark-add.action
         - layout:stack gap=xs:
             - text:karta.podrobnosti-elementa.findings.section-title
             - ui:List items=data:nakhodka:

@@ -1,7 +1,7 @@
 ---
 slug: element
 name: 'Элемент карты'
-description: 'Карта с открытым элементом: в панели справа одной прокруткой — подробности, блок под точкой, связи и комментарии'
+description: 'Карта с открытым элементом: в панели справа одной прокруткой — подробности, метка, блок под точкой, связи, комментарии и история правок'
 type: object
 object: —
 main-task: inspect-element
@@ -9,8 +9,8 @@ key-action: edit
 zone: karta
 place: element
 shell: polotno
-blocks: [karta-processa, dvizhenie-po-karte, pravka-karty, podrobnosti-elementa, blok-pod-tochkoj, svyazi-s-metodami, kommentarii-elementa, stolknovenie-pravok]
-stories: [РИ-5, РИ-6, РИ-7, РИ-8, РИ-9, РИ-10, РИ-11, РИ-12, РИ-13, РИ-19, РИ-20, РИ-21, РИ-25, РИ-27]
+blocks: [karta-processa, dvizhenie-po-karte, pravka-karty, podrobnosti-elementa, metki, blok-pod-tochkoj, svyazi-s-metodami, kommentarii-elementa, istoriya-pravok, stolknovenie-pravok]
+stories: [РИ-5, РИ-6, РИ-7, РИ-8, РИ-9, РИ-10, РИ-11, РИ-12, РИ-13, РИ-19, РИ-20, РИ-21, РИ-25, РИ-27, РИ-29, РИ-31]
 carriers: [analitik, uchastnik]
 route: /projects/:project/maps/:map/elements/:element
 params: {project: project, map: map, element: text}
@@ -34,8 +34,9 @@ status: draft
 выбрали другой знак — в панели его содержимое, закрыли панель — фокус возвращается на знак.
 
 **Шапка панели** — вид элемента, его имя, «Закрыть», «Изменить» и «Прокомментировать». Она стоит на экране, а не в
-блоке, потому что её действия зависят от состояния экрана. Под шапкой — одна прокрутка без вкладок: подробности, у
-точки — блок под ней, связи с методами, комментарии. Всё об элементе видно подряд, и на встрече участник читает его
+блоке, потому что её действия зависят от состояния экрана. Под шапкой — одна прокрутка без вкладок: подробности,
+метка «перепроверить», у точки — блок под ней, связи с методами, комментарии и история правок, свёрнутая до счётчика
+(истории `РИ-31`, `РИ-29`). Всё об элементе видно подряд, и на встрече участник читает его
 вместе с аналитиком (форма `РИ-11.Р2`). Сначала панель только читают; «Изменить» включает правку по виду элемента
 (таблица блока `podrobnosti-elementa`), «Прокомментировать» переводит к полю комментария. Участок и масштаб карты — в
 адресе (`view`), поэтому ссылку на элемент можно переслать и открыть снова. Табличка карты открывается тут же паспортом
@@ -49,7 +50,8 @@ status: draft
 
 Набор состояний складывается из строки карточки объекта (`loading-initial`, `error-load`, `error-action`, `success`),
 параметра маршрута (`not-found`), отказов историй (`partial-failure` у `РИ-11`, `offline` у `РИ-19`), коллекций
-(`empty-first-run`, `partial-few`) и того же, что у холста: `saving`, `locked`, `read-only`, `stale`. Что важно:
+(`empty-first-run`, `partial-few`) и того же, что у холста: `saving`, `locked`, `read-only`, `stale`. Свои состояния у
+истории правок — у неё свой источник (блок `istoriya-pravok`). Что важно:
 
 - **Карта.** Не загрузилась, не найдена или лежит в архиве — состояния холста. Здесь `error-load` значит, что не
   загрузился элемент: карта на месте, знак выбран.
@@ -57,7 +59,8 @@ status: draft
   и показывает только комментарии: в них отвечают и их решают, пока не решат все (канон общего контекста). Комментариев
   нет или элемента по адресу не было — «Элемента нет на карте» и «Вся карта».
 - **`offline` — две причины, у каждой своё место.** Нет связи с кабинетом — сообщение вверху окна полотна, как на
-  холсте; карта и панель только для чтения, а введённое остаётся в своём поле до повтора. Приложение соседнего метода
+  холсте; карта и панель только для чтения, а введённое остаётся в своём поле до повтора (канон слоёв методов §4,
+  «Версия»). Приложение соседнего метода
   не запущено — это видно у самой связи (отказ `offline` истории `РИ-19`, блок `svyazi-s-metodami`): род и пояснение
   видны здесь, а запись читают в стратегии заказчика.
 - **`locked` — про одно место**, как на холсте: место правки агента без ответа — поле элемента или элемент целиком.
@@ -98,9 +101,11 @@ slot-fills:
         - ui:ScrollArea:
             - layout:stack gap=lg:
                 - block:podrobnosti-elementa
+                - block:metki
                 - block:blok-pod-tochkoj
                 - block:svyazi-s-metodami
                 - block:kommentarii-elementa
+                - block:istoriya-pravok
   overlay: —
 
 states:
@@ -155,9 +160,11 @@ states:
                       - ui:Button level=tertiary:
                           - text:karta.element.partial-retry.action
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   offline:
     canvas:
       - block:karta-processa
@@ -178,9 +185,11 @@ states:
           - ui:ScrollArea:
               - layout:stack gap=lg:
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   empty-first-run:
     panel:
       - layout:stack gap=md:
@@ -199,6 +208,7 @@ states:
           - ui:ScrollArea:
               - layout:stack gap=lg:
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - ui:EmptyState:
@@ -206,6 +216,7 @@ states:
                   - block:kommentarii-elementa
                   - ui:EmptyState:
                       - text:karta.element.no-comments.empty
+                  - block:istoriya-pravok
   partial-few: 'не применимо: одна-три связи или комментария идут теми же списками — раскладка панели не меняется'
   empty-filtered: 'не применимо: у списков панели и карты — барьеров, связей, комментариев, открытых комментариев карты — нет поиска и отбора'
   overflow-many: 'не применимо: длинные списки барьеров, связей и комментариев прокручиваются вместе с панелью, открытые комментарии карты — в своей части, число записей — в заголовке; раскладка не меняется'
@@ -229,9 +240,11 @@ states:
                   - ui:Spinner:
                       - text:karta.element.loading-refresh.status
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   saving:
     canvas:
       - block:karta-processa
@@ -280,9 +293,11 @@ states:
                           - text:karta.element.panel-retry.action
                   - block:stolknovenie-pravok
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   locked:
     canvas:
       - block:karta-processa
@@ -317,9 +332,11 @@ states:
                       - ui:Link action=open:
                           - text:karta.element.locked-panel-open.link
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   read-only:
     canvas:
       - block:karta-processa
@@ -346,9 +363,11 @@ states:
           - ui:ScrollArea:
               - layout:stack gap=lg:
                   - block:podrobnosti-elementa
+                  - block:metki
                   - block:blok-pod-tochkoj
                   - block:svyazi-s-metodami
                   - block:kommentarii-elementa
+                  - block:istoriya-pravok
   stale:
     canvas:
       - block:karta-processa
