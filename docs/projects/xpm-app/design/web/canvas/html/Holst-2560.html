@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Холст карты — 2560</title>
+<meta name="viewport" content="width=2560">
+<!-- dc_to_html: статичная копия артборда Holst-2560.dc.html; перевод исходника, руками не правится · исходник sha256 b0005592141f2d21ac9ab5d58c3b6ed1ce1448049461837f3c7fc33beec8c885 · рамка 2560×1440 · твики: — -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div style="width: 100%; min-width: 0; background: #E5DFD0; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #1E1E1E;">
+<div style="width: 100%; height: 1440px; display: flex; flex-direction: column; overflow: hidden; background: #E5DFD0; color: #1E1E1E; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+
+  <header style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; padding: 0 16px; box-sizing: border-box; background: #F5F4F0; border-bottom: 1px solid #CACACA;">
+    <a href="#" data-slot="app.shell.product.link" style="color: #1E1E1E; text-decoration: none; font-size: 16px; line-height: 24px; font-weight: 600;">XPM-app</a>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      <button type="button" aria-label="Помощь" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg></button>
+      <button type="button" aria-label="Меню кабинета" aria-haspopup="dialog" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </header>
+
+  <div style="flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; min-height: 48px; padding: 4px 16px; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0;">
+        <h1 data-slot="karta.karta-processa.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Карта «Запись к врачу»</h1>
+        <span style="color: #57554F;">как есть</span>
+        <span style="display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; ">черновик</span>
+      </div>
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px;">
+        <a href="#" data-slot="karta.karta-processa.changes.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Неразобранные правки: 2</a>
+        <a href="#" data-slot="karta.karta-processa.version.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Версия и выгрузка</a>
+        <button type="button" aria-expanded="false" data-slot="karta.karta-processa.open-comments.section-title" style="display: inline-flex; align-items: center; gap: 4px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><span>Открытые комментарии: 3</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+      </div>
+    </div>
+
+  <main aria-label="Карта «Запись к врачу»" style="position: relative; flex: 1 1 auto; min-height: 0; background: #F5F4F0; border-top: 1px solid #CACACA;">
+
+    <div role="group" aria-roledescription="карта процесса" aria-label="Карта «Запись к врачу»" aria-describedby="xp-map-desc" tabindex="0" style="position: absolute; inset: 0; z-index: 0; overflow: auto; scrollbar-color: #83807A transparent;">
+        <span id="xp-map-desc" hidden>4 дорожки, 11 узлов; подробности</span>
+        <div style="position: relative; width: 2436px; height: 1742.4px; margin-left: 0px; margin-top: 0px;">
+
+          <div aria-label="Дорожки" style="position: sticky; left: 0; z-index: 100; width: 180px; height: 100%; pointer-events: none;">
+            <div style="position: absolute; left: 0; right: 0; top: 182.4px; height: 324px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 16px; background: #D4E5D6; border-top: 1px solid transparent; border-right: 1px solid #CACACA; pointer-events: auto;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="7" r="3"></circle><path d="M5 21c0-3.87 3.13-7 7-7s7 3.13 7 7"></path></svg>
+                <span style="min-width: 0; font-weight: 600;">Пациент</span>
+              </div><div style="position: absolute; left: 0; right: 0; top: 506.4px; height: 414px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 16px; background: #CDE3E8; border-top: 1px solid #CACACA; border-right: 1px solid #CACACA; pointer-events: auto;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="7" r="3"></circle><path d="M5 21c0-3.87 3.13-7 7-7s7 3.13 7 7"></path></svg>
+                <span style="min-width: 0; font-weight: 600;">Администратор</span>
+              </div><div style="position: absolute; left: 0; right: 0; top: 920.4px; height: 204px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 16px; background: #D6DEF1; border-top: 1px solid #CACACA; border-right: 1px solid #CACACA; pointer-events: auto;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="7" r="3"></circle><path d="M5 21c0-3.87 3.13-7 7-7s7 3.13 7 7"></path></svg>
+                <span style="min-width: 0; font-weight: 600;">Врач</span>
+              </div><div style="position: absolute; left: 0; right: 0; top: 1124.4px; height: 618px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 16px; background: #E2D9EB; border-top: 1px solid #CACACA; border-right: 1px solid #CACACA; pointer-events: auto;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="7" r="3"></circle><path d="M5 21c0-3.87 3.13-7 7-7s7 3.13 7 7"></path></svg>
+                <span style="min-width: 0; font-weight: 600;">Лаборатория<span style="display: block; font-size: 12px; line-height: 20px; font-weight: 400; color: #57554F;">внешний</span></span>
+              </div>
+          </div>
+
+          <div style="position: absolute; left: 192px; top: 72px; width: 2244px; height: 1670.4px;">
+            <div style="position: absolute; left: 0; top: 110.4px; width: 100%; height: 324px; box-sizing: border-box; background: #D4E5D6; border-top: 1px solid #CACACA;"></div><div style="position: absolute; left: 0; top: 434.4px; width: 100%; height: 414px; box-sizing: border-box; background: #CDE3E8; border-top: 1px solid #CACACA;"></div><div style="position: absolute; left: 0; top: 848.4px; width: 100%; height: 204px; box-sizing: border-box; background: #D6DEF1; border-top: 1px solid #CACACA;"></div><div style="position: absolute; left: 0; top: 1052.4px; width: 100%; height: 618px; box-sizing: border-box; background: #E2D9EB; border-top: 1px solid #CACACA;"></div>
+            <svg width="2244" height="1670.4" viewBox="0 0 93.5 69.6" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible;">
+                <rect x="50" y="18.4" width="10.75" height="25.15" fill="#1E1E1E" fill-opacity="0.06"></rect>
+                <rect x="61" y="4.9" width="31.7" height="38.65" fill="#F5F4F0" stroke="#57554F" stroke-width="0.12" stroke-dasharray="0.7 0.5"></rect>
+                <path d="M3 6.6L9.25 6.6M3 20.1L9.25 20.1M11.25 6.6L18.25 6.6M40.85 45.85L49.75 45.85M40.85 45.85L48.5 45.85A0.5 0.5 0 0 0 49 45.35L49 20.6A0.5 0.5 0 0 1 49.5 20.1L49.75 20.1M62.75 37.35L81.5 37.35A0.5 0.5 0 0 0 82 36.85L82 7.1A0.5 0.5 0 0 1 82.5 6.6L82.75 6.6M73.75 6.6L82.75 6.6M9.76 20.1A0.74 0.74 0 0 1 11.24 20.1" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-linejoin="round"></path>
+                <path d="M20.25 6.6L71.75 6.6M20.25 45.85L29.75 45.85M51.75 20.1L59.5 20.1A0.5 0.5 0 0 1 60 20.6L60 36.85A0.5 0.5 0 0 0 60.5 37.35L60.75 37.35" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path>
+                <path d="M10.5 7.35L10.5 19.35M19.5 7.35L19.5 45.1M31.75 45.85Q35.45 44.25 39.15 45.85M51 45.1L72.7482 7.782" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path>
+                <path d="M9.75 6.6L9.25 6.825L9.25 6.375ZM9.75 20.1L9.25 20.325L9.25 19.875ZM18.75 6.6L18.25 6.825L18.25 6.375ZM72.25 6.6L71.75 6.825L71.75 6.375ZM30.25 45.85L29.75 46.075L29.75 45.625ZM50.25 45.85L49.75 46.075L49.75 45.625ZM50.25 20.1L49.75 20.325L49.75 19.875ZM73 7.35L72.9426 7.8953L72.5538 7.6687ZM61.25 37.35L60.75 37.575L60.75 37.125ZM83.25 6.6L82.75 6.825L82.75 6.375Z" fill="#1E1E1E"></path>
+              </svg>
+              <div aria-hidden="true" style="position: absolute; left: 1836px; top: 496.8px; transform: translate(-50%, -50%); font-size: 48px; line-height: 1.25; color: #57554F;">?</div>
+            <div style="position: absolute; left: 240px; top: 10.8px; font-size: 26.4px; line-height: 1.25; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;">Анализы и итог</div>
+            <div style="position: absolute; left: 1206px; top: 600px; width: 192px; display: flex; flex-direction: column; font-size: 12px; line-height: 1.5; color: #57554F;"><span style="font-weight: 600; color: #1E1E1E;">Серая зона</span><span>Как результат попадает в карту пациента — вносит ли его администратор или врач сам смотрит систему лаборатории</span></div><div style="position: absolute; left: 1470px; top: 123.6px; width: 192px; display: flex; flex-direction: column; font-size: 12px; line-height: 1.5; color: #57554F;"><span style="font-weight: 600; color: #1E1E1E;">Белое пятно</span><span>Что происходит, если результат тревожный, — кто и как быстро связывается с пациентом</span></div>
+              <span style="position: absolute; left: 1110px; top: 158.4px; transform: translate(-50%, -50%); padding: 0 6px; background: #D4E5D6; color: #1E1E1E; font-size: 12px; line-height: 1.5; white-space: nowrap;">ожидание результата</span><span style="position: absolute; left: 568.8px; top: 1100.4px; transform: translate(-50%, -50%); padding: 0 6px; background: #E2D9EB; color: #1E1E1E; font-size: 12px; line-height: 1.5; white-space: nowrap;">курьер раз в день</span><span style="position: absolute; left: 492px; top: 1077.6px; transform: none; padding: 0 0px; background: transparent; color: #57554F; font-size: 12px; line-height: 1.5; white-space: nowrap;">Курьер</span><span style="position: absolute; left: 1440px; top: 718.2px; transform: translate(-50%, -50%); padding: 0 6px; background: #CDE3E8; color: #1E1E1E; font-size: 12px; line-height: 1.5; white-space: nowrap;">когда результат внесут в карту</span><span style="position: absolute; left: 1968px; top: 528px; transform: translate(-50%, -50%); padding: 0 6px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 1.5; white-space: nowrap;">заключение пациенту</span><span style="position: absolute; left: 1238.4px; top: 1023.6px; transform: none; padding: 0 0px; background: transparent; color: #57554F; font-size: 12px; line-height: 1.5; white-space: nowrap;">Почта</span>
+              <div style="position: absolute; left: 1370.4px; top: 925.2px; width: 115.2px; font-size: 12px; line-height: 1.5;"><span>до суток</span><br><span style="color: #57554F;">лаборатория рассылает письма с результатами раз в сутки, вечером</span></div>
+
+            <div style="position: absolute; left: 240px; top: 146.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Оплата анализов, 11" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Оплата анализов<span style="color: #57554F; font-weight: 400;">,&nbsp;11</span></div>
+                    <div style="color: #57554F;">₽ — только анализы вне полиса</div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Каналы</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">Регистратура</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">направление с перечнем анализов</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;"><span style="color: #57554F;">регистратура: </span>чек и договор<span style="margin-left: 0.3em; color: #57554F;">вещь</span></div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 240px; top: 470.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Приём оплаты анализов, 11.1" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Приём оплаты анализов<span style="color: #57554F; font-weight: 400;">,&nbsp;11.1</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Когда бывает</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">если анализы платные — вне полиса ОМС</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Каналы</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">Регистратура</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">направление на платные анализы в МИС</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Средства</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;"><span style="color: #57554F;">регистратура: </span>терминал оплаты на стойке<span style="margin-left: 0.3em; display: inline-block; text-indent: 0; padding: 0 3px; border: 1px solid transparent; border-radius: 4px; font-weight: 600; line-height: 1.25; white-space: nowrap; background: #1E1E1E; border-color: #1E1E1E; color: #F5F4F0;">есть</span></div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">оплата принята, чек выдан</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 456px; top: 146.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Сдача анализов, 12.1" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Сдача анализов<span style="color: #57554F; font-weight: 400;">,&nbsp;12.1</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">направление на анализы</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">анализы сданы или забор перенесён — на утро другого дня или до направления врача</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 456px; top: 1088.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Забор биоматериала, 12" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Забор биоматериала<span style="color: #57554F; font-weight: 400;">,&nbsp;12</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">направление пациента</div>
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">пациент в процедурной</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Таблица решений</div>
+                            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, auto)); column-gap: 12px;">
+                                <span style="padding: 3px 0; border-bottom: 1px solid #CACACA; font-weight: 700;">Пациент натощак</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; font-weight: 700;">Направление на руках</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; font-weight: 700;">Вердикт</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">да</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">да</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">забор сейчас</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">нет</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">да</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">перенос на утро другого дня</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">да</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">нет</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">сначала к врачу за направлением</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">нет</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">нет</span><span style="padding: 3px 0; border-bottom: 1px solid #CACACA; ">к врачу за направлением, забор — утром другого дня</span>
+                              </div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Барьеры</div>
+                            <div style="position: relative; padding-left: 12px; color: #AF004D; "><span style="position: absolute; left: 0; top: 6px; width: 6px; height: 6px; background: #D90064;"></span>«Пришёл не натощак — забор переносим»<span style="margin-left: 0.3em; color: #57554F;">(допущение)</span><div style="margin-top: 3px; padding-left: 1.25em; text-indent: -1.25em; color: #1E1E1E;"><span style="display: inline-block; width: 1.25em; text-indent: 0;">→</span>памятка о подготовке в СМС накануне <span style="display: inline-block; text-indent: 0; padding: 0 3px; border: 1px solid transparent; border-radius: 4px; font-weight: 600; line-height: 1.25; white-space: nowrap; padding: 0; color: #57554F;">кандидат</span></div></div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">пробирки с маркировкой<span style="margin-left: 0.3em; color: #57554F;">вещь</span></div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 732px; top: 1088.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Анализ проб, 13" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #F5F4F0; border: 2.88px solid #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Анализ проб<span style="color: #57554F; font-weight: 400;">,&nbsp;13</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вне контроля</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">Лаборатория — внешний партнёр, её процесс сеть не меняет</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">пробирки с направлением</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">результат в системе лаборатории</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 945.6px; top: 1086px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Результат загружен, С5" style="flex: none; display: block; width: 28.8px; height: 28.8px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <svg width="28.8" height="28.8" viewBox="0 0 1.2 1.2" aria-hidden="true" style="display: block;"><path d="M0.6 0.085L1.115 0.6L0.6 1.115L0.085 0.6Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path></svg>
+                </button>
+                <div style="margin-top: 20.4px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Результат загружен<span style="color: #57554F; font-weight: 400;">,&nbsp;С5</span></div>
+                    <div style="color: #57554F;">ЛИС лаборатории, код READY</div>
+                  </div>
+              </div><div style="position: absolute; left: 1212px; top: 1088.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Передача результата пациенту, 13.1" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #F5F4F0; border: 2.88px solid #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Передача результата пациенту<span style="color: #57554F; font-weight: 400;">,&nbsp;13.1</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вне контроля</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">Рассылку ведёт лаборатория-партнёр, сеть её не меняет</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">результат в системе лаборатории</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;"><span style="color: #57554F;">почта: </span>письмо пациенту с результатом</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 1212px; top: 470.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Сверка результатов, 14" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Сверка результатов<span style="color: #57554F; font-weight: 400;">,&nbsp;14</span></div>
+                    <div style="color: #57554F;">Кто и как сверяет — неясно</div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">уведомление лаборатории</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 1476px; top: 884.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Разбор результатов, 15" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Разбор результатов<span style="color: #57554F; font-weight: 400;">,&nbsp;15</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">результат анализов в карте пациента</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">заключение и рекомендации</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 1740px; top: 146.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Получение результата, 16" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Получение результата<span style="color: #57554F; font-weight: 400;">,&nbsp;16</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Каналы</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">Почта</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;"><span style="color: #57554F;">почта: </span>письмо лаборатории с результатом</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">результат на руках</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Мысли</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">«Цифры есть, а что они значат — непонятно»</div>
+                          </div>
+                      </div>
+                  </div>
+              </div><div style="position: absolute; left: 2004px; top: 146.4px; display: flex; align-items: flex-start; border-radius: 4px; ">
+                <button type="button" aria-label="Рекомендации на руках, 17" style="flex: none; display: block; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;">
+                  <span style="display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: #1E1E1E;"></span>
+                </button>
+                <div style="margin-top: 18px; width: max-content; max-width: 192px; font-size: 12px; line-height: 1.5;">
+                    <div style="font-size: 14.4px; line-height: 1.25; font-weight: 700;">Рекомендации на руках<span style="color: #57554F; font-weight: 400;">,&nbsp;17</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Вход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">заключение врача — с приёма или после разбора результатов</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Выход</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">план лечения и следующий визит, если нужен</div>
+                          </div><div style="display: flex; flex-direction: column; gap: 3px;">
+                            <div style="font-weight: 600; color: #57554F;">Чувства</div>
+                            
+                              <div style="padding-left: 0.5em; text-indent: -0.5em;">облегчение, когда понятно, что делать</div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+            <div aria-hidden="true" style="position: absolute; left: 456px; top: 118.4px; z-index: 5; display: flex; gap: 4px; pointer-events: none;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; ">Правка агента</span><span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; border-color: #83807A; padding: 0 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8"></path><path d="M8 13h6"></path><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"></path></svg>2</span>
+              </div><div aria-hidden="true" style="position: absolute; left: 1212px; top: 442.4px; z-index: 5; display: flex; gap: 4px; pointer-events: none;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; border-color: #83807A;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg>Предупреждение</span><span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; ">Перепроверить</span><span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; border-color: #83807A; padding: 0 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8"></path><path d="M8 13h6"></path><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"></path></svg>1</span>
+              </div><div aria-hidden="true" style="position: absolute; left: 2004px; top: 118.4px; z-index: 5; display: flex; gap: 4px; pointer-events: none;">
+                <span style="display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; box-sizing: border-box; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; ">Перепроверить</span>
+              </div>
+          </div>
+        </div>
+      </div>
+
+    <div style="position: absolute; top: 16px; left: calc(180px + (100% - 180px - 376px) / 2); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div role="toolbar" aria-label="Правка карты" style="position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
+            <button type="button" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #1E1E1E; border-radius: 6px; background: #1E1E1E; color: #F5F4F0; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить</button>
+            <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
+            <button type="button" aria-label="Соединить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6.5 17.5l11 -11"></path></svg></button>
+            <button type="button" aria-label="Перенести" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9l3 3l-3 3"></path><path d="M15 12h6"></path><path d="M6 9l-3 3l3 3"></path><path d="M3 12h6"></path><path d="M9 18l3 3l3 -3"></path><path d="M12 15v6"></path><path d="M15 6l-3 -3l-3 3"></path><path d="M12 3v6"></path></svg></button>
+            <button type="button" aria-label="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
+            <button type="button" aria-label="Отменить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
+          </div>
+          <span role="status" style="font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;">Записано в 10:42</span>
+        </div>
+      </div>
+
+    <section aria-label="Легенда" style="position: absolute; left: 196px; bottom: 72px; z-index: 50; width: 360px; max-width: calc(100% - 212px); display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 8px 12px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <h2 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600;">Легенда</h2>
+            <button type="button" aria-label="Свернуть легенду" aria-expanded="true" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+          </div>
+          <dl style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: center; margin: 0; padding-right: 8px; font-size: 12px; line-height: 20px;">
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><circle cx="1.5" cy="1" r="0.5" fill="#1E1E1E"></circle></svg></dt><dd style="margin: 0;">ключевая точка</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><circle cx="1.5" cy="1" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle></svg></dt><dd style="margin: 0;">точка вне контроля</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true" style="overflow: visible;"><circle cx="1.5" cy="1.2" r="0.5" fill="#1E1E1E"></circle><path d="M0.76 1.2A0.74 0.74 0 0 1 2.24 1.2" fill="none" stroke="#1E1E1E" stroke-width="0.12"></path></svg></dt><dd style="margin: 0;">опциональная точка</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><path d="M1.5 0.485L2.015 1L1.5 1.515L0.985 1Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path></svg></dt><dd style="margin: 0;">событие</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><path d="M0.1 1H2.4" fill="none" stroke="#1E1E1E" stroke-width="0.12"></path><path d="M2.9 1L2.4 0.775L2.4 1.225Z" fill="#1E1E1E"></path></svg></dt><dd style="margin: 0;">линия тока</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><path d="M0.1 1H2.4" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path><path d="M2.9 1L2.4 0.775L2.4 1.225Z" fill="#1E1E1E"></path></svg></dt><dd style="margin: 0;">переход не обеспечен</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><path d="M1.5 0.1V1.9" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path></svg></dt><dd style="margin: 0;">взаимодействие</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><path d="M1.5 0.1V1.4" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path><path d="M1.5 1.9L1.275 1.4L1.725 1.4Z" fill="#1E1E1E"></path></svg></dt><dd style="margin: 0;">направленное взаимодействие</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><rect x="0.1" y="0.2" width="2.8" height="1.6" fill="#1E1E1E" fill-opacity="0.06"></rect></svg></dt><dd style="margin: 0;">серая зона</dd>
+            <dt style="margin: 0;"><svg width="30" height="20" viewBox="0 0 3 2" aria-hidden="true"><rect x="0.1" y="0.2" width="2.8" height="1.6" fill="#F5F4F0" stroke="#57554F" stroke-width="0.12" stroke-dasharray="0.7 0.5"></rect><text x="1.5" y="1.45" text-anchor="middle" font-size="1.2" fill="#57554F">?</text></svg></dt><dd style="margin: 0;">белое пятно</dd>
+          </dl>
+          <dl style="display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; margin: 2px 0 0; padding: 4px 0 0; border-top: 1px solid #CACACA; font-size: 12px; line-height: 20px;">
+            <dt style="margin: 0; text-align: center; font-weight: 600;">₽</dt><dd style="margin: 0;">платная услуга вне полиса ОМС</dd>
+            <dt style="margin: 0; text-align: center; font-weight: 600;">ЛИС</dt><dd style="margin: 0;">лабораторная информационная система партнёра</dd>
+          </dl>
+        </section>
+
+    <div style="position: absolute; bottom: 16px; left: calc(180px + (100% - 180px - 376px) / 2); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <div role="toolbar" aria-label="Движение по карте" style="display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); white-space: nowrap;">
+          <div role="radiogroup" aria-label="Уровень подробностей" style="display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #EBE9E5;">
+            <button type="button" role="radio" aria-checked="false" style="padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554F; font: inherit; font-weight: 400; cursor: pointer;">Общий вид</button>
+            <button type="button" role="radio" aria-checked="true" style="padding: 0 12px; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Подробности</button>
+          </div>
+          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
+          <button type="button" aria-label="Отдалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M21 21l-6 -6"></path></svg></button>
+          <span role="status" style="min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;">75 %</span>
+          <button type="button" aria-label="Приблизить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M10 7l0 6"></path><path d="M21 21l-6 -6"></path></svg></button>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg>Вся карта</button>
+          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
+          <label for="xp-to-point" style="padding: 0 8px 0 4px; font-size: 12px; line-height: 20px; color: #57554F;">К точке</label>
+          <input id="xp-to-point" inputmode="text" style="width: 64px; height: 32px; box-sizing: border-box; padding: 0 12px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit;">
+          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Перейти</button>
+        </div>
+      </div>
+
+    <aside aria-label="Находки и серые зоны" style="position: absolute; top: 16px; right: 16px; z-index: 60; width: 360px; max-height: calc(100% - 32px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 2px 0px 0px rgb(30 30 30 / 0.18);">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;">
+          <h2 style="grid-column: 1; grid-row: 1; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки и серые зоны</h2>
+          <button type="button" style="grid-column: 1 / -1; grid-row: 2; justify-self: start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">К следующей зоне</button>
+          <button type="button" aria-label="Свернуть панель" style="grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M15 4v16"></path><path d="M9 10l2 2l-2 2"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column;">
+            <div style="border-top: 1px solid #CACACA;">
+              <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Находки проверки: 8</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+            </div>
+            <div style="border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA;">
+              <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Серые зоны: 2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+            </div>
+          </div>
+      </aside>
+  </main>
+</div>
+</div>
+</body>
+</html>

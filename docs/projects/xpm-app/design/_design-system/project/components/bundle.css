@@ -302,6 +302,224 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-status__dot { width: calc(var(--size-icon-sm) / 2); height: calc(var(--size-icon-sm) / 2); border-radius: var(--radius-full); background: var(--color-icon-default); }
 .xp-status .xp-icon { color: var(--color-icon-subtle); }
 
+/* ---------- Button: третий уровень ---------- */
+/* без фона и контура: «Повторить», «Отменить», «Перейти» рядом с главной и вторичной; наведение — фон плашки */
+.xp-btn--tertiary { background: transparent; color: var(--color-text-primary); border-color: transparent; }
+.xp-btn--tertiary:hover, .xp-btn--tertiary[data-state~="hover"] { background: var(--color-bg-component-hover); }
+.xp-btn--tertiary:active, .xp-btn--tertiary[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
+.xp-btn--tertiary:disabled, .xp-btn--tertiary[data-state~="disabled"] { background: transparent; border-color: transparent; }
+.xp-btn--tertiary[data-state~="loading"]::after { border-color: var(--color-border-subtle); border-top-color: var(--color-icon-default); }
+.xp-btn .xp-icon { color: currentColor; }
+
+/* ---------- TopBar ---------- */
+/* полоса 48 во всю ширину окна: бумага, граница снизу; слева — имя продукта, справа — иконочные кнопки через 4 */
+.xp-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap;
+  width: 100%; min-height: var(--size-panel-topbar); padding: 0 var(--space-md);
+  background: var(--color-bg-surface); border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+.xp-topbar__start, .xp-topbar__end { display: flex; align-items: center; gap: var(--space-2xs); min-width: 0; }
+.xp-topbar__product { color: var(--color-text-primary); text-decoration: none; border-radius: var(--radius-sm); }
+.xp-topbar__product:hover, .xp-topbar__product[data-state~="hover"] { text-decoration: underline; text-decoration-thickness: var(--border-width-default); text-underline-offset: var(--space-3xs); }
+.xp-topbar__sep { width: var(--border-width-default); height: var(--size-icon-md); margin: 0 var(--space-xs); background: var(--color-border-subtle); }
+.xp-topbar__crumb { color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Banner ---------- */
+/* сообщение о карте целиком — вверху окна полотна во всю его ширину; одно на экран */
+.xp-banner {
+  display: flex; align-items: flex-start; gap: var(--space-sm); flex-wrap: wrap; width: 100%;
+  padding: var(--space-sm) var(--space-md); background: var(--color-bg-surface);
+  border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+}
+.xp-banner .xp-icon { color: var(--color-icon-default); margin-top: var(--space-3xs); }
+.xp-banner__text { flex: 1 1 0; min-width: 0; max-width: var(--size-content-max); margin: 0; }
+.xp-banner .xp-btn { margin-top: calc(0px - var(--space-2xs)); margin-bottom: calc(0px - var(--space-2xs)); }
+
+/* ---------- Accordion ---------- */
+/* раздел, свёрнутый до счётчика: заголовок 36 — имя, число серым, шеврон 16 справа; граница сверху 1 px */
+.xp-acc { display: flex; flex-direction: column; width: calc(var(--size-panel-detail) - var(--space-inset-card) * 2); max-width: 100%; }
+.xp-acc__item { border-top: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-acc__item:last-child { border-bottom: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-acc__trigger {
+  display: flex; align-items: center; gap: var(--space-xs); width: 100%; min-height: var(--size-row-table);
+  padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-md); background: transparent;
+  color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background-color var(--motion-transition-hover);
+}
+.xp-acc__trigger:hover, .xp-acc__trigger[data-state~="hover"] { background: var(--color-bg-surface-hover); }
+.xp-acc__trigger:focus-visible, .xp-acc__trigger[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+.xp-acc__title { flex: 1 1 0; min-width: 0; }
+.xp-acc__count { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.xp-acc__chev { color: var(--color-icon-subtle); transition: transform var(--motion-transition-expand); }
+.xp-acc__item[data-state~="expanded"] .xp-acc__chev { transform: rotate(180deg); }
+.xp-acc__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-transition-expand); }
+.xp-acc__item[data-state~="expanded"] .xp-acc__panel { grid-template-rows: 1fr; }
+.xp-acc__inner { overflow: hidden; min-height: 0; }
+.xp-acc__body { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-xs) var(--space-xs) var(--space-md); }
+.xp-acc__item[data-state~="disabled"] .xp-acc__trigger { color: var(--color-text-disabled); background: none; cursor: default; }
+.xp-acc__item[data-state~="disabled"] .xp-acc__count, .xp-acc__item[data-state~="disabled"] .xp-acc__chev { color: var(--color-text-disabled); }
+
+/* ---------- DescriptionList ---------- */
+/* «подпись — значение»: подпись серым над значением, пары через 12; рядом — две колонки 1 : 2 */
+.xp-dl { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; width: calc(var(--size-panel-detail) - var(--space-inset-card) * 2); max-width: 100%; }
+.xp-dl__pair { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
+.xp-dl dt { margin: 0; color: var(--color-text-secondary); }
+.xp-dl dd { margin: 0; color: var(--color-text-primary); overflow-wrap: anywhere; max-width: var(--size-content-text-max); }
+.xp-dl--cols .xp-dl__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-sm); align-items: baseline; }
+
+/* ---------- List ---------- */
+/* строки от 36 без линий — их разводит воздух; выбранная — фон и полоса 2 px тушью у левого края строки */
+.xp-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; width: calc(var(--size-panel-detail) - var(--space-inset-card) * 2); max-width: 100%; }
+.xp-list__item {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--space-3xs);
+  min-height: var(--size-row-table); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md);
+  color: var(--color-text-primary); cursor: pointer; transition: background-color var(--motion-transition-hover);
+}
+.xp-list__item:hover, .xp-list__item[data-state~="hover"] { background: var(--color-bg-surface-hover); }
+.xp-list__item:active, .xp-list__item[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
+.xp-list__item[aria-current="true"], .xp-list__item[aria-selected="true"], .xp-list__item[data-state~="selected"] { background: var(--color-bg-selected); }
+.xp-list__item[aria-current="true"]::before, .xp-list__item[aria-selected="true"]::before, .xp-list__item[data-state~="selected"]::before {
+  content: ""; position: absolute; left: 0; top: var(--space-2xs); bottom: var(--space-2xs);
+  width: var(--border-width-strong); border-radius: var(--radius-full); background: var(--color-border-emphasis);
+}
+.xp-list__item:focus-visible, .xp-list__item[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+.xp-list__item[data-state~="disabled"] { color: var(--color-text-disabled); background: none; cursor: default; }
+.xp-list__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-xs); min-width: 0; }
+.xp-list__meta { color: var(--color-text-secondary); }
+
+/* ---------- Listbox, Select, Combobox ---------- */
+.xp-listbox {
+  display: flex; flex-direction: column; padding: var(--space-2xs); width: var(--size-overlay-popover); max-width: 100%;
+  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg-component);
+}
+.xp-listbox .xp-menu__item[aria-selected="true"], .xp-listbox .xp-menu__item[data-state~="selected"] { background: var(--color-bg-selected); }
+.xp-listbox .xp-menu__item[aria-selected="true"] .xp-menu__check, .xp-listbox .xp-menu__item[data-state~="selected"] .xp-menu__check { visibility: visible; }
+.xp-listbox[data-state~="disabled"] { border-color: var(--color-border-subtle); background: var(--color-bg-subtle); }
+.xp-listbox[data-state~="disabled"] .xp-menu__item { color: var(--color-text-disabled); cursor: default; }
+.xp-select { position: relative; display: flex; align-items: center; width: 100%; }
+.xp-select > .xp-input { padding-right: calc(var(--space-inset-control-x) + var(--size-icon-sm) + var(--space-xs)); text-align: left; cursor: pointer; }
+.xp-select > button.xp-input { display: flex; align-items: center; }
+.xp-select > .xp-icon { position: absolute; right: var(--space-sm); color: var(--color-icon-subtle); pointer-events: none; }
+.xp-select[data-state~="disabled"] > .xp-icon { color: var(--color-text-disabled); }
+.xp-select[data-state~="expanded"] > .xp-icon { transform: rotate(180deg); }
+.xp-select__list { position: absolute; left: 0; right: 0; top: calc(100% + var(--space-2xs)); z-index: var(--z-dropdown); max-height: var(--size-overlay-popover); overflow-y: auto; }
+.xp-select__list .xp-menu__item b, .xp-select__list .xp-menu__item strong { font-weight: var(--map-weight-stage); }
+
+/* ---------- RadioGroup, Switch ---------- */
+.xp-radios { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; padding: 0; border: 0; min-width: 0; }
+.xp-radios > legend { padding: 0; margin-bottom: var(--space-sm); color: var(--color-text-secondary); }
+.xp-radio, .xp-switch { position: relative; display: inline-flex; align-items: flex-start; gap: var(--space-xs); color: var(--color-text-primary); cursor: pointer; }
+.xp-radio > input, .xp-switch > input { position: absolute; opacity: 0; width: var(--border-width-default); height: var(--border-width-default); margin: 0; }
+.xp-radio__dot {
+  position: relative; flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); margin-top: var(--space-3xs);
+  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-bg-component);
+  transition: border-color var(--motion-transition-hover);
+}
+.xp-radio:hover .xp-radio__dot, .xp-radio[data-state~="hover"] .xp-radio__dot { border-color: var(--color-border-strong-hover); }
+.xp-radio:active .xp-radio__dot, .xp-radio[data-state~="active"] .xp-radio__dot { background: var(--color-bg-component-active); }
+.xp-radio > input:checked + .xp-radio__dot, .xp-radio[data-state~="checked"] .xp-radio__dot { border-color: var(--color-border-emphasis); }
+.xp-radio > input:checked + .xp-radio__dot::after, .xp-radio[data-state~="checked"] .xp-radio__dot::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: calc(var(--size-icon-sm) / 2); height: calc(var(--size-icon-sm) / 2);
+  border-radius: var(--radius-full); background: var(--color-icon-default);
+}
+.xp-radio > input:focus-visible + .xp-radio__dot, .xp-radio[data-state~="focus-visible"] .xp-radio__dot,
+.xp-switch > input:focus-visible + .xp-switch__track, .xp-switch[data-state~="focus-visible"] .xp-switch__track {
+  outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus);
+}
+.xp-radio[data-state~="disabled"], .xp-switch[data-state~="disabled"] { color: var(--color-text-disabled); cursor: default; }
+.xp-radio[data-state~="disabled"] .xp-radio__dot { border-color: var(--color-border-subtle); background: var(--color-bg-subtle); }
+.xp-radio[data-state~="disabled"][data-state~="checked"] .xp-radio__dot::after { background: var(--color-text-disabled); }
+.xp-switch__track {
+  position: relative; flex: none; width: calc(var(--size-icon-md) + var(--size-icon-sm)); height: var(--size-icon-md);
+  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-bg-component);
+  transition: background-color var(--motion-transition-hover), border-color var(--motion-transition-hover);
+}
+.xp-switch__track::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: var(--space-3xs); margin: auto 0;
+  width: calc(var(--size-icon-md) - var(--space-2xs) - var(--border-width-default) * 2); height: calc(var(--size-icon-md) - var(--space-2xs) - var(--border-width-default) * 2);
+  border-radius: var(--radius-full); background: var(--color-border-strong); transition: transform var(--motion-transition-hover);
+}
+.xp-switch:hover .xp-switch__track, .xp-switch[data-state~="hover"] .xp-switch__track { border-color: var(--color-border-strong-hover); }
+.xp-switch:active .xp-switch__track, .xp-switch[data-state~="active"] .xp-switch__track { background: var(--color-bg-component-active); }
+.xp-switch > input:checked + .xp-switch__track, .xp-switch[data-state~="checked"] .xp-switch__track { background: var(--color-accent-solid); border-color: var(--color-accent-solid); }
+.xp-switch > input:checked + .xp-switch__track::after, .xp-switch[data-state~="checked"] .xp-switch__track::after {
+  background: var(--color-text-on-accent); transform: translateX(var(--size-icon-sm));
+}
+.xp-switch[data-state~="disabled"] .xp-switch__track { border-color: var(--color-border-subtle); background: var(--color-bg-subtle); }
+.xp-switch[data-state~="disabled"] .xp-switch__track::after { background: var(--color-border-subtle); }
+
+/* ---------- SegmentedControl ---------- */
+/* трек 32 на плашке, поле 2; выбранный — бумага с контуром тушью и вес 600; ширина пунктов — по самому длинному */
+.xp-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-3xs); height: var(--size-control-md); padding: var(--space-3xs); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
+.xp-seg__item {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--space-sm);
+  border: var(--border-width-default) solid transparent; border-radius: calc(var(--radius-md) - var(--space-3xs));
+  background: transparent; color: var(--color-text-secondary); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-transition-hover), color var(--motion-transition-hover);
+}
+.xp-seg__item:hover, .xp-seg__item[data-state~="hover"] { color: var(--color-text-primary); background: var(--color-bg-component-hover); }
+.xp-seg__item:active, .xp-seg__item[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
+.xp-seg__item[aria-pressed="true"], .xp-seg__item[aria-checked="true"], .xp-seg__item[data-state~="selected"] {
+  background: var(--color-bg-component); border-color: var(--color-border-emphasis); color: var(--color-text-primary);
+}
+.xp-seg__item:focus-visible, .xp-seg__item[data-state~="focus-visible"] { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus); }
+.xp-seg__item[data-state~="disabled"] { color: var(--color-text-disabled); background: none; cursor: default; }
+
+/* ---------- TagInput ---------- */
+.xp-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); width: 100%; min-height: var(--size-control-md);
+  padding: var(--space-3xs) var(--space-xs); border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
+  background: var(--color-bg-surface); cursor: text; transition: border-color var(--motion-transition-hover);
+}
+.xp-tags:hover, .xp-tags[data-state~="hover"] { border-color: var(--color-border-strong-hover); }
+.xp-tags:focus-within, .xp-tags[data-state~="focus-visible"] { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus); }
+.xp-tags[data-state~="invalid"] { border-width: var(--border-width-strong); border-color: var(--color-border-emphasis); }
+.xp-tags[data-state~="disabled"] { background: var(--color-bg-subtle); border-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
+.xp-tags__tag {
+  display: inline-flex; align-items: center; gap: var(--space-3xs); height: var(--size-control-sm); padding: 0 var(--space-3xs) 0 var(--space-xs);
+  border: var(--border-width-default) solid var(--color-border-emphasis); border-radius: var(--radius-sm); color: var(--color-text-primary); white-space: nowrap;
+}
+.xp-tags[data-state~="disabled"] .xp-tags__tag { border-color: var(--color-border-subtle); color: var(--color-text-disabled); }
+.xp-tags__x { display: inline-flex; align-items: center; justify-content: center; width: var(--size-icon-md); height: var(--size-icon-md); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-icon-default); cursor: pointer; }
+.xp-tags__x:hover { background: var(--color-bg-component-hover); }
+.xp-tags__input { flex: 1 1 0; min-width: var(--space-4xl); height: var(--size-control-sm); padding: 0 var(--space-2xs); border: 0; background: transparent; color: var(--color-text-primary); outline: none; }
+.xp-tags__input::placeholder { color: var(--color-text-secondary); }
+
+/* ---------- ScrollArea ---------- */
+/* прокручиваемая часть панели или списка: полосы браузера, фокус — кольцо внутрь */
+.xp-scrollarea { overflow: auto; min-height: 0; max-width: 100%; scrollbar-color: var(--color-border-strong) transparent; scrollbar-gutter: stable; border-radius: var(--radius-md); }
+.xp-scrollarea:focus-visible, .xp-scrollarea[data-state~="focus-visible"] {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+
+/* ---------- Skeleton, Spinner ---------- */
+/* заготовки — плашки без пульсации; движется только индикатор процесса */
+.xp-skel { display: flex; flex-direction: column; gap: var(--space-xs); width: 100%; }
+.xp-skel__line { height: var(--space-sm); border-radius: var(--radius-sm); background: var(--color-bg-subtle); }
+.xp-skel__line--title { height: var(--space-lg); }
+.xp-skel__line--short { width: 60%; }
+.xp-skel__block { border-radius: var(--radius-sm); background: var(--color-bg-subtle); }
+.xp-spinner { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-text-secondary); }
+.xp-spinner__ring {
+  flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); border-radius: var(--radius-full);
+  border: var(--border-width-strong) solid var(--color-border-subtle); border-top-color: var(--color-icon-default);
+  animation: xp-spin 1s var(--motion-easing-linear) infinite;
+}
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .xp-spinner__ring { animation: none; } }
+:root[data-motion="reduced"] .xp-spinner__ring { animation: none; }
+
+/* ---------- EmptyState ---------- */
+.xp-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-xl) var(--space-lg); text-align: center; }
+.xp-empty__title { margin: 0; }
+.xp-empty__text { margin: 0; max-width: var(--size-content-text-max); color: var(--color-text-secondary); }
+.xp-empty .xp-btn { margin-top: var(--space-xs); }
+
 /* ---------- нотация карты ----------
    Полотно считается от d: --xp-d = map-unit × масштаб (--xp-zoom — состояние полотна, а не облик). Положение знака в
    образце — инлайн --x и --y в долях d; размеры знаков, линий и надписей — доли map-ratio-*. Линии — SVG с viewBox в d,
@@ -508,6 +726,79 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-no-ring { position: absolute; border-radius: var(--radius-full); border: calc(var(--border-width-strong) + var(--border-width-default)) solid var(--color-map-ink); pointer-events: none; }
 .xp-no-fill { position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); background: var(--color-map-zone); pointer-events: none; }
 .xp-no-dash { position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); border: var(--border-width-strong) dashed var(--color-border-emphasis); pointer-events: none; }
+
+/* ---------- MapCanvas — окно полотна ----------
+   Карта прокручивается в своём окне по обеим осям полосами прокрутки. Колонка заголовков дорожек у левого края и
+   легенда в левом нижнем углу — интерфейс поверх карты: шкала интерфейса, от масштаба не зависят. Отметки работы —
+   плашки у знаков в px, как рамки отметок. --xp-zoom окна — состояние полотна, а не облик. */
+.xp-cv { --xp-zoom: 1; --xp-d: calc(var(--map-unit) * var(--xp-zoom)); --xp-lanes-w: var(--size-overlay-menu-min); position: relative; overflow: hidden; min-width: 0; background: var(--color-map-paper); color: var(--color-map-ink); }
+.xp-cv--sheet { border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); }
+.xp-cv__scroll { position: absolute; inset: 0; overflow: auto; scrollbar-color: var(--color-border-strong) transparent; }
+.xp-cv__scroll:focus-visible, .xp-cv[data-state~="focus-visible"] > .xp-cv__scroll {
+  outline: calc(var(--border-width-focus) + var(--border-width-default)) solid var(--color-focus-ring);
+  outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
+}
+/* в начале прокрутки знаки не уходят под колонку дорожек: слева у карты — поле --xp-pad, не уже колонки за вычетом
+   поля самой карты */
+.xp-cv__stage { --xp-pad: 0px; position: relative; width: calc(var(--w) * var(--xp-d) + var(--xp-pad)); height: calc(var(--h) * var(--xp-d)); }
+.xp-cv__stage > .xp-map { position: absolute; left: var(--xp-pad); top: 0; border: 0; border-radius: 0; }
+.xp-cv__stage > .xp-wm { margin-left: var(--xp-pad); }
+/* колонка заголовков: прилипает к левому краю окна, едет с картой по вертикали; тон — тон дорожки */
+.xp-cv__lanes { position: sticky; left: 0; z-index: var(--z-sticky); width: var(--xp-lanes-w); height: 100%; pointer-events: none; }
+.xp-cv__lh {
+  position: absolute; left: 0; right: 0; top: calc(var(--y) * var(--xp-d)); height: calc(var(--h) * var(--xp-d));
+  display: flex; align-items: flex-start; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
+  background: var(--xp-tone); color: var(--color-map-ink); pointer-events: auto; cursor: pointer;
+  border-top: var(--border-width-default) solid var(--color-map-rule); border-right: var(--border-width-default) solid var(--color-border-subtle);
+}
+.xp-cv__lh:first-child { border-top-color: transparent; }
+.xp-cv__lh .xp-glyph { width: var(--size-icon-sm); height: var(--size-icon-sm); margin-top: var(--space-3xs); }
+.xp-cv__lh-name { min-width: 0; overflow-wrap: anywhere; }
+.xp-cv__lh-ext { display: block; color: var(--color-map-note); }
+.xp-cv__lh.xp-mk::after { inset: var(--space-3xs); }
+/* легенда окна: плоский лист 360 над картой, тише знаков — без тени; свёрнутая — кнопка «Легенда» */
+.xp-cv__legend {
+  position: absolute; left: calc(var(--xp-lanes-w) + var(--space-md)); bottom: var(--space-md); z-index: calc(var(--z-sticky) + var(--z-raised));
+  width: var(--size-panel-detail); max-width: calc(100% - var(--space-md) * 2); max-height: calc(100% - var(--space-md) * 2); overflow: auto;
+  display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-2xs) var(--space-xs) var(--space-sm);
+  background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); color: var(--color-text-primary);
+}
+.xp-cv__legend-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.xp-cv__leg { display: grid; grid-template-columns: repeat(2, calc(var(--map-unit) * 15 / 16) minmax(0, 1fr)); column-gap: var(--space-xs); row-gap: var(--space-3xs); align-items: center; margin: 0; padding-right: var(--space-xs); }
+.xp-cv__leg dt { display: flex; align-items: center; justify-content: center; min-height: calc(var(--map-unit) * 5 / 8); margin: 0; }
+.xp-cv__leg dd { margin: 0; }
+/* свои знаки карты — под чертой, строкой на знак */
+.xp-cv__leg--own { grid-template-columns: calc(var(--map-unit) * 15 / 16) minmax(0, 1fr); align-items: baseline; margin-top: var(--space-3xs); padding: var(--space-2xs) 0 0; border-top: var(--border-width-default) solid var(--color-border-subtle); }
+/* знаки легенды окна — при d = 5/16 единицы (10 px): строка легенды 20 px */
+.xp-cv__leg svg { display: block; overflow: visible; }
+.xp-cv__legend-btn { position: absolute; left: calc(var(--xp-lanes-w) + var(--space-md)); bottom: var(--space-md); z-index: calc(var(--z-sticky) + var(--z-raised)); }
+/* название участка в углу над колонкой дорожек: подпись этапа ушла из окна или мельче порога подписей */
+.xp-cv__stage-pin { position: absolute; left: var(--space-md); top: var(--space-md); z-index: calc(var(--z-sticky) + var(--z-raised)); max-width: calc(var(--xp-lanes-w) - var(--space-md) * 2); padding: var(--space-2xs) 0; letter-spacing: 0.04em; text-transform: uppercase; }
+/* отметки работы: плашки у знака — над левым верхним углом рамки знака; у барьера — в строке после текста */
+.xp-wm {
+  position: absolute; z-index: var(--z-raised); left: calc(var(--x) * var(--xp-d)); top: calc(var(--y) * var(--xp-d));
+  display: flex; gap: var(--space-2xs); transform: translateY(calc(-100% - var(--space-xs))); pointer-events: none;
+}
+.xp-wm--inline { position: static; display: inline-flex; vertical-align: text-bottom; margin-left: var(--space-2xs); transform: none; text-indent: 0; }
+.xp-wm__m {
+  display: inline-flex; align-items: center; gap: var(--space-2xs); height: var(--size-icon-md); padding: 0 var(--space-xs);
+  border: var(--border-width-default) solid var(--color-border-emphasis); border-radius: var(--radius-sm);
+  background: var(--color-bg-surface-raised); color: var(--color-text-primary); white-space: nowrap;
+}
+.xp-wm__m .xp-icon { color: currentColor; width: var(--space-sm); height: var(--space-sm); }
+.xp-wm__m--pending { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); }
+.xp-wm__m--count { padding: 0 var(--space-2xs); border-color: var(--color-border-strong); font-variant-numeric: tabular-nums; }
+.xp-wm__m--error { border-width: var(--border-width-strong); }
+.xp-wm__m--warning { border-color: var(--color-border-strong); }
+.xp-wm__m--hint { border-color: var(--color-border-subtle); color: var(--color-text-secondary); }
+/* поле у знака: подпись новой точки и правка имени на месте */
+.xp-cv__field { position: absolute; z-index: var(--z-dropdown); left: calc(var(--x) * var(--xp-d)); top: calc(var(--y) * var(--xp-d)); width: var(--size-overlay-popover); padding: var(--space-xs); display: flex; flex-direction: column; gap: var(--space-2xs); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); box-shadow: var(--elevation-overlay); color: var(--color-text-primary); }
+
+/* ---------- MapBarrier — барьер знаком полотна ----------
+   Барьер в разделе «Барьеры» блока под точкой — знак: рамка отметок обводит метку, текст и средства снятия */
+.xp-blk__bar.xp-mk::after { inset: calc(0px - var(--space-2xs)) calc(0px - var(--space-2xs)); }
+.xp-blk__bar.xp-mk { cursor: pointer; }
 
 /* ---------- скрытое ---------- */
 :root [hidden] { display: none; }
