@@ -7,8 +7,9 @@ ARTIFACTS.md; `references/claude-design.md § HTML-копии и kit`). Мани
 в git он не хранится — `kit/shot.py` считает его при съёмке, а `build` пишет в папку выходов. Все ширины приёмки —
 артборды холста (`kb/common/acceptance-widths.yaml#artboards`, набор задаёт заказчик в одном месте, NU-01), поэтому
 кадр — сама копия:
-  - кадр статичной копии — на ширине и высоте её рамки, в теме её твиков (тёмная — при твике темы со значением dark), с
-    подписью и этапом страницы холста из canvas.json;
+  - кадр статичной копии — на ширине и высоте её рамки, в её теме — значении data-theme, которое логика артборда
+    положила в разметку копии (без него — по твикам: тёмная при твике темы со значением dark), с подписью и этапом
+    страницы холста из canvas.json; другую тему снимает `kit/shot.py --themes` переводом артборда с твиком этой темы;
   - `widths` манифеста — ширины артбордов: набор входа холста (поле `acceptance_widths` передней части
     `design/<surface>/input/INPUT.md`), без него — набор проекта (строка «Ширины приёмки: 1440, 1024, 390 — …» раздела
     «Условия холста» ARTIFACTS.md продукта, числа до тире), без строки — набор файла ширин; по ним `kit/canvas.html`
@@ -177,6 +178,13 @@ def classes(widths, first_bp, overflow):
             "any": list(widths) + ([overflow] if overflow else [])}
 
 
+def theme_of_copy(copy_text):
+    """Тема статичной копии: значение data-theme, которое логика артборда положила в разметку копии
+    (`dc_to_html.copy_theme`), — так и у твика, названного словами («Глубокий», «Светлая»); без него — по твикам
+    строки происхождения (theme_of_tweaks)."""
+    return DC.copy_theme(copy_text) or theme_of_tweaks(copy_text)
+
+
 def theme_of_tweaks(copy_text):
     """Тема статичной копии по её твикам из строки происхождения: dark — при твике темы со значением dark."""
     m = re.search(r"твики: ([^>]*?) -->", copy_text or "")
@@ -213,7 +221,7 @@ def build_manifest(html_dir, canvas_dir=None, title="", artifacts=None, input_ma
             continue
         board = (canvas or {}).get("boards", {}).get(src) if canvas else None
         w, h = frame_of(text)
-        statics.append({"file": p.name, "artboard": src, "w": w, "h": h, "theme": theme_of_tweaks(text),
+        statics.append({"file": p.name, "artboard": src, "w": w, "h": h, "theme": theme_of_copy(text),
                         "title": (board or {}).get("title") or src,
                         "stage": DC.stage_of(board, canvas) if canvas else None,
                         "order": canvas["order"].index(src) if canvas and src in canvas["order"] else 10 ** 6})
@@ -318,6 +326,12 @@ def selftest():
     check("эталон сайта — соглашение блоков site 40rem и 60rem", reference_breakpoints("page")[0], [640.0, 960.0])
     check("тема статичной копии по твику dark=true", theme_of_tweaks("· твики: dark=true -->"), "dark")
     check("тема без твика темы — светлая", theme_of_tweaks("· твики: accent=#2146D8, radius=6 -->"), "light")
+    worded = ('<!doctype html><html><head><!-- dc_to_html: статичная копия артборда Page.dc.html; перевод исходника · '
+              'рамка 200×100 · твики: theme=Глубокий --><style>[data-theme="light"]{color:#000}</style></head>'
+              '<body><div data-theme="dark"></div></body></html>')
+    check("тема копии — data-theme её разметки и при твике, названном словами; без data-theme — по твикам",
+          (theme_of_tweaks(worded), theme_of_copy(worded), theme_of_copy(worded.replace(' data-theme="dark"', "")),
+           theme_of_copy("· твики: dark=true -->")), ("light", "dark", "light", "dark"))
     kbpaths.use("tests")
     import fixture_project
     with fixture_project.built("canvas") as fx:
@@ -367,6 +381,15 @@ def selftest():
                            capture_output=True, text=True)
         check("make вне проекта — тот же манифест в stdout", (r.returncode, r.stdout),
               (0, (out_dir / NAME).read_text(encoding="utf-8")))
+        words = fx.root / "kit-words"
+        words.mkdir()
+        (words / "Page.html").write_text(worded, encoding="utf-8")
+        check("манифест: тема кадра у копии с твиком-словом — её data-theme",
+              [(f["file"], f["theme"]) for f in build_manifest(words)["artboards"]], [("Page.html", "dark")])
+        light = DC.theme_variant(canvas_dir / "Booking.dc.html", "light", "dark", theme_of_copy)
+        check("Booking в светлой теме — перевод с твиком dark=false: data-theme в разметке нет, тема — по твикам",
+              (light[1], DC.copy_theme(light[0]), theme_of_copy(light[0])) if light else None,
+              ({"dark": False}, None, "light"))
         art = docpaths.design(fx.slug, "artifacts", repo=fx.root)
         old = art.read_text(encoding="utf-8") if art.is_file() else "# Артефакты\n"
         art.write_text(old + "\n## Условия холста\n\nШирины приёмки: 1440, 390, 1024 — заказчик, встреча 2 из 3"

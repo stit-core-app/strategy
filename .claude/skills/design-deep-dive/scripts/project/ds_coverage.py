@@ -9,7 +9,11 @@ id `extensions` карты решений `design/system.yaml`; его комп�
 
 Набор типов по роду поверхности:
   кабинет (web рода app, admin, desktop, embed) — типы `ui:` stable-экранов с блоками их слотов и каркасом
-      (`tree.ui_types`); у находки — экраны, где тип стоит;
+      (`tree.ui_types`); у находки — экраны, где тип стоит. Черновые экраны (статус не stable) покрытие пропускает и
+      называет под строкой итога: «черновых экранов пропущено: N (<поверхность>)», с --json — в stderr. Ключ --draft —
+      предварительное покрытие: черновые экраны посчитаны, у находки по их типу — пометка «черновые: …» (тип стоит
+      только на черновых — ещё «сопоставление предварительное»), под итогом — «черновых экранов посчитано: N … покрытие
+      предварительное»; выход этапа такой прогон не закрывает — его закрывает покрытие stable-экранов;
   сайт и лендинг (web рода landing, site) — типы слотов `action` и форм планов `site/<surface>/plans/*.yaml`
       (`components.yaml#outside`, «Блоки каталога сайта»): действие без формы — Button, `style: link | channel` — Link;
       форма — Button отправки, Field и поля набора `lead-forms.yaml#<набор>` по `type` (FIELD_TYPES ниже), отдельная
@@ -18,14 +22,16 @@ id `extensions` карты решений `design/system.yaml`; его комп�
 словаря); `rest` — у любого образца. На поверхности без указателя (`type: mobile` или `core.pointer.<surface>: touch`
 брифа на вид) `hover` не требуется. Карточка компонента — в группе словаря (`@dsCard group` = `components.yaml#groups`).
 
-    ds_coverage check <slug> [<surface>] [--repo DIR] [--stage ds-components|mockup] [--json]   находки
-    ds_coverage show  <slug> [<surface>] [--repo DIR] [--json]    таблица покрытия со строкой заголовка:
+    ds_coverage check <slug> [<surface>] [--repo DIR] [--stage ds-components|mockup] [--draft] [--json]   находки
+    ds_coverage show  <slug> [<surface>] [--repo DIR] [--draft] [--json]    таблица покрытия со строкой заголовка:
         поверхность, тип, ключ (components · extensions), компонент, итог (ok · нет в артефакте · нет: состояния ·
-        нет ключа), где стоит (экраны или страницы)
+        нет ключа), где стоит (экраны или страницы); черновые экраны — строкой под таблицей, с --json — ключи draft и
+        draft_screens
     ds_coverage --selftest                                         фикстуры cabinet-ds, minimal и схемы форм, без сети
-Без <surface> — все поверхности кабинета и сайта проекта. Из Python: `coverage(slug, repo, surface, stage, screens)` →
-строки покрытия (screens — партия экранов кабинета: типы только этих stable-экранов), `form_errors(kind, data)` →
-ошибки формы уровня продукта по схеме `kb/common/<kind>.schema.yaml` (brand · system · app-brief).
+Без <surface> — все поверхности кабинета и сайта проекта. Из Python: `coverage(slug, repo, surface, stage, screens,
+draft)` → строки покрытия (screens — партия экранов кабинета: типы только этих stable-экранов; draft — и черновых; поле
+`drafts` — черновые экраны по поверхностям, пропущенные или посчитанные), `form_errors(kind, data)` → ошибки формы
+уровня продукта по схеме `kb/common/<kind>.schema.yaml` (brand · system · app-brief).
 
 Правило R-COV-005 (`.claude/skills/design-audit/references/rules.md`), тяжесть:
   error    только у поверхности кабинета на макете — у неё вход холста этапа mockup (`design/<surface>/input/INPUT.md`,
@@ -236,9 +242,9 @@ def touch_only(slug, surf, repo):
     return isinstance(ptr, dict) and ptr.get(surf.slug) == "touch"
 
 
-def cabinet_uses(slug, surf, repo, screens=None):
+def cabinet_uses(slug, surf, repo, screens=None, draft=False, drafts=None):
     """{тип: Use} — типы `ui:` stable-экранов поверхности кабинета с экранами, где они стоят; screens — только эти
-    экраны (партия входа холста)."""
+    экраны (партия входа холста); draft — и черновых экранов; drafts — список, куда ложатся черновые экраны партии."""
     kbpaths.use("project")
     import tree as T
     lay = L.Layer(slug, surf.slug, repo)
@@ -246,8 +252,13 @@ def cabinet_uses(slug, surf, repo, screens=None):
     out = {}
     touch = touch_only(slug, surf, repo)
     for screen, p in trees.screens.items():
-        if not p.record.stable or screens is not None and screen not in screens:
+        if screens is not None and screen not in screens:
             continue
+        if not p.record.stable:
+            if drafts is not None:
+                drafts.append(screen)
+            if not draft:
+                continue
         types = {n.ui_type for n in T.screen_nodes(trees, screen) if n.ui_type}
         shell = trees.shells.get(str(p.record.fm.get("shell") or ""))
         if shell is not None:
@@ -328,8 +339,8 @@ class Row:
 
 
 class Coverage:
-    def __init__(self, slug, repo, surfaces, stage=None, screens=None):
-        self.slug, self.repo, self.stage = slug, repo, stage
+    def __init__(self, slug, repo, surfaces, stage=None, screens=None, draft=False):
+        self.slug, self.repo, self.stage, self.draft = slug, repo, stage, draft
         self.surfaces = surfaces
         self.comps = L.components()
         self.groups = _yaml().safe_load(self.comps.path.read_text(encoding="utf-8")).get("groups") or {}
@@ -340,10 +351,14 @@ class Coverage:
         self.rep = F.Report()
         self.rows = []
         self.uses = {}
+        self.drafts = {}          # {поверхность: [черновые экраны]} — пропущенные, с draft — посчитанные
         for s in surfaces:
-            u = cabinet_uses(slug, s, repo, screens) if s.app else site_uses(slug, s, repo) if s.page else {}
+            d = []
+            u = cabinet_uses(slug, s, repo, screens, draft, d) if s.app else site_uses(slug, s, repo) if s.page else {}
             if u:
                 self.uses[s.slug] = u
+            if d:
+                self.drafts[s.slug] = d
         self._cards = {}
 
     def rel(self, p):
@@ -375,6 +390,22 @@ class Coverage:
     def add(self, sev, ref, path, message, surface=None, fix=""):
         self.rep.add(RULE, sev, surface=surface, kind=KIND, ref=ref, path=self.rel(path), message=message, fix=fix)
 
+    def early(self, uses):
+        """Черновые экраны, где стоят типы uses, по порядку: их тип посчитан только ключом draft."""
+        out = []
+        for u in uses:
+            out += [x for x in u.where if x in self.drafts.get(u.surface, ()) and x not in out]
+        return out
+
+    def early_note(self, uses):
+        """Пометка у находки: черновые экраны типов uses; сопоставление предварительное — только когда черновые все:
+        тип, который стоит и на stable-экране, — находка как обычно."""
+        early = self.early(uses)
+        if not early:
+            return ""
+        every = all(x in early for u in uses for x in u.where)
+        return f"; черновые: {', '.join(early)}" + (" — сопоставление предварительное" if every else "")
+
     def run(self):
         sysp = self.system.path
         if not self.uses and not self.system.exists:
@@ -388,7 +419,7 @@ class Coverage:
             if not self.system.exists:
                 listed = ", ".join(sorted(uses))
                 self.add(self.severity(surface), "system", sysp, f"нет карты решений design/system.yaml: "
-                         f"типы без компонента ДС — {len(uses)} ({listed})", surface,
+                         f"типы без компонента ДС — {len(uses)} ({listed}){self.early_note(uses.values())}", surface,
                          f"карта решений — этап design-system / ds-components: /design-deep-dive {self.slug}")
                 continue
             for t in sorted(uses):
@@ -487,6 +518,7 @@ class Coverage:
         self.rows.append(row)
         sev = self.severity(u.surface)
         where = f"{'экраны' if u.part_of == 'screens' else 'страницы'}: {', '.join(u.where)} ({u.surface})"
+        where += self.early_note([u])
         if not isinstance(spec, dict) and t not in exts:
             aka_keys = [k for k in self.system.components if self.comps.type_of(k) == t]
             hint = f"; в components есть {aka_keys[0]} — имя из aka, тип словаря {t}" if aka_keys else ""
@@ -538,11 +570,25 @@ class Coverage:
                          u.surface, f'@dsCard group="{want}"')
 
 
-def coverage(slug, repo=None, surface=None, stage=None, screens=None):
-    """Покрытие ДС продукта: объект Coverage после сверки (`rows`, `rep.items`); screens — партия экранов кабинета."""
+def coverage(slug, repo=None, surface=None, stage=None, screens=None, draft=False):
+    """Покрытие ДС продукта: объект Coverage после сверки (`rows`, `rep.items`, `drafts`); screens — партия экранов
+    кабинета; draft — предварительное покрытие: и черновые экраны."""
     r = docpaths.root(repo)
     surfs = [s for s in docpaths.surfaces(slug, r) if (s.app or s.page) and (surface is None or s.slug == surface)]
-    return Coverage(slug, r, surfs, stage, screens).run()
+    return Coverage(slug, r, surfs, stage, screens, draft).run()
+
+
+def drafts_line(cov):
+    """Строка под итогом о черновых экранах кабинета: пропущены или, с draft, посчитаны предварительно; черновых
+    нет — None."""
+    n = sum(len(v) for v in cov.drafts.values())
+    if not n:
+        return None
+    where = ", ".join(f"{s}: {len(v)}" if len(cov.drafts) > 1 else s for s, v in cov.drafts.items())
+    if cov.draft:
+        return f"черновых экранов посчитано: {n} ({where}) — покрытие предварительное, выход этапа оно не закрывает"
+    return (f"черновых экранов пропущено: {n} ({where}) — покрытие посчитано по stable-экранам; предварительное по "
+            "черновым — ключ --draft")
 
 
 def show(cov, as_json=False, out=None):
@@ -553,8 +599,8 @@ def show(cov, as_json=False, out=None):
     uncovered = [{"surface": s, "type": t, "where": u.where} for s, us in cov.uses.items() for t, u in us.items()
                  if not any(x.use is u for x in cov.rows)]
     if as_json:
-        print(json.dumps({"project": cov.slug, "rows": rows, "uncovered": uncovered}, ensure_ascii=False, indent=1),
-              file=out)
+        print(json.dumps({"project": cov.slug, "draft": cov.draft, "draft_screens": cov.drafts, "rows": rows,
+                          "uncovered": uncovered}, ensure_ascii=False, indent=1), file=out)
         return
     line = "{:<12} {:<16} {:<11} {:<16} {:<16} {}"
     print(line.format("поверхность", "тип", "ключ", "компонент", "итог", "где стоит"), file=out)
@@ -565,6 +611,8 @@ def show(cov, as_json=False, out=None):
                           ", ".join(r["where"])), file=out)
     for u in uncovered:
         print(line.format(u["surface"], u["type"], "—", "—", "нет ключа", ", ".join(u["where"])), file=out)
+    if drafts_line(cov):
+        print(drafts_line(cov), file=out)
 
 
 # ------------------------------------------------------------------ вызов
@@ -577,14 +625,18 @@ def main(argv=None):
         return _selftest()
     ap = docpaths.parser("ds_coverage", __doc__, commands=("check", "show"), surface="optional", stages=STAGES,
                          accept=lambda s: s.app or s.page)
+    ap.add_argument("--draft", action="store_true", help="предварительное покрытие: и черновые экраны кабинета; выход "
+                                                         "этапа такой прогон не закрывает")
     call = docpaths.parse(ap, argv)
     try:
-        cov = coverage(call.slug, call.repo, call.surface, call.stage)
+        cov = coverage(call.slug, call.repo, call.surface, call.stage, draft=call.args.draft)
         if call.command == "show":
             show(cov, as_json=call.json)
             return F.EXIT_OK
         items = cov.rep.items
         F.print_findings(items, as_json=call.json)
+        if drafts_line(cov):                                 # с --json stdout — только строки находок
+            print(drafts_line(cov), file=sys.stderr if call.json else sys.stdout)
         return F.exit_code(items)
     except (F.ToolError, docpaths.DocPathError, RuntimeError, OSError) as e:
         print(f"ds_coverage: {e}", file=sys.stderr)
@@ -794,6 +846,67 @@ def _selftest():
                                          "  Field: {component: Field, optional_states: [invalid, pressed]}\n"))
         check_("optional_states: обязательное и не состояние словаря → предупреждения",
                len([f for f in items if "optional_states" in f.message]) == 2)
+        # 6а. черновые экраны: покрытие их пропускает и называет строкой под итогом; --draft — считает предварительно
+        sdir = docpaths.screens(slug, "office", "screens", repo=root)
+        saved = {p: p.read_text(encoding="utf-8") for p in sdir.glob("*/index.md")}
+        scr = sdir / "requests-list" / "index.md"
+        scr.write_text(saved[scr].replace("\nstatus: stable\n", "\nstatus: draft\n", 1), encoding="utf-8")
+        sysp.write_text(base.replace("  Pagination: {component: Pagination}\n", ""), encoding="utf-8")
+        cov, pre = coverage(slug, root), coverage(slug, root, draft=True)
+        got = [f for f in pre.rep.items if "Pagination" in f.message]
+        check_("черновой экран requests-list: его типы (Table, Pagination — только там) покрытие пропускает без "
+               "находок, строка под итогом — «пропущено: 1»; --draft считает их: находка с пометкой «черновые: "
+               "requests-list — сопоставление предварительное», строка — «посчитано: 1 … предварительное»; у партии "
+               "без чернового экрана строки нет",
+               cov.drafts == {"office": ["requests-list"]} and "Table" not in cov.uses["office"]
+               and not [f for f in cov.rep.items if "Pagination" in f.message]
+               and drafts_line(cov).startswith("черновых экранов пропущено: 1 (office) — ")
+               and pre.drafts == cov.drafts and "Table" in pre.uses["office"]
+               and len(got) == 1 and got[0].severity == "warning"
+               and got[0].message.endswith("; черновые: requests-list — сопоставление предварительное")
+               and drafts_line(pre).startswith("черновых экранов посчитано: 1 (office) — покрытие предварительное")
+               and drafts_line(coverage(slug, root, "office", "mockup", ["plan-dashboard"])) is None)
+        both = next(t for t, u in sorted(pre.uses["office"].items())
+                    if "requests-list" in u.where and len(u.where) > 1 and f"\n  {t}: {{" in base)
+        saved_sys = sysp.read_text(encoding="utf-8")
+        sysp.write_text("".join(x for x in base.splitlines(keepends=True) if not x.startswith(f"  {both}: {{")),
+                        encoding="utf-8")
+        got = [f for f in coverage(slug, root, draft=True).rep.items if both in f.message and "черновые:" in f.message]
+        check_("--draft: тип стоит и на stable-экране — черновой экран назван, но сопоставление не предварительное",
+               len(got) == 1 and "; черновые: requests-list" in got[0].message
+               and "предварительное" not in got[0].message)
+        sysp.write_text(saved_sys, encoding="utf-8")
+        with tempfile.TemporaryDirectory(prefix="ddd-cov-cwd-") as cwd:
+            def call(*a):
+                return subprocess.run([sys.executable, str(Path(__file__).resolve()), *a, slug, "--repo", str(root)],
+                                      cwd=cwd, capture_output=True, text=True)
+            txt, js, drf, shw = call("check"), call("check", "--json"), call("check", "--draft"), \
+                call("show", "--draft", "--json")
+        tail = txt.stdout.rstrip().splitlines()[-2:]
+        dtail = drf.stdout.rstrip().splitlines()[-2:]
+        sj = json.loads(shw.stdout) if shw.returncode == 0 else {}
+        check_("вызов: строка о черновых — под строкой итога; с --json stdout — только строки находок, строка — в "
+               "stderr; --draft — находка и «покрытие предварительное» под итогом; show --draft --json — ключи draft и "
+               "draft_screens, черновой тип в таблице",
+               txt.returncode == 0 and tail[0].startswith("итог: 0 error · 0 warning")
+               and tail[1].startswith("черновых экранов пропущено: 1 (office)")
+               and js.returncode == 0 and not F.parse_lines(js.stdout)
+               and js.stderr.startswith("черновых экранов пропущено: 1")
+               and drf.returncode == 0 and dtail[0].startswith("итог: 0 error · 1 warning")
+               and dtail[1].startswith("черновых экранов посчитано: 1 (office)")
+               and sj.get("draft") is True and sj.get("draft_screens") == {"office": ["requests-list"]}
+               and any(r["type"] == "Table" for r in sj.get("rows", [])))
+        for p in saved:
+            p.write_text(saved[p].replace("\nstatus: stable\n", "\nstatus: draft\n", 1), encoding="utf-8")
+        sysp.write_text(base, encoding="utf-8")
+        none, every = coverage(slug, root), coverage(slug, root, draft=True)
+        check_("все экраны черновые: типов и находок по ним нет, но строка «пропущено: 5» не даёт прочесть ноль как "
+               "полное покрытие; --draft — те же 18 типов, 0 error и 0 warning",
+               not none.uses and not [f for f in none.rep.items if f.severity != "hint"]
+               and drafts_line(none).startswith("черновых экранов пропущено: 5 (office)")
+               and len(every.uses["office"]) == 18 and not [f for f in every.rep.items if f.severity != "hint"])
+        for p, text in saved.items():
+            p.write_text(text, encoding="utf-8")
         sysp.write_text(base, encoding="utf-8")
         # 7. нет карты решений
         sysp.unlink()
