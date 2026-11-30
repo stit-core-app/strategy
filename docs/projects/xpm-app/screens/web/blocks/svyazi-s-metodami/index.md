@@ -1,7 +1,7 @@
 ---
 slug: svyazi-s-metodami
 name: 'Связи с методами'
-description: 'Связи элемента с другими методами и слоями стратегии — адрес, род, пояснение и цела ли связь — и новая связь руками'
+description: 'Связи элемента с другими методами и частями стратегии — имя записи, род, пояснение и его статус — и новая связь руками'
 ui-group: svyazi-s-metodami
 ui-blocks:
   - svyazi-spisok
@@ -14,32 +14,30 @@ data:
   links: data:svyaz-s-metodom
 source: screen
 form:
-  - field: data:svyaz-s-metodom
+  - field: data:svyaz-s-metodom.ref
     control: TextInput
     required: true
-    format: 'адрес сущности по канону слоёв методов: <код>:<вид>:<карта>/<id> или <слой>:<вид>:<slug>'
-    validation: 'адрес по форме, и сущность по нему есть в стратегии заказчика; проверка при «Связать с методом»'
+    format: 'адрес записи по канону слоёв методов: <код>:<вид>:<карта>/<id> или <часть стратегии>:<вид>:<slug>'
+    validation: 'адрес по форме, запись по нему есть в стратегии заказчика и стоит выше по потоку — связь с записью ниже по потоку ставят с её стороны (канон слоёв методов §2); проверка при «Связать»'
     error: text:karta.svyazi-s-metodami.address.error
-    default: 'нет: сущность называет аналитик'
-    autocomplete: 'нет: адрес сущности'
-  - field: data:svyaz-s-metodom
+    default: 'нет: запись называет аналитик'
+    autocomplete: 'нет: адрес записи'
+  - field: data:svyaz-s-metodom.rel
     control: Select
     required: true
     format: —
-    validation: 'один из семи родов канона слоёв методов (§2); проверка при «Связать с методом»'
+    validation: 'один из пяти родов карты: источник, раскрывает, соответствует, служит, возвращает; проверка при «Связать»'
     error: text:karta.svyazi-s-metodami.rel.error
     default: 'нет: род связи — решение аналитика'
-    autocomplete: 'нет: выбор из списка'
-  - field: data:svyaz-s-metodom
+    autocomplete: 'нет: выбор из пяти'
+  - field: data:svyaz-s-metodom.why
     control: Textarea
     required: —
     format: —
-    validation: 'может быть пустым: на встрече связь ставят сразу, а пока пояснения нет, проверка показывает находку (канон слоёв методов, §2)'
+    validation: 'может быть пустым: на встрече связь ставят сразу, а пока пояснения нет, проверка показывает находку и устойчивой карту не сделать (канон слоёв методов §2)'
     error: —
     default: 'нет: почему связаны, говорит аналитик'
     autocomplete: 'нет: свободный текст'
-  # у объекта «Связь с методом» нет атрибутов (object.md): адрес, род и пояснение ссылаются на объект целиком до
-  # /project-deep-dive xpm-app (фаза objects)
 collection:
   task: find
   volume: —
@@ -53,22 +51,29 @@ status: draft
 
 # svyazi-s-metodami
 
-Связи открытого элемента с другими методами — Картой гипотез, Картой реализации историй, LinkedSWOT — и со слоями
-стратегии (формы `РИ-19.Р1`, `РИ-19.Р3`). У каждой видны адрес сущности, род и пояснение: почему связаны, что что
-дополняет, откуда идёт. Неразобранная связь от агента помечена допущением. Куда ведёт связь:
+Связи открытого элемента с другими методами — Картой гипотез, Картой реализации историй, LinkedSWOT — и с частями
+стратегии (формы `РИ-19.Р1`, `РИ-19.Р3`). У каждой связи видны имя записи, род, пояснение и его статус: «Допущение»
+или «Подтверждено», кем и когда (канон слоёв методов §3). Агент ставит связь допущением (форма `РИ-25.Р2`), а
+«Подтвердить пояснение» снимает допущение (действие `confirm`).
 
-- в другой метод — ссылка открывает его приложение (форма `РИ-19.Р2`); ведёт она к следующему элементу этой карты —
-  он открывается здесь же;
-- в слой стратегии — приложения у него нет, сущность читают по адресу в стратегии заказчика;
-- приложение не поднято — род и пояснение видны здесь, а сущность читают в стратегии: это отказ `offline` истории
-  `РИ-19`, состояние экрана;
-- сущности по адресу больше нет — у связи метка «не найдена» и «Оставить вопрос»: кнопка переводит к полю комментария
-  (отказ `not-found` истории `РИ-19`). По строкам видно, какие связи целы.
+**Где живёт связь.** Связь хранит запись ниже по потоку — та, что опирается на другую (канон слоёв методов §2). Свои
+связи держат карта, дорожка, канал, точка, триггер, событие и участник совместной точки: они ведут к бизнесу, AJTBD и
+Карте гипотез, и их ставят, меняют и удаляют здесь. Связи КРИ и проектирования с картой живут у них: они видны с
+пометкой «в соседнем методе» и только для чтения. У барьера, линии, этапа, серой зоны и коридора своих связей нет — у
+них видны только такие, входящие.
 
-Новую связь ставят руками — адрес, род и пояснение (форма `РИ-25.Р1`) — или словами агенту: тогда она приходит
-допущением и ждёт разбора (форма `РИ-25.Р2`). Форма свёрнута, чтобы не мешать чтению. Пояснение можно дописать
-позже, но не в кабинете, а словами агенту: шага «изменить связь» и «удалить связь» на карте КРИ нет — долг в заметке
-экранов.
+**Записи нет.** Вместо имени — «Запись не найдена» и имя метода, без кода: по строкам видно, какие связи целы. Тогда
+«Прокомментировать» у связи переводит к полю комментария элемента (отказ `not-found` истории `РИ-19`). По ссылке открывается
+приложение соседнего метода (форма `РИ-19.Р2`). Если оно не запущено, род и пояснение видны здесь, а запись читают в
+стратегии заказчика (отказ `offline` истории `РИ-19`, состояние экрана).
+
+**Новая связь** — руками: адрес, род из пяти и пояснение (форма `РИ-25.Р1`), — или словами агенту. Форма свёрнута,
+чтобы не мешать чтению. «Изменить связь» открывает род и пояснение на месте, а другой адрес — это другая связь.
+«Удалить связь» убирает связь сразу, с «Отменить» в уведомлении. Когда экран только для чтения (`read-only`,
+`offline`), кнопок правки и новой связи нет, а ссылки на соседей остаются.
+
+**Соседнее приложение не запущено** — у связи сказано, что запись читают в стратегии заказчика, а род и пояснение
+видны здесь (отказ `offline` истории `РИ-19`).
 
 ```yaml
 tree:
@@ -78,14 +83,28 @@ tree:
     - ui:List items=data:svyaz-s-metodom:
         - ui:List.Item:
             - layout:stack gap=2xs:
-                - data:svyaz-s-metodom
-                - ui:Badge:
-                    - text:karta.svyazi-s-metodami.missing.badge
-            - layout:row gap=sm:
+                - data:svyaz-s-metodom.name
+                - text:karta.svyazi-s-metodami.missing.caption
+                - text:karta.svyazi-s-metodami.neighbour-off.caption
+                - layout:row align=center gap=xs:
+                    - data:svyaz-s-metodom.rel
+                    - data:svyaz-s-metodom.side
+                    - ui:Badge value=data:svyaz-s-metodom.claim-state
+                - data:svyaz-s-metodom.why
+                - data:svyaz-s-metodom.claim-by
+                - data:svyaz-s-metodom.claim-at
+            - layout:row wrap=true gap=sm:
                 - ui:Link action=open:
                     - text:karta.svyazi-s-metodami.open-neighbour.link
+                - ui:Button level=tertiary action=confirm:
+                    - text:karta.svyazi-s-metodami.why-confirm.action
+                - ui:Button level=tertiary action=edit:
+                    - text:karta.svyazi-s-metodami.edit.action
                 - ui:Button level=tertiary action=comment:
                     - text:karta.svyazi-s-metodami.ask.action
+                - ui:IconButton action=remove:
+                    - icon:trash
+                    - text:karta.svyazi-s-metodami.remove.tooltip
   block-footer:
     - ui:Accordion:
         - ui:Accordion.Item:
@@ -96,21 +115,22 @@ tree:
                     - ui:Field:
                         - ui:Field.Label:
                             - text:karta.svyazi-s-metodami.address.label
-                        - ui:TextInput value=data:svyaz-s-metodom
+                        - ui:TextInput value=data:svyaz-s-metodom.ref
                         - ui:Field.Hint:
                             - text:karta.svyazi-s-metodami.address.hint
                         - ui:Field.Error:
                             - text:karta.svyazi-s-metodami.address.error
+                            - text:karta.svyazi-s-metodami.address-direction.error
                     - ui:Field:
                         - ui:Field.Label:
                             - text:karta.svyazi-s-metodami.rel.label
-                        - ui:Select value=data:svyaz-s-metodom
+                        - ui:Select value=data:svyaz-s-metodom.rel
                         - ui:Field.Error:
                             - text:karta.svyazi-s-metodami.rel.error
                     - ui:Field:
                         - ui:Field.Label:
                             - text:karta.svyazi-s-metodami.why.label
-                        - ui:Textarea value=data:svyaz-s-metodom
+                        - ui:Textarea value=data:svyaz-s-metodom.why
                         - ui:Field.Hint:
                             - text:karta.svyazi-s-metodami.why.hint
                     - ui:Button level=secondary action=relate:

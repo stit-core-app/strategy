@@ -1,7 +1,7 @@
 ---
 slug: blok-pod-tochkoj
 name: 'Блок под точкой'
-description: 'Части блока под точкой по стандарту карты — чтение текстом и правка полями на том же месте с подсказкой метода'
+description: 'Разделы блока под точкой по стандарту карты — чтение и правка на одном месте, с подсказкой метода у раздела'
 ui-group: blok-pod-tochkoj
 ui-blocks:
   - razdely-bloka-vvod
@@ -21,39 +21,61 @@ form:
     default: 'нет: каналы точки называют люди процесса'
     autocomplete: 'нет: каналы карты'
   - field: data:tochka.in
+    control: TextInput
+    required: —
+    format: 'пункт списка: что есть у участника до точки; канал пункта — выбором внутри пункта'
+    validation: 'пункт не длиннее предела атрибута; проверка при уходе из поля'
+    error: text:karta.blok-pod-tochkoj.item-limit.error
+    default: 'выход точки своей дорожки, которая стоит перед ней по линии тока, — показ «Выход точки N», пока вход не записан'
+    autocomplete: 'нет: свободный текст'
+  - field: data:tochka.actions
     control: Textarea
     required: —
-    format: 'пункт на строку'
+    format: 'действие на строку'
     validation: 'пункт не длиннее предела атрибута; проверка при уходе из поля'
-    error: text:karta.blok-pod-tochkoj.in.error
-    default: 'выход точки своей дорожки, которая стоит перед ней по линии тока, — показ «выход точки N», пока вход не записан'
+    error: text:karta.blok-pod-tochkoj.item-limit.error
+    default: 'нет: действия называют люди процесса'
     autocomplete: 'нет: свободный текст'
   - field: data:barer.text
     control: Textarea
-    required: —
+    required: true
     format: —
     validation: 'не пустое; проверка при уходе из поля'
     error: text:karta.blok-pod-tochkoj.barrier-text.error
     default: 'нет: что мешает, говорит участник процесса'
     autocomplete: 'нет: свободный текст'
+  - field: data:barer.basis
+    control: RadioGroup
+    required: —
+    format: —
+    validation: 'одна из трёх; применяется при выборе'
+    error: —
+    default: 'нет: на чём держится барьер, говорит аналитик'
+    autocomplete: 'нет: выбор из трёх'
   - field: data:barer.remedies
     control: TextInput
     required: —
-    format: 'средство на строку списка, у каждого — своя пометка'
-    validation: 'не длиннее предела атрибута; проверка при уходе из поля'
-    error: text:karta.blok-pod-tochkoj.remedy.error
+    format: 'пункт списка: чем снять барьер; пометка «есть», «строим» или «кандидат» — выбором внутри пункта, без пометки — «кандидат»'
+    validation: 'пункт не длиннее предела атрибута; проверка при уходе из поля'
+    error: text:karta.blok-pod-tochkoj.item-limit.error
     default: 'нет: средства снятия называют люди процесса и аналитик'
     autocomplete: 'нет: свободный текст'
-  - field: data:tochka.out
-    control: Textarea
+  - field: data:tochka.means
+    control: TextInput
     required: —
-    format: 'пункт на строку'
+    format: 'пункт списка: чем работает точка; пометка и канал — выбором внутри пункта'
     validation: 'пункт не длиннее предела атрибута; проверка при уходе из поля'
-    error: text:karta.blok-pod-tochkoj.out.error
+    error: text:karta.blok-pod-tochkoj.item-limit.error
+    default: 'нет: средства называют люди процесса'
+    autocomplete: 'нет: свободный текст'
+  - field: data:tochka.out
+    control: TextInput
+    required: —
+    format: 'пункт списка: что получается в точке; канал пункта — выбором внутри пункта'
+    validation: 'пункт не длиннее предела атрибута; проверка при уходе из поля'
+    error: text:karta.blok-pod-tochkoj.item-limit.error
     default: 'нет: что рождается в точке, называют люди процесса'
     autocomplete: 'нет: свободный текст'
-  # действия и средства точки с их пометками, пометка средства снятия и основа барьера — атрибутов у объектов «Ключевая
-  # точка» и «Барьер» нет (object.md): поля в дереве — без привязки к данным до /project-deep-dive xpm-app
 collection:
   task: act
   volume: —
@@ -67,36 +89,59 @@ status: draft
 
 # blok-pod-tochkoj
 
-Блок под точкой в панели элемента, по частям стандарта карты сверху вниз: каналы, вход, действия, барьеры со
-средствами снятия, средства и выход (форма `РИ-13.Р2`). Он есть только у точки: на карте тот же блок — знак
-`MapBlock` под её подписью.
+Блок под точкой в панели элемента — разделы в порядке стандарта карты: каналы, вход, действия, барьеры со средствами
+снятия, средства, выход (форма `РИ-13.Р2`). Он есть только у точки: на карте тот же блок — знак `MapBlock` под её
+подписью.
 
-**Чтение и правка — на одном месте.** Сначала части читают текстом. «Изменить» в шапке панели превращает их в поля на
-тех же местах, «Закончить правку» возвращает чтение; правка сохраняется по ходу работы. В дереве сначала идёт
-чтение, за ним правка, а на экране видно одно из двух.
+**Чтение и правка — на одном месте.** Сначала разделы читают: подпись раздела и что в нём. «Изменить» в шапке панели
+превращает их в поля на тех же местах, «Закончить правку» возвращает чтение; правка записывается по ходу работы. В
+дереве сначала идёт чтение, за ним правка, а на экране видно одно из двух. Когда экран только для чтения (`read-only`,
+`offline`), правки нет.
 
-У каждой части в правке — подсказка и наводящий вопрос из базы знаний метода (форма `РИ-13.Р1`): они помогают вытянуть
-сведения из владельцев процесса и из самого аналитика. Подсказка к барьерам — `ui:Alert` «К сведению», содержимое
-части, а не состояние. Основной путь — подробности раскладывает агент со слов людей процесса, аналитик дописывает
-руками (форма `РИ-13.Р3`).
+**Пункты.** Вход, выход, средства и средства снятия — списки пунктов. Канал пункта и пометка средства — «есть»,
+«строим» или «кандидат» — стоят внутри самого пункта: это его выбор, а не отдельное поле (глоссарий, атрибуты `in`,
+`out`, `means`, `remedies`). Средство снятия без пометки — «кандидат». У барьера — что мешает и основа: исследование,
+гипотеза или допущение. Пока вход не записан, в поле видно «Выход точки «…»» — выход предыдущей точки своей дорожки.
 
-Поля следуют схеме карты (`xpm-deep-dive`, `map.schema.json`). У барьера — что мешает, основа (исследование, гипотеза
-или допущение) и средства снятия. У каждого средства снятия и средства точки — своя пометка: «есть», «строим» или
-«кандидат»; у средства снятия без пометки — «кандидат». Коллекция блока — барьеры, порядок — как на карте.
+У каждого раздела в правке — подсказка и наводящий вопрос из базы знаний метода (форма `РИ-13.Р1`): они помогают
+вытянуть сведения из владельцев процесса и из самого аналитика. Подсказка к барьерам — `ui:Alert` «К сведению», то есть
+содержимое раздела, а не состояние. Основной путь — подробности раскладывает агент со слов людей процесса, аналитик
+дописывает руками (форма `РИ-13.Р3`). Коллекции блока — пункты разделов и барьеры, порядок — как на карте.
 
 ```yaml
 tree:
   block-header:
     - text:karta.blok-pod-tochkoj.title.section-title
   block-body:
-    - layout:stack gap=lg:
-        - ui:DescriptionList items=data:tochka
-        - layout:stack gap=xs:
-            - text:karta.blok-pod-tochkoj.barriers.section-title
+    - ui:DescriptionList:
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.channels.label
+        - ui:DescriptionList.Details:
+            - data:tochka.channels
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.in.label
+        - ui:DescriptionList.Details:
+            - data:tochka.in
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.actions.label
+        - ui:DescriptionList.Details:
+            - data:tochka.actions
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.barriers.label
+        - ui:DescriptionList.Details:
             - ui:List items=data:barer:
                 - ui:List.Item:
                     - data:barer.text
+                    - data:barer.basis
                     - data:barer.remedies
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.means.label
+        - ui:DescriptionList.Details:
+            - data:tochka.means
+        - ui:DescriptionList.Term:
+            - text:karta.blok-pod-tochkoj.out.label
+        - ui:DescriptionList.Details:
+            - data:tochka.out
     - layout:stack gap=lg:
         - ui:Field:
             - ui:Field.Label:
@@ -104,22 +149,32 @@ tree:
             - ui:TagInput value=data:tochka.channels
             - ui:Field.Hint:
                 - data:instrukciya
-        - ui:Field:
-            - ui:Field.Label:
-                - text:karta.blok-pod-tochkoj.in.label
-            - ui:Textarea value=data:tochka.in
-            - ui:Field.Hint:
-                - data:instrukciya
-            - ui:Field.Error:
-                - text:karta.blok-pod-tochkoj.in.error
+        - layout:stack gap=xs:
+            - text:karta.blok-pod-tochkoj.in.label
+            - data:instrukciya
+            - ui:List items=data:tochka.in:
+                - ui:List.Item:
+                    - layout:row align=start gap=xs:
+                        - ui:TextInput value=data:tochka.in:
+                            - text:karta.blok-pod-tochkoj.in-default.placeholder
+                        - ui:Select value=data:tochka.in:
+                            - text:karta.blok-pod-tochkoj.item-channel.placeholder
+                        - ui:IconButton action=remove:
+                            - icon:x
+                            - text:karta.blok-pod-tochkoj.item-remove.tooltip
+            - ui:Button level=tertiary:
+                - icon:plus
+                - text:karta.blok-pod-tochkoj.in-add.action
         - ui:Field:
             - ui:Field.Label:
                 - text:karta.blok-pod-tochkoj.actions.label
-            - ui:Textarea
+            - ui:Textarea value=data:tochka.actions
             - ui:Field.Hint:
                 - data:instrukciya
+            - ui:Field.Error:
+                - text:karta.blok-pod-tochkoj.item-limit.error
         - layout:stack gap=sm:
-            - text:karta.blok-pod-tochkoj.barriers.section-title
+            - text:karta.blok-pod-tochkoj.barriers.label
             - ui:Alert:
                 - data:instrukciya
             - ui:List items=data:barer:
@@ -134,69 +189,74 @@ tree:
                         - ui:Field:
                             - ui:Field.Label:
                                 - text:karta.blok-pod-tochkoj.barrier-basis.label
-                            - ui:RadioGroup:
+                            - ui:RadioGroup value=data:barer.basis:
                                 - ui:RadioGroup.Item:
                                     - text:karta.blok-pod-tochkoj.basis-research.label
                                 - ui:RadioGroup.Item:
                                     - text:karta.blok-pod-tochkoj.basis-hypothesis.label
                                 - ui:RadioGroup.Item:
                                     - text:karta.blok-pod-tochkoj.basis-assumption.label
-                        - layout:row align=start gap=xs:
-                            - ui:Field:
-                                - ui:Field.Label:
-                                    - text:karta.blok-pod-tochkoj.remedy.label
-                                - ui:TextInput value=data:barer.remedies
-                                - ui:Field.Error:
-                                    - text:karta.blok-pod-tochkoj.remedy.error
-                            - ui:Field:
-                                - ui:Field.Label:
-                                    - text:karta.blok-pod-tochkoj.remedy-mark.label
-                                - ui:RadioGroup:
-                                    - ui:RadioGroup.Item:
-                                        - text:karta.blok-pod-tochkoj.remedy-exists.label
-                                    - ui:RadioGroup.Item:
-                                        - text:karta.blok-pod-tochkoj.remedy-building.label
-                                    - ui:RadioGroup.Item:
-                                        - text:karta.blok-pod-tochkoj.remedy-candidate.label
+                        - text:karta.blok-pod-tochkoj.remedies.label
+                        - ui:List items=data:barer.remedies:
+                            - ui:List.Item:
+                                - layout:row align=start gap=xs:
+                                    - ui:TextInput value=data:barer.remedies
+                                    - ui:Select value=data:barer.remedies:
+                                        - ui:Select.Option:
+                                            - text:karta.blok-pod-tochkoj.mark-exists.label
+                                        - ui:Select.Option:
+                                            - text:karta.blok-pod-tochkoj.mark-building.label
+                                        - ui:Select.Option:
+                                            - text:karta.blok-pod-tochkoj.mark-candidate.label
+                                    - ui:IconButton action=remove:
+                                        - icon:x
+                                        - text:karta.blok-pod-tochkoj.item-remove.tooltip
                         - layout:row gap=sm:
                             - ui:Button level=tertiary:
                                 - icon:plus
-                                - text:karta.blok-pod-tochkoj.add-remedy.action
+                                - text:karta.blok-pod-tochkoj.remedy-add.action
                             - ui:Button level=tertiary action=remove:
-                                - text:karta.blok-pod-tochkoj.remove-barrier.action
+                                - text:karta.blok-pod-tochkoj.barrier-remove.action
             - ui:Button level=tertiary action=add:
                 - icon:plus
-                - text:karta.blok-pod-tochkoj.add-barrier.action
-        - layout:stack gap=sm:
-            - text:karta.blok-pod-tochkoj.means.section-title
-            - ui:Alert:
-                - data:instrukciya
-            - layout:row align=start gap=xs:
-                - ui:Field:
-                    - ui:Field.Label:
-                        - text:karta.blok-pod-tochkoj.means-item.label
-                    - ui:TextInput
-                - ui:Field:
-                    - ui:Field.Label:
-                        - text:karta.blok-pod-tochkoj.means-mark.label
-                    - ui:RadioGroup:
-                        - ui:RadioGroup.Item:
-                            - text:karta.blok-pod-tochkoj.means-exists.label
-                        - ui:RadioGroup.Item:
-                            - text:karta.blok-pod-tochkoj.means-building.label
-                        - ui:RadioGroup.Item:
-                            - text:karta.blok-pod-tochkoj.means-candidate.label
+                - text:karta.blok-pod-tochkoj.barrier-add.action
+        - layout:stack gap=xs:
+            - text:karta.blok-pod-tochkoj.means.label
+            - data:instrukciya
+            - ui:List items=data:tochka.means:
+                - ui:List.Item:
+                    - layout:row align=start gap=xs:
+                        - ui:TextInput value=data:tochka.means
+                        - ui:Select value=data:tochka.means:
+                            - ui:Select.Option:
+                                - text:karta.blok-pod-tochkoj.mark-exists.label
+                            - ui:Select.Option:
+                                - text:karta.blok-pod-tochkoj.mark-building.label
+                            - ui:Select.Option:
+                                - text:karta.blok-pod-tochkoj.mark-candidate.label
+                        - ui:Select value=data:tochka.means:
+                            - text:karta.blok-pod-tochkoj.item-channel.placeholder
+                        - ui:IconButton action=remove:
+                            - icon:x
+                            - text:karta.blok-pod-tochkoj.item-remove.tooltip
             - ui:Button level=tertiary:
                 - icon:plus
-                - text:karta.blok-pod-tochkoj.add-means.action
-        - ui:Field:
-            - ui:Field.Label:
-                - text:karta.blok-pod-tochkoj.out.label
-            - ui:Textarea value=data:tochka.out
-            - ui:Field.Hint:
-                - data:instrukciya
-            - ui:Field.Error:
-                - text:karta.blok-pod-tochkoj.out.error
+                - text:karta.blok-pod-tochkoj.means-add.action
+        - layout:stack gap=xs:
+            - text:karta.blok-pod-tochkoj.out.label
+            - data:instrukciya
+            - ui:List items=data:tochka.out:
+                - ui:List.Item:
+                    - layout:row align=start gap=xs:
+                        - ui:TextInput value=data:tochka.out
+                        - ui:Select value=data:tochka.out:
+                            - text:karta.blok-pod-tochkoj.item-channel.placeholder
+                        - ui:IconButton action=remove:
+                            - icon:x
+                            - text:karta.blok-pod-tochkoj.item-remove.tooltip
+            - ui:Button level=tertiary:
+                - icon:plus
+                - text:karta.blok-pod-tochkoj.out-add.action
   block-footer:
     - ui:Button level=secondary:
         - text:karta.blok-pod-tochkoj.done.action

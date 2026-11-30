@@ -41,8 +41,30 @@ form:
     error: text:proekty.karty-proekta.modality.error
     default: 'нет: модальность — фактический вопрос без правильного ответа, без предвыбора (ux, реестр противоречий № 35)'
     autocomplete: 'нет: выбор из трёх'
-  # граница картирования, пара карты и точка, которую раскрывает подробная карта, — атрибутов у объекта «Карта» нет
-  # (object.md): поля в дереве — без привязки к данным до /project-deep-dive xpm-app
+  - field: data:karta.boundary-start
+    control: TextInput
+    required: —
+    format: —
+    validation: 'не длиннее предела атрибута; проверка при вводе'
+    error: text:proekty.karty-proekta.boundary.error
+    default: 'нет: начало процесса называет аналитик'
+    autocomplete: 'нет: свободный текст'
+  - field: data:karta.boundary-end
+    control: TextInput
+    required: —
+    format: —
+    validation: 'не длиннее предела атрибута; проверка при вводе'
+    error: text:proekty.karty-proekta.boundary.error
+    default: 'нет: конец процесса называет аналитик'
+    autocomplete: 'нет: свободный текст'
+  - field: data:karta.pair
+    control: Combobox
+    required: —
+    format: 'карта этого проекта другой модальности — пара, или точка карты, которую новая карта раскроет'
+    validation: 'карта или точка этого проекта; применяется при выборе'
+    error: —
+    default: 'нет: связь новой карты с другой — решение аналитика'
+    autocomplete: 'нет: выбор из карт и точек проекта'
 collection:
   task: find
   volume: —
@@ -57,18 +79,27 @@ status: draft
 # karty-proekta
 
 Карты одного проекта вкладками «В работе» и «В архиве». В строке карты — название процесса, модальность, статус словом
-и цель картирования; строка открывает карту на холсте, а ссылка ведёт к подготовке встречи. Подготовки у карты ещё нет
-— вместо ссылки сказано, что её собирает агент (форма `РИ-3.Р1`).
+и цель картирования; строка открывает карту на холсте. Ссылка «Подготовки встреч» с их числом открывает последнюю
+подготовку карты, а на листе подготовки выбирают другую встречу (форма `РИ-3.Р6`). Подготовок у карты ещё нет — вместо
+ссылки сказано, что её собирает агент (форма `РИ-3.Р1`). Карта есть в файлах стратегии, а в кабинете её нет — она
+начата файлами: строка говорит об этом и ведёт на лист версии, где «Перенести из файлов» ставит её в кабинет одной
+правкой (канон общего контекста, «Выгрузка»).
 
-Новую карту руками начинают окном «Добавить карту». В нём пять полей: название процесса, цель и граница картирования
-(необязательные), модальность и «Пара или точка» — тоже необязательное. В нём выбирают карту или точку: карта —
-пара, вторая модальность того же процесса; точка — новая карта раскроет её подробности (форма `РИ-22.Р4`). Новая карта
-сразу открывается на холсте. Основной путь другой: карту заводит агент (форма `РИ-22.Р1`), об этом говорит пустое
-состояние экрана.
+Новую карту руками начинают окном «Добавить карту» (форма `РИ-22.Р2`): название процесса, модальность, а необязательные
+— цель картирования, с чего процесс начинается и чем кончается и «Пара или точка». В последнем выбирают карту или
+точку: карта — пара, вторая модальность того же процесса; точка — новая карта раскроет её подробности (форма
+`РИ-22.Р4`). Решение сессии: граница — двумя полями, как в паспорте карты, поэтому полей в окне шесть при норме около
+пяти (ux 04/07 §1.2); четыре из них необязательные, у них в подписи — «необязательно» (конвенция `map.md`). Новая карта сразу открывается на холсте. Основной путь другой:
+карту заводит агент (форма `РИ-22.Р1`), об этом говорит пустое состояние экрана.
+
+Нашла «Добавить» ошибки — вверху окна их сводка, фокус — на первом поле с ошибкой (конвенция `map.md`). Не записал
+кабинет новую карту — окно остаётся открытым с введённым, а вверху окна сказано, что повторить. Сообщение — содержимое
+окна, а не состояние блока.
 
 «Удалить карту» — с подтверждением (обратимость `confirm`): карта и подготовки её встреч уходят в архив проекта.
-«Вернуть из архива» стоит в меню карты на вкладке «В архиве» и на холсте архивной карты. Источник данных — общий с
-экраном `karty-v-proekte`.
+«Вернуть из архива» стоит в меню карты на вкладке «В архиве» и на холсте архивной карты. В архивном проекте
+(`read-only` экрана) нет «Добавить карту» и пунктов меню: карты только читают. Источник данных — общий с экраном
+`karty-v-proekte`.
 
 ```yaml
 tree:
@@ -95,9 +126,10 @@ tree:
                     - data:karta.modality
                     - ui:Badge value=data:karta.status
                     - data:karta.purpose
-                    - ui:Link:
+                    - ui:Link action=open:
                         - text:proekty.karty-proekta.prep.link
                     - text:proekty.karty-proekta.no-prep.caption
+                    - text:proekty.karty-proekta.files-only.caption
                     - ui:Menu:
                         - ui:Menu.Trigger:
                             - ui:IconButton:
@@ -106,13 +138,16 @@ tree:
                         - ui:Menu.Content:
                             - ui:Menu.Item action=remove-map:
                                 - text:proekty.karty-proekta.remove.action
-                            - ui:Menu.Item:
+                            - ui:Menu.Item action=unarchive:
                                 - text:proekty.karty-proekta.restore.action
     - ui:Modal:
         - ui:Modal.Header:
             - text:proekty.karty-proekta.add-dialog.title
         - ui:Modal.Body:
             - layout:stack gap=md:
+                - ui:Alert:
+                    - text:proekty.karty-proekta.error-summary.inline-message
+                    - text:proekty.karty-proekta.add-failed.inline-message
                 - ui:Field:
                     - ui:Field.Label:
                         - text:proekty.karty-proekta.map-name.label
@@ -127,24 +162,39 @@ tree:
                         - text:proekty.karty-proekta.purpose.hint
                     - ui:Field.Error:
                         - text:proekty.karty-proekta.purpose.error
-                - ui:Field:
-                    - ui:Field.Label:
-                        - text:proekty.karty-proekta.boundary.label
-                    - ui:TextInput
-                    - ui:Field.Hint:
-                        - text:proekty.karty-proekta.boundary.hint
+                - layout:row align=start gap=sm:
+                    - ui:Field:
+                        - ui:Field.Label:
+                            - text:proekty.karty-proekta.boundary-start.label
+                        - ui:TextInput value=data:karta.boundary-start
+                        - ui:Field.Error:
+                            - text:proekty.karty-proekta.boundary.error
+                    - ui:Field:
+                        - ui:Field.Label:
+                            - text:proekty.karty-proekta.boundary-end.label
+                        - ui:TextInput value=data:karta.boundary-end
+                        - ui:Field.Error:
+                            - text:proekty.karty-proekta.boundary.error
                 - ui:Field:
                     - ui:Field.Label:
                         - text:proekty.karty-proekta.modality.label
-                    - ui:RadioGroup value=data:karta.modality
+                    - ui:RadioGroup value=data:karta.modality:
+                        - ui:RadioGroup.Item:
+                            - text:proekty.karty-proekta.modality-as-is.label
+                        - ui:RadioGroup.Item:
+                            - text:proekty.karty-proekta.modality-to-be.label
+                        - ui:RadioGroup.Item:
+                            - text:proekty.karty-proekta.modality-hybrid.label
                     - ui:Field.Error:
                         - text:proekty.karty-proekta.modality.error
                 - ui:Field:
                     - ui:Field.Label:
                         - text:proekty.karty-proekta.relation.label
-                    - ui:Combobox items=data:karta:
+                    - ui:Combobox value=data:karta.pair:
                         - ui:Combobox.Option:
-                            - data:tochka
+                            - data:karta.name
+                        - ui:Combobox.Option:
+                            - data:tochka.name
                     - ui:Field.Hint:
                         - text:proekty.karty-proekta.relation.hint
         - ui:Modal.Footer:
@@ -158,7 +208,6 @@ tree:
             - text:proekty.karty-proekta.remove-confirm.confirm-title
         - ui:ConfirmModal.Body:
             - text:proekty.karty-proekta.remove-confirm.confirm-body
-            - text:proekty.karty-proekta.remove-restore.confirm-body
         - ui:ConfirmModal.Footer:
             - layout:row justify=end gap=sm:
                 - ui:Button level=secondary:
