@@ -26,7 +26,11 @@
    строка «не делаем X, потому что Y»; полная запись с обоснованием — в `boundary.md`.
 4. **Без жаргона.** Сторонний человек прочитал и понял за минуту, чем продукт занимается и для кого.
 5. **Адресует проблему(ы).** `addresses-problem` — массив slug-рефов на строки `business/business-problem.md`, которые
-   продукт закрывает (M:N). Без привязки продукт висит в воздухе; `Success` целит в метрики этих проблем.
+   продукт закрывает (M:N). Без привязки продукт висит в воздухе; `Success` целит в метрики этих проблем. Верхние слои
+   стратегии пропущены — массив пустой (`[]`) с причиной после него, а пропуск и долг «связать с проблемой, когда
+   появится реестр» записаны в заметке пропусков продукта
+   (`.claude/skills/entrypoint/state/projects/<slug>/project/_phase-jump.md`): vision закрывается и так. Пустой массив
+   без записанного пропуска закрытие держит.
 6. **Оси инициативы.** `audience` (`b2b` \| `b2c` \| `b2b2c` \| `internal` \| `gov`), `intent` (`new-service` \|
    `improve-service` \| `internal-problem` \| `client-problem`) и `market-maturity` (`prospective` — разведка нового
    рынка \| `served` — обслуживаемый рынок) описывают тип инициативы. `lifecycle` (`draft` → `accepted` → `build` →
@@ -92,7 +96,7 @@
   `project → business` · `draft` \| `accepted` \| `build` \| `mvp` \| `beta-testing` \| `stable` \| `updating` · обяз.
 - `addresses-problem` — ссылки на строки реестра `business/business-problem.md` (проблема **бизнеса**), которые продукт
   закрывает; авторская сторона связи продукт↔проблема; не путать с `ajtbd/segment-problem.md` (трение клиента) ·
-  `` [`<business-problem-slug>`] `` (M:N) · обяз.
+  `` [`<business-problem-slug>`] `` (M:N); `[]` с причиной — только при пропущенных верхних слоях (критерий 5) · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
 ---
@@ -184,5 +188,5 @@
 **intent:** `new-service` \| `improve-service` \| `internal-problem` \| `client-problem`
 **market-maturity:** `prospective` \| `served`
 **lifecycle:** `draft` \| `accepted` \| `build` \| `mvp` \| `beta-testing` \| `stable` \| `updating`
-**addresses-problem:** `` [`<business-problem-slug>`] `` — строки `business/business-problem.md`, которые закрывает продукт (M:N).
+**addresses-problem:** `` [`<business-problem-slug>`] `` — строки `business/business-problem.md`, которые закрывает продукт (M:N); верхние слои пропущены — `[]` — <причина>.
 **status:** `draft`

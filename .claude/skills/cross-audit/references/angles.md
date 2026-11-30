@@ -199,7 +199,10 @@ check. В destination-refs — путь карты и номер метрики 
 - `hint`: строка `business-problem` (проблема), которую **не закрывает ни один
   проект** (висящая проблема — нужен проект, или она вне scope).
 - `warning`: проект с **пустым** `addresses-problem` при наполненном
-  vision (продукт без явной привязки к проблеме бизнеса).
+  vision (продукт без явной привязки к проблеме бизнеса); пропуск верхних
+  слоёв записан в заметке пропусков проекта
+  (`.claude/skills/entrypoint/state/projects/<slug>/project/_phase-jump.md`)
+  — `hint`: связь — долг, реестр появился, и её пора завести.
 
 **Промпт-добавка:**
 ```
@@ -216,7 +219,10 @@ business-problem? Нет — error (укажи проект и нерезолв�
 Обратная сторона: для каждой строки business-problem — закрывает ли её хоть один
 проект? Ни один — hint (проблема висит).
 
-Проект с непустым vision, но пустым addresses-problem — warning.
+Проект с непустым vision, но пустым addresses-problem — warning; если
+в заметке пропусков проекта
+.claude/skills/entrypoint/state/projects/<slug>/project/_phase-jump.md
+записан пропуск верхних слоёв — hint: связь с проблемой — долг.
 
 Поле project в каждом finding ставь = slug проекта-источника (для
 hint про висящую проблему — project: null).

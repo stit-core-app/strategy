@@ -14,8 +14,10 @@ schemas/prep.schema.json. Коды правил, тяжесть и «чем гр
   check [MAP…] [--all] [--json] [--today ДАТА]  схема, машинные правила и файлы общего контекста рядом с картой; без
                                                 MAP или с --all — все карты docs/hypothesis-map/*/map.yaml и реестр
                                                 проблем бизнеса (HM-S06)
-  index [MAP…] [--json]                         адреса элементов карты для общего контекста приложения
-  rules [--json]                                реестр правил check: HM-… и общей проверки CTX-… с тяжестью
+  index [MAP…] [--json]                         адреса элементов карты для общего контекста приложения; --json — по
+                                                папкам, ключ — путь папки карты от корня репозитория
+  rules [--json]                                реестр правил check: HM-… и общей проверки CTX-… с тяжестью и тем,
+                                                какие находки решением не закрывают
   build [MAP…]                                  собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--kind КОНТУР] [--goal ТЕКСТ] [--parent КАРТА/НОМЕР]
                                                 завести docs/hypothesis-map/<slug>/map.yaml и собрать map.md
@@ -30,11 +32,12 @@ MAP — slug папки docs/hypothesis-map/<slug>/, путь к папке ка
 у prep-pdf — slug папки state/hypothesis-map/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень
 репозитория — --repo, иначе репозиторий, в котором лежит скилл. Соседние карты (map.parent, адреса hm:) — папки рядом с
 папкой карты. Дата сверки сроков (HM-R06) — --today, иначе сегодняшняя. Предупреждения и подсказки, которые человек
-решил в файле находок карты («принята», «ложная»; audit: hm.py, lens: check), check не показывает и не считает.
+решил в файле находок карты («принята», «ложная»; audit: hm.py, lens: check), check не показывает и не считает; на
+ошибке и на правиле, которое решением не закрывают (rules), решение не действует — рядом CTX-A02.
 
 Коды выхода: 0 — без ошибок (предупреждения и сведения не мешают); 1 — есть находки error, map.yaml или prep.yaml не
-проходит схему, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и jsonschema,
-нет Chromium).
+проходит схему (у index указатель такой карты пуст), самопроверка нашла расхождения; 2 — ошибка вызова или
+окружения (нет карты, нет PyYAML и jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
@@ -72,6 +75,8 @@ SKILL_OUT = Path(".claude") / "skills" / "hypothesis-map-deep-dive" / "out"
 HM_HOME = Path(os.environ.get("HM_HOME") or (Path.home() / ".cache" / "hypothesis-map-deep-dive"))
 VENV_PY = HM_HOME / "venv" / "bin" / "python"
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
+EXIT_INDEX_BROKEN = EXIT_FINDINGS   # код index у карты, которая не читается или не проходит схему: указатель пуст,
+#                                     причина — в stderr, как у sim.py; другой код — правкой только этой строки
 
 
 def _reexec():
@@ -114,8 +119,10 @@ class Rule:
     checks: str         # что проверяет — коротко
     threat: str         # чем грозит
     fix: str            # как исправить, если находка не говорит точнее
+    act: bool = False   # решением не закрывают: находку закрывает действие (канон слоёв методов §4)
 
 
+ACT = True
 RULES = {
     "HM-SCHEMA": Rule("error", (), "map.yaml читается как YAML и проходит map.schema.json",
                       "остальные проверки, сборка и приложение карту не прочтут",
@@ -124,7 +131,7 @@ RULES = {
                                   "ресурс",
                    "неясно, чья это стратегия и на какой ресурс она рассчитана; без Владельца и каденции карта не "
                    "живёт после сессии",
-                   "рамку — из prep.yaml (contour), Владельца — назначить к сессии, ритм — по циклу деятельности"),
+                   "рамку — из prep.yaml (contour), Владельца — назначить к сессии, ритм — по циклу деятельности", ACT),
     "HM-S02": Rule("error", (), "номер не повторяется и не больше счётчика issued своего вида",
                    "ссылки из карты, соседних карт и методов ведут не туда, а следующий номер выдадут повторно",
                    "новому элементу — следующий номер вида (hm.py next) и тот же номер в счётчик; номер удалённого не "
@@ -137,28 +144,28 @@ RULES = {
                                   "стратегии — запись, а не образец шаблона, — и возможность продукта, род "
                                   "«возвращает» вне карточки проверки",
                    "связь между методами рвётся молча — обратную сторону не найдут ни аудит, ни приложения",
-                   "поправьте адрес по строке слоя или номеру"),
+                   "поправьте адрес по строке слоя или номеру", ACT),
     "HM-S05": Rule("warning", (), "списки — по номерам; ряд замеров — по датам, без повтора даты в срезе",
                    "выгрузка теряет постоянный порядок, и git показывает сдвиги вместо правок",
-                   "новое — в конец, порядок — по номерам"),
+                   "новое — в конец, порядок — по номерам", ACT),
     "HM-S06": Rule("warning", (), "на каждую строку реестра проблем бизнеса ссылается цель какой-нибудь карты, или в "
                                   "строке записано решение не браться — deferred (при прогоне всех карт)",
                    "проблема повисла — её не раскрыли в признаки успеха и метрики",
                    "цель под проблему на подходящей карте или решение не браться за неё в этом горизонте — в реестре, "
-                   "колонкой deferred"),
+                   "колонкой deferred", ACT),
     "HM-S07": Rule("warning", (), "у связи refs есть пояснение why",
                    "связь без пояснения не говорит, почему сущности связаны, — по ней не пройти цепочку причин",
                    "допишите why: почему связаны, что что дополняет, откуда идёт; на сессии связь ставят сразу, "
-                   "пояснение — после"),
+                   "пояснение — после", ACT),
     "HM-S08": Rule("warning", (), "адрес Владельца карты (owner_stakeholder) ведёт в строку "
                                   "docs/business/stakeholder.md с правом «владелец карты гипотез» в колонке rights",
                    "Владелец карты без права распоряжаться ресурсом контура: каденции и решения по веткам не "
                    "держатся — ресурсом распорядится кто-то другой",
                    "право — со слов заказчика: запишите его в строку стейкхолдера (/business-deep-dive) или поставьте "
-                   "адрес того, у кого оно есть"),
+                   "адрес того, у кого оно есть", ACT),
     "HM-C01": Rule("warning", (), "у цели есть метрики, у миссии — нет",
                    "цель без метрики нечем мерить — успех понимают по-разному",
-                   "метрики, которые прямо мерят цель"),
+                   "метрики, которые прямо мерят цель", ACT),
     "HM-C02": Rule("warning", (), "в тексте цели нет числа (эвристика)",
                    "число в цели прячет метрику и путает результат со средством",
                    "число — в метрику, в цели — признак успеха; ошибку эвристики решают «ложная» в файле находок "
@@ -170,11 +177,11 @@ RULES = {
     "HM-C04": Rule("warning", (), "основная метрика: база или блокер, желаемое, единица, направление, отношение; "
                                   "желаемое по направлению; опережающая сигналит о запаздывающей своей цели",
                    "без базы не виден шаг, и «сейчас» двигают задним числом",
-                   "база — значение, дата, источник; неизвестна — блокер и задача замера"),
+                   "база — значение, дата, источник; неизвестна — блокер и задача замера", ACT),
     "HM-C05": Rule("warning", (), "балансирующая: граница или блокер, реакция при нарушении и кто останавливает, "
                                   "частота, порог предупреждения с безопасной стороны",
                    "границу нарушат — и никто не знает, что делать и кто вправе остановить ветку",
-                   "оператор и порог, частота, реакция у границы и при нарушении, кто останавливает"),
+                   "оператор и порог, частота, реакция у границы и при нарушении, кто останавливает", ACT),
     "HM-C06": Rule("warning", (), "метрика не бинарная; шкала 1–10 — только в личной и семейной карте (эвристика)",
                    "метрика мерит работу, а не результат: «запущено» не значит «помогло»",
                    "спросите «для чего?» — ответ в метрику, запуск — в задачу"),
@@ -185,12 +192,12 @@ RULES = {
                                   "субъекты и мотивы, у прямой — цель",
                    "гипотезу не прочесть без автора и не проверить, связь с субъектом и целью не видна",
                    "все четыре части; через субъекта — субъект и мотив, на который опирается «потому что»; у прямой — "
-                   "цель"),
+                   "цель", ACT),
     "HM-C09": Rule("warning", (), "эффекты — на метрики своей цели, на балансирующие — удержание, на основные — по "
                                   "направлению; число — с основанием; метрика не повторяется",
                    "«тогда» мимо цели нечем оценить",
                    "эффекты — на метрики своей цели, на балансирующие — удержание; число — с охватом, периодом и "
-                   "основанием, иначе только направление"),
+                   "основанием, иначе только направление", ACT),
     "HM-C10": Rule("warning", (), "в текстах нет маркеров неизвестности",
                    "неизвестное прячется в тексте: его нет ни в статусах, ни в блокерах, и карту читают как знание",
                    "оставьте поле пустым и заведите блокер с действиями; предложенное агентом — статусом claim, текст "
@@ -201,17 +208,17 @@ RULES = {
     "HM-C12": Rule("info", ("warning",), "допущения в элементах, полях и пояснениях связей; у цели и метрики и при "
                                          "числе — warning",
                    "предложение агента читают как решение владельца",
-                   "спросите владельца: подтвердить (state: подтверждено, кем и когда) или отклонить"),
+                   "спросите владельца: подтвердить (state: подтверждено, кем и когда) или отклонить", ACT),
     "HM-C13": Rule("warning", (), "у блокера есть действия, ответственный и срок",
                    "блокер становится складом неизвестного — его никто не снимет",
-                   "что сделать, кто отвечает, к какому сроку"),
+                   "что сделать, кто отвечает, к какому сроку", ACT),
     "HM-C14": Rule("info", (), "у субъекта и гипотезы есть сила, у гипотезы — стоимость проверки",
                    "без ярлыков не видно приоритетных веток и «низко висящих фруктов» — ресурс делят по чину",
-                   "силу и стоимость — способом, договорённым до сессии (prep.yaml → prioritization)"),
+                   "силу и стоимость — способом, договорённым до сессии (prep.yaml → prioritization)", ACT),
     "HM-R01": Rule("warning", (), "у задачи есть гипотеза, иначе — парковка, обязательство или поддержание с "
                                   "основанием, исследование под блокер",
                    "ресурс уходит на работу, которая не ведёт к цели; «коробка» без ветки съедает бюджет",
-                   "найдите ветку и гипотезу, иначе — парковка без ресурса"),
+                   "найдите ветку и гипотезу, иначе — парковка без ресурса", ACT),
     "HM-R02": Rule("warning", ("info",), "задача в работе — по выбранной гипотезе и с исполнителем; info — у выбранной "
                                          "гипотезы нет открытых задач, воплощение до подтверждения",
                    "работа идёт без решения о ресурсе",
@@ -220,29 +227,32 @@ RULES = {
                                   "владелец вывода; у сбора данных — старт",
                    "итог подгонят под результат: без базы, окна и критерия «сработало» доказывает что угодно",
                    "карточку пишут до старта — база, окно, экспозиция, критерий, владелец вывода; после старта критерий "
-                   "не правят, иначе новая версия"),
+                   "не правят, иначе новая версия", ACT),
     "HM-R04": Rule("warning", (), "у итога проверки — вывод, результат, дата и уверенность; уверенность без проверки; "
                                   "возврат в анализ без итога",
                    "итог без вывода не учит — неясно, сработали механизм, исполнение или данные",
-                   "что увидели, когда, за счёт чего и с какой уверенностью — словами владельца"),
+                   "что увидели, когда, за счёт чего и с какой уверенностью — словами владельца", ACT),
     "HM-R05": Rule("warning", ("info",), "одно решение на гипотезу, решение не спорит с ресурсом и версией; info — "
                                          "ресурс без решения",
                    "неясно, какое решение в силе и на чём держится ресурс",
-                   "в силе одно решение, история решений — в git; ресурс — по решению"),
+                   "в силе одно решение, история решений — в git; ресурс — по решению", ACT),
     "HM-R06": Rule("info", ("warning",), "последний замер балансирующей у порога (info) или за границей (warning); "
                                          "каденция прошла или спутана (warning); срок блокера прошёл (info)",
                    "сигнал к реакции и каденции пропустят",
-                   "реакция по паспорту балансирующей; провести каденцию или сдвинуть дату решением Владельца"),
-    "HM-R07": Rule("warning", ("info",), "у основной метрики есть эффекты гипотез; info — субъект и мотив без гипотез",
+                   "реакция по паспорту балансирующей; провести каденцию или сдвинуть дату решением Владельца", ACT),
+    "HM-R07": Rule("warning", ("info",), "у основной метрики есть эффекты гипотез; info — субъект и мотив без гипотез; "
+                                         "метрики и мотивы силы 1 — в HM-R08",
                    "цель без гипотез — фантазия: работе рано стартовать",
                    "добыть гипотезы — волной или поисковым вопросом; неприоритетное оставить на карте, а не удалять"),
-    "HM-R08": Rule("warning", (), "к метрике и мотиву силы 1 ведёт гипотеза силы 1",
-                   "приоритетная цепочка держится на слабых идеях — сессия не закончена",
-                   "найдите сильную гипотезу под приоритетную метрику или мотив либо пересмотрите приоритет"),
+    "HM-R08": Rule("warning", (), "к основной метрике и мотиву силы 1 ведёт гипотеза силы 1; гипотез нет совсем — тоже "
+                                  "находка",
+                   "приоритет висит в воздухе или держится на слабых идеях — сессия не закончена",
+                   "найдите сильную гипотезу под приоритетную метрику или мотив либо пересмотрите приоритет", ACT),
     "HM-F01": Rule("warning", (), "map.md собран из текущего map.yaml",
                    "читатель без приложения видит старую карту",
-                   "пересоберите map.md; руками его не правят"),
+                   "пересоберите map.md; руками его не правят", ACT),
 }
+ACTS = frozenset(code for code, r in RULES.items() if r.act)   # решением не закрывают — для общей проверки
 STABLE_SEVERITY = {"HM-S07": "error", "HM-C12": "warning", "HM-C14": "warning"}   # тяжесть у карты stable
 SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
 CODE_ORDER = {code: k for k, code in enumerate(RULES)}
@@ -529,6 +539,15 @@ def show(p: Path, repo: Path | None = None) -> str:
         except ValueError:
             continue
     return str(p)
+
+
+def index_key(folder: Path, repo: Path | None = None) -> str:
+    """Ключ папки карты в указателе по папкам (index --json) — по правилу общей проверки (context.py, folder_key):
+    путь от корня репозитория в POSIX; корень — --repo (repo), без него — репозиторий, где лежит скилл (REPO); у
+    папки вне корня — её абсолютный путь. Текущая папка, ближайший .git и хвост пути ключа не дают: иначе ключ
+    разойдётся с модулем и слияние не узнает папку. Так же — sim.py index --json."""
+    f, root = Path(folder).resolve(), Path(repo or REPO).resolve()
+    return f.relative_to(root).as_posix() if f.is_relative_to(root) else f.as_posix()
 
 
 def is_sample_cell(cell: str) -> bool:
@@ -1122,6 +1141,7 @@ class Checker:
         self.arg = self.slug if self.under else show(path.parent, repo)      # как назвать карту в подсказках
         self.map_ref = f"hm:map:{self.slug}" if SLUG.match(self.slug) else None   # адрес карты (method-layers §1)
         self._siblings, self._layers = {}, {}
+        self._broken = None
 
     # --- служебное
 
@@ -1178,9 +1198,11 @@ class Checker:
         """Указатель адресов карты для общей проверки файлов общего контекста (канон слоёв методов §4):
         {map.yaml: {map, status, elements, links}}. Статус закрытия — у карты целиком: у элементов Карты гипотез его
         нет, поэтому открытая метка мешает закрыть только карту. У элемента — вид и поля первого уровня по схеме;
-        подготовка (hm:prep:<карта>) — у карты, её ветки и правки идут в файлы карты. Без карты или без имени карты
-        (имя папки не slug) указатель пуст."""
-        if self.map_ref is None or not isinstance(self.data, dict):
+        подготовка (hm:prep:<карта>) — у карты, её ветки и правки идут в файлы карты. Без имени карты (имя папки не
+        slug) указатель пуст; пуст он и у карты, которая не читается или не проходит схему (broken), как у sim.py:
+        по неполному указателю общая проверка приняла бы записи живых элементов за записи удалённых, а слияние
+        находок убрало бы решения человека."""
+        if self.map_ref is None or self.broken():
             return {}
         m = self.m
         status = m.passport.get("status") if m.passport.get("status") in STATUS else "draft"
@@ -1195,6 +1217,15 @@ class Checker:
             els[f"hm:prep:{self.slug}"] = {"kind": "prep", "fields": schema_fields("prep")}
         return {self.path.name: {"map": self.map_ref, "status": status, "elements": els, "links": self.links()}}
 
+    def broken(self) -> str | None:
+        """Почему указатель адресов карты вышел бы неполным: map.yaml не читается как YAML, пуст, не словарь или не
+        проходит схему map.schema.json; карта цела — None."""
+        if self._broken is None:
+            self._broken = (f"map.yaml {self.yaml_error}" if self.yaml_error else
+                            "map.yaml пуст или не словарь" if not isinstance(self.data, dict) else
+                            "map.yaml не проходит схему map.schema.json" if schema_errors("map", self.data) else "")
+        return self._broken or None
+
     def order_key(self, f: Finding):
         """Порядок вывода: тяжесть, находки карты впереди находок файлов общего контекста, элементы — по файлу."""
         return (SEV_ORDER[f.severity], f.file != self.path.name, self.m.order.get(f.element, -1),
@@ -1203,9 +1234,9 @@ class Checker:
     def with_context(self, items: list[Finding]) -> tuple[list[Finding], int]:
         """Решения человека по машинным находкам и общая проверка файлов общего контекста рядом с картой (канон слоёв
         методов §4): предупреждения и подсказки, решённые «принята» или «ложная» в файле находок карты (audit: hm.py,
-        lens: check), не показываются и не считаются; решение на ошибке не действует — рядом с ней CTX-A02.
-        → (находки, сколько решённых не показано)."""
-        kept, extra = ctx.apply_decisions(items, self.path, TOOL)
+        lens: check), не показываются и не считаются; на ошибке и на правиле с признаком act (ACTS) решение не
+        действует — рядом с находкой CTX-A02. → (находки, сколько решённых не показано)."""
+        kept, extra = ctx.apply_decisions(items, self.path, TOOL, acts=ACTS)
         hidden = len(items) - len(kept)
         kept += [ctx_finding(self.slug, f) for f in ctx.check_folder(self.path.parent, self.index() or None) + extra]
         return sorted(kept, key=self.order_key), hidden
@@ -2075,11 +2106,16 @@ class Checker:
                          severity="info", fix="блокер — снять или переназначить: ответственный и новый срок",
                          field="deadline")
 
+    @staticmethod
+    def top(e) -> bool:
+        """Сила 1 — приоритет: о метрике и мотиве силы 1 без гипотез говорит R08, об остальных — R07."""
+        return e.get("weight") == 1
+
     def r07(self):
         m = self.m
         for x in m.metrics:
             i = sid(x.get("id"))
-            if x.get("role") == "основная" and not m.hyps_on_metric.get(i):
+            if x.get("role") == "основная" and not self.top(x) and not m.hyps_on_metric.get(i):
                 self.add("HM-R07", f"{m.who(i)}: ни одна гипотеза её не двигает", element=i)
         for s in m.subjects:
             i = sid(s.get("id"))
@@ -2089,7 +2125,7 @@ class Checker:
                          fix="гипотеза волной или поисковым вопросом; неприоритетное оставьте на карте")
         for s, mo in m.motives:
             i = sid(mo.get("id"))
-            if i and not m.hyps_on_motive.get(i):
+            if i and not self.top(mo) and not m.hyps_on_motive.get(i):
                 self.add("HM-R07", f"{m.who(i)}: ни одна гипотеза на него не опирается", element=i, severity="info",
                          threat="подвисший мотив — непроработанная ветка",
                          fix="гипотеза на этот мотив — или оставьте его на карте как неприоритетный")
@@ -2097,14 +2133,18 @@ class Checker:
     def r08(self):
         m = self.m
         strong = [(x, m.hyps_on_metric.get(sid(x.get("id")), [])) for x in m.metrics
-                  if x.get("role") == "основная" and x.get("weight") == 1]
-        strong += [(mo, m.hyps_on_motive.get(sid(mo.get("id")), [])) for _, mo in m.motives if mo.get("weight") == 1]
+                  if x.get("role") == "основная" and self.top(x)]
+        strong += [(mo, m.hyps_on_motive.get(sid(mo.get("id")), [])) for _, mo in m.motives
+                   if sid(mo.get("id")) and self.top(mo)]       # мотив без номера называет HM-SCHEMA
         for e, hs in strong:
-            if hs and not any(h.get("weight") == 1 for h in hs):
-                i = sid(e.get("id"))
+            i = sid(e.get("id"))
+            if not hs:
+                self.add("HM-R08", f"{m.who(i)}: сила 1, а гипотез на этом звене нет", element=i,
+                         threat="приоритет висит в воздухе — сессия не закончена")
+            elif not any(self.top(h) for h in hs):
                 self.add("HM-R08", f"{m.who(i)}: сила 1, а среди гипотез на этом звене "
                                    f"({', '.join(sid(h.get('id')) or '?' for h in hs)}) нет ни одной силы 1",
-                         element=i)
+                         element=i, threat="приоритетная цепочка держится на слабых идеях — сессия не закончена")
 
     # --- F: сборка
 
@@ -2209,32 +2249,30 @@ INDEX_WORD = {"map": "карта целиком", "prep": "подготовка 
               "note": "заметка", "decision": "решение", "group": "группа"}
 
 
-def indexes(maps: list[Path], repo: Path) -> dict:
-    """Указатели адресов карт по папкам: {<карта>: {map.yaml: {map, status, elements, links}}}; имя папки уже занято —
-    её путь. Указатель одной карты в этой форме берут общая проверка и слияние находок аудита (context.py check,
-    merge --index)."""
-    out = {}
-    for p in maps:
-        key = p.parent.name if p.parent.name not in out else show(p.parent, repo)
-        out[key] = Checker(p, repo, date.today().isoformat()).index()
-    return out
-
-
 def registry() -> list[dict]:
     """Реестр правил check: свои HM-… и общей проверки файлов общего контекста CTX-… (method-context). Тяжесть — по
-    правилу; other — другая в случаях, которые правило называет, stable_severity — у карты stable."""
+    правилу; other — другая в случаях, которые правило называет, stable_severity — у карты stable; act — находку
+    решением не закрывают."""
     out = [{"code": k, "severity": r.severity, "other": list(r.other), "stable_severity": STABLE_SEVERITY.get(k),
-            "rule": r.checks, "threat": r.threat, "fix": r.fix, "source": TOOL} for k, r in RULES.items()]
-    out += [{"code": k, "severity": r.severity, "other": [], "stable_severity": None, "rule": r.checks,
-             "threat": "", "fix": "", "source": "method-context", "canon": r.canon} for k, r in ctx.RULES.items()]
+            "act": r.act, "rule": r.checks, "threat": r.threat, "fix": r.fix, "source": TOOL}
+           for k, r in RULES.items()]
+    out += [{"code": k, "severity": r.severity, "other": [], "stable_severity": None, "act": r.act,
+             "rule": r.checks, "threat": "", "fix": "", "source": "method-context", "canon": r.canon}
+            for k, r in ctx.RULES.items()]
     return out
+
+
+NO_DECISION = "решением не закрывают"
 
 
 def rule_row(r: dict) -> str:
-    """Строка правила в таблице: код, тяжесть — «info, warning → warning у карты stable», — что проверяет."""
-    stable = f" → {r['stable_severity']} у карты stable" if r["stable_severity"] else ""
+    """Строка правила в таблице: код, тяжесть — «info, warning → warning у карты stable · решением не закрывают», —
+    что проверяет."""
+    sev = ", ".join([r["severity"], *r["other"]])
+    sev += (f" → {r['stable_severity']} у карты stable" if r["stable_severity"] else "") + \
+        (f" · {NO_DECISION}" if r["act"] else "")
     tail = " — общая проверка файлов общего контекста (method-context)" if r["source"] != TOOL else ""
-    return f"| {r['code']} | {', '.join([r['severity'], *r['other']])}{stable} | {r['rule']}{tail} |"
+    return f"| {r['code']} | {sev} | {r['rule']}{tail} |"
 
 
 def cmd_rules(as_json: bool) -> int:
@@ -2250,19 +2288,32 @@ def cmd_rules(as_json: bool) -> int:
 
 
 def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
+    """Указатели адресов карт: с --json — {<путь папки карты от корня репозитория>: {map.yaml: {map, status,
+    elements, links}}}, по нему общая проверка и слияние находок аудита (context.py check, merge --index) находят
+    указатель своей карты; корень ключа — repo (index_key). Карте, которая не читается или не проходит схему, —
+    пустой указатель, причина — в stderr, код EXIT_INDEX_BROKEN, как у sim.py: по неполному указателю слияние
+    находок убрало бы решения человека."""
     if not maps:
         msg = f"карт нет: в {show(repo / DOCS_HM, repo)}/ нет */map.yaml"
         print("{}" if as_json else msg)
         if as_json:
             print(msg, file=sys.stderr)
         return EXIT_OK
-    out = indexes(maps, repo)
+    checkers = [(p, Checker(p, repo, date.today().isoformat())) for p in maps]
+    rc = EXIT_OK
+    for p, c in checkers:
+        if c.map_ref and c.broken():
+            rc = EXIT_INDEX_BROKEN
+            print(f"Карта {c.arg}: адресов нет — {c.broken()}, а по неполному указателю общая проверка и слияние "
+                  f"находок потеряли бы записи: поправьте карту (hm.py check {c.arg})", file=sys.stderr)
     if as_json:
-        print(json.dumps(out, ensure_ascii=False, indent=1))
-        return EXIT_OK
-    for label, idx in out.items():
+        print(json.dumps({index_key(p.parent, repo): c.index() for p, c in checkers}, ensure_ascii=False, indent=1))
+        return rc
+    for p, c in checkers:
+        label, idx = c.arg, c.index()
         if not idx:
-            print(f"Карта {label}: адресов нет — map.yaml не читается или имя папки карты не slug")
+            if not c.map_ref:
+                print(f"Карта {label}: адресов нет — имя папки карты не slug, а адрес карты — hm:map:<slug папки>")
             continue
         for file, part in idx.items():
             print(f"Адреса карты {label} — {part['map']} ({STATUS[part['status']]}): записи общего контекста её "
@@ -2272,7 +2323,7 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
                 print(f"  {ref} — {INDEX_WORD.get(e['kind'], e['kind'])}{tail}")
             if part["links"]:
                 print(f"  ссылки карты: {', '.join(part['links'])}")
-    return EXIT_OK
+    return rc
 
 
 # ------------------------------------------------------------------ build
@@ -3913,10 +3964,40 @@ def selftest() -> int:
                 problems.append(f"{label}: решённых человеком и не показанных {hidden}, ждём {case.get('hidden', 0)}")
             shutil.rmtree(folder)
 
+        # act по реестру на всём посеве: решения «принята» и «ложная» — на каждом ключе находки. Решение действует
+        # только там, где правило без act и находка не ошибка; у act рядом одна CTX-A02 на решение, у ошибки — своя
+        folder = fx / "ctx-act"
+        shutil.copytree(fx / "seeded", folder)
+        found = check_map(folder / "map.yaml", root, today)
+        keys = list(dict.fromkeys((f.code, f.ref, f.field) for f in found if f.ref))
+        (folder / "map.findings.yaml").write_text(yaml_dump(
+            {"context": 1, "map": f"hm:map:{folder.name}", "findings": [
+                {"ref": ref, **({"field": field} if field else {}), "audit": TOOL, "lens": "check", "code": code,
+                 "severity": "предупреждение", "title": code, "risk": "—", "suggestion": "—", "evidence": "—",
+                 "at": at, "state": ("принята", "ложная")[k % 2],
+                 "decided": {"by": "аналитик", "at": at, "why": "Проба"}}
+                for k, (code, ref, field) in enumerate(keys)]}), encoding="utf-8")
+        acted = [key for key in keys if key[0] in ACTS]
+        errors = [f for f in found if f.ref and f.severity == "error" and f.code not in ACTS]
+        gone = [f for f in found if f.ref and f.severity != "error" and f.code not in ACTS]
+        want = Counter(f.code for f in found) - Counter(f.code for f in gone)
+        want["CTX-A02"] = len(acted) + len(errors)
+        items, hidden = check_map_full(folder / "map.yaml", root, today)
+        compare("решения на всех находках посева", items, want)
+        if hidden != len(gone) or not acted or not errors or not gone:
+            problems.append(f"решения на всех находках посева: не показано {hidden}, ждём {len(gone)}; находок act "
+                            f"{len(acted)}, ошибок {len(errors)} — каждого рода нужна хотя бы одна")
+        shutil.rmtree(folder)
+
         # слияние находок прогона hypothesis-map-audit с файлом находок карты по указателю hm.py (context.merge_file):
         # новая — в конец со state: открыта, прогон без неё убирает свои открытые; записи других аудитов — находки
         # /cross-audit у элементов карты (held) — прогон не трогает, и файл с ними остаётся; проверка после слияния
         # чистая
+        def index_json(*maps, repo_=None):
+            """Вывод index --json по картам: (код, указатель, stderr)."""
+            rc_, out_, err_ = _run(cmd_index, list(maps), repo_ or root, True)
+            return rc_, json.loads(out_), err_
+
         mg = as_dict(cx.get("merge"))
         bounds = {"audit": "hypothesis-map-audit", "lenses": as_list(mg.get("lenses"))}
         for held in ([], as_list(mg.get("held"))):
@@ -3928,10 +4009,13 @@ def selftest() -> int:
             if kept:
                 path.write_text(yaml_dump({"context": 1, "map": f"hm:map:{folder.name}", "findings": kept}),
                                 encoding="utf-8")
-            idx = Checker(folder / "map.yaml", root, today).index()
+            rc_i, idx, _ = index_json(folder / "map.yaml")
+            if rc_i != EXIT_OK or list(idx) != [(DOCS_HM / folder.name).as_posix()]:
+                problems.append(f"{label}: index --json — код {rc_i}, ключи {list(idx)}, ждём 0 и путь папки от "
+                                f"корня репозитория {(DOCS_HM / folder.name).as_posix()}")
             run = _fill(as_list(mg.get("findings")), folder.name, at)
             try:
-                res = ctx.merge_file(path, run, bounds, index=idx, write=True)
+                res = ctx.merge_file(path, run, bounds, index=idx, write=True, repo=root)
                 if (len(res.added), len(res.report), len(res.neighbor)) != (int(mg.get("added", 0)),
                                                                              int(mg.get("report", 0)),
                                                                              int(mg.get("neighbor", 0))):
@@ -3941,7 +4025,7 @@ def selftest() -> int:
                 got = [f.code for f in check_map(folder / "map.yaml", root, today)]
                 if got:
                     problems.append(f"{label}: после слияния находки проверки {got}")
-                res = ctx.merge_file(path, [], bounds, index=idx, write=True)
+                res = ctx.merge_file(path, [], bounds, index=idx, write=True, repo=root)
                 left = as_list(as_dict(ctx.read_doc(path)).get("findings")) if path.exists() else []
                 if len(res.removed) != int(mg.get("added", 0)) or left != kept:
                     problems.append(f"{label}: прогон без находок убрал {len(res.removed)}, в файле осталось "
@@ -3950,6 +4034,86 @@ def selftest() -> int:
             except ctx.MergeError as e:
                 problems.append(f"{label}: {e}")
             shutil.rmtree(folder)
+
+        # указатель по папкам (index --json): ключ — путь папки карты от корня репозитория, как у общей проверки: корень
+        # — --repo, без него — репозиторий скилла, у папки вне корня — абсолютный путь; модулю передают тот же корень.
+        # По ключу слияние находит указатель своей карты, а файл находок чужой папки с тем же именем и копии карты
+        # глубже отвергает; указатель двух карт подходит обеим
+        rc_i, two, err_i = index_json(fx / "clean" / "map.yaml", fx / "seeded" / "map.yaml")
+        keys = [(DOCS_HM / "clean").as_posix(), (DOCS_HM / "seeded").as_posix()]
+        if rc_i != EXIT_OK or list(two) != keys or err_i:
+            problems.append(f"index --json по двум картам: код {rc_i}, ключи {list(two)}, stderr «{err_i.strip()}» — "
+                            f"ждём 0, {keys} и пустой stderr")
+        for name in ("clean", "seeded"):
+            if any(f.code == "CTX-M02" for f in ctx.check_folder(fx / name, two, repo=root)):
+                problems.append(f"указатель двух карт: общая проверка {name} не нашла в нём свою карту (CTX-M02)")
+        own, foreign, deeper = fx / "idx-own", root / "elsewhere" / "idx-own", root / "copy" / DOCS_HM / "idx-own"
+        for d_ in (own, foreign, deeper):
+            shutil.copytree(fx / "clean", d_)
+            (d_ / "map.findings.yaml").write_text(yaml_dump({"context": 1, "map": "hm:map:idx-own", "findings": [
+                {"ref": "hm:goal:idx-own/Ц-1", "field": "text", "audit": "hypothesis-map-audit", "lens": "goal-shape",
+                 "code": "goal-shape", "severity": "подсказка", "title": "Признак успеха не назван",
+                 "risk": "Успех понимают по-разному", "suggestion": "Назвать признак", "evidence": "map.yaml: Ц-1",
+                 "at": at, "state": "принята", "decided": {"by": "аналитик", "at": at, "why": "Признак в паспорте"}}]}),
+                encoding="utf-8")
+        rc_i, idx_own, _ = index_json(own / "map.yaml")
+        try:
+            ctx.merge_file(own / "map.findings.yaml", [], bounds, index=idx_own, repo=root)
+        except ctx.MergeError as e:
+            problems.append(f"слияние находок своей карты по index --json не прошло: {e}")
+        for d_, what in ((foreign, "чужой папки с тем же именем"), (deeper, "копии карты глубже")):
+            before = (d_ / "map.findings.yaml").read_text(encoding="utf-8")
+            try:
+                ctx.merge_file(d_ / "map.findings.yaml", [], bounds, index=idx_own, write=True, repo=root)
+                problems.append(f"слияние: файл находок {what} слился по указателю другой карты")
+            except ctx.MergeError:
+                pass
+            if (d_ / "map.findings.yaml").read_text(encoding="utf-8") != before:
+                problems.append(f"слияние: файл находок {what} изменён")
+            if not any(f.code == "CTX-M02" for f in ctx.check_folder(d_, idx_own, repo=root)):
+                problems.append(f"общая проверка {what} приняла указатель другой карты — нет CTX-M02")
+        _, by_repo, _ = index_json(fx / "clean" / "map.yaml", repo_=root / "docs")
+        if list(by_repo) != ["hypothesis-map/clean"]:
+            problems.append(f"index --json с --repo: ключи {list(by_repo)}, ждём путь от --repo — hypothesis-map/clean")
+        _, outside, _ = index_json(foreign / "map.yaml", repo_=root / "docs")
+        if list(outside) != [foreign.resolve().as_posix()]:
+            problems.append(f"index --json по карте вне корня --repo: ключи {list(outside)}, ждём абсолютный путь "
+                            f"{foreign.resolve().as_posix()}")
+        try:
+            ctx.merge_file(foreign / "map.findings.yaml", [], bounds, index=outside, repo=root / "docs")
+        except ctx.MergeError as e:
+            problems.append(f"слияние карты вне корня по абсолютному ключу не прошло: {e}")
+
+        # карта не читается или не проходит схему: указатель пуст, причина — в stderr, код EXIT_INDEX_BROKEN; слияние по
+        # такому указателю отказывает, а check идёт без указателя — без CTX-M02 и ложных CTX-R01, как у sim.py
+        text = (fx / "clean" / "map.yaml").read_text(encoding="utf-8")
+        for name, body in (("idx-yaml", "hm: 1\nmap: {name: Проба\n  status: [\n"),
+                           ("idx-schema", text.replace("hypotheses:\n", "hypotheses: 5\nhypotheses-old:\n", 1))):
+            bd = fx / name
+            bd.mkdir()
+            (bd / "map.yaml").write_text(body, encoding="utf-8")
+            (bd / "map.marks.yaml").write_text(yaml_dump({"context": 1, "map": f"hm:map:{name}", "marks": [
+                {"ref": f"hm:hypothesis:{name}/Г-1", "field": "if", "kind": "перепроверить", "by": "аналитик",
+                 "at": at, "why": "Поменялась цель — держится ли принцип «если»"}]}), encoding="utf-8")
+            rc_i, idx_b, err_i = index_json(bd / "map.yaml")
+            empty_b = {(DOCS_HM / name).as_posix(): {}}
+            codes = Counter(f.code for f in check_map(bd / "map.yaml", root, today))
+            try:
+                ctx.merge_file(bd / "map.findings.yaml", [], bounds, index=idx_b, repo=root)
+                merged = True
+            except ctx.MergeError:
+                merged = False
+            if rc_i != EXIT_INDEX_BROKEN or idx_b != empty_b or "адресов нет" not in err_i or \
+                    merged or not codes["HM-SCHEMA"] or codes["CTX-M02"] or codes["CTX-R01"]:
+                problems.append(f"index --json по карте {name}: ждём код {EXIT_INDEX_BROKEN}, пустой указатель, "
+                                f"причину в stderr, отказ слияния и check без CTX-M02 и CTX-R01, а вышло: код {rc_i}, "
+                                f"указатель {idx_b}, слияние {'прошло' if merged else 'отказано'}, check {dict(codes)}")
+        nb = fx / "Bez_Slug"
+        shutil.copytree(fx / "clean", nb)
+        rc_i, idx_n, err_i = index_json(nb / "map.yaml")
+        if rc_i != EXIT_OK or idx_n != {(DOCS_HM / "Bez_Slug").as_posix(): {}} or err_i:
+            problems.append(f"index --json по папке не slug: ждём код 0, пустой указатель и пустой stderr, а вышло "
+                            f"код {rc_i}, указатель {idx_n}, stderr «{err_i.strip()}»")
 
         # map.md после правки map.yaml — F01
         edit = fx / "clean-edit"
@@ -4094,10 +4258,20 @@ def selftest() -> int:
                 if needle in docs.get(aud, ""):
                     problems.append(f"HTML {aud} примера {name}: лишнее «{needle}»")
 
-    # реестр правил: каждый код check — в выводе rules и в правилах проверки, таблица README утилиты — слово в слово с
-    # rules (обратные кавычки README не в счёт); каждое своё правило — в фикстурах и случаях самопроверки
+    # реестр правил: каждый код check, свой и общей проверки, — в выводе rules; каждое своё правило — в правилах
+    # проверки, в фикстурах и случаях самопроверки, а таблица README утилиты — слово в слово с rules (обратные
+    # кавычки README не в счёт)
     rc, out = _quiet(cmd_rules, False)
     problems += [f"rules: в таблице нет {code}" for code in [*RULES, *ctx.RULES] if f"| {code} |" not in out]
+    cells = {line.split("|")[1].strip(): line.split("|")[2] for line in out.splitlines() if line.startswith("| ")}
+    listed = {r["code"]: r["act"] for r in json.loads(_run(cmd_rules, True)[1])}
+    odd = [k for k, r in [*RULES.items(), *ctx.RULES.items()]
+           if listed.get(k) is not r.act or (NO_DECISION in cells.get(k, "")) is not r.act]
+    if odd:
+        problems.append(f"rules: act в таблице, в --json и в реестре расходится — {', '.join(odd)}")
+    odd = [k for k, r in RULES.items() if r.act and r.severity == "error"]
+    if odd:
+        problems.append(f"act у ошибок лишний: ошибку решением и так не снимают — {', '.join(odd)}")
     docs = {"references/audit-rules.md": (SKILL / "references" / "audit-rules.md").read_text(encoding="utf-8"),
             "scripts/README.md": (HERE / "README.md").read_text(encoding="utf-8")}
     readme = docs["scripts/README.md"].replace("`", "")
@@ -4108,8 +4282,6 @@ def selftest() -> int:
             problems.append(f"references/audit-rules.md: нет правила {r['code']}")
         if rule_row(r).replace("`", "") not in readme:
             problems.append(f"scripts/README.md: строка правила {r['code']} расходится с rules — {rule_row(r)}")
-    problems += [f"references/audit-rules.md: нет кода общей проверки {code}" for code in ctx.RULES
-                 if f"| {code} |" not in docs["references/audit-rules.md"]]
     lost = sorted(set(RULES) - seen)
     if lost:
         problems.append(f"правила без находки в фикстурах и случаях самопроверки: {', '.join(lost)}")
@@ -4164,8 +4336,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--today", metavar="ДАТА", help="дата сверки сроков YYYY-MM-DD (по умолчанию — сегодня)")
     p = sub.add_parser("index", parents=[common], help="адреса элементов карты для общего контекста приложения")
     p.add_argument("maps", nargs="*", metavar="MAP")
-    p.add_argument("--json", action="store_true", help="указатель JSON {карта: {map.yaml: {map, status, elements, "
-                                                       "links}}} — для context.py check и merge --index")
+    p.add_argument("--json", action="store_true",
+                   help="указатель JSON {путь папки карты от корня репозитория: {map.yaml: {map, status, elements, "
+                        "links}}} — для context.py check и merge --index; карта не читается — указатель пуст, код 1")
     p = sub.add_parser("build", parents=[common], help="собрать map.md из map.yaml")
     p.add_argument("maps", nargs="*", metavar="MAP")
     p = sub.add_parser("new", parents=[common], help="завести docs/hypothesis-map/<slug>/map.yaml")
@@ -4184,8 +4357,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", metavar="PATH", help="куда положить PDF")
     p.add_argument("--html", action="store_true", help="сохранить рядом с PDF и HTML, из которого он напечатан")
     p = sub.add_parser("rules", help="реестр правил check: HM-… и общей проверки CTX-…")
-    p.add_argument("--json", action="store_true", help="реестр списком JSON: code, severity, other, rule, threat, fix, "
-                                                       "source")
+    p.add_argument("--json", action="store_true",
+                   help="реестр списком JSON: code, severity, other, stable_severity, act (true — решением не "
+                        "закрывают), rule, threat, fix, source, у CTX-… ещё canon")
     sub.add_parser("selftest", help="самопроверка на фикстурах и примере")
     return ap
 

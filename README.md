@@ -142,11 +142,13 @@ Claude Design) и на каждом этапе называет, каких пр
 ## Место в экосистеме
 
 Это **design-time source of truth** стратегии (и проектирования продукта, когда он
-нужен) — один из 7 шаблонов `stit-core/*`. Форки одной орги лежат папками в корне
-проекта `~/git/<org>/`:
+нужен) — один из 8 шаблонов `stit-core/*`; рядом — 2 библиотеки. Корень проекта
+`~/git/<org>/` — рабочая копия репо `<org>/harness`, своей папки у него нет; остальные
+форки орги лежат в нём папками:
 
 | Шаблон → форк | Роль |
 |---|---|
+| [`harness-template`](https://github.com/stit-core/harness-template) → `<org>/harness` | корень проекта — сама папка `~/git/<org>/`: карта проекта `CLAUDE.md` и общие настройки сессии; из него ведётся вся работа |
 | `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукты (vision/surface, interface — Карта реализации историй, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
 | [`project-infra-template-compose`](https://github.com/stit-core/project-infra-template-compose) → `<org>/infra` | runtime проекта (docker-compose на VPS) и хаб: программы сквозных задач, выкатка тегов (`make bump`) |
 | [`go-backend-template`](https://github.com/stit-core/go-backend-template) → `<org>/backend` | Go-сервис |
@@ -157,15 +159,20 @@ Claude Design) и на каждом этапе называет, каких пр
 
 Библиотеки: `golibinfra` (Go-киты), `pylibinfra` (Python-киты).
 
-**Флоу.** Первым заводится корень проекта `~/git/<org>/` — папка с картой проекта
+**Флоу.** Первым заводится корень проекта `~/git/<org>/` из шаблона корня
+`harness-template` (репозиторий `<org>/harness`) — папка с картой проекта
 `CLAUDE.md`, куда клонируются все репо проекта; из корня одной сессией Claude Code
 ведётся вся работа, в каждом репо — его скиллами. Проектирование стартует здесь:
-форк `Use this template` → `<org>/strategy`, аналитик (`/entrypoint`) или клиент
-(`/entrypoint-for-business`) проектирует всё, что можно, до кода. Реализация — из
-корня: `/init-project` в `<org>/infra` читает strategy и проектирует инфру, а
-сквозная задача ведётся программой в хабе `<org>/infra`. Изменение дизайна по
-ходу — здесь, скиллами этого репо из той же сессии корня; прямой заход в этот
-репо — тоже нормальный режим.
+стратегия — клон этого шаблона с историей → `<org>/strategy`, новые версии шаблона
+приходят в неё слиянием его тега; аналитик (`/entrypoint`) или клиент
+(`/entrypoint-for-business`) проектирует всё, что можно, до кода. Порядок —
+материалы заказчика, верхние слои по желанию (пропуск — долгом), продукт, набросок
+облика примерно параллельно продукту, интерфейс, макет, после принятого макета —
+FSD-карта, затем домены, сервисы и ИТ-периметр; начать можно с любого места.
+Реализация — из корня, по stable-артефактам: `/init-project` в `<org>/infra`
+читает strategy и проектирует инфру, а сквозная задача ведётся программой в хабе
+`<org>/infra`. Изменение дизайна по ходу — здесь, скиллами этого репо из той же
+сессии корня; прямой заход в этот репо — тоже нормальный режим.
 
 Когда стратегия рождает продукт, его stable-артефакты **читают** код-репо (read-only,
 односторонне):
@@ -190,10 +197,12 @@ Claude Design) и на каждом этапе называет, каких пр
 
 ## Путь форка
 
-Сначала — корень проекта `~/git/<org>/` по
+Сначала — корень проекта `~/git/<org>/` из шаблона корня `stit-core/harness-template`
+(`Use this template` → `<org>/harness` или копия, шаги ведёт `/init-root`; канон —
 [`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-шаблона хаба, затем `Use this template` → `<org>/strategy` → клон в
-`~/git/<org>/strategy` → откройте `claude` в корне проекта → `/entrypoint`; по шагам —
+шаблона хаба), затем клон этого шаблона с историей в `~/git/<org>/strategy`: remote
+`template` с закрытым push (`git remote set-url --push template no_push`), `origin` —
+`<org>/strategy` → откройте `claude` в корне проекта → `/entrypoint`; по шагам —
 [`docs/getting-started.md`](docs/getting-started.md). Рекомендуемый вход — два
 оркестратора `/entrypoint` (аналитик) и `/entrypoint-for-business` (клиент); под
 ними рой deep-dive/audit-исполнителей, прямой вызов которых тоже допустим.
@@ -218,7 +227,10 @@ Claude Design) и на каждом этапе называет, каких пр
 ```
 business (профиль + реестр проблем + стейкхолдеры) → ajtbd (спрос по работам) → swot (ставки)
   → hypothesis-map (цель · метрика · субъект · гипотеза · задача) → xpm (процесс бизнеса; наравне с ajtbd)
-  → [опц.] projects/<slug> (продукт → interface / services / screens / fsd / site / design / telegram-bot-flow / mobile) + infrastructure (ИТ-периметр бизнеса)
+  → [опц.] projects/<slug>: продукт ∥ набросок облика (design)
+       кабинет — interface → screens → макет (design) → fsd; сайт и лендинг — site → макет (design);
+       бот и мобильное — interface → telegram-bot-flow / mobile;
+       затем services и домены → infrastructure (ИТ-периметр бизнеса)
 ```
 
 Под оркестратором — рой исполнителей, прямой вызов которых тоже допустим:
@@ -230,7 +242,7 @@ business (профиль + реестр проблем + стейкхолдер�
 | `swot` | `/swot-deep-dive` | `/swot-audit` |
 | `hypothesis-map` | `/hypothesis-map-deep-dive` | `/hypothesis-map-audit` |
 | `xpm` | `/xpm-deep-dive` | `/xpm-audit` |
-| `projects/<slug>` (опц.) | `/project-deep-dive` · `/interface-deep-dive` · `/service-deep-dive` · `/domain-deep-dive` · `/screen-deep-dive` · `/fsd-deep-dive` · `/design-deep-dive` · `/telegram-bot-flow-deep-dive` · `/mobile-deep-dive` | `/project-audit` · `/interface-audit` · `/service-audit` · `/screen-audit` · `/fsd-audit` · `/design-audit` · `/telegram-bot-flow-audit` · `/mobile-audit` |
+| `projects/<slug>` (опц.) | `/project-deep-dive` · `/design-deep-dive` · `/interface-deep-dive` · `/screen-deep-dive` · `/fsd-deep-dive` · `/telegram-bot-flow-deep-dive` · `/mobile-deep-dive` · `/service-deep-dive` · `/domain-deep-dive` | `/project-audit` · `/design-audit` · `/interface-audit` · `/screen-audit` · `/fsd-audit` · `/telegram-bot-flow-audit` · `/mobile-audit` · `/service-audit` |
 | `projects/infrastructure` | `/infrastructure-deep-dive` | `/infrastructure-audit` |
 
 Сквозную семантику всех слоёв ловит рой `/cross-audit`. Когда дозревший продукт

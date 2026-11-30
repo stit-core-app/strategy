@@ -35,7 +35,8 @@ vision агент может предложить «допущением».
 Плюс для stable:
 
 - **`addresses-problem`** — массив slug'ов строк `docs/business/business-problem.md` (≥ 1). Привязку даёт аналитик
-  опциями из реестра; проблемы здесь не заводятся.
+  опциями из реестра; проблемы здесь не заводятся. Верхние слои пропущены — `[]` с причиной после него и пропуск в
+  заметке пропусков проекта (`draft-stable.md`, пункт 1): закрытию vision это не мешает.
 - **Оси** — перечисления, опция на значение: `audience` (`b2b` \| `b2c` \| `b2b2c` \| `internal` \| `gov`), `intent`
   (`new-service` \| `improve-service` \| `internal-problem` \| `client-problem`), `market-maturity` (`prospective` —
   разведка нового рынка \| `served` — обслуживаемый рынок; `prospective` адресует проспективные `ajtbd/segment.md` и

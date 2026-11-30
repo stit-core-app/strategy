@@ -48,7 +48,7 @@ Forward-only: закрытое **удаляется**, история живёт
 ├── infrastructure/          ← infrastructure-deep-dive (ИТ-периметр бизнеса: server · runtime · shared-platform · job · placement)
 └── projects/<project-slug>/ ← проектные исполнители (изоляция по продукту)
     ├── _conditions.md       ← общая заметка: условия работы над продуктом
-    ├── project/             ← project-deep-dive    (vision.md, <kind>/<slug>.md для surface · user · object · action · integration · boundary · constraint · market; _phase-jump.md)
+    ├── project/             ← project-deep-dive    (vision.md, <kind>/<slug>.md для surface · user · object · action · integration · boundary · constraint · market; _phase-jump.md — и пропуск верхних слоёв)
     │   └── capability/<surface>/<slug>.md          возможности по поверхности
     ├── interface/<surface>/                   ← interface-deep-dive (по поверхности; Карта реализации историй и её дополнение)
     │   ├── story-map.md                         заметка карты: открытые вопросы, решения о самой карте, что копать дальше
@@ -58,7 +58,7 @@ Forward-only: закрытое **удаляется**, история живёт
     ├── services/<kind>/<slug>.md              ← service-deep-dive (kind: service · platform · architecture)
     ├── domains/<context>/...                  ← domain-deep-dive (по bounded-context; ключ — контекст, не сервис)
     ├── screens/<surface>/<kind>/<slug>.md     ← screen-deep-dive (_phase-jump.md)
-    ├── fsd/<surface>/<kind>/<slug>.md         ← fsd-deep-dive (по фронтовой поверхности)
+    ├── fsd/<surface>/<kind>/<slug>.md         ← fsd-deep-dive (по фронтовой поверхности; _phase-jump.md)
     ├── telegram-bot-flow/<surface>/...        ← telegram-bot-flow-deep-dive (по bot-поверхности)
     ├── mobile/<surface>/<kind>/<slug>.md      ← mobile-deep-dive (по мобильной поверхности; рамка приложения — `_frame.md`)
     ├── site/                                  ← design-deep-dive: слой страницы; факты и голос продукта
@@ -380,9 +380,12 @@ Frontmatter: `kind` (имя слоевого kind), `slug` (= slug в табли
 
 Frontmatter — `kind: phase-jump` и `ref` — папка слоя, чьи этапы пропущены;
 `slug` не нужен: заметка одна на ветку. Долг не блокер: работа идёт, но
-«закрыто» требует того, что пропущено. Его показывают сводки исполнителей,
-«где мы» оркестратора и `/design-audit` (подсказкой); закрытый долг
-удаляется, пустая заметка — тоже.
+«закрыто» требует того, что пропущено, — кроме верхних слоёв стратегии: их
+пропуск закрытию продукта не мешает, vision закрывается с пустым
+`addresses-problem` и причиной в этой заметке
+(`.claude/skills/project-deep-dive/references/draft-stable.md`, пункт 1).
+Долг показывают сводки исполнителей, «где мы» оркестратора и `/design-audit`
+(подсказкой); закрытый долг удаляется, пустая заметка — тоже.
 
 Заметку пишет исполнитель слоя — в свою ветку:
 
@@ -390,9 +393,10 @@ Frontmatter — `kind: phase-jump` и `ref` — папка слоя, чьи эт
 |---|---|
 | `<слой>/<kind>/_phase-jump.md` у верхних слоёв и периметра | фаза слоя (иллюстрация: граф работ собран до сегментации — «начали с работ, сегменты выделим позже») |
 | заметка карты или анализа метода — `hypothesis-map/<map>/<map>.md`, `xpm/<map>/<map>.md`, `swot/<analysis>/<analysis>.md` | фаза карты или анализа: у методов пропуск — строка в заметке карты или анализа, она и служит заметкой пропусков (иллюстрация: карта или анализ начаты с доски, принесённой с сессии, — сразу разбор, без подготовки) |
-| `projects/<slug>/project/_phase-jump.md` | фазы продуктового слоя — от `discovery` до `cohesion` |
+| `projects/<slug>/project/_phase-jump.md` | фазы продуктового слоя — от `discovery` до `cohesion`; верхние слои у продукта — бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта: строка «Верхние слои пропущены — <причина>» в «Доменных решениях», связь vision с проблемой — долг в «Что копать дальше» |
 | `projects/<slug>/interface/<surface>/_phase-jump.md` | фазы Карты реализации историй поверхности и её дополнения — навигации и сценариев |
 | `projects/<slug>/screens/<surface>/_phase-jump.md` | этапы экранов и текстов интерфейса |
+| `projects/<slug>/fsd/<surface>/_phase-jump.md` | FSD-карта до принятого макета и другие пропуски слоя: страницы и виджеты перебрать по правкам макета |
 | `projects/<slug>/site/<surface>/_phase-jump.md` | этапы слоя страницы; верхние слои у сайта — бизнес, AJTBD, SWOT, Карта гипотез |
 | `projects/<slug>/design/_phase-jump.md` | этапы уровня продукта в дизайне: бренд, ДС, бриф на вид, продуктовый паспорт |
 | `projects/<slug>/design/<surface>/_phase-jump.md` | этапы дизайна и холста поверхности; единица без макета — только решением заказчика «макет пропущен: сборка по ДС и плану» |

@@ -206,8 +206,9 @@
 Форма — `docs/projects/_template/design/_template/app-brief.yaml`.
 
 - **Закрыто:** `project.status: approved` и `project.approval` — владелец продукта; вопросы приоритета 1 закрыты; ядро
-  `core` заполнено, его проекции равны источникам; `choice` — после карточек стиля; раздел `surfaces.<surface>` — на
-  втором входе дизайна кабинета.
+  `core` заполнено: проекции равны источникам, поле, у которого источника ещё нет, — вопрос `questions[]` со словом
+  владельца и долг в заметке пропусков (`phases.md § Первый вход дизайна кабинета`); `choice` — после карточек стиля;
+  раздел `surfaces.<surface>` — на втором входе дизайна кабинета.
 - **Ссылки:** `brand.ref: brand.yaml`; проекции — vision `Name` и `Devices and accessibility`, таблица «Постура»
   `user.md`, `surface.md`, `object.md`, паспорта `ai` возможностей, `constraint.md`; `intake.raw_ref`.
 - **Anti-patterns:** бриф на поверхность вместо одного на продукт; проекция, правленая в брифе, а не в источнике;

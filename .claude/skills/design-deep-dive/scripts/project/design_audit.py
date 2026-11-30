@@ -2520,52 +2520,33 @@ class Audit:
                              "источник заказчика: " + self.dd(what="meaning (факты)"))
 
     def mat_first_input(self):
+        """R-MAT-010: бриф на вид закрыт, а ядра продукта нет — vision с непустым разделом Name и строк таблицы
+        «Постура» user.md; поверхность кабинета с родом — условие самой проверки (has_app). Статус ядра не сверяется:
+        набросок облика идёт параллельно продукту, а остальное ядро брифа приходит по готовности источников."""
         ab = self.dprod("app-brief")
         if not self.has_app or self.status(ab) != "approved":
             return
         L = mod("layer")
-        srcs = [docpaths.project(self.slug, n, repo=self.root) for n in ("vision.md", "user.md", "surface.md",
-                                                                         "object.md", "action.md")]
-        srcs += [docpaths.layer(self.slug, "capability", s.slug, self.root) for s in self.surfaces if s.app]
-        R = mod("ready")
+        prod = L.Product(self.slug, next(s.slug for s in self.surfaces if s.app), self.root)
+        vision = docpaths.project(self.slug, "vision.md", repo=self.root)
+        user = docpaths.project(self.slug, "user.md", repo=self.root)
         open_ = []
-        for p in srcs:
-            if not p.is_file():
-                open_.append(f"{self.prel(p)} — нет")
-                continue
-            st = docpaths.status(p) or R.md_rows_status(p)
-            if st not in (None, "stable"):
-                open_.append(f"{self.prel(p)} — {st}")
-        for s in self.surfaces:
-            if s.app:
-                open_ += self.hub_scenarios(L, s)
+        if prod.vision is None:
+            open_.append(f"{self.prel(vision)} — нет")
+        else:
+            # имя продукта — строка текста раздела; сводка поверхностей таблицей и заготовка формы `<…>` его не дают
+            _line, name = prod.vision.section("Name")
+            if not [x for x in (name or "").splitlines()
+                    if x.strip() and not x.lstrip().startswith(("|", ">")) and not L.is_empty(x)]:
+                open_.append(f"{self.prel(vision)} — раздел Name пуст")
+        if not prod.postures:
+            open_.append(f"{self.prel(user)} — " + ("строк таблицы «Постура» нет" if user.is_file() else "нет"))
         if open_:
-            hubs = "; ".join(f"/interface-deep-dive {self.slug} {s.slug}" for s in self.surfaces if s.app)
             self.add("R-MAT-010", "warning", None, "app-brief", "app-brief", ab,
-                     "бриф на вид закрыт, а источники первого входа не stable: " + listed(open_, 6, "; "),
-                     f"источник закрывает слой проекта — /project-deep-dive {self.slug} (vision, user, surface, "
-                     f"object, action, capability), сценарии хабов — {hubs}; поле ядра без источника — вопрос "
-                     "questions[] со статусом assumed и долг в заметке пропусков: " + self.dd(what="app-brief"))
-
-    def hub_scenarios(self, L, s):
-        """Сценарии хабов поверхности кабинета, которые не stable: у возможности `hub` (`capability/<surface>.md`) нет
-        сценария в `interface/<surface>/ia.yaml` (`scenarios[].capability`) или он в работе; нет `ia.yaml` — пункт."""
-        iface = L.Interface(docpaths.layer(self.slug, "interface", s.slug, self.root), self.slug, s.slug)
-        ia = iface.path("ia")
-        where = self.prel(ia)
-        if not ia.is_file():
-            return [f"{where} — нет"]
-        if ia in iface.errors:
-            return [f"{where} — {iface.errors[ia]}"]
-        out = []
-        caps = L.Product(self.slug, s.slug, self.root).capabilities
-        for cap in [c for c, r in caps.items() if L.cell(r.get("priority")) == "hub"]:
-            mine = {i: sc for i, sc in iface.scenarios.items() if sc.get("capability") == cap}
-            if not mine:
-                out.append(f"{where} — у хаба {cap} нет сценария")
-            out += [f"{where} — сценарий {i} хаба {cap}: {sc.get('status') or 'draft'}" for i, sc in mine.items()
-                    if sc.get("status") != "stable"]
-        return out
+                     "бриф на вид закрыт, а ядра продукта нет: " + listed(open_, 6, "; "),
+                     f"ядро заводит слой проекта — /project-deep-dive {self.slug} (vision, user, surface); поле ядра "
+                     "без источника — вопрос questions[] со статусом assumed и долг в заметке пропусков: "
+                     + self.dd(what="app-brief"))
 
     def mat_second_input(self, s):
         if not self.env or not (self.dsurf(s.slug, "input") / "INPUT.md").is_file():
@@ -3042,13 +3023,11 @@ def _selftest():
               and surfs["otves-office"]["office"]["ready"] is None)
         pl = next((f for f in found["otves-remont-nn"] if f.rule == "R-COV-003" and f.path == SEEDED[6][2]), None)
         sb = [f for f in found["otves-remont-nn"] if f.message.startswith("SB-")]
-        m010 = next((f for f in found["otves-office"] if f.rule == "R-MAT-010"), None)
         c007 = next((f for f in found[SEEDED[12][0]] if f.rule == SEEDED[12][1] and f.path == SEEDED[12][2]), None)
-        check("советы с этапом: PL-* — page-plan страницы, SB-* — brief, R-MAT-010 — слой проекта и этап app-brief, "
-              "R-COV-007 без голоса продукта — meaning (голос продукта)",
+        check("советы с этапом: PL-* — page-plan страницы, SB-* — brief, R-COV-007 без голоса продукта — meaning "
+              "(голос продукта)",
               pl is not None and pl.fix.endswith("— page-plan:spasibo") and sb
-              and all(f.fix.endswith("— brief") for f in sb) and m010 is not None
-              and "/project-deep-dive otves-office" in m010.fix and m010.fix.endswith("— app-brief")
+              and all(f.fix.endswith("— brief") for f in sb)
               and c007 is not None and c007.fix.endswith("— meaning (голос продукта)"))
     # сценарии правил на копии чистого лендинга, без валидаторов
     with fixture_project.built("package-landing") as fx:
@@ -3852,6 +3831,27 @@ def _selftest():
         check("копии источников в ядре брифа на вид: копия отстала — R-PROJ-001 warning с этапом обновления; бриф без "
               "копий и чистая фикстура — без находки",
               not p_base and not p_bare and [x[:3] for x in p_stale] == [("R-PROJ-001", "warning", "app-brief")])
+
+        def first_input():
+            aa = Audit(slug, root, today=today, run_tools=False)
+            aa.mat_first_input()
+            return list(aa.rep.items)
+
+        # первый вход дизайна кабинета: ядро продукта в черновике — норма; у закрытого брифа ядра нет — R-MAT-010
+        m_base = first_input()
+        up, vp = docpaths.project(slug, "user.md", repo=root), docpaths.project(slug, "vision.md", repo=root)
+        ut, vt = up.read_text(encoding="utf-8"), vp.read_text(encoding="utf-8")
+        up.write_text(ut.split("## Постура")[0], encoding="utf-8")
+        m_user = first_input()
+        up.write_text(ut, encoding="utf-8")
+        vp.write_text(re.sub(r"(## Name\n\n)[^\n|>]+\n", r"\1<Имя продукта.>\n", vt, count=1), encoding="utf-8")
+        m_name = first_input()
+        vp.write_text(vt, encoding="utf-8")
+        check("первый вход дизайна кабинета: бриф на вид закрыт при ядре продукта в черновике — без находки; строк "
+              "«Постура» нет или раздел Name vision пуст — R-MAT-010 warning с ходом в слой проекта и этапом app-brief",
+              not m_base and [(f.rule, f.severity) for f in m_user + m_name] == [("R-MAT-010", "warning")] * 2
+              and "user.md" in m_user[0].message and "раздел Name пуст" in m_name[0].message
+              and all(f"/project-deep-dive {slug}" in f.fix and f.fix.endswith("— app-brief") for f in m_user + m_name))
     # макетный прогон: отчёт mockup_checks → R-VIS-001 и сводка по доменам
     with tempfile.TemporaryDirectory(prefix="ddd-audit-vis-") as td:
         rep = Path(td) / "home.json"
