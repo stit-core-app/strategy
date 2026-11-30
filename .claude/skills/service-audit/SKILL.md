@@ -12,7 +12,7 @@ description: "Узкий аудит сервисного слоя проекта
   имена папок `services/<svc>/`.
 - **реестр** `platform.md` — платформенные ресурсы проекта (брокер,
   api-gateway, CDN, object storage, IDP).
-- **1 singleton** `architecture.md` — свод топологии + Decisions.
+- **единственный файл** `architecture.md` — свод топологии + Decisions.
 - **паспорта** `services/<svc>/README.md` (kind `service-passport`) — и
   папки `domains/<ctx>/` внутри доменных сервисов (для аудита — только
   структура владения и события; содержимое контекстов — не сюда).
@@ -33,7 +33,7 @@ services ↔ `placement.md` периметра, integration-цепочки че�
 
 ## Мультипроект: выбор проекта
 
-Аудит **скоупится в один проект**. Первый позиционный аргумент —
+Аудит **ограничен одним проектом**. Первый позиционный аргумент —
 `<project-slug>`. Без него скилл строит пикер через `AskUserQuestion` **по
 именам** проектов (подкаталоги `docs/projects/`, исключая `_template` —
 образец формы — и `infrastructure` — ИТ-периметр бизнеса; текст опции — имя
@@ -63,7 +63,7 @@ services ↔ `placement.md` периметра, integration-цепочки че�
    (инварианты слоя, обязательные H2, anti-patterns).
 3. Прочитать `references/rules.md` — реестр проверок с severity.
 4. Прочитать файлы слоя (или подмножество по args):
-   - реестры `service.md`, `platform.md` и singleton `architecture.md`;
+   - реестры `service.md`, `platform.md` и свод `architecture.md`;
    - паспорта: **листингом** каталогов `services/*/README.md`, не
      угадывая имена (расхождение листинга с реестром — R-STRUCT-002);
    - структуру доменов: листинг `services/*/domains/*/` и файлов
@@ -175,7 +175,7 @@ services ↔ `placement.md` периметра, integration-цепочки че�
 
 ## `audit-state/<project-slug>/last-report.md`
 
-Отчёт лежит **рядом со скиллом**, скоупится по проекту:
+Отчёт лежит **рядом со скиллом**, свой у каждого проекта:
 
 ```
 .claude/skills/service-audit/audit-state/<project-slug>/last-report.md

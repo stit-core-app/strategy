@@ -26,7 +26,7 @@ infrastructure/runtime.md             среды исполнения (k8s / com
 infrastructure/server.md              железо/VPS
 ```
 
-Этот слой — design-time SoT размещения и **завершается на
+Этот слой — design-time источник истины размещения и **завершается на
 stable-записи**. Что с ней делает `<org>/infra` (провижининг, манифесты,
 helm, compose-файлы) — забота того репо, не этого скилла. Здесь — смысл и
 ёмкость; IP, hostname, доступы и runtime-механика живут в `<org>/infra`.

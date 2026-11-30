@@ -52,7 +52,7 @@ description: "Карта реализации историй (КРИ, метод
    `story-map.yaml` и `ia.yaml` из заготовок `docs/projects/_template/interface/_template/`, берёт имя карты из реестра
    и сразу собирает `story-map.md`. Руками папку не заводят и заготовки не копируют. В папке md-таблицы, а
    `story-map.yaml` нет, — папка в другой форме: первым пунктом сводки — «Привести к канону».
-5. Чтения и записи скоупятся в `docs/projects/<project-slug>/interface/<surface>/` и свою ветку state (раздел
+5. Чтения и записи ограничены папкой `docs/projects/<project-slug>/interface/<surface>/` и своей веткой state (раздел
    «Память»).
 
 ## Точки входа

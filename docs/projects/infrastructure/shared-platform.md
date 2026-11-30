@@ -50,7 +50,7 @@
 - `technology` — осознанный выбор технологии · `nats` \| `traefik` \| `minio` \| `keycloak` \| … (свободный slug) · обяз.
 - `status` — зрелость записи · `draft` \| `stable` · обяз.
 
-Колонки потребителей нет — ребро авторится снизу вверх в `platform.md`
+Колонки потребителей нет — ребро пишется руками снизу вверх в `platform.md`
 проектов (`provided-by: shared:<slug>`); сводку и сирот ловит
 `/infrastructure-audit`.
 

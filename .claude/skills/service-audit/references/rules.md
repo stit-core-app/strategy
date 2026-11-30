@@ -9,7 +9,7 @@
 - **реестр-хребет** `service.md` — сервисы; их slug'и — имена папок
   `services/<svc>/`;
 - **реестр** `platform.md` — платформенные ресурсы проекта;
-- **1 singleton** `architecture.md` — свод топологии + Decisions;
+- **единственный файл** `architecture.md` — свод топологии + Decisions;
 - **паспорта** `services/<svc>/README.md` (H2: Purpose, Exposes, Owned
   Contexts, Dependencies, Resources, Messaging, Workers, Fronts, Notes);
 - **папки доменов** `services/<svc>/domains/<ctx>/` — содержимое контекстов
@@ -44,8 +44,8 @@ slug'ов и на поверхность без своего сервиса (R-C
 
 **Где:** каталог `services/` + реестр `service.md`.
 
-**Обнаружение:** листингом каталога (исключая `_shared/` и файлы
-реестров/singleton'а):
+**Обнаружение:** листингом каталога (исключая `_shared/`, файлы
+реестров и `architecture.md`):
 
 - папка `services/<svc>/` существует, но строки `<svc>` в `service.md`
   нет — юнит вне хребта;
@@ -192,7 +192,7 @@ shared database (anti-pattern). Оставить одного владельца
 `platform.md`, ни в `surface.md`, ни в `integration.md`. Сюда же — ребро
 диаграммы, которого нет ни в одном паспорте (`Dependencies` для sync,
 `Messaging` для async) и ни в одной колонке `surfaces`: диаграмма — свод,
-рёбра в ней не авторятся. Ребро от поверхности без своего сервиса прямо к
+рёбра в ней руками не пишут. Ребро от поверхности без своего сервиса прямо к
 интеграции подтверждает строка `integration.md` с этой поверхностью в колонке
 `surface` (решение — `architecture.md § Decisions`, R-COV-002): находки нет.
 Обратная сторона (полнота свода) — `warning`:

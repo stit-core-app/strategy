@@ -93,7 +93,7 @@
 
 - ✅ NATS, через который ходят события `orders` → `billing-worker`.
 - ❌ Postgres только под заказы — ресурс сервиса `orders`.
-- ❌ Наш фасад к CRM с маппингом моделей — сервис `type: gateway`.
+- ❌ Наш фасад к CRM с переводом моделей — сервис `type: gateway`.
 
 #### паспорт (`service-passport`)
 

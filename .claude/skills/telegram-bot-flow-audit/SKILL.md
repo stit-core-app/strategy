@@ -1,11 +1,11 @@
 ---
 name: telegram-bot-flow-audit
-description: "Аудит телеграм-бота в `docs/projects/<slug>/telegram-bot-flow/<surface>/` по поверхности и фичам: ссылки и зеркала с картой interface, граф диалогов и тупики, данные окна с `empty` и `fallback` раздельно, оркестрация через `use-case` бота, инварианты Telegram, путь к человеку, бизнес-правило, облик и код в артефактах. Только отчёт, правки — через `/telegram-bot-flow-deep-dive`. Звать перед коммитом слоя или при подозрении на разрыв графа или зеркал; без аргументов — пикер проекта и все поверхности."
+description: "Аудит Telegram-бота в `docs/projects/<slug>/telegram-bot-flow/<surface>/` по поверхности и фичам: ссылки и зеркала с картой interface, граф диалогов и тупики, данные окна с `empty` и `fallback` раздельно, оркестрация через `use-case` бота, инварианты Telegram, путь к человеку, бизнес-правило, облик и код в артефактах. Только отчёт, правки — через `/telegram-bot-flow-deep-dive`. Звать перед коммитом слоя или при подозрении на разрыв графа или зеркал; без аргументов — пикер проекта и все поверхности."
 ---
 
 # telegram-bot-flow-audit
 
-Аудит консистентности 5 артефактных kind композиции телеграм-бота **одной
+Аудит консистентности 5 артефактных kind композиции Telegram-бота **одной
 bot-поверхности** проекта в
 `docs/projects/<project-slug>/telegram-bot-flow/<surface>/` (dialog ·
 window · use-case бота — в фичах; command · notification — на корне). Канон
@@ -15,7 +15,7 @@ window · use-case бота — в фичах; command · notification — на 
 **читает и сообщает**, ничего не правит: каскадные правки идут через
 `telegram-bot-flow-deep-dive`.
 
-Слой партиционирован по поверхности (surface): на каждую поверхность с
+Слой разбит по поверхностям (surface): на каждую поверхность с
 `type: bot` из реестра `docs/projects/<project-slug>/surface.md` — своя
 папка `telegram-bot-flow/<surface>/` с реестрами корня (`command.md`,
 `notification.md`) и папкой `features/`, где каждая фича — `features/<feature>/`
@@ -54,11 +54,11 @@ H2-секциями `## <uc-slug>`) и `assets/`. **Изоляция двуху�
    папка `telegram-bot-flow/<X>/` — даже если `X` нет в реестре или
    `type` не `bot`: такие папки попадают в scope ради R-SURF-001/002).
    Внутри папки поверхности фичи берутся из `features/` целиком.
-3. Все чтения скоупятся в
-   `docs/projects/<project-slug>/telegram-bot-flow/<surface>/` (одну или
-   каждую), зеркала `docs/projects/<project-slug>/interface/<surface>/`,
-   read-only контекст `docs/projects/<project-slug>/services/*/domains/` и
-   `audit-state/<project-slug>/`.
+3. Все чтения ограничены папкой
+   `docs/projects/<project-slug>/telegram-bot-flow/<surface>/` (одной или
+   каждой), зеркалами `docs/projects/<project-slug>/interface/<surface>/`,
+   read-only контекстом `docs/projects/<project-slug>/services/*/domains/`
+   и `audit-state/<project-slug>/`.
 
 ## Точки входа
 
@@ -101,14 +101,14 @@ args задаёт scope:
   выводится из пути) — существует ли доменный use-case из `Dependencies`
   use-case'а бота и событие из `notification.trigger`;
   `docs/projects/<project-slug>/integration.md` — для
-  `trigger: integration:<slug>`. Домен может ещё не существовать: bot UC
-  опираются на его use-case'ы, но отсутствие домена — подозрение, не
-  ошибка модели.
+  `trigger: integration:<slug>`. Домен может ещё не существовать:
+  use-case'ы бота опираются на его use-case'ы, но отсутствие домена —
+  подозрение, не ошибка модели.
 
 **Чего аудит не читает**:
 
-- Другие проекты `docs/projects/<other-slug>/` — аудит скоупится в один
-  проект; межпроектные несостыковки ловит `/cross-audit`.
+- Другие проекты `docs/projects/<other-slug>/` — аудит ограничен одним
+  проектом; межпроектные несостыковки ловит `/cross-audit`.
 - Другие поверхности того же проекта при разрешении ссылок — каждая папка
   `telegram-bot-flow/<surface>/` аудитится в своих границах; ссылка в
   чужую поверхность — error (R-XSURF-001), а кросс-поверхностную сверку
@@ -169,7 +169,7 @@ args задаёт scope:
 | severity | смысл | пример |
 |---|---|---|
 | `error` | Структурное нарушение, ломает модель | Битая ссылка, в том числе на историю, которой нет в картах своей поверхности; `transition` на окно чужой фичи; `widget.action`/`getter.source` на несуществующий use-case бота фичи; дубль `slug`/`states-group`/`state`/`operation`/`id`; `launch-mode`/`stack`/`widget`/`source`/`value-type`/`media.type`/`status` вне enum; рассинхрон зеркал (`dialog.transitions` ↔ виджеты, `ui-blocks` ↔ группа карты, `windows` ↔ окна фичи); плейсхолдер без ключа getter; ключ getter без `fallback`; `/start` без `stack: reset`; уведомление без `idempotency`; тупиковое окно; диалог без `started-by`; папка поверхности вне реестра или для `type ≠ bot`; ссылка из одной поверхности в другую; ссылка из одной фичи в чужую минуя `start:`/`command`/`feature:` |
-| `warning` | Семантическое подозрение, рискует смыслом | Бизнес-правило в `when` или в `Steps` use-case бота; bot UC `Dependencies` на доменный use-case, которого нет в `services/*/domains/`; bot UC без `Dependencies` и без работы со стейтом (чистая навигация — это transition); `trigger: event:…` на событие, которого нет в `services/*/domains/`; команда-шаг (`/next`); клавиатура-сценарий в уведомлении; несериализуемое в `dialog-data`; облик (HTML, эмодзи-оформление как требование) или код (`.ftl`-ключи, python-имена) в артефакте; окно без соотносимой истории; носитель-машина в `carriers` или `to`; окно-сирота; матрёшка `start:` без `done`; пустой обязательный слот draft-записи; deep-link только в тексте уведомления; реестр команд без `/start` при живых фичах |
+| `warning` | Семантическое подозрение, рискует смыслом | Бизнес-правило в `when` или в `Steps` use-case бота; `Dependencies` use-case'а бота на доменный use-case, которого нет в `services/*/domains/`; use-case бота без `Dependencies` и без работы с данными диалога (чистая навигация — это transition); `trigger: event:…` на событие, которого нет в `services/*/domains/`; команда-шаг (`/next`); клавиатура-сценарий в уведомлении; несериализуемое в `dialog-data`; облик (HTML, эмодзи-оформление как требование) или код (`.ftl`-ключи, python-имена) в артефакте; окно без соотносимой истории; носитель-машина в `carriers` или `to`; окно-сирота; матрёшка `start:` без `done`; пустой обязательный слот draft-записи; deep-link только в тексте уведомления; реестр команд без `/start` при живых фичах |
 | `hint` | Coverage / стиль, не ломает | Группа блоков карты bot-поверхности без окна (дыра синтеза); use-case бота, на который не ссылается ни один `widget.action`/`getter.source` фичи (осиротевшая оркестрация); bot-поверхность реестра без папки слоя; stable ссылается на draft |
 
 Подробный реестр — `references/rules.md`.
@@ -286,7 +286,7 @@ args задаёт scope:
   Чем грозит: сводку читают как карту диалога — по ней путь есть, в окне
   его нет.
   Как исправить: аналитик сводит их — /telegram-bot-flow-deep-dive
-  <project-slug> tg-client-bot dialog:booking; источник правды — переходы
+  <project-slug> tg-client-bot dialog:booking; источник истины — переходы
   виджетов (R-MIRROR-001, error).
 
 Ошибка. Виджет окна «Услуги» (window:services) вызывает действие бота
@@ -345,7 +345,7 @@ args задаёт scope:
 
 Отчёт лежит **рядом со скиллом**, не в
 `docs/projects/<project-slug>/telegram-bot-flow/` и не в корне папки продукта, и
-скоупится по проекту:
+ограничен проектом:
 
 ```
 .claude/skills/telegram-bot-flow-audit/audit-state/<project-slug>/last-report.md
@@ -420,7 +420,7 @@ totals: { error: X, warning: Y, hint: Z }
   «возможно, тут что-то не так на всякий случай».
 - **Interface-слой — только читать.** Битая interface-ссылка чинится в
   `interface-deep-dive`. При расхождении зеркала `ui-blocks` отчёт
-  указывает оба слоя той же поверхности, а источник правды выбирает
+  указывает оба слоя той же поверхности, а источник истины выбирает
   аналитик через `telegram-bot-flow-deep-dive`.
 - **Семантический warning — не правка.** R-SEM — подозрения: аналитик
   может объяснить «это осознанно», и ответ снимает подозрение в этом

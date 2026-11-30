@@ -36,7 +36,7 @@ description: "Вход аналитика во все слои стратеги�
 | аудиты | `/swot-audit` · `/hypothesis-map-audit` · `/xpm-audit` · `/ajtbd-audit` · `/project-audit <slug>` · `/interface-audit <slug>` · `/screen-audit <slug>` · `/fsd-audit <slug>` · `/telegram-bot-flow-audit <slug>` · `/mobile-audit <slug>` · `/design-audit <slug>` · `/service-audit <slug>` · `/infrastructure-audit` · `/cross-audit` |
 
 Поверхность (`surface`) — ось продукта: реестр-хребет `surface.md`
-партиционирует возможности (`capability/<surface>`), интерфейс
+разбивает возможности (`capability/<surface>`), интерфейс
 (`interface/<surface>/`) и композицию — экраны (`screens/<surface>/`), слой
 страницы (`site/<surface>/` у `web` рода `landing` и `site`) либо
 диалоги бота (`telegram-bot-flow/<surface>/` при `type: bot`), либо карту
@@ -337,7 +337,7 @@ anti-patterns, draft→stable, каскады внутри слоя) — у ис
    `business/business-problem` (через `/business-deep-dive`), проставив
    `from-project`.
 
-Провенанс-поля `*.from-project` делают контур наблюдаемым; обратную
+Поля происхождения `*.from-project` делают контур наблюдаемым; обратную
 сторону (что породил каждый продукт, замкнут ли контур) сводит
 `/cross-audit` (угол `provenance-upstream`). Контур **процессный** — не
 ломает «downstream read-only» для форков-соседей. Полная процедура —

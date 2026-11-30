@@ -9,7 +9,7 @@
 `../install.sh`). Нужны Blender 5.2.2 LTS (`DDD_BLENDER` или `blender` из PATH), Chromium Playwright и npm-зависимости
 `$DDD_HOME/node` (gltf-transform, gltf-validator, gltfpack); страницы проверки в браузере берут three и декодеры с
 jsDelivr, поэтому им нужна сеть. Выходы — папка, которую назвал вызов, или `$DDD_HOME/out/3d/`; исключение —
-`rk.py`, он пишет результат рецепта рядом с рецептом базы. Код-репо запускает утилиты соседним чекаутом
+`rk.py`, он пишет результат рецепта рядом с рецептом базы. Код-репо запускает утилиты из соседней рабочей копии
 `../strategy/.claude/skills/design-deep-dive/scripts/3d/…`. Ключи — `<утилита> --help`, у модулей и утилит без
 `--help` — шапка файла.
 

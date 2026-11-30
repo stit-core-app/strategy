@@ -42,7 +42,7 @@ dialog-data:
   draft: черновик заказа — services (список), guests (число), address (строка)
   draft_id: идемпотентный ключ отправки, выдаётся на старте
 
-transitions:   # сводное зеркало; источник правды — transition на виджетах окон
+transitions:   # сводное зеркало; источник истины — transition на виджетах окон
   - { from: services, to: guests,  when: 'кнопка «Далее»' }
   - { from: guests,   to: address, when: 'use-case бота вернул «нужен адрес»' }
   - { from: guests,   to: confirm, when: 'адрес не нужен' }

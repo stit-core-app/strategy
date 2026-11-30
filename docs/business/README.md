@@ -28,7 +28,7 @@ LinkedSWOT (`docs/swot/`), Карта гипотез (`docs/hypothesis-map/`), �
 
 | файл | сущность | поля |
 |---|---|---|
-| [`profile.md`](profile.md) | singleton: чем бизнес занимается, как зарабатывает, его миссия, ценности и принципы | разделы картины бизнеса + таблица миссии, ценностей и принципов (slug · kind · text · source) + статус |
+| [`profile.md`](profile.md) | один на бизнес: чем бизнес занимается, как зарабатывает, его миссия, ценности и принципы | разделы картины бизнеса + таблица миссии, ценностей и принципов (slug · kind · text · source) + статус |
 | [`offering.md`](offering.md) | продукт / услуга, которую бизнес продаёт | slug · name · description · kind · for-segment · from-project · status |
 | [`channel.md`](channel.md) | как бизнес привлекает / продаёт / доставляет | slug · name · description · kind · serves-segment · status |
 | [`competitor.md`](competitor.md) | игрок на рынке заказчика | slug · name · description · url · position · sources · status |

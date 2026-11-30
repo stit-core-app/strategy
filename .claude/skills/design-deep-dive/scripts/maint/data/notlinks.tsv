@@ -47,6 +47,12 @@ neighbor	deep-links.md	stack `<org>/mobile`
 neighbor	push.md	stack `<org>/mobile`
 neighbor	openapi.json	контракт API бэкенда — файл в корне `<org>/backend`
 neighbor	stit-core	организация шаблонов: `stit-core/<шаблон>` — адрес репозитория
+neighbor	platform/authgate	проверка сессии в HTTP-middleware `<org>/backend`: `internal/platform/authgate/`
+neighbor	module/adapters.go	адаптеры домена `<org>/backend`: `internal/domain/<ctx>/module/adapters.go`
+neighbor	golibinfra	библиотека Go-китов `stit-core/golibinfra`: пакеты вроде `clockkit/`
+neighbor	feature/shell	оболочка приложения в общем коде `<org>/mobile`: `shared/…/feature/shell/`
+neighbor	feature/requirements	требования к версии приложения в общем коде `<org>/mobile`: `shared/…/feature/requirements/`
+neighbor	compliance.md	stack `<org>/mobile`: `docs/stack/compliance.md`
 sibling	strategy	`<org>/strategy`
 sibling	infra	`<org>/infra`
 sibling	backend	`<org>/backend`

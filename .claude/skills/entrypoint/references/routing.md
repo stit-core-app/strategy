@@ -30,13 +30,13 @@
 | `docs/projects/<slug>/services/` (топология: реестр сервисов + паспорта + платформа + architecture) | сервисы/паспорта/брокер/ресурсы | `/service-deep-dive <slug>` | `/service-audit <slug>` + `/cross-audit` |
 | `docs/projects/<slug>/services/<svc>/domains/<ctx>/` (по bounded-context, внутри сервиса-владельца, surface-агностичны) | агрегаты/события/use-case/… | `/domain-deep-dive <slug> <ctx>` | `/service-audit <slug>` + `/cross-audit` |
 | `docs/projects/infrastructure/` (ИТ-периметр бизнеса: сервера · рантаймы · общие ресурсы · джобы · размещение) | server/runtime/shared-platform/job/placement | `/infrastructure-deep-dive` | `/infrastructure-audit` + `/cross-audit` |
-| `docs/projects/project-map.md` (межпроектные стыки) | `project-map` (singleton-граф рёбер) | `/project-deep-dive <slug>` (авторская сторона ребра — `integration` инициатора) | `/cross-audit` |
+| `docs/projects/project-map.md` (межпроектные стыки) | `project-map` (граф рёбер, один на бизнес) | `/project-deep-dive <slug>` (авторская сторона ребра — `integration` инициатора) | `/cross-audit` |
 | сквозная консистентность | — | — | `/cross-audit` |
 
 Проектные исполнители берут `<project-slug>` **первым аргументом**;
 оркестратор обязан определить проект до делегирования (из сырья или
 вопросом). Поверхность (`surface`) — ось продукта: реестр-хребет
-`surface.md` объявляет поверхности, а их slug'и партиционируют возможности
+`surface.md` объявляет поверхности, а их slug'и разбивают возможности
 (`capability/<surface>.md`), интерфейс (`interface/<surface>/`) и
 композицию — экраны (`screens/<surface>/`), слой страницы
 (`site/<surface>/` при `type: web` рода `landing` или `site` — на месте
@@ -72,7 +72,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 | «что продаём» / «через какие каналы привлекаем-доставляем» | `business` / `offering` · `channel` |
 | «кого считаем конкурентом» / «кто на рынке» | `business` / `competitor` |
 | «текущие KPI, числа бизнеса сейчас: сколько, в чём, на какую дату, откуда и как посчитано» | `business` / `current-metric` (паспорт факта: единица, дата, срез, источник и расчёт, частота, ответственный, качество данных) |
-| «вот документ / сайт / выгрузка» (источник) | `business` / `material` (провенанс) |
+| «вот документ / сайт / выгрузка» (источник) | `business` / `material` (происхождение) |
 | «какую боль бизнеса решаем, граница гарантии/таргета» | `business` / `business-problem` (реестр проблем) |
 | «кто в бизнесе принимает решение / спонсор / держит бюджет / блокирует / на кого влияет» | `business` / `stakeholder` · `stakeholder-map` |
 | «кто наши клиенты — группа по общим работам, не демография» | `ajtbd` / `segment` |
@@ -193,7 +193,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 дробить насильно: вести в **первичный** слой через его исполнителя; смежные
 связи — `refs` субъекта на сегмент, мотива на работу или трение, гипотезы на
 ставку, возможности на гипотезу и задачу карты — исполнитель заводит
-**авторски снизу-вверх** на стороне сущности ниже по потоку
+**снизу вверх**, на стороне сущности ниже по потоку
 (`.claude/rules/method-layers.md` §2). Оркестратор лишь следит, чтобы
 смежный слой не потерялся — фиксирует его открытой нитью.
 
@@ -201,7 +201,7 @@ surface-агностичны, делятся по bounded-context. Межпро�
 
 Слои `interface`, `screens`, `fsd`, `telegram-bot-flow`, `mobile`, слой
 страницы `site` и облик поверхности `design/<surface>/`
-партиционированы по поверхности — путь делегирования несёт **и проект, и
+разбиты по поверхностям — путь делегирования несёт **и проект, и
 поверхность**:
 `/interface-deep-dive <slug> [<surface>]`,
 `/screen-deep-dive <slug> [<surface>]`,

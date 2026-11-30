@@ -13,7 +13,7 @@ screen · block · shell), свод карты экранов `map.md` и рее
 `_template/`. Аудит **читает и сообщает**, ничего не правит: каскадные
 правки идут через `screen-deep-dive`.
 
-Слой композиции **партиционирован по поверхности (surface)**: на каждую
+Слой композиции **разбит по поверхностям (surface)**: на каждую
 поверхность из реестра `docs/projects/<project-slug>/surface.md` — своя
 папка `screens/<surface>/` с подпапками `{flows,screens,blocks,shells}`
 и `assets/`. Все ссылки внутри `screens/<surface>/` и зеркала с
@@ -44,8 +44,8 @@ screen · block · shell), свод карты экранов `map.md` и рее
    `<surface>` (одна поверхность), остаток args — scope. Если аргумента
    нет — поверхностей **все**: аудит проходит по каждой папке
    `screens/<surface>/` отдельно, отчёт группируется по поверхности.
-3. Все чтения скоупятся в `docs/projects/<project-slug>/screens/<surface>/`
-   (одну или каждую), зеркала `docs/projects/<project-slug>/interface/<surface>/`
+3. Все чтения ограничены папкой `docs/projects/<project-slug>/screens/<surface>/`
+   (одной или каждой), зеркалами `docs/projects/<project-slug>/interface/<surface>/`
    и `audit-state/<project-slug>/`.
 
 ## Точки входа
@@ -110,8 +110,8 @@ args задаёт scope:
 
 **Чего аудит не читает**:
 
-- Другие проекты `docs/projects/<other-slug>/` — аудит скоупится в
-  один проект; межпроектные несостыковки ловит `/cross-audit`.
+- Другие проекты `docs/projects/<other-slug>/` — аудит ограничен
+  одним проектом; межпроектные несостыковки ловит `/cross-audit`.
 - Другие поверхности того же проекта при разрешении ссылок — каждая
   папка `screens/<surface>/` аудитится в своих границах; ссылка в чужую
   поверхность — error (R-XSURF-001), а кросс-поверхностную сверку делает
@@ -260,7 +260,7 @@ args задаёт scope:
   Чем грозит: неясно, что блок показывает, — экраны и interface спорят.
   Как исправить: аналитик называет верный список — /screen-deep-dive
   <project-slug> web-clinic block:studies-list, скилл переспросит источник
-  правды (R-MIRROR-001, error).
+  истины (R-MIRROR-001, error).
 
 Ошибка. В том же блоке стоит компонент ui:Search, которого нет в словаре
   компонентов: это другое имя типа SearchInput.
@@ -302,8 +302,8 @@ args задаёт scope:
 ## `audit-state/<project-slug>/last-report.md`
 
 Отчёт лежит **рядом со скиллом**, не в
-`docs/projects/<project-slug>/screens/` и не в корне папки продукта, и
-скоупится по проекту:
+`docs/projects/<project-slug>/screens/` и не в корне папки продукта, свой
+у каждого проекта:
 
 ```
 .claude/skills/screen-audit/audit-state/<project-slug>/last-report.md
@@ -371,7 +371,7 @@ totals: { error: X, warning: Y, hint: Z }
 - **Interface-слой — только читать.** Битая ссылка в interface чинится в
   `interface-deep-dive`. При расхождении зеркала — `ui-blocks` блока с
   составом группы, экрана с его узлом навигации — отчёт указывает оба
-  слоя той же поверхности, а источник правды выбирает аналитик через
+  слоя той же поверхности, а источник истины выбирает аналитик через
   `screen-deep-dive`.
 - **Без suppressions.** Структурные правила детерминированы — зеркало
   синхронно или нет, slot/fill валиден или нет. Подозрения R-SEM аналитик

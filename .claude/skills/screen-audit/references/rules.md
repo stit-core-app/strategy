@@ -18,7 +18,7 @@
 - **R-AX** — доступность.
 - **R-MB** — узкий экран.
 
-Слой экранов партиционирован по поверхности (surface): на каждую
+Слой экранов разбит по поверхностям (surface): на каждую
 поверхность из реестра `docs/projects/<project-slug>/surface.md` — папка
 `docs/projects/<project-slug>/screens/<surface>/` с подпапками
 `{flows,screens,blocks,shells}` и `assets/`. Сокращённо: `…/screens/` —
@@ -532,7 +532,7 @@ R-MIRROR, ссылки frontmatter в существующий interface, вхо
   поверхности**, где эта группа живёт. Сравнение как множество (порядок
   не важен).
 - **рекомендация**: «Пересинхронизировать через `/screen-deep-dive <project-slug> <surface>
-  block:<slug>` — скилл переспросит источник правды (экранный вариант,
+  block:<slug>` — скилл переспросит источник истины (экранный вариант,
   вариант interface, или смысловое расхождение → blocker)».
 
 ### R-MIRROR-002 «`block.used-by-screens` ↔ фактические ссылки на блок в screens»

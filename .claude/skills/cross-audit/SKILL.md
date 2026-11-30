@@ -51,7 +51,7 @@ description: "Сквозной семантический аудит между 
 входит.
 
 **Поверхность (surface) — ось продукта.** Реестр `surface.md` объявляет
-поверхности, их slug'и партиционируют `capability/<surface>.md`,
+поверхности, их slug'и разбивают `capability/<surface>.md`,
 `interface/<surface>/`, композицию и `design/<surface>/`; род
 веб-поверхности `web-kind` выбирает композицию — слой страницы у `landing`
 и `site`, interface и экраны у `app`. Корневые kind продукта, файлы уровня
@@ -68,7 +68,7 @@ description: "Сквозной семантический аудит между 
 - **один агент на проект по всем поверхностям** — `dataitems-crosssurface`.
 
 Проблемы бизнеса и продукты связаны M:N через `vision.addresses-problem`,
-поэтому углы business-problem ↔ продукт скоупятся к проблемам, которые
+поэтому углы business-problem ↔ продукт ограничены проблемами, которые
 закрывает конкретный проект.
 
 Аудит не валидирует slug между слоями: связи семантические
@@ -88,7 +88,7 @@ description: "Сквозной семантический аудит между 
 | `/cross-audit <lens>` | один угол: пара — по всем проектам, тройка — по всем проектам × их поверхностям; сузить до проекта — `/cross-audit <slug> <lens>` |
 | `/cross-audit --quick` | быстрый прогон: три foundation-угла продукт ↔ interface (`user-carrier`, `capability-story`, `surface-zone`) по каждому проекту × поверхности, `goal-vision` и `subject-user` по каждому проекту как быстрый upstream-чек, `addresses-problem-bizproblem` один раз |
 
-## Углы и их скоуп
+## Углы и их охват
 
 Карточка каждого угла (source, destination, «применим если», что искать,
 промпт-добавка) и сводная карта углов — `references/angles.md`.
@@ -101,7 +101,7 @@ description: "Сквозной семантический аудит между 
   `xpm-business`, `xpm-ajtbd`, `xpm-hypothesis`, `xpm-project` (M:N карт
   процесса с проектами), `projectmap-reciprocity`, `service-placement`,
   `platform-shared`.
-- **Пары `проект × lens`** (9): `goal-vision`, `subject-user` (скоуп — к
+- **Пары `проект × lens`** (9): `goal-vision`, `subject-user` (охват — по
   проблемам проекта), `segment-user`, `job-vision`, `segmentproblem-vision`,
   `integration-crossproject`, `service-capability`, `facts-business` (факты
   продукта против бизнеса), `promise-product` (обещания страниц сайта и
@@ -151,7 +151,7 @@ description: "Сквозной семантический аудит между 
    запись в бэклог (`CLAUDE.md` §10): ошиблась проверка, а не слои; запись
    называет угол, адрес элемента и причину из `decided.why`, та же
    проблема снова — запись дополняется.
-6. **Раскрыть углы** по скоупу (по аргументам или полным прогоном):
+6. **Раскрыть углы** по охвату (по аргументам или полным прогоном):
    верхнеуровневый — один агент; пара — агент на `(проект × lens)`; тройка —
    агент на `(проект × поверхность × lens)` для каждой поверхности проекта;
    `dataitems-crosssurface` — агент на проект. Единица, для которой нет

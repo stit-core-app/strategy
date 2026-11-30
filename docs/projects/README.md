@@ -4,7 +4,7 @@
 папка `docs/projects/<project-slug>/`, внутри которой живёт вся аналитика
 этого продукта: продуктовый слой (vision + реестр-хребет поверхностей +
 kind, факты и голос продукта), UX-интерфейс (`interface/<surface>/`),
-композиция экранов (`screens/<surface>/`) или диалогов телеграм-бота
+композиция экранов (`screens/<surface>/`) или диалогов Telegram-бота
 (`telegram-bot-flow/<surface>/` — для bot-поверхностей), либо карта
 мобильного приложения (`mobile/<surface>/` — для мобильных поверхностей,
 композиция и мост к коду `<org>/mobile`), FSD-карта фронта
@@ -19,7 +19,7 @@ kind, факты и голос продукта), UX-интерфейс (`interf
 
 **Поверхность (surface) — ось продукта.** Реестр `surface.md` объявляет
 поверхности (web, mobile, бот, API …) с родом веб-поверхности (`web-kind`:
-`landing`, `site`, `app`), а их slug'и партиционируют возможности,
+`landing`, `site`, `app`), а их slug'и разбивают возможности,
 интерфейс, композицию (экраны, слой страницы, диалоги бота или карта
 мобильного приложения — по `type` и роду поверхности) и облик поверхности:
 каждая поверхность описывается сверху вниз в своей папке. Точки стыка
@@ -30,7 +30,7 @@ kind, факты и голос продукта), UX-интерфейс (`interf
 ```
 docs/projects/
 ├── README.md            (этот файл)
-├── project-map.md       ← карта стыков между продуктами бизнеса (singleton: канон формы + данные)
+├── project-map.md       ← карта стыков между продуктами бизнеса (одна на бизнес: канон формы + данные)
 ├── infrastructure/      ← ИТ-периметр бизнеса (один на все проекты: server.md, runtime.md, shared-platform.md, job.md, placement.md)
 ├── _template/           ← КАНОН формы (образец, не данные проекта)
 │   ├── project/         канон продуктового слоя (vision + реестр поверхностей + kind)
@@ -43,7 +43,7 @@ docs/projects/
 │   ├── mobile/          канон карты приложения одной мобильной поверхности (12 файлов: экраны, сценарии, фичи, входы, разрешения, системные действия, виджеты, фон; мост к коду приложения)
 │   └── services/        канон сервисного слоя (реестры, паспорт, _templates/, _shared/)
 └── <project-slug>/      ← ДАННЫЕ одного проекта
-    ├── vision.md        singleton + addresses-problem (M:N → business-problem)
+    ├── vision.md        один на проект + addresses-problem (M:N → business-problem)
     ├── surface.md       РЕЕСТР-ХРЕБЕТ поверхностей (type, web-kind)
     ├── user.md  object.md  action.md … market.md   кросс-поверхностные kind продукта
     ├── facts.yaml  voice.yaml  voice.product.yaml  voc.yaml   факты, голос, слова клиента (ведёт /design-deep-dive)
@@ -124,7 +124,7 @@ interface, screen, fsd, telegram-bot-flow и mobile — ещё и **в конт�
 - [`_template/mobile/README.md`](_template/mobile/README.md) — карта приложения одной мобильной поверхности (мост к коду `<org>/mobile`).
 - [`_template/services/README.md`](_template/services/README.md) — сервисная топология и домены бэкенда.
 - [`infrastructure/README.md`](infrastructure/README.md) — ИТ-периметр бизнеса (серверы · рантаймы · общие ресурсы · джобы · размещение).
-- [`project-map.md`](project-map.md) — карта стыков между проектами (singleton, бизнес-язык).
+- [`project-map.md`](project-map.md) — карта стыков между проектами (одна на бизнес, бизнес-язык).
 
 ## Anti-patterns
 

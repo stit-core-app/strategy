@@ -14,7 +14,7 @@
 закрывающая проблему, либо **опционально** продукт: продукт и набросок облика —
 примерно параллельно → интерфейс → экраны, тексты интерфейса и компоненты
 дизайн-системы → макет → FSD-карта после принятого макета → домены, сервисы и
-ИТ-периметр. Артефакты `docs/` — design-time source of truth;
+ИТ-периметр. Артефакты `docs/` — design-time источник истины;
 когда дело дошло до продукта, их читают соседние форки
 (`<org>/{backend,frontend,site,mobile,infra}` и `<org>/<bot>`).
 
@@ -138,7 +138,7 @@
 Где вы и что дальше, показывает `/entrypoint` без аргументов: карта пути с
 меткой «вы здесь» и два-три хода; в новой сессии она поднимается из файлов.
 Семантический поток зависимостей и рой исполнителей — в корневом
-`README.md § Воркфлоу`. В клиент-режиме все темы — включая SWOT и
+`README.md § Workflow`. В клиент-режиме все темы — включая SWOT и
 Карту гипотез — ведёт сам `/entrypoint-for-business`, единый клиентский вход;
 анализ SWOT и Карту процесса-опыта по рассказу заказчика строит аналитик.
 
@@ -267,7 +267,7 @@ fsd, design, telegram-bot-flow и mobile берут вторым аргумен�
   кросс-поверхностные kind (user / object / action / integration / boundary /
   constraint / market) + возможности по поверхности
   `capability/<surface>.md`. Поверхность — ось: её slug'и
-  партиционируют capability / interface / screens. Новый проект заводит сам
+  разбивают capability / interface / screens. Новый проект заводит сам
   скилл (копирует форму из `_template/project/`). В клиент-режиме продукт
   заказчик описывает сам через единый вход **`/entrypoint-for-business`**.
 - **`/project-audit <slug>`** — узкий аудит внутри продуктового слоя.
@@ -299,7 +299,7 @@ fsd, design, telegram-bot-flow и mobile берут вторым аргумен�
   фронтовой поверхности кабинета (`fsd/<surface>/`): слайсы из историй, экранов
   и доменов — мост к коду `<org>/frontend`; строится после принятого макета.
 - **`/telegram-bot-flow-deep-dive <slug> [<surface>]`** →
-  **`/telegram-bot-flow-audit <slug>`** — диалоги телеграм-бота по
+  **`/telegram-bot-flow-audit <slug>`** — диалоги Telegram-бота по
   bot-поверхности (вместо screens): фичи `features/<feature>/` (dialog /
   window / use-case бота) + сквозные command / notification в
   `telegram-bot-flow/<surface>/`. Stable-артефакты читает форк

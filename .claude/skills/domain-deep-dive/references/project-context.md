@@ -8,7 +8,7 @@ Project описывает **продукт** (capability/integration/constraint
 **slug-валидаций нет** — её ловит `/cross-audit`.
 
 Домены остаются по bounded-context и **surface-агностичны**: бэкенд не
-партиционируется по поверхности (surface) — одна доменная модель обслуживает
+разбивается по поверхностям (surface) — одна доменная модель обслуживает
 все поверхности продукта. Поверхность входит в домен только через `Channel`
 use-case'а (`HTTP API …`) и через внешние/межпроектные интеграции (см. ниже).
 Возможности же (capability), наоборот, лежат **по поверхности** —
@@ -23,7 +23,7 @@ use-case'а (`HTTP API …`) и через внешние/межпроектны
   проектом** того же бизнеса; это интеграция с `target: sibling-project`,
   ребро которой сводится в `docs/projects/project-map.md`.
 
-## Маппинг
+## Соответствие
 
 Возможности (capability) лежат **по поверхности**: продуктовый слой —
 `<P>/capability/<surface>.md` (файл на поверхность из реестра `surface.md`).
@@ -118,7 +118,7 @@ options:
 3. фиксируется в
    `../entrypoint/state/projects/<project-slug>/domains/<ctx>/<kind>/<Name>.md`.
 
-Скилл доменов авторит use-case (`integration` + `functions`) и клиент
+Скилл доменов пишет use-case (`integration` + `functions`) и клиент
 `_shared/`. Бизнес-каталог `integration.md` (провайдеры + `## Функции` с
 бизнес-описанием) ведёт `/project-deep-dive` — **не** этот скилл.
 
@@ -144,7 +144,7 @@ use-case («порт `<port>` дёргает функцию `<fn>`, а её/пр
   (с `via:` `` `integration:<slug>` ``, `` `event:<name>` `` или
   `` `domain-port:<ctx>.<Op>` ``; функции/сигнатуры в карту **не** уезжают).
 
-Скилл доменов авторит use-case (`integration` + `functions`), клиент
+Скилл доменов пишет use-case (`integration` + `functions`), клиент
 `_shared/` и state-заметку. Бизнес-каталог `integration.md` и ребро
 `project-map.md` ведёт `/project-deep-dive`; согласованность сторон
 (функция в use-case ↔ функция клиента `_shared/` ↔ `## Функции`

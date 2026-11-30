@@ -1,6 +1,6 @@
 # Артефакты мобильного приложения
 
-Слой композиции и карты кода **мобильной поверхности**, партиционированный по поверхности
+Слой композиции и карты кода **мобильной поверхности**
 (surface): из аналитических артефактов `docs/projects/<project-slug>/interface/<surface>/` и
 доменов `services/*/domains/` синтезируется карта приложения в родных понятиях мобильных
 платформ — **сущность (entity) · экран (screen) · сценарий (flow) · фича (feature) · оболочка
@@ -12,10 +12,10 @@
 двенадцати файлов лежат рядом в `_template/`. Данные каждого проекта живут в
 `docs/projects/<project-slug>/mobile/<surface>/`.
 
-Источник правды канона — этот репозиторий. Шаблон `mobile-template` держит копию канона
+Источник истины канона — этот репозиторий. Шаблон `mobile-template` держит копию канона
 (`docs/reference/strategy-mobile-canon/`) для strategy-форков, у которых канона ещё нет.
 
-## Воркфлоу
+## Workflow
 
 ```
 interface/<surface>/ + services/*/domains/ → синтез → mobile/<surface>/ → код приложения
@@ -45,7 +45,7 @@ interface/<surface>/ + services/*/domains/ → синтез → mobile/<surface>
 | [`screen`](_template/screens.md) | `screens.md` | экран: ключ навигации, вход, состояния, сущности, платформы |
 | [`flow`](_template/flows.md) | `flows.md` | навигационный сценарий: шаги по экранам, выход, ветки ошибок |
 | [`feature`](_template/features.md) | `features.md` | действие пользователя: экраны + сущности + операции API, где живёт логика |
-| [`shell`](_template/shell.md) | `shell.md` (singleton) | каркас: корневая навигация, auth-gate, оверлеи, офлайн, тема/язык, правовые документы |
+| [`shell`](_template/shell.md) | `shell.md` (один на поверхность) | каркас: корневая навигация, auth-gate, оверлеи, офлайн, тема/язык, правовые документы |
 | [`entry-point`](_template/entry-points.md) | `entry-points.md` | как в приложение попадают извне на экран: deep link, push, shortcut, share, тап по виджету, demo |
 | [`permission`](_template/permissions.md) | `permissions.md` | разрешение ОС с обоснованием, моментом запроса и поведением без него |
 | [`system-action`](_template/system-actions.md) | `system-actions.md` | действие, которое система выполняет вне экранов приложения: голос, автоматизации, кнопки виджета и уведомления |
@@ -312,8 +312,8 @@ shared-lib.
 
 Stable-записи слоя — **вход** для форка `mobile-template` (`<org>/mobile`): его `/scaffold`
 и `/de-template` читают файлы (не state скилла) и разворачивают их в `shared/`, `androidApp/`,
-`iosApp/`; маппинг kind → пути — `docs/reference/strategy-mapping.md` код-репо. Kind без строки
-в этом маппинге `/scaffold` не разворачивает: его запись остаётся продуктовым требованием,
+`iosApp/`; соответствие kind → пути — `docs/reference/strategy-mapping.md` код-репо. Kind без строки
+в этом соответствии `/scaffold` не разворачивает: его запись остаётся продуктовым требованием,
 которое реализуется в код-репо вручную. Контракт read-only и односторонний: код-репо в strategy
 не пишет; расхождение кода с картой — STRATEGY-HANDOFF в `<org>/strategy`.
 
