@@ -18,7 +18,7 @@ jurisdiction, ambition_level, conversion_channel, procedure_step).
      пропускаются: их словари ведут владельцы);
   3. ключи-идентификаторы (--keys-as-ids blocks=block: дочерние ключи словаря blocks — id блоков);
   4. статусы: deprecated — предупреждение с заменой; out-of-scope — предупреждение; measurement-only — ошибка (кроме
-     --allow-measurement); proposed — сведение;
+     --allow-measurement); proposed — подсказка;
   5. --check-crosswalk — таблица соответствий kb/site/02-site-types/crosswalk.tsv (другой файл — --crosswalk): колонки
      строго по формату, отношение relation из перечня equal · narrower · broader · related · none, наш id our_id есть в
      словаре своего пространства, у none — our_id пуст и причина в note; deprecated и повтор строки — предупреждение.

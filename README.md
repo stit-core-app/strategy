@@ -201,7 +201,8 @@ Claude Design) и на каждом этапе называет, каких пр
 [`docs/reference/ecosystem.md` шаблона хаба](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/ecosystem.md),
 корня проекта и его `CLAUDE.md` —
 [`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-там же.
+там же. Короткая карта экосистемы для этого репо —
+[`docs/reference/ecosystem.md`](docs/reference/ecosystem.md).
 
 ## Путь форка
 
