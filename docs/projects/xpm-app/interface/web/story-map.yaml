@@ -166,7 +166,7 @@ stories:
         - {item: proekt, state: в работе — карты этого процесса в этой модальности нет}
         - {item: karta, state: того же процесса в другой модальности — для пары}
         - {item: tochka, state: раскрывается подробнее — для подробной карты}
-      out: [{item: karta, state: черновик}]
+      out: [{item: karta, state: черновик}, {item: kontekst-karty, state: записан}]
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     goal:
       text: Чтобы процесс было на чём готовить к встрече, строить на ней и разбирать после
@@ -188,6 +188,11 @@ stories:
   - id: РИ-28
     alias: Подпись
     stage: Э-1
+    objects:
+      verb: преобразуя
+      in: [{item: podpis, state: не задана}]
+      out: [{item: podpis, state: задана — ею подписаны записи}]
+      claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
     status: draft
     note: >-
       Заготовка истории под возможность «Задать подпись», заведённую в продукте допущением; карточки
@@ -213,7 +218,7 @@ stories:
     objects:
       verb: преобразуя
       in: [{item: podgotovka, state: в работе}, {item: instrukciya, state: подсказки к шагам подготовки}]
-      out: [{item: podgotovka, state: готова}]
+      out: [{item: podgotovka, state: готова}, {item: prosba-prinesti, state: перечислено в подготовке}]
       scheme: sostav-podgotovki
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     goal:
@@ -500,6 +505,10 @@ stories:
   - id: РИ-29
     alias: История правок
     stage: Э-4
+    objects:
+      verb: наблюдая
+      in: [{item: pravka, state: в истории правок карты}]
+      claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
     status: draft
     note: >-
       Заготовка истории под возможность «Открыть историю правок», заведённую в продукте допущением; карточки
@@ -528,6 +537,9 @@ stories:
         - {item: karta, state: вложенная — подробности точки}
         - {item: material-zakazchika, state: источник факта}
         - {item: nakhodka, state: у элемента}
+        - {item: trigger, state: со всеми подробностями}
+        - {item: etap, state: со всеми подробностями}
+        - {item: koridor, state: со всеми подробностями}
       scheme: vidy-elementa
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     goal:
@@ -593,8 +605,15 @@ stories:
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     objects:
       verb: преобразуя
-      in: [{item: tochka, state: подробности не описаны}, {item: instrukciya, state: подсказки к разделам блока}]
-      out: [{item: tochka, state: "вход, выход, каналы, действия, барьеры и средства описаны"}]
+      in:
+        - {item: tochka, state: подробности не описаны}
+        - {item: instrukciya, state: подсказки к разделам блока}
+        - {item: sredstvo, state: не названы}
+        - {item: vkhod-i-vykhod, state: не описаны}
+      out:
+        - {item: tochka, state: "вход, выход, каналы, действия, барьеры и средства описаны"}
+        - {item: sredstvo, state: названы с пометкой и каналом}
+        - {item: vkhod-i-vykhod, state: описаны с каналом}
       claim: {state: допущение, by: агент, at: "2026-11-29", origin: агент}
     goal:
       text: Чтобы вытянуть о точке всё, что знают владельцы процесса и сам аналитик
@@ -649,6 +668,11 @@ stories:
   - id: РИ-30
     alias: Ответ на находку
     stage: Э-4
+    objects:
+      verb: преобразуя
+      in: [{item: nakhodka, state: открыта}]
+      out: [{item: nakhodka, state: с ответом}]
+      claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
     status: draft
     note: >-
       Заготовка истории под возможность «Ответить на находку», заведённую в продукте допущением; карточки
@@ -661,6 +685,11 @@ stories:
   - id: РИ-31
     alias: Снятие метки
     stage: Э-4
+    objects:
+      verb: преобразуя
+      in: [{item: metka, state: открыта}]
+      out: [{item: metka, state: снята}]
+      claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
     status: draft
     note: >-
       Заготовка истории под возможность «Снять метку», заведённую в продукте допущением; карточки
@@ -1040,6 +1069,11 @@ stories:
   - id: РИ-32
     alias: Архив проекта
     stage: Э-5
+    objects:
+      verb: преобразуя
+      in: [{item: proekt, state: в работе}]
+      out: [{item: proekt, state: в архиве на этом устройстве}]
+      claim: {state: допущение, by: агент, at: "2026-11-30", origin: агент}
     status: draft
     note: >-
       Заготовка истории под возможность «Архивировать проект», заведённую в продукте допущением; карточки
@@ -2049,7 +2083,7 @@ ui-blocks:
     story: РИ-22
     type: ввод
     name: Процесс, цель картирования и граница новой карты
-    from: [karta, РИ-22.Р2]
+    from: [karta, kontekst-karty, РИ-22.Р2]
   - {id: modalnost-vybor, story: РИ-22, type: выбор, name: Модальность карты, from: [karta, РИ-22.Р3]}
   - id: nachat-kartu-komanda
     story: РИ-22
@@ -2060,7 +2094,7 @@ ui-blocks:
     story: РИ-3
     type: ввод
     name: Рамка встречи, план и что попросить принести
-    from: [podgotovka, РИ-3.Р3]
+    from: [podgotovka, prosba-prinesti, РИ-3.Р3]
   - id: priglashennye-vvod
     story: РИ-3
     type: ввод
@@ -2121,13 +2155,13 @@ ui-blocks:
     story: РИ-11
     type: инфо
     name: "Всё об элементе: блок под точкой, связи, вложенная карта, источник факта, находки"
-    from: [element-karty, svyaz-s-metodom, karta, material-zakazchika, nakhodka, РИ-11.Р2]
+    from: [element-karty, svyaz-s-metodom, karta, material-zakazchika, nakhodka, trigger, etap, koridor, РИ-11.Р2]
   - {id: dobavit-element-komanda, story: РИ-12, type: команда, name: Добавить элемент, from: [karta, РИ-12.Р1]}
   - id: polya-elementa-vvod
     story: РИ-12
     type: ввод
     name: Имя и свойства элемента по его виду — точки, дорожки, линии, барьера или события
-    from: [karta, РИ-12.Р1]
+    from: [karta, РИ-12.Р1, РИ-12.Р7]
   - {id: soedinit-komanda, story: РИ-12, type: команда, name: Соединить узлы линией, from: [karta, РИ-12.Р1]}
   - id: perenesti-komanda
     story: РИ-12
@@ -2140,7 +2174,7 @@ ui-blocks:
     story: РИ-13
     type: ввод
     name: "Разделы блока под точкой: каналы, вход, действия, барьеры, средства, выход"
-    from: [tochka, РИ-13.Р2, РИ-13.Р3]
+    from: [tochka, sredstvo, vkhod-i-vykhod, РИ-13.Р2, РИ-13.Р3]
   - id: podskazka-razdela-info
     story: РИ-13
     type: инфо
@@ -2248,6 +2282,31 @@ ui-blocks:
     name: Поправка участника после встречи на карте
     from: [popravka-uchastnika, pravka, РИ-27.Р2]
 
+  - id: podpis-vvod
+    story: РИ-28
+    type: ввод
+    name: Подпись — имя или роль, которой подписаны записи
+    from: [podpis]
+  - id: istoriya-pravok-spisok
+    story: РИ-29
+    type: список
+    name: История правок — кто, когда, что было и что стало
+    from: [pravka]
+  - id: otvet-na-nakhodku-vybor
+    story: РИ-30
+    type: выбор
+    name: Ответ на находку — нужна правка, так задумано или находка ложная
+    from: [nakhodka]
+  - id: snyat-metku-komanda
+    story: РИ-31
+    type: команда
+    name: Снять метку «перепроверить»
+    from: [metka]
+  - id: arkhiv-proekta-komanda
+    story: РИ-32
+    type: команда
+    name: Архивировать проект и вернуть его из архива
+    from: [proekt]
 ui-groups:
   - {id: proekty-zakazchikov, name: Проекты заказчиков, blocks: [proekty-spisok]}
   - id: obuchenie-metodu
@@ -2295,6 +2354,21 @@ ui-groups:
     name: Комментарии
     blocks: [kommentarii-spisok, zametka-vvod, reshit-komanda, otkryt-snova-komanda, udalit-kommentariy-komanda]
 
+  - id: podpis-zapisej
+    name: Подпись
+    blocks: [podpis-vvod]
+  - id: istoriya-pravok
+    name: История правок
+    blocks: [istoriya-pravok-spisok]
+  - id: otvet-na-nakhodku
+    name: Ответ на находку
+    blocks: [otvet-na-nakhodku-vybor]
+  - id: metki
+    name: Метки «перепроверить»
+    blocks: [snyat-metku-komanda]
+  - id: arkhiv-proekta
+    name: Архив проекта
+    blocks: [arkhiv-proekta-komanda]
 gaps:
   - id: bolshaya-karta
     kind: вопрос

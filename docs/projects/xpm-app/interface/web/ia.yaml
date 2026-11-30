@@ -23,6 +23,10 @@ zones:
     name: Обучение
     order: 4
     note: Вокруг возможности «Узнать метод и как работать с агентом»; объекта в глоссарии продукта у неё нет
+  - id: podpis
+    name: Подпись
+    object: signature
+    note: Подпись записей — настройка кабинета, вне разделов навигации; её открывают из меню кабинета (допущение)
 
 # Узлы навигации: куда попадают входом или переходом и какие группы блоков там живут.
 places:
@@ -30,7 +34,7 @@ places:
     name: Проекты заказчиков
     zone: proekty
     carriers: [analitik]
-    groups: [proekty-zakazchikov]
+    groups: [proekty-zakazchikov, arkhiv-proekta]
     entry: true
     to: [obuchenie-i-baza]
     note: При первом входе — путь к обучению методу и тестовой карте
@@ -44,12 +48,12 @@ places:
     name: Холст карты
     zone: karta
     carriers: [analitik, uchastnik]
-    groups: [karta-processa, dvizhenie-po-karte, pravka-karty, stolknovenie-pravok, nakhodki-i-probely]
+    groups: [karta-processa, dvizhenie-po-karte, pravka-karty, stolknovenie-pravok, nakhodki-i-probely, otvet-na-nakhodku]
   - id: element
     name: Элемент карты
     zone: karta
-    carriers: [analitik]
-    groups: [podrobnosti-elementa, blok-pod-tochkoj, svyazi-s-metodami, kommentarii-elementa]
+    carriers: [analitik, uchastnik]
+    groups: [podrobnosti-elementa, blok-pod-tochkoj, svyazi-s-metodami, kommentarii-elementa, karta-processa, dvizhenie-po-karte, pravka-karty, stolknovenie-pravok, istoriya-pravok, metki]
   - id: versiya-i-vygruzka
     name: Версия и выгрузка
     zone: karta
@@ -58,8 +62,8 @@ places:
   - id: spisok-pravok
     name: Неподтверждённые правки
     zone: pravki
-    carriers: [analitik]
-    groups: [pravki-agenta]
+    carriers: [analitik, uchastnik]
+    groups: [pravki-agenta, karta-processa, dvizhenie-po-karte]
   - id: podgotovka-k-vstreche
     name: Подготовка к встрече
     zone: podgotovka
@@ -73,6 +77,13 @@ places:
     groups: [obuchenie-metodu]
     to: [holst]
     note: Тестовая карта открывается на холсте
+  - id: nastrojka-podpisi
+    name: Подпись
+    zone: podpis
+    carriers: [analitik]
+    groups: [podpis-zapisej]
+    from-zones: [proekty, karta, pravki, podgotovka, obuchenie]
+    note: Открывается из меню кабинета из любого раздела; без подписи кабинет просит её перед первой записью (допущение)
 
 # Сценарии задач: путь по историям карты — основной путь, ветвления, ошибки на шагах, пять исходов, чей ход,
 # что меняется и приёмка.
