@@ -447,7 +447,7 @@ class Component extends DCLogic {
       maps: maps.map((m) => Object.assign(row(m === here), {
         name: m.name,
         status: m.status,
-        href: m.board ? m.board + '.dc.html' : '#',
+        href: m.board ? m.board + '-dark.dc.html' : '#',
         // На экране карты (его main с data-mode) открытая карта уже на месте: выбор лишь закрывает меню. По save это не
         // узнать: строку записи показывают и другие экраны
         pick: (e) => {
@@ -456,7 +456,7 @@ class Component extends DCLogic {
         },
       })),
       all: Object.assign(row(!map), {
-        href: ALL[project] ? ALL[project] + '.dc.html' : '#',
+        href: ALL[project] ? ALL[project] + '-dark.dc.html' : '#',
         pick: (e) => {
           if (!ALL[project]) { e.preventDefault(); this.demo('all-maps', e.currentTarget); }
           else if (!map && plain(e)) { e.preventDefault(); this.close('maps'); }

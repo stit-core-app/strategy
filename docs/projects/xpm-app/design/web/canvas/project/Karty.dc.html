@@ -574,7 +574,7 @@ class Component extends DCLogic {
       menuLayer: !!s.menu,
       closeMenu: () => this.setState({ menu: '' }),
       // правки разбирают на карте: ссылка открывает её с панелью «Что разобрать»
-      changesHref: 'Holst-1440' + sfx + '.dc.html#razbor',
+      changesHref: 'Holst-1440-dark.dc.html#razbor',   // при любой теме — тёмная доска: светлых в макете нет
       cols: cols,
       hasCards: found.length > 0,
       nothingFound: found.length === 0 && (active ? MAPS.some((m) => !inArchive(m)) : s.archived.length > 0),
@@ -604,7 +604,7 @@ class Component extends DCLogic {
           keepSnap: this.keepSnap[m.name],
           empty: empty,
           // карта открывается, если у неё есть доска (board); у остальных — уведомление макета
-          href: m.board ? m.board + sfx + '.dc.html' : '#',
+          href: m.board ? m.board + '-dark.dc.html' : '#',   // при любой теме — тёмная доска: светлых в макете нет
           openMap: (e) => {
             if (Date.now() < this.guard) { if (e && e.preventDefault) e.preventDefault(); return; }
             if (!m.board) demoClick(this, 'map:' + m.name)(e);
