@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Файлы</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Fajly.dc.html; перевод исходника, руками не правится · исходник sha256 b3c87ee67be8fdd4ba7baf2dcc0f19b1c974df7cfc0478473ca52083b978dcd8 · рамка 1440×900 · твики: fit=false, h=900, state=, theme=light, wide=false -->
+<!-- dc_to_html: статичная копия артборда Fajly.dc.html; перевод исходника, руками не правится · исходник sha256 b3610d4dd4765c3334477ee644d4eb8df2ba940edd97c76464514592a0843efe · рамка 1440×900 · твики: fit=false, h=900, state=, theme=light, wide=false -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
@@ -69,10 +69,10 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="fpan"][data-near]{cursor:grab}
 [data-xp~="fpan"][data-near][data-drag]{cursor:grabbing}
 [data-xp~="fpan"]>[data-xp~="fimg"]{position:absolute;left:0;top:0;width:auto;height:auto;max-width:none;transform-origin:0 0;pointer-events:none}
-[data-xp~="fx"]{flex:1 1 0;min-height:0;display:grid;grid-template-columns:fit-content(248px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;border:1px solid var(--xp-line);border-radius:8px}
+[data-xp~="fx"]{flex:1 1 0;min-height:0;display:grid;grid-template-columns:fit-content(248px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;border:1px solid transparent;border-radius:0}
 [data-xp~="fpane"]{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 [data-xp~="ftree"]{min-width:184px}
-[data-xp~="fview"]{container-type:inline-size;border-left:1px solid var(--xp-line)}
+[data-xp~="fview"]{container-type:inline-size;border-left:1px solid var(--xp-quiet)}
 [data-xp~="fscroll"]{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
 [data-xp~="fnode"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="fnode"][aria-selected="true"]{background:var(--xp-pick)}
@@ -138,7 +138,7 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="fplan"]>li{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px;max-width:none;margin:0}
 [data-xp~="fplan"]>li>div{display:flex;flex-direction:column;max-width:63ch}
 [data-xp~="fcode"],[data-xp~="fmd"],[data-xp~="fsheets"],[data-xp~="fpan"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
-@container (max-width: 619.98px){[data-xp~="fcol"]{overflow:auto;padding:16px}[data-xp~="fx"]{flex:none;display:flex;flex-direction:column}[data-xp~="ftree"]{flex:none}[data-xp~="fview"]{flex:none;height:480px;border-left:0;border-top:1px solid var(--xp-line)}}
+@container (max-width: 619.98px){[data-xp~="fcol"]{overflow:auto;padding:16px}[data-xp~="fx"]{flex:none;display:flex;flex-direction:column}[data-xp~="ftree"]{flex:none}[data-xp~="fview"]{flex:none;height:480px;border-left:0;border-top:1px solid var(--xp-quiet)}}
 @container (max-width: 519.98px){[data-xp~="fpairs"]>div,[data-xp~="fplan"]>li{grid-template-columns:minmax(0,1fr)}}
 @container (max-width: 439.98px){[data-xp~="fmeta"]{grid-template-columns:minmax(0,1fr);gap:8px}[data-xp~="fmeta"] dd{min-height:20px}}
 @container (min-width: 760px){[data-xp~="fmeta"]{grid-template-columns:repeat(3,max-content);column-gap:24px}[data-xp~="fmeta"] dd{min-height:20px}}
@@ -171,7 +171,7 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 <script>try{if(sessionStorage.getItem('xp-nav')==='wide')document.documentElement.dataset.nav='wide'}catch(e){}</script>
 </head>
 <body>
-<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-edge: #7d7a74; --xp-mark: #453719; --xp-subtle: #2e2c28; --xp-subtle2: #2e2c28; --xp-pick: #2d364c; --xp-pick-hover: #364057; --xp-strong: #e2ded5; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #2e2c28; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #56544f; --xp-control-hover: #2e2c28; --xp-press: #383631; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5;">
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-edge: #7d7a74; --xp-mark: #453719; --xp-subtle: #2e2c28; --xp-subtle2: #2e2c28; --xp-pick: #2d364c; --xp-pick-hover: #364057; --xp-strong: #e2ded5; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #2e2c28; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #56544f; --xp-quiet: #383531; --xp-control-hover: #2e2c28; --xp-press: #383631; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5;">
   <header ref="" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1100; display: flex; align-items: center; gap: 24px; width: 100%; height: 48px; padding: 0 16px 0 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
   <div style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0;">
     <div ref="" style="position: relative; flex: none;">
@@ -267,7 +267,7 @@ input::placeholder{color:var(--xp-muted);opacity:1}
             </div>
           </section>
           <section data-xp="fpane fview" aria-label="Просмотр файла" data-slot="fajly.provodnik-karty.preview.aria">
-            <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 24px; border-bottom: 1px solid #56544f;">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 24px; border-bottom: 1px solid #383531;">
               <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;">
                 <h2 id="xp-file-title" style="flex: 1 1 120px; min-width: 0; padding: 4px 0; overflow-wrap: anywhere; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">map.yaml</h2>
                 <div role="group" aria-label="Как показать файл" data-slot="fajly.provodnik-karty.view.aria" style="display: inline-grid; flex: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #2e2c28;"><button type="button" aria-pressed="true" data-xp="seg" data-slot="fajly.provodnik-karty.view-look.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 4px; background: #23211e; color: #e2ded5; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">Карта</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="fajly.provodnik-karty.view-file.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Файл</button></div>

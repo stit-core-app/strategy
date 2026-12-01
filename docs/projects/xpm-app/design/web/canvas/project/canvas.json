@@ -113,6 +113,6 @@
     "t-primer-parts": { "x": 0, "y": 2748, "text": "Полотна карт-примеров", "kind": "title1", "maxW": 4480, "page": "parts" }
   },
   "designSystems": [
-    { "title": "Дизайн-система кабинета", "namespace": "xpmapp", "artifact": "https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq", "version": "1796044672-8e02", "copiedAt": "2026-12-01T16:15:16Z" }
+    { "title": "Дизайн-система кабинета", "namespace": "xpmapp", "artifact": "https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq", "version": "1796044672-8e02", "copiedAt": "2026-12-01T23:00:17Z" }
   ]
 }

@@ -543,7 +543,60 @@ main[data-mode]:not([data-mode=""]) [data-zone-btn]{cursor:inherit}
 .pp [data-ps-hot]{border-radius:6px;animation:ls-hot 1600ms ease-out}
 @media (prefers-reduced-motion: reduce){.pp [data-ps-hot]{animation:none;background:var(--pp-chosen);box-shadow:0 0 0 6px var(--pp-chosen)}}
 /* «Ещё»: с лупой островок — 376 px (замер на 1024, 1440 и 1920) и 10 запаса: иконки сведений прячутся до 386 px */
-@container dock (min-width:350.5px) and (max-width:386px){[data-part="bar"] [data-info]{display:none !important}[data-part="bar"] [data-more]{display:inline-flex !important}}</style>
+@container dock (min-width:350.5px) and (max-width:386px){[data-part="bar"] [data-info]{display:none !important}[data-part="bar"] [data-more]{display:inline-flex !important}}
+/* Пути при наведении (polotno_put.py, выпуск 4а). Вид наведения на полотне один — color-map-note (#BEBAB2, демо красит его в тёмный), выбор — тушь карты, как рамка выбора знака */
+[aria-roledescription^="карта"]{--put-hover:#BEBAB2;--put-sel:#E2DED5}
+/* рамка наведения знака на концах линии и под указателем — 1 px, зазор 4 px, как у наведения в режимах; в px при любом масштабе. Рамка выбора, места и меню стоит в style знака и сильнее этого правила */
+[aria-roledescription^="карта"] div[data-sign][data-node][data-put]{outline:calc(1px / var(--map-z,1)) solid var(--put-hover);outline-offset:calc(4px / var(--map-z,1))}
+/* полоса нажатия линии (имя слоя без кавычек: проверки ищут его с кавычками в разметке) — не уже 24 px на экране (ДС: зона нажатия не меньше 24 × 24 px при любом масштабе); крупнее 107 % — прежние 0,7 d */
+svg[data-part=line-hits] path[data-line]{stroke-width:max(0.7px,calc(24px / (32 * var(--map-z,1))))}
+/* карточка точки в общем виде (#xp-card, 4е; polotno_razdely.py): разделы, кроме первого, — линия t.borderSubtle (--card-line) сверху и 12 px до заголовка */
+#xp-card [data-part="card-sec"]+[data-part="card-sec"]{border-top:1px solid var(--card-line);padding-top:12px}
+/* calm.css — правая панель холста, вид «Одна линия». Слой стилей выпуска — последним, после стилей полотна.
+   Действует только в правой панели холста: #xp-element и #xp-findings.
+   Тонкая линия color-border-subtle — только между разделами и группами легенды; строки, карточки, таблицы — отступом.
+   Поле — нижняя линия color-border-strong (4,18:1 к панели, WCAG 1.4.11), без заливки и рамки по кругу.
+   «+ Добавить…», теги, плашки и код — без рамки.
+   Как есть: кнопки, переключатели, сегменты, образцы знаков, отметки, ошибка поля 2 px, кольца фокуса, строки. */
+
+/* край панели — тихой линией */
+:is(#xp-element,#xp-findings){border-left-color:var(--shell-line)!important}
+
+/* строки списков, карточки, таблицы и «Версия» — без линий, отступом */
+:is(#xp-element,#xp-findings) .ls-list>li+li{border-top:0!important;margin-top:2px!important}
+:is(#xp-element,#xp-findings) .pp-card+.pp-card{border-top:0!important;padding-top:0!important;margin-top:16px!important}
+:is(#xp-element,#xp-findings) .pp-tbl :is(th,td){border-bottom:0!important}
+:is(#xp-element,#xp-findings) .ls-ver{border-bottom:0!important}
+
+/* поле — нижняя линия, наведение — ярче; фокус и ошибка — правила полотна */
+:is(#xp-element,#xp-findings) :is(.pp-box,.pp-sel:not(.pp-sel--node),.pp-tags,.ps-in):not([data-pp-bad="true"]):not([data-pp-lock="true"]):not([aria-disabled="true"]){border-color:transparent!important;border-bottom-color:var(--pp-edge)!important;background:transparent!important;border-radius:0!important}
+:is(#xp-element,#xp-findings) :is(.pp-box,.pp-sel:not(.pp-sel--node),.pp-tags,.ps-in):not([data-pp-bad="true"]):not([data-pp-lock="true"]):not([aria-disabled="true"]):hover{border-bottom-color:var(--pp-edge-on)!important}
+
+/* заблокированное поле — тихая нижняя линия, без заливки */
+:is(#xp-element,#xp-findings) :is(.pp-box,.pp-sel,.pp-tags)[data-pp-lock="true"],:is(#xp-element,#xp-findings) .pp-sel[aria-disabled="true"],:is(#xp-element,#xp-findings) :is(.pp-box,.pp-sel,.pp-tags)[data-pp-lock="true"]:hover,:is(#xp-element,#xp-findings) .pp-sel[aria-disabled="true"]:hover{border-color:transparent!important;border-bottom-color:var(--pp-line)!important;background:transparent!important;border-radius:0!important}
+
+/* «+ Добавить…» — без рамки в покое, только для чтения — и при наведении */
+:is(#xp-element,#xp-findings) .pp-chip:not(:hover){border-color:transparent!important}
+:is(#xp-element,#xp-findings) .pp-chip--ro:hover{border-color:transparent!important;background:transparent!important}
+
+/* теги, плашки и код — тоном, без рамки тушью */
+:is(#xp-element,#xp-findings) :is(.pp-tag,.pp-badge,.pp-code){border-color:transparent!important;background:var(--pp-hover)!important}
+
+/* предупреждение — тоном; сильное (2 px тушью) — как есть */
+:is(#xp-element,#xp-findings) .pp-alert:not(.pp-alert--strong){border-color:transparent!important;background:var(--pp-raised)!important}
+
+/* легенда — без рамки, группы — тихой линией */
+:is(#xp-element,#xp-findings) .ls-legend{border-color:transparent!important}
+:is(#xp-element,#xp-findings) .ls-legend dl{border-top-color:var(--pp-line)!important}
+
+/* карточки правки в разборе (правка и две карточки столкновения, data-part="change-card") — тоном, без рамки */
+#xp-findings [data-part="change-card"]{border-color:transparent!important;background:var(--pp-raised)!important}
+/* правая панель — янтарные заголовки (4ж; polotno_yantar.py; после calm.css — слой ДС не трогаем): заголовок раздела — цвет счётчика находок
+   (--pp-amber = t.counterBg), 12/16, 700, разрядка 0,06 em, прописные; группа блока точки — тот же цвет, 13/600, обычный регистр (и слово с
+   подсказкой из 5а); между группами блока — линия var(--pp-line) и 6 px сверху */
+.pp-sec-b > span:last-child{color:var(--pp-amber);font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
+.pp-grp-h h4,.pp-grp-h h4 [data-pp-sec-tip]{color:var(--pp-amber);font-size:13px;font-weight:600;text-transform:none}
+.pp-grp + .pp-grp{border-top:1px solid var(--pp-line);padding-top:6px}</style>
 <style>html[data-nav="wide"] [data-sc-name="LevayaPanel"]>.sc-placeholder{width:240px !important}</style>
 <script>try{if(sessionStorage.getItem('xp-nav')==='wide')document.documentElement.dataset.nav='wide'}catch(e){}</script>
 </helmet>

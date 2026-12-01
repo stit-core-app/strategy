@@ -209,26 +209,28 @@ a.xp-btn { text-decoration: none; }
 .xp-field__error .xp-icon { margin-top: var(--space-3xs); }   /* иконка 16 — по середине первой строки 12/20 */
 .xp-field[data-state~="invalid"] .xp-field__error { display: flex; }
 .xp-field[data-state~="invalid"] .xp-field__hint { display: none; }
+/* поле — нижней линией (вид «Одна линия», DESIGN.md «Плотность»): рамки по кругу, заливки и радиуса нет; рамка 2 px
+   тушью по кругу — только у ошибки */
 .xp-input {
   width: 100%; height: var(--size-control-md); padding: 0 var(--space-inset-control-x);
-  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
-  background: var(--color-bg-surface); color: var(--color-text-primary);
+  border: var(--border-width-default) solid transparent; border-bottom-color: var(--color-border-strong); border-radius: 0;
+  background: transparent; color: var(--color-text-primary);
   transition: border-color var(--motion-transition-hover);
 }
 textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); padding-block: var(--space-xs); resize: vertical; display: block; }
 .xp-input::placeholder { color: var(--color-text-secondary); }
-.xp-input:hover, .xp-input[data-state~="hover"] { border-color: var(--color-border-strong-hover); }
+.xp-input:hover, .xp-input[data-state~="hover"] { border-bottom-color: var(--color-border-strong-hover); }
 .xp-input:focus-visible, .xp-input[data-state~="focus-visible"] {
   outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus);
 }
 .xp-input:disabled, .xp-input[data-state~="disabled"] {
-  background: var(--color-bg-subtle); color: var(--color-text-disabled); border-color: var(--color-border-subtle);
+  background: transparent; color: var(--color-text-disabled); border-color: transparent; border-bottom-color: var(--color-border-subtle);
 }
 .xp-input[readonly], .xp-input[data-state~="readonly"] {
-  background: var(--color-bg-subtle); color: var(--color-text-secondary); border-color: transparent;
+  background: transparent; color: var(--color-text-secondary); border-color: transparent; border-bottom-color: var(--color-border-subtle);
 }
 .xp-input[aria-invalid="true"], .xp-input[data-state~="invalid"], .xp-field[data-state~="invalid"] .xp-input {
-  border-width: var(--border-width-strong); border-color: var(--color-border-emphasis);
+  border-width: var(--border-width-strong); border-color: var(--color-border-emphasis); border-radius: var(--radius-md);
 }
 
 /* ---------- Tabs ---------- */
@@ -335,11 +337,11 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-alert {
   display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-md);
   width: calc(var(--size-panel-detail) - var(--space-inset-panel) * 2); max-width: 100%;
-  background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-md);
+  background: var(--color-bg-surface-raised); border: var(--border-width-default) solid transparent; border-radius: var(--radius-md);
 }
 .xp-alert .xp-icon { color: var(--color-icon-default); margin-top: var(--space-3xs); }
-.xp-alert--error { border: var(--border-width-strong) solid var(--color-border-emphasis); }
-.xp-alert--warning { border-color: var(--color-border-strong); }
+/* ошибка — рамка 2 px тушью; предупреждение и «к сведению» — тоном, без рамки: их различают иконка и слово тяжести */
+.xp-alert--error { border: var(--border-width-strong) solid var(--color-border-emphasis); background: var(--color-bg-surface); }
 .xp-alert__body { display: flex; flex-direction: column; gap: var(--space-2xs); }
 .xp-alert__body p { margin: 0; }
 .xp-alert__body p + p { margin-top: calc(var(--space-stack-paragraph) - var(--space-2xs)); }
@@ -347,10 +349,10 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 /* ---------- Badge, статусы ---------- */
 .xp-badge {
   display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-xs);
-  border: var(--border-width-default) solid var(--color-border-emphasis); border-radius: var(--radius-sm);
-  color: var(--color-text-primary); background: transparent; white-space: nowrap;
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-sm);
+  color: var(--color-text-primary); background: var(--color-bg-component-hover); white-space: nowrap;
 }
-.xp-badge--muted { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+.xp-badge--muted { color: var(--color-text-secondary); }
 /* счётчик: абрикосовая плашка 20 с числом табличными цифрами — неразобранные правки, открытые записи */
 .xp-badge--count {
   justify-content: center; min-width: var(--size-icon-md); height: var(--size-icon-md); padding: 0 var(--space-2xs);
@@ -407,10 +409,11 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-files__body { flex: 1 1 auto; min-height: 0; padding: var(--space-md) var(--space-lg) var(--space-lg); }
 .xp-files__sheet { height: 100%; overflow: hidden; border: var(--border-width-default) solid var(--color-border-sheet); border-radius: var(--radius-sm); background: var(--color-map-paper); }
 /* дерево «Файлов»: папки и файлы одной узкой колонкой, строка 32; выбранный файл — как выбранная строка List */
-.xp-files { display: grid; grid-template-columns: fit-content(var(--size-panel-sidebar)) minmax(0, 1fr); overflow: hidden; border: var(--border-width-default) solid var(--color-border-sheet); border-radius: var(--radius-lg); }
+/* «Файлы» — два столбца без рамки вокруг: их разводит тихая линия, под заголовком — та же линия (вид «Одна линия») */
+.xp-files { display: grid; grid-template-columns: fit-content(var(--size-panel-sidebar)) minmax(0, 1fr); overflow: hidden; }
 .xp-files__tree { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: calc(var(--size-control-md) * 6 - var(--space-xs)); padding: var(--space-xs); overflow: auto; }
-.xp-files__view { display: flex; flex-direction: column; min-width: 0; border-left: var(--border-width-default) solid var(--color-border-sheet); }
-.xp-files__head { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-lg); border-bottom: var(--border-width-default) solid var(--color-border-sheet); }
+.xp-files__view { display: flex; flex-direction: column; min-width: 0; border-left: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-files__head { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-lg); border-bottom: var(--border-width-default) solid var(--color-border-subtle); }
 .xp-files__head > div { display: flex; align-items: center; gap: var(--space-sm); }
 .xp-files__head h2 { flex: 1 1 auto; min-width: 0; margin: 0; }
 .xp-files__meta { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin: 0; }
@@ -600,7 +603,7 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-side {
   position: absolute; top: 0; right: 0; bottom: 0; z-index: var(--z-raised); display: flex; flex-direction: column;
   width: var(--size-panel-detail); max-width: 100%; background: var(--color-bg-surface); color: var(--color-text-primary);
-  border-left: var(--border-width-default) solid var(--color-border-strong); container-type: inline-size;
+  border-left: var(--border-width-default) solid var(--color-border-subtle); container-type: inline-size;
 }
 .xp-side h2, .xp-side h3, .xp-side h4, .xp-side p, .xp-side ul, .xp-side ol, .xp-side dl, .xp-side dd { margin: 0; }
 .xp-side ul, .xp-side ol { padding: 0; list-style: none; }
@@ -735,7 +738,7 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-el__alert {
   display: flex; align-items: flex-start; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm);
   margin: var(--space-xs) calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-xs) var(--space-md);
-  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-md); background: var(--color-bg-surface-raised);
 }
 .xp-el__alert > .xp-icon { margin-top: var(--space-3xs); }
 .xp-el__alert > div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); min-width: 0; }
@@ -748,15 +751,16 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-prop--long > .xp-prop__l, .xp-prop--long > .xp-box { grid-column: 2 / -1; }
 .xp-prop--long > .xp-prop__i { height: var(--size-control-sm); }
 .xp-prop--long > .xp-prop__l { min-height: var(--size-control-sm); }
-/* поле панели: граница видна всегда; высота — по тексту. Место занято правкой агента — поле видно, но закрыто */
+/* поле панели — нижней линией, она видна всегда; высота — по тексту. Ошибка — рамка 2 px тушью по кругу. Место занято
+   правкой агента — поле видно, но закрыто: тихая линия, без заливки. Поле с образцом знака на бумаге карты — в рамке */
 .xp-box {
-  position: relative; display: block; min-width: 0; border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
-  background: var(--color-bg-component); color: var(--color-text-primary); transition: border-color var(--motion-transition-hover), background-color var(--motion-transition-hover);
+  position: relative; display: block; min-width: 0; border: var(--border-width-default) solid transparent; border-bottom-color: var(--color-border-strong); border-radius: 0;
+  background: transparent; color: var(--color-text-primary); transition: border-color var(--motion-transition-hover), background-color var(--motion-transition-hover);
 }
-.xp-box:hover, .xp-box[data-state~="hover"] { border-color: var(--color-border-strong-hover); }
+.xp-box:hover, .xp-box[data-state~="hover"] { border-bottom-color: var(--color-border-strong-hover); }
 .xp-box:focus-within, .xp-box[data-state~="focus-visible"] { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-width-default); }
-.xp-box[data-state~="invalid"] { border: var(--border-width-strong) solid var(--color-border-emphasis); }
-.xp-box[data-state~="disabled"] { border-color: var(--color-border-subtle); background: var(--color-bg-subtle); color: var(--color-text-secondary); cursor: default; }
+.xp-box[data-state~="invalid"] { border: var(--border-width-strong) solid var(--color-border-emphasis); border-radius: var(--radius-md); }
+.xp-box[data-state~="disabled"] { border-color: transparent; border-bottom-color: var(--color-border-subtle); background: transparent; color: var(--color-text-secondary); cursor: default; }
 .xp-grow { display: grid; min-width: 0; }
 .xp-grow > textarea, .xp-grow::after {
   grid-area: 1 / 1 / 2 / 2; min-width: 0; padding: calc(var(--space-2xs) + var(--border-width-default)) var(--space-xs); border: 0;
@@ -771,10 +775,15 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 }
 .xp-box--pick > span:not(.xp-tile, .xp-paper) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .xp-box--pick > .xp-icon { color: var(--color-icon-subtle); }
-.xp-box--pick:hover, .xp-box--pick[data-state~="hover"] { background: var(--color-bg-component-hover); }
-.xp-box--pick:active, .xp-box--pick[aria-expanded="true"], .xp-box--pick[data-state~="expanded"] { background: var(--color-bg-component-active); transition: none; }
+/* раскрытое поле выбора отмечает только список под ним: линия и заливка не меняются; фокус с клавиатуры — прежнее кольцо */
+/* поле с образцом знака на бумаге карты — в рамке по кругу: образец — часть знака, а не текст */
+.xp-box--pick:has(> .xp-paper):not([data-state~="invalid"], [data-state~="disabled"]) { border-color: var(--color-border-strong); border-radius: var(--radius-md); }
+.xp-box--pick:has(> .xp-paper):not([data-state~="invalid"], [data-state~="disabled"]):hover,
+.xp-box--pick:has(> .xp-paper)[data-state~="hover"] { border-color: var(--color-border-strong-hover); background: var(--color-bg-component-hover); }
+.xp-box--pick:has(> .xp-paper):not([data-state~="disabled"]):active, .xp-box--pick:has(> .xp-paper)[aria-expanded="true"],
+.xp-box--pick:has(> .xp-paper)[data-state~="expanded"] { background: var(--color-bg-component-active); transition: none; }
 .xp-box--pick[data-state~="invalid"] { padding: calc(var(--space-2xs) - var(--border-width-strong)) calc(var(--space-xs) - var(--border-width-default)); }
-.xp-box--pick[data-state~="disabled"] { background: var(--color-bg-subtle); cursor: default; }
+.xp-box--pick[data-state~="disabled"] { background: transparent; cursor: default; }
 /* ошибка поля — под ним: иконка 14 и что сделать; пустое значение выбора — серым */
 .xp-err { display: flex; align-items: flex-start; gap: var(--space-2xs); padding: var(--space-2xs) 0; color: var(--color-text-primary); }
 .xp-err > .xp-icon { flex: none; width: calc(var(--size-icon-sm) - var(--space-3xs)); height: calc(var(--size-icon-sm) - var(--space-3xs)); margin-top: var(--border-width-default); }
@@ -783,7 +792,9 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-grp { display: grid; grid-template-columns: var(--size-icon-md) minmax(0, 1fr); column-gap: var(--space-xs); }
 .xp-grp__h { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-xs); min-height: var(--size-control-md); }
 .xp-grp__h > .xp-prop__i { width: var(--size-icon-md); height: var(--size-control-sm); }
-.xp-grp__h > h4 { flex: 1 1 auto; color: var(--color-text-secondary); }
+/* заголовок группы блока — type-label (класс label в разметке) янтарём (4ж); со второй группы — тихая линия и 6 сверху */
+.xp-grp__h > h4 { flex: 1 1 auto; color: var(--color-counter-bg); }
+.xp-grp + .xp-grp { padding-top: calc(var(--space-2xs) + var(--space-3xs)); border-top: var(--border-width-default) solid var(--color-border-subtle); }
 .xp-grp__b { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; padding-bottom: var(--space-2xs); }
 .xp-item { display: grid; grid-template-columns: minmax(0, 1fr) var(--size-control-sm); column-gap: var(--space-2xs); align-items: start; }
 .xp-item--solo { grid-template-columns: minmax(0, 1fr); }
@@ -792,7 +803,7 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-item__in > .xp-grow { flex: 1 1 auto; }
 .xp-item__in > .xp-icon-btn { margin: calc(var(--space-2xs) - var(--border-width-default)) calc(var(--space-2xs) - var(--border-width-default)) 0 0; }
 .xp-item__meta { display: block; padding: 0 var(--space-xs) var(--space-2xs); color: var(--color-text-secondary); }
-/* незаполненное — одной строкой: плашка с «+» открывает поле */
+/* незаполненное — одной строкой: плашка с «+» открывает поле; в покое без рамки, под указателем — граница и тон */
 .xp-unfilled {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs);
   padding: var(--space-2xs) 0 var(--space-2xs) calc(var(--size-icon-md) + var(--space-xs));
@@ -800,7 +811,7 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-unfilled > .xp-side__cap { margin-right: var(--space-2xs); }
 .xp-chip {
   display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: var(--size-control-sm); padding: 0 var(--space-xs) 0 var(--space-2xs);
-  border: var(--border-width-default) dashed var(--color-border-strong); border-radius: var(--radius-sm); background: transparent;
+  border: var(--border-width-default) dashed transparent; border-radius: var(--radius-sm); background: transparent;
   color: var(--color-text-primary); cursor: pointer; transition: background-color var(--motion-transition-hover), border-color var(--motion-transition-hover);
 }
 .xp-chip > .xp-icon { color: var(--color-icon-subtle); }
@@ -826,7 +837,7 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-tie__note > .xp-icon { color: var(--color-icon-subtle); }
 /* комментарии элемента: карточка — статус и поле, чей и когда, текст и действия; открытый из списка подсвечен выбором */
 .xp-post { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2xs); padding: 0 0 var(--space-sm); }
-.xp-post + .xp-post:not([data-state~="selected"]) { padding-top: var(--space-sm); border-top: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-post + .xp-post:not([data-state~="selected"]) { margin-top: var(--space-md); }   /* карточки разводит воздух, без линии */
 .xp-post__h { display: flex; align-items: center; gap: var(--space-xs); min-height: var(--size-control-sm); }
 .xp-post__h > .xp-icon-btn { margin-left: auto; }
 .xp-post__acts { display: flex; flex-wrap: wrap; gap: 0 var(--space-2xs); margin-left: calc(0px - var(--space-xs)); }
@@ -856,10 +867,11 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 
 /* ---------- SideViews — виды панели справа ----------
    Комментарии карты, «Что разобрать», разбор правки, серой зоны и белого пятна, поиск и легенда — в той же рамке.
-   Разделы списка — Accordion, строки — со знаком, именем и номером; строки делит линия, выбранная — как в List. */
+   Разделы списка — Accordion, строки — со знаком, именем и номером; строки разводит воздух 2 px, без линий; выбранная —
+   как в List. */
 .xp-rows { display: flex; flex-direction: column; margin: 0; list-style: none; padding: 0 calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-xs) var(--space-xs); }
 .xp-side ul.xp-rows { padding: 0 calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-xs) var(--space-xs); }
-.xp-rows > li + li { border-top: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-rows > li + li { margin-top: var(--space-3xs); }
 .xp-line {
   position: relative; display: grid; grid-template-columns: var(--size-icon-md) minmax(0, 1fr); column-gap: var(--space-xs); align-items: start;
   width: 100%; min-height: var(--size-control-md); margin: 0; padding: var(--space-xs); border: 0; border-radius: var(--radius-md);
@@ -875,6 +887,9 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-line__t--2 { -webkit-line-clamp: 2; }
 .xp-line__t > .xp-icon { display: inline-block; margin-right: var(--space-2xs); vertical-align: text-bottom; }
 .xp-line__t b { font-weight: var(--map-weight-stage); }
+/* строка-столкновение: плашка «столкновение» своей строкой под именем, как в ChangeReview; шаг строки текста — 20 */
+.xp-line__tag { display: flex; }
+.xp-line__tag > .xp-badge { margin: calc(0px - var(--border-width-default)) 0; }
 .xp-line:hover, .xp-line[data-state~="hover"] { background: var(--color-bg-surface-hover); }
 .xp-line:active, .xp-line[data-state~="active"] { background: var(--color-bg-component-active); transition: none; }
 .xp-line[aria-current="true"], .xp-line[data-state~="selected"] { background: var(--color-bg-selected); }
@@ -914,26 +929,26 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-line mark { border-radius: var(--radius-sm); background: var(--color-highlight-bg); color: var(--color-text-primary); font-weight: var(--map-weight-stage); }
 .xp-line[aria-current="true"] mark, .xp-line[data-state~="selected"] mark { text-decoration: underline; text-underline-offset: var(--space-3xs); }
 .xp-side__empty { padding: var(--space-2xs) var(--space-md) var(--space-sm); overflow-wrap: anywhere; }
-/* легенда в панели — лист цвета карты: знаки группами, между группами линия */
+/* легенда в панели — лист цвета карты без рамки: знаки группами, между группами тихая линия */
 .xp-legendview {
   display: flex; flex-direction: column; margin: var(--space-2xs) calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-md) var(--space-md); padding: var(--space-sm);
-  border: var(--border-width-default) solid var(--color-map-rule); border-radius: var(--radius-lg); background: var(--color-map-paper); color: var(--color-map-ink);
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-lg); background: var(--color-map-paper); color: var(--color-map-ink);
 }
 .xp-legendview > dl {
   display: grid; grid-template-columns: calc(var(--size-control-sm) + var(--space-2xs) + var(--space-3xs)) minmax(0, 1fr); gap: var(--space-2xs) var(--space-xs); align-items: center;
 }
-.xp-legendview > dl + dl { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: var(--border-width-default) solid var(--color-map-rule); }
+.xp-legendview > dl + dl { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: var(--border-width-default) solid var(--color-border-subtle); }
 .xp-legendview dt { text-align: center; font-weight: var(--map-weight-stage); }
 .xp-legendview dt > svg { display: block; width: 100%; height: auto; }
 
 /* ---------- MapSummary — описание карты в панели справа ----------
-   Открывает иконка «Описание карты» на островке. Сверху название карты и статус словом, под ними — версия строкой между
-   линиями, ниже поля метода: подпись и значение рядом, 1 : 2. */
+   Открывает иконка «Описание карты» на островке. Сверху название карты и статус словом, под ними — версия строкой под
+   линией, ниже поля метода: подпись и значение рядом, 1 : 2. */
 .xp-summary { display: flex; flex-direction: column; gap: var(--space-md); padding: 0 calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-lg) var(--space-md); }
 .xp-summary__title { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); min-width: 0; }
 .xp-summary__version {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); padding: var(--space-sm) 0;
-  border-top: var(--border-width-default) solid var(--color-border-subtle); border-bottom: var(--border-width-default) solid var(--color-border-subtle);
+  border-top: var(--border-width-default) solid var(--color-border-subtle);
 }
 .xp-summary__version > dl { width: 100%; }
 .xp-summary__version .xp-btn { margin-left: calc(0px - var(--space-xs) - var(--border-width-default)); padding: 0 var(--space-xs); }
@@ -1046,11 +1061,11 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-review__section { display: flex; flex-direction: column; gap: var(--space-sm); }
 .xp-review__section > h3, .xp-review__section > h2 { margin: 0; }
 .xp-review__values { display: flex; flex-direction: column; gap: var(--space-md); }
-/* «Было» — не выбор: без рамки, у края колонки; у действующей и пришедшей — одинаковая рамка: выбор равный, пришедшее
+/* «Было» — не выбор: без тона, у края колонки; у действующей и пришедшей — одинаковый тон: выбор равный, пришедшее
    значение отмечено мёдом, как «стало» в таблице */
 .xp-value {
   display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-inset-tile); border-radius: var(--radius-md);
-  border: var(--border-width-default) solid var(--color-border-subtle); background: var(--color-bg-surface);
+  border: var(--border-width-default) solid transparent; background: var(--color-bg-surface-raised);
 }
 .xp-value__label { color: var(--color-text-secondary); }
 .xp-value__meta { color: var(--color-text-secondary); }
@@ -1086,7 +1101,7 @@ ins.xp-mark { text-decoration: none; }
 /* ---------- ChangeReview: карточка элемента, который правка добавляет или удаляет ---------- */
 .xp-change-card {
   display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-inset-tile);
-  border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-md);
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-md); background: var(--color-bg-surface-raised);
 }
 .xp-change-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
 .xp-change-card__title { font-weight: var(--map-weight-stage); }
@@ -1235,7 +1250,9 @@ ins.xp-mark { text-decoration: none; }
   outline-offset: calc(0px - var(--border-width-focus) - var(--border-width-default));
 }
 .xp-acc__icon { flex: none; width: var(--size-icon-md); color: var(--color-icon-subtle); }
-.xp-acc__title { flex: 1 1 0; min-width: 0; }
+/* заголовок раздела панели справа — type-overline (класс overline в разметке) янтарём color-counter-bg, прописными
+   (4ж; выбор владельца 2.12, «B — янтарный») */
+.xp-acc__title { flex: 1 1 0; min-width: 0; color: var(--color-counter-bg); text-transform: uppercase; }
 .xp-acc__chev { color: var(--color-icon-subtle); transition: transform var(--motion-transition-expand); }
 .xp-acc__add { position: absolute; right: calc(var(--size-control-md) + var(--space-3xs)); top: var(--space-2xs); }
 .xp-acc__item[data-state~="expanded"] .xp-acc__chev { transform: rotate(180deg); }
@@ -1364,18 +1381,18 @@ ins.xp-mark { text-decoration: none; }
 /* ---------- TagInput ---------- */
 .xp-tags {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); width: 100%; min-height: var(--size-control-md);
-  padding: var(--space-3xs) var(--space-xs); border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-md);
-  background: var(--color-bg-surface); cursor: text; transition: border-color var(--motion-transition-hover);
+  padding: var(--space-3xs) var(--space-xs); border: var(--border-width-default) solid transparent; border-bottom-color: var(--color-border-strong); border-radius: 0;
+  background: transparent; cursor: text; transition: border-color var(--motion-transition-hover);
 }
-.xp-tags:hover, .xp-tags[data-state~="hover"] { border-color: var(--color-border-strong-hover); }
+.xp-tags:hover, .xp-tags[data-state~="hover"] { border-bottom-color: var(--color-border-strong-hover); }
 .xp-tags:focus-within, .xp-tags[data-state~="focus-visible"] { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus); }
-.xp-tags[data-state~="invalid"] { border-width: var(--border-width-strong); border-color: var(--color-border-emphasis); }
-.xp-tags[data-state~="disabled"] { background: var(--color-bg-subtle); border-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
+.xp-tags[data-state~="invalid"] { border-width: var(--border-width-strong); border-color: var(--color-border-emphasis); border-radius: var(--radius-md); }
+.xp-tags[data-state~="disabled"] { background: transparent; border-color: transparent; border-bottom-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
 .xp-tags__tag {
   display: inline-flex; align-items: center; gap: var(--space-3xs); height: var(--size-control-sm); padding: 0 var(--space-3xs) 0 var(--space-xs);
-  border: var(--border-width-default) solid var(--color-border-emphasis); border-radius: var(--radius-sm); color: var(--color-text-primary); white-space: nowrap;
+  border: var(--border-width-default) solid transparent; border-radius: var(--radius-sm); background: var(--color-bg-component-hover); color: var(--color-text-primary); white-space: nowrap;
 }
-.xp-tags[data-state~="disabled"] .xp-tags__tag { border-color: var(--color-border-subtle); color: var(--color-text-disabled); }
+.xp-tags[data-state~="disabled"] .xp-tags__tag { color: var(--color-text-disabled); }
 .xp-tags__x { display: inline-flex; align-items: center; justify-content: center; width: var(--size-icon-md); height: var(--size-icon-md); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-icon-default); cursor: pointer; }
 .xp-tags__x:hover { background: var(--color-bg-component-hover); }
 .xp-tags__input { flex: 1 1 0; min-width: var(--space-4xl); height: var(--size-control-sm); padding: 0 var(--space-2xs); border: 0; background: transparent; color: var(--color-text-primary); outline: none; }
@@ -1529,7 +1546,7 @@ ins.xp-mark { text-decoration: none; }
 .xp-s-zone { fill: var(--color-map-zone); }
 .xp-s-spot { fill: var(--color-map-paper); stroke: var(--color-map-note); stroke-width: calc(var(--map-ratio-stroke) * 1px); stroke-dasharray: calc(var(--map-ratio-dash) * 1px) calc(var(--map-ratio-dash-gap) * 1px); }
 .xp-s-corridor { fill: var(--color-map-corridor); }
-.xp-tube[data-state~="hover"] { fill: var(--color-border-strong-hover); }
+.xp-tube[data-state~="hover"] { fill: var(--color-map-note); }
 .xp-tube[data-state~="selected"] { fill: var(--color-border-emphasis); }
 .xp-tube--ring { fill: var(--color-focus-ring); }
 
@@ -1586,6 +1603,49 @@ ins.xp-mark { text-decoration: none; }
 .xp-n--strip .xp-n__note { position: absolute; top: 100%; left: calc(var(--map-ratio-gap) * var(--xp-d)); max-width: calc(14 * var(--xp-d)); overflow: hidden; text-overflow: ellipsis; }
 .xp-n__name { font-size: calc(var(--xp-d) * var(--map-ratio-label-node)); font-weight: var(--map-weight-node); line-height: var(--map-leading-name); color: var(--color-map-ink); }
 .xp-n__num { color: var(--color-map-note); font-weight: var(--map-weight-text); font-variant-numeric: tabular-nums; }
+/* MapChannel (5а, 5б): строка каналов сразу под именем точки — плашки значком и словом слева направо, с переносом в следующий
+   ряд, видны все; размеры — доли d, рамка 1 px при любом масштабе; с подробностями ряд не шире 7,5 d, без них — по ширине имени */
+.xp-n__kan {
+  display: flex; flex-wrap: wrap; gap: calc(var(--map-ratio-channel-gap) * var(--xp-d)); width: max-content;
+  max-width: calc(7.5 * var(--xp-d)); margin-top: calc(var(--map-ratio-channel-top) * var(--xp-d));
+  font-size: calc(var(--map-ratio-label-block) * var(--xp-d)); font-weight: var(--map-weight-text); color: var(--color-map-ink);
+  line-height: calc(var(--map-ratio-channel-height) * var(--xp-d) - 2 * var(--border-width-default));
+}
+.xp-n__kan--tight { max-width: calc(4.8 * var(--xp-d)); }
+.xp-kan {
+  display: inline-flex; align-items: center; gap: calc(var(--map-ratio-channel-icon-gap) * var(--xp-d)); box-sizing: border-box;
+  height: calc(var(--map-ratio-channel-height) * var(--xp-d)); white-space: nowrap; background: var(--color-map-paper);
+  padding: 0 calc(var(--map-ratio-channel-pad-end) * var(--xp-d)) 0 calc(var(--map-ratio-channel-pad-start) * var(--xp-d));
+  border: var(--border-width-default) solid var(--color-map-rule); border-radius: calc(var(--map-ratio-channel-radius) * var(--xp-d));
+}
+.xp-kan > svg {
+  flex: none; width: calc(var(--map-ratio-label-block) * var(--xp-d)); height: calc(var(--map-ratio-label-block) * var(--xp-d));
+  fill: none; stroke: var(--color-map-note); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+/* 5б: у выбранной точки горят каналы её входа и выхода, у соседей по линии — каналы передачи: ярче фон и рамка, вместо значка
+   канала — «Вход», «Выход» или оба тушью; канала нет в строке — временная плашка тем же видом в конце строки */
+.xp-kan--lit { background: var(--color-map-press); border-color: var(--color-map-control); }
+.xp-kan--lit > svg { stroke: var(--color-map-ink); }
+/* карточка точки на общем виде (MapScale, 4е): поверх карты, как Popover; разделы — заголовок type-overline-sm янтарём,
+   от заголовка до текста 6; со второго раздела — тихая линия и 12 сверху */
+.xp-pcard {
+  display: flex; flex-direction: column; gap: var(--space-sm); width: max-content; max-width: calc(var(--size-panel-detail) - var(--space-2xl));
+  padding: var(--space-sm) var(--space-md); box-sizing: border-box; color: var(--color-text-primary); overflow-wrap: anywhere;
+}
+.xp-pcard p { margin: 0; }
+.xp-pcard__h { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.xp-pcard__num, .xp-pcard__note { color: var(--color-text-secondary); }
+.xp-pcard__sec { display: flex; flex-direction: column; gap: calc(var(--space-2xs) + var(--space-3xs)); }
+.xp-pcard__sec + .xp-pcard__sec { padding-top: var(--space-sm); border-top: var(--border-width-default) solid var(--color-border-subtle); }
+.xp-pcard__sec-h { color: var(--color-counter-bg); text-transform: uppercase; }   /* класс overline-sm в разметке */
+.xp-pcard__items { display: flex; flex-direction: column; gap: var(--space-xs); }
+/* плашки каналов в карточке — полными именами, в px интерфейса: рамка color-border-strong, значок 14 серым */
+.xp-kan-ui { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-2xs); }
+.xp-kan-ui > span {
+  display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 0 var(--space-xs) 0 calc(var(--space-2xs) + var(--space-3xs));
+  border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-sm);
+}
+.xp-kan-ui .xp-icon { width: calc(var(--space-sm) + var(--space-3xs)); height: calc(var(--space-sm) + var(--space-3xs)); color: var(--color-text-secondary); }
 .xp-n__note, .xp-n__src {
   font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text);
   font-weight: var(--map-weight-text); color: var(--color-map-note);
@@ -1727,10 +1787,10 @@ button.xp-zl:focus-visible, button.xp-zl[data-state~="focus-visible"] {
 .xp-viewport { position: relative; overflow: hidden; border-radius: var(--radius-lg); border: var(--border-width-default) solid var(--color-border-subtle); }
 .xp-viewport > .xp-map { position: absolute; border: 0; border-radius: 0; }
 
-/* отметки: наведение — рамка 1 px серым, выбор — 2 px тушью, фокус — кольцо поверх рамки; рамка — вокруг знака и его
+/* отметки: наведение — рамка 1 px color-map-note (на полотне один вид наведения: рамка знака и контур пути), выбор — 2 px тушью, фокус — кольцо поверх рамки; рамка — вокруг знака и его
    подписи, у зоны и коридора — вокруг области; зазор и толщина постоянны в px */
 .xp-mk::after { content: ""; position: absolute; inset: calc(0px - var(--space-2xs)); border-radius: var(--radius-sm); pointer-events: none; }
-.xp-mk:hover::after, .xp-mk[data-state~="hover"]::after { border: var(--border-width-default) solid var(--color-border-strong-hover); }
+.xp-mk:hover::after, .xp-mk[data-state~="hover"]::after { border: var(--border-width-default) solid var(--color-map-note); }
 .xp-mk[data-state~="selected"]::after { border: var(--border-width-strong) solid var(--color-border-emphasis); }
 .xp-mk[data-state~="focus-visible"]::after { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: var(--border-offset-focus); }
 .xp-mk { cursor: pointer; }

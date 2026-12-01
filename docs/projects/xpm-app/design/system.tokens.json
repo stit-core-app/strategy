@@ -426,9 +426,21 @@
       },
       "size": {
         "$type": "dimension",
+        "11": {
+          "$value": {
+            "value": 11,
+            "unit": "px"
+          }
+        },
         "12": {
           "$value": {
             "value": 12,
+            "unit": "px"
+          }
+        },
+        "13": {
+          "$value": {
+            "value": 13,
             "unit": "px"
           }
         },
@@ -575,7 +587,7 @@
       },
       "surface-raised": {
         "$value": "{primitive.color.night.800}",
-        "$description": "Всплывающий лист: меню, поповер, подсказка, уведомление, окно — на ступень светлее листа и с тенью своего уровня; тушь 12,40:1.",
+        "$description": "Всплывающий лист: меню, поповер, подсказка, уведомление, окно — на ступень светлее листа и с тенью своего уровня; тушь 12,40:1. Без тени — тон карточки и сообщения вместо рамки.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
@@ -631,7 +643,7 @@
       },
       "component-hover": {
         "$value": "{primitive.color.night.750}",
-        "$description": "Наведение на вторичную и иконочную кнопку — на ступень светлее листа.",
+        "$description": "Наведение на вторичную и иконочную кнопку — на ступень светлее листа; тон плашки и тега — без контура.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
@@ -730,7 +742,7 @@
     "border": {
       "subtle": {
         "$value": "{primitive.color.night.650}",
-        "$description": "Волосяная граница листа и разделитель: 1,47:1 к листу — декоративная, край листа держат граница и тень.",
+        "$description": "Волосяная граница листа и разделитель — единственная линия «Одной линии»: между разделами, край панели справа, линия закрытого поля; 1,47:1 к листу — декоративная, край листа держат граница и тень.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
@@ -744,7 +756,7 @@
       },
       "strong": {
         "$value": "{primitive.color.night.500}",
-        "$description": "Граница поля и вторичной кнопки: 4,18:1 к листу, 3,89:1 к всплывающему листу — порог 3:1 для контролов.",
+        "$description": "Нижняя линия поля и граница вторичной кнопки: 4,18:1 к листу, 3,89:1 к всплывающему листу — порог 3:1 для контролов.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
@@ -758,7 +770,7 @@
       },
       "strong-hover": {
         "$value": "{primitive.color.night.400}",
-        "$description": "Наведение на поле; рамка наведения на элемент карты — color.map.note, к тонам дорожек 5,44–5,67 и 6,74–6,88:1.",
+        "$description": "Наведение на поле — нижняя линия ярче; на полотне наведение — color.map.note (рамка знака и контур пути), к тонам дорожек 5,44–5,67 и 6,74–6,88:1.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
@@ -3067,6 +3079,84 @@
         }
       }
     },
+    "overline": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.12}",
+        "fontWeight": "{primitive.font.weight.bold}",
+        "letterSpacing": {
+          "value": 0.72,
+          "unit": "px"
+        },
+        "lineHeight": 1.333333
+      },
+      "$description": "12/16 700, прописными, разрядка 0,06 em: заголовок раздела панели справа и «Что разобрать» — янтарём color.counter-bg (4ж; выбор владельца 2.12, «B — янтарный»).",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Блок под точкой"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "heading"
+          ],
+          "rules": "Use for section titles of the right panel (Accordion), including the review list: uppercase, color color.counter-bg. Not for body text or buttons."
+        }
+      }
+    },
+    "overline-sm": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.11}",
+        "fontWeight": "{primitive.font.weight.bold}",
+        "letterSpacing": {
+          "value": 0.66,
+          "unit": "px"
+        },
+        "lineHeight": 1.454545
+      },
+      "$description": "11/16 700, прописными, разрядка 0,06 em: заголовок раздела карточки точки на общем виде — янтарём color.counter-bg (4е; выбор владельца 2.12, «B — янтарный»).",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Вход"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "card",
+            "heading"
+          ],
+          "rules": "Use only for section titles in the point card on the overview map: uppercase, color color.counter-bg."
+        }
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{primitive.font.family.sans}",
+        "fontSize": "{primitive.font.size.13}",
+        "fontWeight": "{primitive.font.weight.semibold}",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.230769
+      },
+      "$description": "13/16 600: заголовок группы блока точки в панели справа — «Вход», «Выход», «Каналы», «Барьеры» — янтарём color.counter-bg (4ж).",
+      "$extensions": {
+        "org.design-deep-dive.artifact": {
+          "group": "Интерфейс",
+          "sample": "Вход"
+        },
+        "org.design-deep-dive.llm": {
+          "usage": [
+            "panel",
+            "heading"
+          ],
+          "rules": "Use for group titles inside the point block of the right panel: sentence case, color color.counter-bg."
+        }
+      }
+    },
     "body": {
       "$value": {
         "fontFamily": "{primitive.font.family.sans}",
@@ -3659,6 +3749,97 @@
               "size"
             ],
             "rules": "Use as the height of the corridor band; events on it are ordinary event diamonds."
+          }
+        }
+      },
+      "channel-height": {
+        "$value": 0.72,
+        "$description": "Плашка канала под именем точки: высота 0,72 d вместе с рамкой (MapChannel, 5а).",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as height = map.unit × 0.72 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-pad-start": {
+        "$value": 0.14,
+        "$description": "Плашка канала: поле слева, у значка, — 0,14 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as padding-left = map.unit × 0.14 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-pad-end": {
+        "$value": 0.2,
+        "$description": "Плашка канала: поле справа, за словом, — 0,2 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as padding-right = map.unit × 0.2 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-icon-gap": {
+        "$value": 0.1,
+        "$description": "Плашка канала: зазор между значком и словом — 0,1 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as gap = map.unit × 0.1 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-gap": {
+        "$value": 0.12,
+        "$description": "Строка каналов: зазор между плашками и между рядами — 0,12 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as gap = map.unit × 0.12 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-radius": {
+        "$value": 0.14,
+        "$description": "Плашка канала: скругление — 0,14 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as border-radius = map.unit × 0.14 × zoom for the channel chip under the point name (MapChannel)."
+          }
+        }
+      },
+      "channel-top": {
+        "$value": 0.15,
+        "$description": "Строка каналов: отступ от имени точки до первого ряда — 0,15 d.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "chart",
+              "value"
+            ],
+            "rules": "Use as margin-top = map.unit × 0.15 × zoom for the channel chip under the point name (MapChannel)."
           }
         }
       }

@@ -9,9 +9,9 @@
 
 ## Токены
 
-- Поле от `size-control-md` 32: граница `color-border-strong`, `radius-md`, фон `color-bg-surface`
-- Тег `size-control-sm` 24: контур `color-border-emphasis`, `radius-sm`, `type-body`, крестик 16
-- `space-2xs` — между тегами; ошибка — граница `border-width-strong` тушью
+- Поле от `size-control-md` 32: нижняя линия `color-border-strong`, без заливки и радиуса, как TextInput
+- Тег `size-control-sm` 24: тоном `color-bg-component-hover`, без контура, `radius-sm`, `type-body`, крестик 16
+- `space-2xs` — между тегами; ошибка — рамка по кругу `border-width-strong` тушью, `radius-md`
 
 ## Что даёт потребитель
 
@@ -20,7 +20,7 @@
 
 ## Нельзя
 
-- Теги-пилюли и цветные теги.
+- Теги-пилюли, цветные теги и теги с контуром.
 - Терять введённое при ошибке.
 
 ## Тексты превью
