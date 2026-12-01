@@ -2,26 +2,50 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Холст карты — состояния загрузки и пустая карта</title>
+<title>Холст: загрузка, ошибки, архив, пустая карта</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
-<style>body{margin:0}</style>
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+[data-shell="region"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="link"]:hover{text-decoration-thickness:2px !important}
+[data-shell="field"]:hover{border-color:var(--shell-edge) !important}
+[data-shell="solid"]:hover{background:var(--shell-solid) !important;border-color:var(--shell-solid) !important}
+[aria-roledescription^="карта"]{overscroll-behavior:contain}</style>
 </helmet>
 <div style="width: 1440px; box-sizing: border-box; padding: 32px 0; display: flex; flex-direction: column; gap: 48px; background: #E5DFD0; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #1E1E1E;">
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">loading-initial — карта открывается</div><dc-import name="Polotno" screen="holst" state="loading-initial" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">loading-refresh — карта обновляется</div><dc-import name="Polotno" screen="holst" state="loading-refresh" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">error-load — карта не открылась</div><dc-import name="Polotno" screen="holst" state="error-load" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">not-found — карты нет</div><dc-import name="Polotno" screen="holst" state="not-found" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">archived-deleted — карта в архиве</div><dc-import name="Polotno" screen="holst" state="archived-deleted" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">empty-first-run — пустая карта</div><dc-import name="Polotno" screen="holst" state="empty-first-run" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
-  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">partial-failure — часть не открылась</div><dc-import name="Polotno" screen="holst" state="partial-failure" zoom="0.75" h="900" hint-size="1440px,900px"></dc-import></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">loading-initial — карта открывается</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="loading-initial" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">loading-refresh — карта обновляется</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="loading-refresh" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">error-load — карта не открылась</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="error-load" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">not-found — карты нет</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="not-found" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">archived-deleted — карта в архиве</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="archived-deleted" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">empty-first-run — пустая карта</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="empty-first-run" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
+  <section style="display: flex; flex-direction: column; gap: 8px;"><div data-wf="label" style="padding: 0 16px; font-size: 16px; line-height: 24px; font-weight: 600;">partial-failure — часть не открылась</div><div style="outline: 1px solid #83807A;"><dc-import name="Polotno" screen="holst" state="partial-failure" zoom="0.75" h="900" theme="light" wide="false" scrollx="49" hint-size="1440px,900px"></dc-import></div></section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6996}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6876}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

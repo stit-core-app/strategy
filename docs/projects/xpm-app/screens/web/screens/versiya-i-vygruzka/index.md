@@ -1,7 +1,7 @@
 ---
 slug: versiya-i-vygruzka
-name: 'Версия и выгрузка'
-description: 'Лист карты для фиксации версии в стратегии заказчика, сверки с её файлами, проверки полноты и выгрузки'
+name: 'Версия карты'
+description: 'Лист карты для фиксации версии в стратегии заказчика, сверки с её файлами и проверки полноты'
 type: object
 object: map
 main-task: commit-version
@@ -9,8 +9,8 @@ key-action: commit
 zone: karta
 place: versiya-i-vygruzka
 shell: osnovnoj
-blocks: [versiya-karty, polnota-karty, vygruzki-karty]
-stories: [РИ-15, РИ-16, РИ-17]
+blocks: [versiya-karty, polnota-karty]
+stories: [РИ-15, РИ-16]
 carriers: [analitik]
 route: /projects/:project/maps/:map/version
 params: {project: project, map: map}
@@ -20,8 +20,8 @@ indexed: false
 viewport: desktop
 entrypoint: false
 transitions-to-screen:
-  - {to: holst, trigger: 'ссылка «К карте»', keeps: 'участок и масштаб карты', back: 'ссылка «Версия и выгрузка» в шапке карты'}
-  - {to: spisok-pravok, trigger: 'ссылка «Неразобранные правки»', keeps: '—', back: 'ссылка «Версия и выгрузка» в шапке карты'}
+  - {to: holst, trigger: 'ссылка «К карте»', keeps: 'участок и масштаб карты', back: 'ссылка «Версия карты» в описании карты'}
+  - {to: spisok-pravok, trigger: 'ссылка «Неразобранные правки»', keeps: '—', back: 'ссылка «Версия карты» в сообщении «Все правки разобраны»'}
   - {to: karty-v-proekte, trigger: 'ссылка «К картам проекта» у ненайденной карты', keeps: '—', back: 'выбор карты в списке'}
 status: draft
 ---
@@ -29,8 +29,10 @@ status: draft
 # versiya-i-vygruzka
 
 Лист одной карты: то, что делают с ней после встречи и разбора. Части листа идут сверху вниз: версия в стратегии
-заказчика и сверка с её файлами (история `РИ-15`), полнота — сделать карту устойчивой или вернуть в работу (`РИ-16`) —
-и выгрузка тем, кто в кабинет не входит (`РИ-17`). Главная кнопка — «Зафиксировать версию».
+заказчика и сверка с её файлами (история `РИ-15`) и полнота — сделать карту устойчивой или вернуть в работу (`РИ-16`).
+Главная кнопка — «Зафиксировать версию». Выгрузки тем, кто в кабинет не входит, — в файлах карты (экран
+`fajly-karty`), там же строка о том, когда файлы карты записаны в стратегию. Сюда ведут «Версия карты» в описании
+карты и у этой строки; последняя крошка — «Версия карты».
 
 Рядом с заголовком — «К карте» и «Неразобранные правки»: версию фиксируют и с неразобранными правками, они уходят в
 выгрузку допущениями (форма `РИ-15.Р9`). Что важно в состояниях:
@@ -43,15 +45,16 @@ status: draft
 - **`error-action` — три ошибки**, на экране та, что случилась: проверка карты нашла ошибки; кабинет не записал версию
   в стратегию — файлы целы, «Повторить»; кабинет не перенёс изменения из файлов — файлы и данные кабинета прежние,
   «Повторить». Сами находки и разница видны в листе.
-- **`read-only`** — проект в архиве: лист читают и выгружают, а фиксации, переноса, перезаписи и смены статуса нет.
+- **`read-only`** — проект в архиве: лист читают, а фиксации, переноса, перезаписи и смены статуса нет.
   Устойчивую карту не читают «только»: её версию фиксируют, а вернуть в работу можно здесь же.
 - **`success`** — «Версия зафиксирована» стоит в листе и говорит, что отправка дальше — отдельный шаг. Перезапись и
   перенос из файлов говорят о себе уведомлением, 6 с: часть с разницей уходит из листа, а перенесённое видно в правках
-  после версии. Готовая выгрузка — уведомление со ссылкой, 6 с, а постоянное место у неё — строка «Последняя выгрузка» в
-  части выгрузки.
+  после версии.
 
 ```yaml
 slot-fills:
+  crumb:
+    - text:karta.versiya-i-vygruzka.crumb.nav
   main:
     - layout:stack gap=lg:
         - layout:row justify=between align=center gap=md:
@@ -63,7 +66,6 @@ slot-fills:
                     - text:karta.versiya-i-vygruzka.review-changes.link
         - block:versiya-karty
         - block:polnota-karty
-        - block:vygruzki-karty
   overlay: —
 
 states:
@@ -103,7 +105,6 @@ states:
               - text:karta.versiya-i-vygruzka.nothing-changed.empty
               - text:karta.versiya-i-vygruzka.context-changed.empty
           - block:polnota-karty
-          - block:vygruzki-karty
   partial-few: 'не применимо: одна-три правки после версии идут тем же списком — раскладка листа не меняется'
   empty-filtered: 'не применимо: у списков листа — разницы с файлами, правок после версии, находок и контрольного списка — нет поиска и отбора'
   overflow-many: 'не применимо: длинные списки разницы с файлами и правок после версии прокручиваются в своих частях листа, число правок — в их заголовке; раскладка листа не меняется'
@@ -121,7 +122,6 @@ states:
               - text:karta.versiya-i-vygruzka.loading-refresh.status
           - block:versiya-karty
           - block:polnota-karty
-          - block:vygruzki-karty
   saving:
     main:
       - layout:stack gap=lg:
@@ -136,7 +136,6 @@ states:
               - text:karta.versiya-i-vygruzka.committing.status
           - block:versiya-karty
           - block:polnota-karty
-          - block:vygruzki-karty
   error-action:
     main:
       - layout:stack gap=lg:
@@ -159,7 +158,6 @@ states:
                   - text:karta.versiya-i-vygruzka.pull-retry.action
           - block:versiya-karty
           - block:polnota-karty
-          - block:vygruzki-karty
   read-only:
     main:
       - layout:stack gap=lg:
@@ -174,7 +172,6 @@ states:
               - text:karta.versiya-i-vygruzka.read-only.inline-message
           - block:versiya-karty
           - block:polnota-karty
-          - block:vygruzki-karty
   success:
     main:
       - layout:stack gap=lg:
@@ -192,11 +189,6 @@ states:
               - text:karta.versiya-i-vygruzka.files-overwritten.toast
           - ui:Toast:
               - text:karta.versiya-i-vygruzka.pulled.toast
-          - ui:Toast:
-              - text:karta.versiya-i-vygruzka.export-done.toast
-              - ui:Link:
-                  - text:karta.versiya-i-vygruzka.export-done.link
           - block:versiya-karty
           - block:polnota-karty
-          - block:vygruzki-karty
 ```

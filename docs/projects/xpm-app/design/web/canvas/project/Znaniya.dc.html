@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>База знаний</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</helmet>
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSurfaceHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSubtle}}; --xp-control-hover: {{t.bgComponentHover}}; --xp-press: {{t.bgComponentActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}};">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="" map="" screen="База знаний" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="knowledge" wide="{{wide}}" count="5" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <main aria-label="База знаний" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; display: flex; flex-direction: column;">
+        <div data-xp="kbgrid" style="flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 672px) 240px; grid-template-rows: auto minmax(0, 1fr); justify-content: center; gap: 32px; padding: 32px 40px 0; box-sizing: border-box;">
+          <div style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-left: 12px;">
+            <h1 id="xp-base-title" data-slot="obuchenie.obuchenie-metodu.title.title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">База знаний</h1>
+            <a href="{{mapHref}}" data-xp="solid" data-slot="obuchenie.obuchenie-metodu.test-map.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}}; text-decoration: none;">Открыть тестовую карту</a>
+          </div>
+          <nav aria-labelledby="xp-base-title" style="min-height: 0; overflow-y: auto; margin: 0 calc(0px - 4px); padding: 0 4px; display: flex; flex-direction: column; gap: 32px; overscroll-behavior: contain;">
+            <sc-for list="{{toc}}" as="part" hint-placeholder-count="5">
+              <section style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 16px; padding: 0 12px;">
+                  <h2 data-slot="{{part.slot}}" style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;">{{part.title}}</h2>
+                  <sc-if value="{{part.progress}}" hint-placeholder-val="{{ false }}"><span data-slot="obuchenie.obuchenie-metodu.course-progress.caption" style="margin: calc(0px - 2px) 0; white-space: nowrap; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; font-variant-numeric: tabular-nums;">{{part.progress}}</span></sc-if>
+                </div>
+                <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
+                  <sc-for list="{{part.items}}" as="a" hint-placeholder-count="3">
+                    <li>
+                      <a href="#" aria-current="{{a.current}}" data-xp="row inset" style="position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 40px; padding: 4px 12px; box-sizing: border-box; border-radius: 6px; background: {{a.bg}}; color: {{t.textPrimary}}; text-decoration: none;">
+                        <span aria-hidden="true" style="position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 9999px; background: {{a.bar}};"></span>
+                        <span style="font-weight: {{a.weight}};">{{a.name}}</span>
+                        <sc-if value="{{a.done}}" hint-placeholder-val="{{ false }}"><span data-slot="obuchenie.obuchenie-metodu.lesson-done.badge" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пройден</span></sc-if>
+                      </a>
+                    </li>
+                  </sc-for>
+                </ul>
+              </section>
+            </sc-for>
+          </nav>
+          <div role="region" aria-labelledby="xp-article-title" tabIndex="0" data-xp="scroll" onScroll="{{spy}}" style="min-height: 0; min-width: 0; overflow-y: auto; scrollbar-gutter: stable; margin: 0 0 4px calc(0px - 8px); padding: 0 16px 32px 8px; box-sizing: border-box; border-radius: 6px; overscroll-behavior: contain;">
+          <article style="display: flex; flex-direction: column; gap: 32px; min-width: 0; max-width: 640px;">
+            <header style="display: flex; flex-direction: column; gap: 4px; margin-bottom: calc(0px - 16px);">
+              <h2 id="xp-article-title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Что такое карта — за минуту</h2>
+              <span data-slot="obuchenie.obuchenie-metodu.read-time.caption" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; font-variant-numeric: tabular-nums;">{{readTime}}</span>
+            </header>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+            <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 24px;">
+              <li id="xp-sec-lanes" style="margin: 0; font-size: 16px; line-height: 26px; scroll-margin-top: 32px;"><strong style="font-weight: 600;">Дорожки</strong> — участники процесса сверху вниз. Наверху тот, ради кого процесс (клиент, пациент, покупатель), ниже — те, кто его обслуживает: сотрудники, подрядчики, внешние сервисы.</li>
+              <li id="xp-sec-points" style="margin: 0; font-size: 16px; line-height: 26px; scroll-margin-top: 32px;"><strong style="font-weight: 600;">Ключевые точки</strong> ● на дорожках — места, где <span style="white-space: nowrap;">кто-то</span> принимает решение, <span style="white-space: nowrap;">что-то</span> меняется или участники встречаются. Точки идут слева направо в порядке жизни процесса.</li>
+            </ul>
+            <figure style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
+              <div style="overflow: hidden; border: 1px solid #CACACA; border-radius: 6px; background: #F5F4F0; color: #1E1E1E;">
+                <svg viewBox="0 0 640 192" role="img" aria-label="Две дорожки. У пациента точка «Дозвон в клинику, 3», у администратора под ней «Подбор врача и слота, 4», между точками точечная линия. От точки 3 дальше идёт штриховая линия с подписью «не всегда дозванивается», от точки 4 — сплошная" style="display: block; width: 100%; height: auto;"><rect x="0" y="0" width="640" height="96" fill="#D4E5D6"></rect><rect x="0" y="96" width="640" height="96" fill="#CDE3E8"></rect><path d="M0 96H640M180 0V192" fill="none" stroke="#CACACA" stroke-width="1"></path><g transform="translate(16 10) scale(0.6667)" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></g><text x="40" y="23" font-size="14" font-weight="600" fill="#1E1E1E">Пациент</text><g transform="translate(16 106) scale(0.6667)" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></g><text x="40" y="119" font-size="14" font-weight="600" fill="#1E1E1E">Администратор</text><path d="M180 48H258M306 144H640" fill="none" stroke="#1E1E1E" stroke-width="2.88"></path><path d="M306 48H438M623.2 48H640" fill="none" stroke="#1E1E1E" stroke-width="2.88" stroke-dasharray="16.8 12"></path><path d="M288 66V126.01" fill="none" stroke="#1E1E1E" stroke-width="2.88" stroke-dasharray="0 12" stroke-linecap="round"></path><path d="M270 48L258 53.4L258 42.6Z" fill="#1E1E1E"></path><circle cx="288" cy="48" r="12" fill="#1E1E1E"></circle><circle cx="288" cy="144" r="12" fill="#1E1E1E"></circle><text x="457" y="52" font-size="12" fill="#1E1E1E">не всегда дозванивается</text><text x="300" y="68.6" font-size="14" font-weight="700" fill="#1E1E1E">Дозвон в клинику<tspan font-weight="400" fill="#57554F">, 3</tspan></text><text x="300" y="164.6" font-size="14" font-weight="700" fill="#1E1E1E">Подбор врача и слота<tspan font-weight="400" fill="#57554F">, 4</tspan></text></svg>
+              </div>
+              <figcaption style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пример «Запись к врачу»: пациент дозвонился, администратор подбирает ему врача и слот</figcaption>
+            </figure>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+            <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 24px;">
+              <li id="xp-sec-under" style="margin: 0; font-size: 16px; line-height: 26px; scroll-margin-top: 32px;"><strong style="font-weight: 600;">Под каждой точкой</strong> — что на входе и что на выходе (у каждого участника встречи свои), по какому каналу, какие действия, <strong style="font-weight: 600;">что мешает</strong> (барьеры), <strong style="font-weight: 600;">чем это снять</strong> и <strong style="font-weight: 600;">чем участник работает</strong> (средства).</li>
+            </ul>
+            <figure style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
+              <div style="overflow: hidden; border: 1px solid #CACACA; border-radius: 6px; background: #CDE3E8; color: #1E1E1E; font-size: 12px; line-height: 1.5;">
+                <svg viewBox="0 0 640 40" aria-hidden="true" style="display: block; width: 100%; height: auto;"><path d="M70 28H640" fill="none" stroke="#1E1E1E" stroke-width="2.88"></path><circle cx="52" cy="28" r="12" fill="#1E1E1E"></circle></svg>
+                <div style="display: flex; flex-direction: column; margin-top: -6px; padding: 0 16px 16px 64px;">
+                  <span style="font-size: 14px; line-height: 18px; font-weight: 700;">Подбор врача и слота<span style="font-weight: 400; color: #57554F;">, 4</span></span>
+                  <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Каналы</span><span>Телефон</span></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Вход</span><span>жалоба пациента с его слов</span><span>расписание врачей</span></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Действия</span><span>расспрос о жалобе</span><span>поиск окна в МИС</span><span>согласование времени с пациентом</span></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Барьеры</span><span style="position: relative; padding-left: 12px; color: #AF004D;"><span aria-hidden="true" style="position: absolute; left: 0; top: 6px; width: 6px; height: 6px; background: #D90064;"></span>«Пока ищу окно, на линии копятся звонки»</span><span style="display: flex; gap: 4px; padding-left: 12px;"><span aria-hidden="true">→</span><span>второй администратор в часы пик <span style="font-weight: 600; color: #57554F;">кандидат</span></span></span></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Средства</span><span>МИС сети <span style="padding: 0 3px; border: 1px solid #1E1E1E; border-radius: 4px; background: #1E1E1E; color: #F5F4F0; font-weight: 600;">есть</span></span><span><span style="color: #57554F;">телефон: </span>гарнитура и телефония колл-центра <span style="padding: 0 3px; border: 1px solid #1E1E1E; border-radius: 4px; background: #1E1E1E; color: #F5F4F0; font-weight: 600;">есть</span></span></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-weight: 600; color: #57554F;">Выход</span><span>согласованные с пациентом врач и время</span></span>
+                  </div>
+                </div>
+              </div>
+              <figcaption style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Что записано под точкой 4: барьер администратора и средство, которое может его снять</figcaption>
+            </figure>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+            <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 24px;">
+              <li id="xp-sec-lines" style="margin: 0; font-size: 16px; line-height: 26px; scroll-margin-top: 32px;"><strong style="font-weight: 600;">Линии</strong>: сплошная — переход обеспечен; штриховая — здесь ждут или могут уйти; точками между дорожками — участники взаимодействуют. Ромб — развилка с вопросом или событие.</li>
+              <li style="margin: 0; font-size: 16px; line-height: 26px;">Пустой кружок ○ — то, на что мы не влияем; кружок с дугой над ним — то, что бывает не всегда.</li>
+            </ul>
+            <figure style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 16px; border: 1px solid #CACACA; border-radius: 6px; background: #F5F4F0; color: #1E1E1E;">
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><circle cx="1.5" cy="1" r="0.5" fill="#1E1E1E"></circle></svg>ключевая точка</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><path d="M0.1 1H2.4" fill="none" stroke="#1E1E1E" stroke-width="0.12"></path><path d="M2.9 1L2.4 0.775L2.4 1.225Z" fill="#1E1E1E"></path></svg>линия тока</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><circle cx="1.5" cy="1" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle></svg>точка вне контроля</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><path d="M0.1 1H2.4" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path><path d="M2.9 1L2.4 0.775L2.4 1.225Z" fill="#1E1E1E"></path></svg>переход не обеспечен</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><circle cx="1.5" cy="1.2" r="0.5" fill="#1E1E1E"></circle><path d="M0.76 1.2A0.74 0.74 0 0 1 2.24 1.2" fill="none" stroke="#1E1E1E" stroke-width="0.12"></path></svg>опциональная точка</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><path d="M1.5 0.1V1.9" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path></svg>взаимодействие</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><path d="M1.5 0.21L2.29 1L1.5 1.79L0.71 1Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path></svg>триггер</span>
+                <span style="display: flex; align-items: center; gap: 12px;"><svg width="48" height="32" viewBox="0 0 3 2" aria-hidden="true" style="flex: none;"><path d="M1.5 0.485L2.015 1L1.5 1.515L0.985 1Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path></svg>событие</span>
+              </div>
+              <figcaption style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Знаки карты. Легенда на карте показывает те, что на ней есть</figcaption>
+            </figure>
+            </div>
+            <p style="margin: 0; font-size: 16px; line-height: 26px;">Карта отвечает на вопросы: где клиент ждёт и уходит, где сотрудники перекладывают работу друг на друга, чего не хватает людям, чтобы процесс шёл, и что стоит поменять первым.</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px;"><a href="#" data-xp="link" data-slot="obuchenie.obuchenie-metodu.next.link" style="font-size: 14px; line-height: 20px; color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Дальше</a></p>
+          </article>
+          </div>
+          <nav aria-labelledby="xp-in-article-title" data-xp="intoc" style="min-height: 0; overflow-y: auto; margin: 0 calc(0px - 4px); padding: 0 4px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain;">
+            <div style="display: flex; align-items: center; min-height: 16px; padding: 0 12px;">
+              <h2 id="xp-in-article-title" data-slot="obuchenie.obuchenie-metodu.in-article.section-title" style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;">В этой статье</h2>
+            </div>
+            <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
+              <sc-for list="{{inArticle}}" as="x" hint-placeholder-count="4">
+                <li>
+                  <a href="{{x.href}}" aria-current="{{x.current}}" data-xp="row inset" onClick="{{x.pick}}" style="position: relative; display: flex; align-items: center; min-height: 32px; padding: 4px 12px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; font-weight: {{x.weight}}; text-decoration: none;">
+                    <span aria-hidden="true" style="position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 9999px; background: {{x.bar}};"></span>
+                    <span>{{x.name}}</span>
+                  </a>
+                </li>
+              </sc-for>
+            </ul>
+          </nav>
+        </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
+// Демо: текст статьи — раздел «Что такое карта — за минуту» методички скилла слоя (guide.md), дословно; рисунки — точки 3
+// и 4 примера «Запись к врачу» (вымышленная сеть клиник) и знаки нотации. Названия статей — как в превью ДС: заголовки методички,
+// метода и нотации; «ИИ» по голосу продукта — «агент», «Как отдать агенту расшифровку» — из контракта блока. Время чтения — объём текста при 180 словах в
+// минуту, с округлением вверх: 144, 108 и 203 слова статей раздела «Начать» — 1 + 1 + 2 минуты. «Пройдено» — образец.
+const plural = (n, one, few, many) => {
+  const d = n % 10;
+  const h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+};
+// «В этой статье»: выделенные слова самой статьи (методичка) — её разделы; текущий — тот, что у верха окна при прокрутке.
+const IN_ARTICLE = [
+  { id: 'xp-sec-lanes', name: 'Дорожки' },
+  { id: 'xp-sec-points', name: 'Ключевые точки' },
+  { id: 'xp-sec-under', name: 'Под каждой точкой' },
+  { id: 'xp-sec-lines', name: 'Линии' },
+];
+const START = [
+  { name: 'Что такое карта — за минуту', minutes: 1, done: true, open: true },
+  { name: 'Кто что делает', minutes: 1 },
+  { name: 'Путь', minutes: 2 },
+];
+const PARTS = [
+  { title: 'Метод', slot: 'obuchenie.obuchenie-metodu.method.section-title', items: ['Зачем метод', 'Как строится карта', 'Нотация карты'] },
+  { title: 'Встреча', slot: 'obuchenie.obuchenie-metodu.meeting.section-title', items: ['Как подготовиться к встрече'] },
+  { title: 'Агент', slot: 'obuchenie.obuchenie-metodu.agent.section-title', items: ['Как работать с агентом', 'Как помочь агенту и не мешать ему', 'Как отдать агенту расшифровку'] },
+  { title: 'Словарь', slot: 'obuchenie.obuchenie-metodu.glossary.section-title', items: ['Понятия'] },
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: null, sec: 0 };
+  }
+
+  renderVals() {
+    const p = this.props;
+    const choice = this.state.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
+    const h = Number(p.h || 900);
+    const item = (a) => ({
+      name: a.name,
+      done: !!a.done,
+      current: a.open ? 'page' : 'false',
+      bg: a.open ? t.bgSelected : 'transparent',
+      bar: a.open ? t.borderEmphasis : 'transparent',
+      weight: a.open ? 600 : 400,
+    });
+    const total = START.reduce((sum, a) => sum + a.minutes, 0);
+    const opened = START.filter((a) => a.open)[0];
+    const minutes = (n) => n + ' ' + plural(n, 'минута', 'минуты', 'минут');
+    return {
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: h + 'px',
+      navh: h - 48,
+      wide: p.wide === true || p.wide === 'true',
+      mapHref: 'Holst-1440' + (theme === 'dark' ? '-dark' : '') + '.dc.html',
+      readTime: minutes(opened.minutes) + ' чтения',
+      inArticle: IN_ARTICLE.map((x, i) => {
+        const on = i === this.state.sec;
+        return {
+          name: x.name,
+          href: '#' + x.id,
+          current: on ? 'location' : 'false',
+          bar: on ? t.borderEmphasis : 'transparent',
+          weight: on ? 600 : 400,
+          pick: () => this.setState({ sec: i }),
+        };
+      }),
+      // Текущий — последний раздел, верх которого дошёл до верха окна (поле прокрутки 32 и 16 запаса); в самом низу — последний.
+      spy: (e) => {
+        const box = e && e.target;
+        if (!box || !box.getBoundingClientRect || !box.querySelector) return;
+        const top = box.getBoundingClientRect().top;
+        let at = 0;
+        IN_ARTICLE.forEach((x, i) => {
+          const el = box.querySelector('#' + x.id);
+          if (el && el.getBoundingClientRect().top - top <= 48) at = i;
+        });
+        if (box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) at = IN_ARTICLE.length - 1;
+        if (at !== this.state.sec) this.setState({ sec: at });
+      },
+      toc: [{
+        title: 'Начать за ' + total + ' ' + plural(total, 'минуту', 'минуты', 'минут'),
+        slot: 'obuchenie.obuchenie-metodu.start.section-title',
+        progress: 'Пройдено ' + START.filter((a) => a.done).length + ' из ' + START.length,
+        items: START.map(item),
+      }].concat(PARTS.map((x) => ({
+        title: x.title,
+        slot: x.slot,
+        progress: '',
+        items: x.items.map((name) => item({ name: name })),
+      }))),
+    };
+  }
+}
+</script>
+</body>
+</html>

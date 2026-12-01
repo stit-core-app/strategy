@@ -11,7 +11,7 @@
 
 - Поле — как TextInput: `size-control-md`, `color-border-strong`, `radius-md`, фон `color-bg-surface`
 - Шеврон 16 `color-icon-subtle` справа, раскрыто — повёрнут
-- Список — лист Menu: `elevation-overlay`, пункты `size-row-menu-item`, выбранный — галочка
+- Список — лист Menu: `elevation-overlay`, пункты `size-row-menu-shell` 36, выбранный — галочка
 - Ошибка — граница `border-width-strong` тушью, иконка и текст под полем
 
 ## Что даёт потребитель

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Левая панель разделов — каркас холста</title>
+<meta name="viewport" content="width=240">
+<!-- dc_to_html: статичная копия артборда LevayaPanel.dc.html; перевод исходника, руками не правится · исходник sha256 ef8f504aa6cc31da5f6454bd260217f73e5ad3141b19e74338146f814f613e73 · рамка 240×852 · твики: count=5, h=852, section=map, theme=light, wide=true -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</head>
+<body>
+<nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 240px; height: 852px; padding: 8px 4px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
+    <li>
+        <a href="Holst-1440.html" data-shell="nav" aria-current="page" aria-label="Карта" title="" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #fee5cd; color: #1e1e1e; font-weight: 600; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #1e1e1e;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0;">Карта</span>
+        </a>
+      </li><li>
+        <a href="Pravki-1440.html" data-shell="nav" aria-current="false" aria-label="Правки: 5" title="" data-slot="app.shell.nav-changes.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6l9 0M11 12l9 0M11 18l9 0"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0;">Правки</span>
+          <span data-slot="app.shell.nav-changes.badge" style="flex: none; min-width: 20px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 4px; background: #f5c79f; color: #1e1e1e; font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums;">5</span>
+        </a>
+      </li><li>
+        <a href="Fajly-1440.html" data-shell="nav" aria-current="false" aria-label="Файлы" title="" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0;">Файлы</span>
+        </a>
+      </li><li>
+        <a href="Znaniya-1440.html" data-shell="nav" aria-current="false" aria-label="База знаний" title="" data-slot="app.shell.nav-knowledge.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6l0 13M12 6l0 13M21 6l0 13"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0;">База знаний</span>
+        </a>
+      </li>
+  </ul>
+  <button type="button" data-shell="tool" aria-label="Свернуть панель разделов" title="Свернуть панель разделов" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="true" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: auto 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M15 10l-2 2l2 2"></path></svg></button>
+</nav>
+</body>
+</html>

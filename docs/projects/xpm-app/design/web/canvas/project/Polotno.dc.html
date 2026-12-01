@@ -2,66 +2,94 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Полотно карты — XPM-app</title>
+<title>Полотно карты</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
-<style>body{margin:0}</style>
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+[data-shell="region"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="link"]:hover{text-decoration-thickness:2px !important}
+[data-shell="field"]:hover{border-color:var(--shell-edge) !important}
+[data-shell="solid"]:hover{background:var(--shell-solid) !important;border-color:var(--shell-solid) !important}
+[aria-roledescription^="карта"]{overscroll-behavior:contain}</style>
 </helmet>
-<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: #E5DFD0; color: #1E1E1E; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
-
-  <header style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; padding: 0 16px; box-sizing: border-box; background: #F5F4F0; border-bottom: 1px solid #CACACA;">
-    <a href="#" data-slot="app.shell.product.link" style="color: #1E1E1E; text-decoration: none; font-size: 16px; line-height: 24px; font-weight: 600;">XPM-app</a>
-    <div style="display: flex; align-items: center; gap: 4px;">
-      <button type="button" aria-label="Помощь" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg></button>
-      <button type="button" aria-label="Меню кабинета" aria-haspopup="dialog" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
-    </div>
-  </header>
-
-  <sc-if value="{{showHeader}}" hint-placeholder-val="{{ true }}">
-    <div style="flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; min-height: 48px; padding: 4px 16px; box-sizing: border-box;">
-      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0;">
-        <h1 data-slot="karta.karta-processa.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Карта «Запись к врачу»</h1>
-        <span style="color: #57554F;">как есть</span>
-        <span style="display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; {{badgeCss}}">{{badge}}</span>
-      </div>
-      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px;">
-        <sc-if value="{{showChangesLink}}" hint-placeholder-val="{{ true }}"><a href="#" data-slot="karta.karta-processa.changes.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Неразобранные правки: 2</a></sc-if>
-        <a href="#" data-slot="karta.karta-processa.version.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Версия и выгрузка</a>
-        <sc-if value="{{showCommentsTrigger}}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" data-slot="karta.karta-processa.open-comments.section-title" style="display: inline-flex; align-items: center; gap: 4px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><span>{{commentsTitle}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button></sc-if>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{showStaleBanner}}" hint-placeholder-val="{{ false }}">
-    <div role="status" style="flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 8px 16px; background: #F5F4F0; border-top: 1px solid #CACACA;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
-      <p data-slot="{{staleSlot}}" style="flex: 1 1 0; min-width: 0; margin: 0;">Кабинет не получает новые правки с 10:42: данные могли устареть</p>
-      <button type="button" style="height: 32px; margin: 0; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{showMapAlert}}" hint-placeholder-val="{{ false }}">
-    <div style="flex: none; padding: {{mapAlert.pad}}; background: #E5DFD0;">
-      <div role="{{mapAlert.role}}" style="max-width: 880px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #83807A; border-radius: 8px;">
-        <div style="flex: 1 1 400px; min-width: 0; display: flex; gap: 12px; align-items: flex-start;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01"></path><path d="M11 12h1v4h1"></path></svg>
-          <div style="min-width: 0;">
-            <p style="margin: 0;">{{mapAlert.text}}</p>
-            <sc-if value="{{mapAlert.text2}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; color: #57554F;">{{mapAlert.text2}}</p></sc-if>
+<div style="--shell-focus: {{t.focusRing}}; --shell-text: {{t.textPrimary}}; --shell-control: {{t.bgComponentHover}}; --shell-control-on: {{t.bgComponentActive}}; --shell-sheet: {{t.bgSurface}}; --shell-row: {{t.bgSurfaceHover}}; --shell-edge: {{t.borderStrongHover}}; --shell-solid: {{t.accentSolidHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; color-scheme: {{theme}}; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="{{crumbMap}}" screen="{{crumbScreen}}" mapsopen="{{mapsopen}}" methodsopen="{{methodsopen}}" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 auto; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="map" wide="{{wide}}" count="{{changes}}" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px;">
+      <sc-if value="{{showSummary}}" hint-placeholder-val="{{ true }}">
+        <div style="flex: none; background: {{t.bgSurface}}; border-bottom: 1px solid {{t.borderSubtle}};">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; min-height: 48px; padding: 8px 16px 8px 24px; box-sizing: border-box;">
+            <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0;">
+              <h1 data-slot="karta.karta-processa.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px;">Карта «Запись к врачу»</h1>
+              <span style="color: {{t.textSecondary}}; white-space: nowrap;">{{badge}}</span>
+            </div>
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px;">
+              <sc-if value="{{showCommentsTrigger}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" aria-expanded="false" data-slot="karta.karta-processa.open-comments.section-title" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;"><span>{{commentsTitle}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{t.iconSubtle}};"><path d="M6 9l6 6l6 -6"></path></svg></button></sc-if>
+              <a href="#" data-shell="link" data-slot="karta.karta-processa.version.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Версия карты</a>
+              <span style="display: inline-flex; gap: 2px;">
+                <button type="button" data-shell="tool" aria-label="{{summaryToggleWord}}" title="{{summaryToggleWord}}" aria-expanded="{{summaryExpanded}}" aria-controls="xp-map-summary" onClick="{{toggleSummary}}" data-slot="karta.karta-processa.summary-toggle.tooltip" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{summaryChev}};"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                <button type="button" data-shell="tool" ref="{{keep.sumHide}}" aria-label="Убрать описание" title="Убрать описание" onClick="{{hideSummary}}" data-slot="karta.karta-processa.summary-hide.tooltip" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+              </span>
+            </div>
+          </div>
+          <sc-if value="{{summaryOpen}}" hint-placeholder-val="{{ false }}">
+            <dl id="xp-map-summary" style="display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; padding: 4px 24px 24px;">
+              <div style="flex: 0 1 480px; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><dt data-slot="karta.karta-processa.purpose.label" style="margin: 0; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Цель картирования</dt><dd style="margin: 0;">Увидеть, где сеть теряет пациентов между желанием попасть к врачу и заключением на руках, и выбрать участки для переделки записи</dd></div>
+              <div style="display: flex; flex-direction: column; gap: 4px;"><dt data-slot="karta.karta-processa.modality.label" style="margin: 0; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Модальность</dt><dd style="margin: 0;">как есть</dd></div>
+              <div style="flex: 0 1 480px; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><dt data-slot="karta.karta-processa.boundary.label" style="margin: 0; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Граница</dt><dd style="margin: 0;">У пациента появились симптомы, и он решил обратиться в клинику</dd><dd style="margin: 0;">У пациента на руках заключение врача и рекомендации</dd></div>
+            </dl>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{showStaleBanner}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 8px 24px; background: {{t.bgSurface}}; border-bottom: 1px solid {{t.borderSubtle}};">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
+          <p data-slot="{{staleSlot}}" style="flex: 1 1 0; min-width: 0; margin: 0;">Кабинет не получает новые правки с 10:42: данные могли устареть</p>
+          <button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{showMapAlert}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: none; padding: {{mapAlert.pad}}; background: {{t.bgSurface}};">
+          <div role="{{mapAlert.role}}" style="max-width: 880px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; box-sizing: border-box; background: {{t.bgSurface}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px;">
+            <div style="flex: 1 1 400px; min-width: 0; display: flex; gap: 12px; align-items: flex-start;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01"></path><path d="M11 12h1v4h1"></path></svg>
+              <div style="min-width: 0;">
+                <p style="margin: 0;">{{mapAlert.text}}</p>
+                <sc-if value="{{mapAlert.text2}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; color: {{t.textSecondary}};">{{mapAlert.text2}}</p></sc-if>
+              </div>
+            </div>
+            <sc-if value="{{mapAlert.retry}}" hint-placeholder-val="{{ false }}"><button type="button" data-shell="btn" style="flex: none; height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button></sc-if>
+            <sc-if value="{{mapAlert.link}}" hint-placeholder-val="{{ false }}"><a href="#" data-shell="link" style="flex: none; color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">{{mapAlert.link}}</a></sc-if>
           </div>
         </div>
-        <sc-if value="{{mapAlert.retry}}" hint-placeholder-val="{{ false }}"><button type="button" style="flex: none; height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button></sc-if>
-        <sc-if value="{{mapAlert.link}}" hint-placeholder-val="{{ false }}"><a href="#" style="flex: none; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">{{mapAlert.link}}</a></sc-if>
-      </div>
-    </div>
-  </sc-if>
+      </sc-if>
+      <main ref="{{keep.main}}" aria-label="Карта «Запись к врачу»" style="position: relative; flex: 1 1 auto; min-height: 0;">
 
-  <main aria-label="Карта «Запись к врачу»" style="position: relative; flex: 1 1 auto; min-height: 0; background: #F5F4F0; border-top: 1px solid #CACACA;">
-
+<div style="position: absolute; inset: 0; z-index: 0; color-scheme: {{paper.scheme}}; background: {{paper.bg}}; color: {{paper.ink}};">
     <sc-if value="{{showMap}}" hint-placeholder-val="{{ true }}">
       <div role="group" aria-roledescription="карта процесса" aria-label="Карта «Запись к врачу»" aria-describedby="xp-map-desc" tabindex="0" style="position: absolute; inset: 0; z-index: 0; overflow: auto; scrollbar-color: #83807A transparent;">
         <span id="xp-map-desc" hidden>4 дорожки, 11 узлов; {{levelName}}</span>
@@ -194,79 +222,6 @@
       </div>
     </sc-if>
 
-    <sc-if value="{{showLoading}}" hint-placeholder-val="{{ false }}">
-      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 24px 196px; box-sizing: border-box;">
-        <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса</h2>
-        <div style="display: flex; flex-direction: column; gap: 8px; max-width: 960px;">
-          <div style="height: 24px; width: 40%; border-radius: 4px; background: #EBE9E5;"></div>
-          <div style="height: 240px; border-radius: 4px; background: #EBE9E5;"></div>
-          <div style="height: 12px; width: 60%; border-radius: 4px; background: #EBE9E5;"></div>
-        </div>
-        <span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #57554F;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>Карта открывается</span>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showErrorLoad}}" hint-placeholder-val="{{ false }}">
-      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 24px 196px; box-sizing: border-box;">
-        <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса</h2>
-        <div role="alert" style="width: 480px; max-width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 16px; box-sizing: border-box; background: #F5F4F0; border: 2px solid #1E1E1E; border-radius: 6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>
-          <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
-            <p data-slot="karta.holst.error-load.inline-message" style="margin: 0;">Кабинет не открыл карту: [PLACEHOLDER: причина отказа — её называет сервис кабинета]. Проект и его карты на месте</p>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;"><button type="button" style="height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button><a href="#" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К картам проекта</a></div>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showCenterMsg}}" hint-placeholder-val="{{ false }}">
-      <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;">
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 480px; text-align: center;">
-          <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">{{centerMsg.title}}</h2>
-          <p style="margin: 0; color: #57554F;">{{centerMsg.body}}</p>
-          <sc-if value="{{centerMsg.restore}}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 32px; padding: 0 16px; border: 1px solid #1E1E1E; border-radius: 6px; background: #1E1E1E; color: #F5F4F0; font: inherit; font-weight: 600; cursor: pointer;">Вернуть из архива</button></sc-if>
-          <a href="#" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К картам проекта</a>
-        </div>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showEdit}}" hint-placeholder-val="{{ true }}">
-      <div style="position: absolute; top: 16px; left: {{midX}}; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div role="toolbar" aria-label="Правка карты" style="position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
-            <button type="button" aria-haspopup="menu" aria-expanded="{{addExpanded}}" onClick="{{toggleAdd}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #1E1E1E; border-radius: 6px; background: #1E1E1E; color: #F5F4F0; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить</button>
-            <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-            <button type="button" aria-label="Соединить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6.5 17.5l11 -11"></path></svg></button>
-            <button type="button" aria-label="Перенести" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9l3 3l-3 3"></path><path d="M15 12h6"></path><path d="M6 9l-3 3l3 3"></path><path d="M3 12h6"></path><path d="M9 18l3 3l3 -3"></path><path d="M12 15v6"></path><path d="M15 6l-3 -3l-3 3"></path><path d="M12 3v6"></path></svg></button>
-            <button type="button" aria-label="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
-            <button type="button" aria-label="Отменить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
-            <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
-              <div role="menu" aria-label="Добавить" style="position: absolute; left: 4px; top: calc(100% + 4px); z-index: 70; min-width: 180px; display: flex; flex-direction: column; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Дорожка</button>
-                <button type="button" role="menuitem" onClick="{{pickPoint}}" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: #EBE9E5; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Точка</button>
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Триггер</button>
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Событие</button>
-                <button type="button" role="menuitem" aria-disabled="true" title="Сначала выберите точку" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #A4A29E; font: inherit; text-align: left; cursor: default;">Барьер</button>
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Этап</button>
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Серая зона</button>
-                <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; text-align: left; cursor: pointer;">Коридор</button>
-              </div>
-            </sc-if>
-          </div>
-          <sc-if value="{{statusWritten}}" hint-placeholder-val="{{ true }}"><span role="status" style="font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;">{{writtenText}}</span></sc-if>
-          <sc-if value="{{statusSaving}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>Правка записывается</span></sc-if>
-          <sc-if value="{{statusNotWritten}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; line-height: 20px; font-weight: 600; color: #1E1E1E; white-space: nowrap;">Правка не записана</span></sc-if>
-        </div>
-        <sc-if value="{{placeMode}}" hint-placeholder-val="{{ false }}">
-          <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);"><span>Выберите место нового элемента: нажатием или стрелками и Enter</span><button type="button" onClick="{{cancelMode}}" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Отмена</button></div>
-        </sc-if>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showRefresh}}" hint-placeholder-val="{{ false }}">
-      <span role="status" style="position: absolute; top: 16px; left: 196px; z-index: 55; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); font-size: 12px; line-height: 20px; color: #57554F;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>Карта обновляется</span>
-    </sc-if>
-
     <sc-if value="{{showLegend}}" hint-placeholder-val="{{ true }}">
       <sc-if value="{{legendOpen}}" hint-placeholder-val="{{ true }}">
         <section aria-label="Легенда" style="position: absolute; left: 196px; bottom: {{legendBottom}}px; z-index: 50; width: 360px; max-width: calc(100% - 212px); display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 8px 12px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px;">
@@ -296,264 +251,450 @@
         <button type="button" aria-expanded="false" onClick="{{toggleLegend}}" style="position: absolute; left: 196px; bottom: {{legendBottom}}px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6 -6l6 6"></path></svg>Легенда</button>
       </sc-if>
     </sc-if>
+</div>
 
-    <sc-if value="{{showView}}" hint-placeholder-val="{{ true }}">
-      <div style="position: absolute; bottom: 16px; left: {{midX}}; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-        <sc-if value="{{isOverview}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 20px; color: #57554F;">Блоки под точками видны в подробностях</span></sc-if>
-        <div role="toolbar" aria-label="Движение по карте" style="display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); white-space: nowrap;">
-          <div role="radiogroup" aria-label="Уровень подробностей" style="display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #EBE9E5;">
-            <button type="button" role="radio" aria-checked="{{overviewChecked}}" style="padding: 0 12px; border: 1px solid {{segA.border}}; border-radius: 4px; background: {{segA.bg}}; color: {{segA.color}}; font: inherit; font-weight: {{segA.weight}}; cursor: pointer;">Общий вид</button>
-            <button type="button" role="radio" aria-checked="{{detailsChecked}}" style="padding: 0 12px; border: 1px solid {{segB.border}}; border-radius: 4px; background: {{segB.bg}}; color: {{segB.color}}; font: inherit; font-weight: {{segB.weight}}; cursor: pointer;">Подробности</button>
-          </div>
-          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-          <button type="button" aria-label="Отдалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M21 21l-6 -6"></path></svg></button>
-          <span role="status" style="min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;">{{scaleText}}</span>
-          <button type="button" aria-label="Приблизить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M10 7l0 6"></path><path d="M21 21l-6 -6"></path></svg></button>
-          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg>Вся карта</button>
-          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-          <label for="xp-to-point" style="padding: 0 8px 0 4px; font-size: 12px; line-height: 20px; color: #57554F;">К точке</label>
-          <input id="xp-to-point" inputmode="text" style="width: 64px; height: 32px; box-sizing: border-box; padding: 0 12px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit;">
-          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Перейти</button>
-        </div>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showToasts}}" hint-placeholder-val="{{ false }}">
-      <div style="position: absolute; bottom: 72px; left: {{toastX}}; transform: translateX(-50%); z-index: 65; display: flex; flex-direction: column; gap: 8px;">
-        <sc-for list="{{toasts}}" as="t" hint-placeholder-count="2">
-          <div role="status" style="width: 360px; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
-            <span style="flex: 1 1 0; margin-right: 8px;">{{t.text}}</span>
-            <sc-if value="{{t.undo}}" hint-placeholder-val="{{ true }}"><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Отменить</button></sc-if>
-            <button type="button" aria-label="Закрыть" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
-          </div>
-        </sc-for>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{showFindingsBtn}}" hint-placeholder-val="{{ false }}">
-      <button type="button" onClick="{{openFindings}}" style="position: absolute; top: 16px; right: 16px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M15 4v16"></path><path d="M10 10l-2 2l2 2"></path></svg>Находки и серые зоны</button>
-    </sc-if>
-
-    <sc-if value="{{showFindings}}" hint-placeholder-val="{{ true }}">
-      <aside aria-label="Находки и серые зоны" style="position: absolute; top: 16px; right: 16px; z-index: 60; width: 360px; max-height: calc(100% - 32px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 2px 0px 0px rgb(30 30 30 / 0.18);">
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;">
-          <h2 style="grid-column: 1; grid-row: 1; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки и серые зоны</h2>
-          <sc-if value="{{showNextZone}}" hint-placeholder-val="{{ true }}"><button type="button" style="grid-column: 1 / -1; grid-row: 2; justify-self: start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">К следующей зоне</button></sc-if>
-          <button type="button" aria-label="Свернуть панель" onClick="{{closeFindings}}" style="grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M15 4v16"></path><path d="M9 10l2 2l-2 2"></path></svg></button>
-        </div>
-        <sc-if value="{{findingsEmpty}}" hint-placeholder-val="{{ false }}">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center;"><p style="margin: 0; color: #57554F;">Находок нет</p><span style="font-size: 12px; line-height: 20px; color: #57554F;">Проверка карты ещё не запускалась</span></div>
-        </sc-if>
-        <sc-if value="{{findingsList}}" hint-placeholder-val="{{ true }}">
-          <div style="display: flex; flex-direction: column;">
-            <sc-if value="{{showFindingsItem}}" hint-placeholder-val="{{ true }}">
-            <div style="border-top: 1px solid #CACACA;">
-              <button type="button" aria-expanded="{{findingsExpanded}}" onClick="{{toggleFindings}}" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Находки проверки: 8</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{chevF}};"><path d="M6 9l6 6l6 -6"></path></svg></button>
-              <sc-if value="{{findingsOpen}}" hint-placeholder-val="{{ false }}">
-                <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 8px 16px;">
-                  <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; background: #F5F4F0; border: 1px solid #83807A; border-radius: 6px;">
-                    <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">Предупреждение</span></div>
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">Проверка карты</span><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыта</span></div>
-                    <p style="margin: 0;">Не заполнен выход, и нет вердиктов таблицы решений: непонятно, что точка даёт следующей.</p>
-                    <p style="margin: 8px 0 0;">Допишите выход.</p>
-                    <span style="font-size: 12px; line-height: 20px; color: #57554F;">Сверка результатов, 14</span>
-                  </div>
-                  <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <h3 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600;">Ответ на находку</h3>
-                    <fieldset style="display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0;">
-                      <legend style="padding: 0; margin-bottom: 12px; font-size: 12px; line-height: 20px; color: #57554F;">Ответ</legend>
-                      <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: #1E1E1E;">Нужна правка</label>
-                      <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: #1E1E1E;">Так задумано</label>
-                      <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: #1E1E1E;">Находка ложная</label>
-                    </fieldset>
-                    <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-answer-why" style="font-size: 12px; line-height: 20px; color: #57554F;">Почему</label><textarea id="xp-answer-why" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; resize: vertical;"></textarea></div>
-                    <button type="button" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Ответить</button>
-                  </div>
-                </div>
-              </sc-if>
+        <sc-if value="{{showLoading}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 24px 196px; box-sizing: border-box;">
+            <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px; max-width: 960px;">
+              <div style="height: 24px; width: 40%; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div>
+              <div style="height: 240px; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div>
+              <div style="height: 12px; width: 60%; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div>
             </div>
+            <span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.borderSubtle}}; border-top-color: {{t.borderEmphasis}};"></span>Карта открывается</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{showErrorLoad}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 24px 196px; box-sizing: border-box;">
+            <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса</h2>
+            <div role="alert" style="width: 480px; max-width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 16px; box-sizing: border-box; background: {{t.bgSurface}}; border: 2px solid {{t.borderEmphasis}}; border-radius: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>
+              <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+                <p data-slot="karta.holst.error-load.inline-message" style="margin: 0;">Кабинет не открыл карту: [PLACEHOLDER: причина отказа — её называет сервис кабинета]. Проект и его карты на месте</p>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;"><button type="button" data-shell="btn" style="height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button><a href="#" data-shell="link" style="color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К картам проекта</a></div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{showCenterMsg}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 480px; text-align: center;">
+              <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">{{centerMsg.title}}</h2>
+              <p style="margin: 0; color: {{t.textSecondary}};">{{centerMsg.body}}</p>
+              <sc-if value="{{centerMsg.restore}}" hint-placeholder-val="{{ false }}"><button type="button" data-shell="solid" style="height: 32px; padding: 0 16px; border: 1px solid {{t.accentSolid}}; border-radius: 6px; background: {{t.accentSolid}}; color: {{t.textOnAccent}}; font: inherit; font-weight: 600; cursor: pointer;">Вернуть из архива</button></sc-if>
+              <a href="#" data-shell="link" style="color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К картам проекта</a>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{summaryHidden}}" hint-placeholder-val="{{ false }}">
+          <button type="button" data-shell="tool" ref="{{keep.sumShow}}" aria-label="Показать описание карты" title="Показать описание карты" onClick="{{showSummaryAgain}}" data-slot="karta.karta-processa.summary-show.tooltip" style="position: absolute; top: 16px; left: 196px; z-index: 56; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid {{t.borderSubtle}}; border-radius: 6px; background: {{t.bgSurfaceRaised}}; color: {{t.iconDefault}}; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M12 9h.01"></path><path d="M11 12h1v4h1"></path></svg></button>
+        </sc-if>
+        <sc-if value="{{showEdit}}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; top: 16px; left: {{midX}}; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div role="toolbar" aria-label="Правка карты" style="position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                <button type="button" aria-haspopup="menu" aria-expanded="{{addExpanded}}" onClick="{{toggleAdd}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid {{t.accentSolid}}; border-radius: 6px; background: {{t.accentSolid}}; color: {{t.textOnAccent}}; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить</button>
+                <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: {{t.borderSubtle}};"></span>
+                <button type="button" aria-label="Соединить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6.5 17.5l11 -11"></path></svg></button>
+                <button type="button" aria-label="Перенести" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9l3 3l-3 3"></path><path d="M15 12h6"></path><path d="M6 9l-3 3l3 3"></path><path d="M3 12h6"></path><path d="M9 18l3 3l3 -3"></path><path d="M12 15v6"></path><path d="M15 6l-3 -3l-3 3"></path><path d="M12 3v6"></path></svg></button>
+                <button type="button" aria-label="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
+                <button type="button" aria-label="Отменить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
+                <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+                  <div role="menu" aria-label="Добавить" style="position: absolute; left: 4px; top: calc(100% + 4px); z-index: 70; min-width: 180px; display: flex; flex-direction: column; padding: 4px; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Дорожка</button>
+                    <button type="button" role="menuitem" onClick="{{pickPoint}}" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: {{t.bgSurfaceHover}}; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Точка</button>
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Триггер</button>
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Событие</button>
+                    <button type="button" role="menuitem" aria-disabled="true" title="Сначала выберите точку" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textDisabled}}; font: inherit; text-align: left; cursor: default;">Барьер</button>
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Этап</button>
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Серая зона</button>
+                    <button type="button" role="menuitem" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Коридор</button>
+                  </div>
+                </sc-if>
+              </div>
+              <sc-if value="{{statusWritten}}" hint-placeholder-val="{{ true }}"><span role="status" style="font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;">{{writtenText}}</span></sc-if>
+              <sc-if value="{{statusSaving}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>Правка записывается</span></sc-if>
+              <sc-if value="{{statusNotWritten}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; line-height: 20px; font-weight: 600; color: #1E1E1E; white-space: nowrap;">Правка не записана</span></sc-if>
+            </div>
+            <sc-if value="{{placeMode}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span>Выберите место нового элемента: нажатием или стрелками и Enter</span><button type="button" onClick="{{cancelMode}}" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Отмена</button></div>
             </sc-if>
-            <div style="border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA;">
-              <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Серые зоны: 2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{showRefresh}}" hint-placeholder-val="{{ false }}">
+          <span role="status" style="position: absolute; top: 16px; left: {{refreshX}}px; z-index: 55; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.borderSubtle}}; border-top-color: {{t.borderEmphasis}};"></span>Карта обновляется</span>
+        </sc-if>
+        <sc-if value="{{showView}}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; bottom: 16px; left: {{viewX}}; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <sc-if value="{{isOverview}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 20px; color: #57554F;">Блоки под точками видны в подробностях</span></sc-if>
+            <div role="toolbar" aria-label="Движение по карте" style="display: flex; align-items: center; gap: 2px; padding: 4px; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; white-space: nowrap;">
+              <div role="radiogroup" aria-label="Уровень подробностей" style="display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: {{t.bgSubtle}};">
+                <button type="button" role="radio" aria-checked="{{overviewChecked}}" style="padding: 0 12px; border: 1px solid {{segA.border}}; border-radius: 4px; background: {{segA.bg}}; color: {{segA.color}}; font: inherit; font-weight: {{segA.weight}}; cursor: pointer;">Общий вид</button>
+                <button type="button" role="radio" aria-checked="{{detailsChecked}}" style="padding: 0 12px; border: 1px solid {{segB.border}}; border-radius: 4px; background: {{segB.bg}}; color: {{segB.color}}; font: inherit; font-weight: {{segB.weight}}; cursor: pointer;">Подробности</button>
+              </div>
+              <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: {{t.borderSubtle}};"></span>
+              <button type="button" aria-label="Отдалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M21 21l-6 -6"></path></svg></button>
+              <span role="status" style="min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;">{{scaleText}}</span>
+              <button type="button" aria-label="Приблизить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M10 7l0 6"></path><path d="M21 21l-6 -6"></path></svg></button>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg>Вся карта</button>
+              <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: {{t.borderSubtle}};"></span>
+              <label for="xp-to-point" style="padding: 0 8px 0 4px; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">К точке</label>
+              <input id="xp-to-point" inputmode="text" style="width: 64px; height: 32px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit;">
+              <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Перейти</button>
             </div>
           </div>
         </sc-if>
-      </aside>
-    </sc-if>
-
-    <sc-if value="{{showElement}}" hint-placeholder-val="{{ false }}">
-      <aside aria-label="Элемент карты" style="position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 60; width: 360px; max-width: calc(100% - 32px); display: flex; flex-direction: column; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 2px 0px 0px rgb(30 30 30 / 0.18);">
-        <sc-if value="{{el.plainTitle}}" hint-placeholder-val="{{ false }}">
-          <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px;"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Элемент карты</h2><button type="button" aria-label="Закрыть" onClick="{{closeElement}}" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div>
-        </sc-if>
-        <sc-if value="{{el.closeOnly}}" hint-placeholder-val="{{ false }}">
-          <div style="flex: none; display: flex; justify-content: flex-end; padding: 16px 16px 0;"><button type="button" aria-label="Закрыть" onClick="{{closeElement}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div>
-        </sc-if>
-        <sc-if value="{{el.header}}" hint-placeholder-val="{{ true }}">
-        <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 12px;">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
-            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
-              <span style="font-size: 12px; line-height: 20px; color: #57554F;">{{el.kind}}</span>
-              <h2 tabindex="-1" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">{{el.name}}<span style="color: #57554F; font-weight: 400;">,&nbsp;{{el.id}}</span></h2>
-            </div>
-            <button type="button" aria-label="Закрыть" onClick="{{closeElement}}" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+        <sc-if value="{{showToasts}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; bottom: 72px; left: {{toastX}}; transform: translateX(-50%); z-index: 65; display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{toasts}}" as="to" hint-placeholder-count="2">
+              <div role="status" style="width: 360px; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                <span style="flex: 1 1 0; margin-right: 8px;">{{to.text}}</span>
+                <sc-if value="{{to.undo}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Отменить</button></sc-if>
+                <button type="button" data-shell="tool" aria-label="Закрыть" title="Закрыть" data-slot="app.shell.toast-close.tooltip" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+              </div>
+            </sc-for>
           </div>
-          <sc-if value="{{el.actions}}" hint-placeholder-val="{{ true }}">
-            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              <sc-if value="{{el.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" style="height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Изменить</button></sc-if>
-              <button type="button" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
-            </div>
-          </sc-if>
-        </div>
         </sc-if>
-        <div role="region" aria-label="Подробности элемента" tabindex="0" style="flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 16px 24px; scrollbar-color: #83807A transparent;">
-        <div style="display: flex; flex-direction: column; gap: 24px; margin-top: {{el.scrollY}}px;">
-
-          <sc-if value="{{el.panelAlert}}" hint-placeholder-val="{{ false }}">
-            <div role="{{el.panelAlertRole}}" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #F5F4F0; border: {{el.panelAlertBorder}}; border-radius: 6px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
-              <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><p style="margin: 0;">{{el.panelAlert}}</p><sc-if value="{{el.panelRetry}}" hint-placeholder-val="{{ false }}"><button type="button" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button></sc-if><sc-if value="{{el.panelLock}}" hint-placeholder-val="{{ false }}"><a href="#" style="align-self: flex-start; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Открыть правку</a></sc-if></div>
+        <sc-if value="{{showFindingsBtn}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{openFindings}}" style="position: absolute; top: 16px; right: 16px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgSurfaceRaised}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M15 4v16"></path><path d="M10 10l-2 2l2 2"></path></svg>Находки и серые зоны</button>
+        </sc-if>
+        <sc-if value="{{showFindings}}" hint-placeholder-val="{{ true }}">
+          <aside aria-label="Находки и серые зоны" style="position: absolute; top: 16px; right: 16px; z-index: 60; width: 360px; max-height: calc(100% - 32px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; box-sizing: border-box; background: {{t.bgSurface}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 2px 0px 0px {{t.shadowHard}};">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;">
+              <h2 style="grid-column: 1; grid-row: 1; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки и серые зоны</h2>
+              <sc-if value="{{showNextZone}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="grid-column: 1 / -1; grid-row: 2; justify-self: start; height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">К следующей зоне</button></sc-if>
+              <button type="button" data-shell="tool" aria-label="Свернуть панель" onClick="{{closeFindings}}" style="grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M15 4v16"></path><path d="M9 10l2 2l-2 2"></path></svg></button>
             </div>
-          </sc-if>
-
-          <sc-if value="{{el.refresh}}" hint-placeholder-val="{{ false }}">
-            <span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #57554F;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>Элемент обновляется</span>
-          </sc-if>
-          <sc-if value="{{el.loading}}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-direction: column; gap: 8px;"><div style="height: 24px; width: 70%; border-radius: 4px; background: #EBE9E5;"></div><div style="height: 12px; border-radius: 4px; background: #EBE9E5;"></div><div style="height: 12px; border-radius: 4px; background: #EBE9E5;"></div><div style="height: 12px; width: 60%; border-radius: 4px; background: #EBE9E5;"></div><span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #57554F;"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #CACACA; border-top-color: #1E1E1E;"></span>{{el.loadingText}}</span></div>
-          </sc-if>
-
-          <sc-if value="{{el.notFound}}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-direction: column; gap: 8px;"><h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Элемента нет на карте</h3><p style="margin: 0; color: #57554F;">Возможно, в адресе опечатка</p><a href="#" style="align-self: flex-start; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Вся карта</a></div>
-          </sc-if>
-
-          <sc-if value="{{el.body}}" hint-placeholder-val="{{ true }}">
-            <sc-if value="{{el.finding}}" hint-placeholder-val="{{ false }}">
-              <section style="display: flex; flex-direction: column; gap: 8px;">
-                <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки проверки: 1</h3>
-                <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; background: #F5F4F0; border: 1px solid #83807A; border-radius: 6px;">
-                  <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">{{el.finding.sev}}</span></div>
-                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.finding.kind}}</span><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.finding.state}}</span></div>
-                  <p style="margin: 0;">{{el.finding.msg}}</p>
-                  <p style="margin: 8px 0 0;">{{el.finding.fix}}</p>
-                </div>
-                <a href="#" style="align-self: flex-start; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К находкам</a>
-              </section>
+            <sc-if value="{{findingsEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center;"><p style="margin: 0; color: {{t.textSecondary}};">Находок нет</p><span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Проверка карты ещё не запускалась</span></div>
             </sc-if>
-            <dl style="display: flex; flex-direction: column; gap: 12px; margin: 0;">
-              <sc-for list="{{el.details}}" as="dd" hint-placeholder-count="2">
-                <div style="display: flex; flex-direction: column; gap: 2px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: #57554F;">{{dd.t}}</dt><dd style="margin: 0; max-width: 480px;">{{dd.d}}</dd></div>
-              </sc-for>
-            </dl>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Метки «перепроверить»</h3>
-              <sc-if value="{{el.tagOn}}" hint-placeholder-val="{{ true }}">
-                <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px 12px 12px; background: #F5F4F0; border: 1px solid #83807A; border-radius: 6px;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
-                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-                    <p style="margin: 0; font-weight: 600;">Перепроверить: то, на что элемент опирается, изменилось</p>
-                    <p style="margin: 0;">{{el.tag.why}}</p>
-                    <span style="font-size: 12px; line-height: 20px; color: #57554F;">{{el.tag.by}}, {{el.tag.at}}</span>
-                    <sc-if value="{{el.canTag}}" hint-placeholder-val="{{ true }}"><button type="button" style="align-self: flex-start; height: 32px; margin: 4px 0 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Снять метку</button></sc-if>
-                  </div>
+            <sc-if value="{{findingsList}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column;">
+                <sc-if value="{{showFindingsItem}}" hint-placeholder-val="{{ true }}">
+                <div style="border-top: 1px solid {{t.borderSubtle}};">
+                  <button type="button" data-shell="item" aria-expanded="{{findingsExpanded}}" onClick="{{toggleFindings}}" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Находки проверки: 8</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{chevF}};"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                  <sc-if value="{{findingsOpen}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 8px 16px;">
+                      <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; background: {{t.bgSurface}}; border: 1px solid {{t.borderStrong}}; border-radius: 6px;">
+                        <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">Предупреждение</span></div>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">Проверка карты</span><span style="padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыта</span></div>
+                        <p style="margin: 0;">Не заполнен выход, и нет вердиктов таблицы решений: непонятно, что точка даёт следующей.</p>
+                        <p style="margin: 8px 0 0;">Допишите выход.</p>
+                        <span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Сверка результатов, 14</span>
+                      </div>
+                      <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <h3 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600;">Ответ на находку</h3>
+                        <fieldset style="display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0;">
+                          <legend style="padding: 0; margin-bottom: 12px; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Ответ</legend>
+                          <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input data-shell="radio" type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: {{t.accentSolid}};">Нужна правка</label>
+                          <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input data-shell="radio" type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: {{t.accentSolid}};">Так задумано</label>
+                          <label style="display: inline-flex; gap: 8px; align-items: flex-start;"><input data-shell="radio" type="radio" name="xp-answer" style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: {{t.accentSolid}};">Находка ложная</label>
+                        </fieldset>
+                        <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-answer-why" style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Почему</label><textarea data-shell="field" id="xp-answer-why" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; resize: vertical;"></textarea></div>
+                        <button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Ответить</button>
+                      </div>
+                    </div>
+                  </sc-if>
                 </div>
-              </sc-if>
-              <sc-if value="{{el.showAddTag}}" hint-placeholder-val="{{ false }}">
-                <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Добавить метку</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
-              </sc-if>
-            </section>
-            <sc-if value="{{el.hasBlock}}" hint-placeholder-val="{{ true }}">
-              <section style="display: flex; flex-direction: column; gap: 12px;">
-                <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Блок под точкой</h3>
-                <sc-for list="{{el.sec}}" as="s" hint-placeholder-count="2">
-                  <div style="display: flex; flex-direction: column; gap: 4px;">
-                    <h4 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: #57554F;">{{s.h}}</h4>
-                    <sc-for list="{{s.i}}" as="it" hint-placeholder-count="1">
-                      <sc-if value="{{it.bar}}" hint-placeholder-val="{{ false }}"><div style="position: relative; padding-left: 16px; color: #AF004D;"><span style="position: absolute; left: 0; top: 6px; width: 8px; height: 8px; background: #D90064;"></span>{{it.t}}<sc-if value="{{it.basis}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; color: #57554F;">({{it.basis}})</span></sc-if><sc-for list="{{it.rems}}" as="r" hint-placeholder-count="1"><div style="margin-top: 4px; color: #1E1E1E;">→&nbsp;{{r.t}} <span style="{{r.tagCssUi}}">{{r.tag}}</span></div></sc-for></div></sc-if>
-                      <sc-if value="{{it.plain}}" hint-placeholder-val="{{ true }}"><div><sc-if value="{{it.ch}}" hint-placeholder-val="{{ false }}"><span style="color: #57554F;">{{it.ch}}: </span></sc-if>{{it.t}}<sc-if value="{{it.thing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; color: #57554F;">вещь</span></sc-if><sc-if value="{{it.tag}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; {{it.tagCssUi}}">{{it.tag}}</span></sc-if></div></sc-if>
-                    </sc-for>
-                    <sc-if value="{{s.hasGrid}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(3, auto); column-gap: 8px; font-size: 12px; line-height: 20px;"><sc-for list="{{s.cells}}" as="c" hint-placeholder-count="6"><span style="padding: 2px 0; border-bottom: 1px solid #CACACA; {{c.css}}">{{c.t}}</span></sc-for></div></sc-if>
-                  </div>
-                </sc-for>
-              </section>
-            </sc-if>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">{{el.linksTitle}}</h3>
-              <sc-if value="{{el.linkOn}}" hint-placeholder-val="{{ true }}">
-                <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #CACACA;">
-                  <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #CACACA;">
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                      <span style="padding-right: 32px; font-weight: 600;">{{el.link.name}}<span style="color: #57554F; font-weight: 400;">,&nbsp;{{el.link.id}}</span></span>
-                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="font-size: 12px; line-height: 20px; color: #57554F;">{{el.link.rel}}</span><span style="padding: 2px 8px; border: 1px solid #83807A; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.link.claim}}</span></div>
-                      <p style="margin: 0;">{{el.link.why}}</p>
-                      <span style="font-size: 12px; line-height: 20px; color: #57554F;">{{el.link.by}}, {{el.link.at}}</span>
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
-                      <a href="#" style="display: inline-flex; align-items: center; height: 32px; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">{{el.link.open}}</a>
-                      <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Подтвердить пояснение</button><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Изменить связь</button></sc-if>
-                      <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}"><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button></sc-if>
-                      <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Удалить связь" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button></sc-if>
-                    </div>
-                  </li>
-                </ul>
-              </sc-if>
-              <sc-if value="{{el.linksEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px 0; text-align: center; color: #57554F;">Здесь появятся связи элемента с другими методами и частями стратегии</p></sc-if>
-              <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Новая связь</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button></sc-if>
-            </section>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">{{el.commentsTitle}}</h3>
-              <sc-if value="{{el.commentOn}}" hint-placeholder-val="{{ true }}">
-                <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #CACACA;">
-                  <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #CACACA;">
-                    <div style="display: flex; align-items: center; gap: 8px; padding-right: 32px;"><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыт</span><span style="font-size: 12px; line-height: 20px; color: #57554F;">{{el.thread.field}}</span></div>
-                    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
-                      <sc-for list="{{el.thread.posts}}" as="po" hint-placeholder-count="2">
-                        <li style="display: flex; flex-direction: column; gap: 2px; {{po.css}}"><span style="font-size: 12px; line-height: 20px; color: #57554F;">{{po.by}}, {{po.at}}</span><p style="margin: 0;">{{po.text}}</p></li>
-                      </sc-for>
-                    </ol>
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
-                      <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}"><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Решить комментарий</button><button type="button" aria-label="Удалить комментарий" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button></sc-if>
-                    </div>
-                  </li>
-                </ul>
-              </sc-if>
-              <sc-if value="{{el.commentsEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px 0; text-align: center; color: #57554F;">Здесь появятся вопросы и сомнения</p></sc-if>
-              <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}">
-                <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-comment" style="font-size: 12px; line-height: 20px; color: #57554F;">Комментарий</label><textarea id="xp-comment" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; resize: vertical;"></textarea><span style="font-size: 12px; line-height: 20px; color: #57554F;">Вопрос, сомнение или поправка — себе и тому, кому передадут карту</span></div>
-                <button type="button" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
-              </sc-if>
-            </section>
-            <sc-if value="{{el.showHistory}}" hint-placeholder-val="{{ true }}">
-              <div style="border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA;">
-                <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">{{el.historyTitle}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                </sc-if>
+                <div style="border-top: 1px solid {{t.borderSubtle}}; border-bottom: 1px solid {{t.borderSubtle}};">
+                  <button type="button" data-shell="item" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Серые зоны: 2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                </div>
               </div>
             </sc-if>
-          </sc-if>
-        </div>
-        </div>
-      </aside>
-    </sc-if>
-  </main>
+          </aside>
+        </sc-if>
+        <sc-if value="{{showElement}}" hint-placeholder-val="{{ false }}">
+          <aside aria-label="Элемент карты" style="position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 60; width: 360px; max-width: calc(100% - 32px); display: flex; flex-direction: column; box-sizing: border-box; background: {{t.bgSurface}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 2px 0px 0px {{t.shadowHard}};">
+            <sc-if value="{{el.plainTitle}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 24px 16px;"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Элемент карты</h2><button type="button" data-shell="tool" aria-label="Закрыть" onClick="{{closeElement}}" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div>
+            </sc-if>
+            <sc-if value="{{el.closeOnly}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: none; display: flex; justify-content: flex-end; padding: 24px 24px 0;"><button type="button" data-shell="tool" aria-label="Закрыть" onClick="{{closeElement}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div>
+            </sc-if>
+            <sc-if value="{{el.header}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 24px 24px 16px;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                  <span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{el.kind}}</span>
+                  <h2 tabindex="-1" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">{{el.name}}<span style="color: {{t.textSecondary}}; font-weight: 400;">,&nbsp;{{el.id}}</span></h2>
+                </div>
+                <button type="button" data-shell="tool" aria-label="Закрыть" onClick="{{closeElement}}" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+              </div>
+              <sc-if value="{{el.actions}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <sc-if value="{{el.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Изменить</button></sc-if>
+                  <button type="button" data-shell="btn" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
+                </div>
+              </sc-if>
+            </div>
+            </sc-if>
+            <div data-shell="region" role="region" aria-label="Подробности элемента" tabindex="0" style="flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 24px 0;">
+            <div style="display: flex; flex-direction: column; gap: 32px; margin-top: {{el.scrollY}}px;">
+
+              <sc-if value="{{el.panelAlert}}" hint-placeholder-val="{{ false }}">
+                <div role="{{el.panelAlertRole}}" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: {{t.bgSurface}}; border: {{el.panelAlertBorder}}; border-radius: 6px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                  <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;"><p style="margin: 0;">{{el.panelAlert}}</p><sc-if value="{{el.panelRetry}}" hint-placeholder-val="{{ false }}"><button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Повторить</button></sc-if><sc-if value="{{el.panelLock}}" hint-placeholder-val="{{ false }}"><a href="#" data-shell="link" style="align-self: flex-start; color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Открыть правку</a></sc-if></div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{el.refresh}}" hint-placeholder-val="{{ false }}">
+                <span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.borderSubtle}}; border-top-color: {{t.borderEmphasis}};"></span>Элемент обновляется</span>
+              </sc-if>
+              <sc-if value="{{el.loading}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px;"><div style="height: 24px; width: 70%; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div><div style="height: 12px; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div><div style="height: 12px; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div><div style="height: 12px; width: 60%; border-radius: 4px; background: {{t.bgSurfaceHover}};"></div><span role="status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};"><span style="flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.borderSubtle}}; border-top-color: {{t.borderEmphasis}};"></span>{{el.loadingText}}</span></div>
+              </sc-if>
+
+              <sc-if value="{{el.notFound}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px;"><h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Элемента нет на карте</h3><p style="margin: 0; color: {{t.textSecondary}};">Возможно, в адресе опечатка</p><a href="#" data-shell="link" style="align-self: flex-start; color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Вся карта</a></div>
+              </sc-if>
+
+              <sc-if value="{{el.body}}" hint-placeholder-val="{{ true }}">
+                <sc-if value="{{el.finding}}" hint-placeholder-val="{{ false }}">
+                  <section style="display: flex; flex-direction: column; gap: 12px;">
+                    <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки проверки: 1</h3>
+                    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; background: {{t.bgSurface}}; border: 1px solid {{t.borderStrong}}; border-radius: 6px;">
+                      <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">{{el.finding.sev}}</span></div>
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.finding.kind}}</span><span style="padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.finding.state}}</span></div>
+                      <p style="margin: 0;">{{el.finding.msg}}</p>
+                      <p style="margin: 8px 0 0;">{{el.finding.fix}}</p>
+                    </div>
+                    <a href="#" data-shell="link" style="align-self: flex-start; color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К находкам</a>
+                  </section>
+                </sc-if>
+                <dl style="display: flex; flex-direction: column; gap: 12px; margin: 0;">
+                  <sc-for list="{{el.details}}" as="dd" hint-placeholder-count="2">
+                    <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{dd.t}}</dt><dd style="margin: 0; max-width: 480px;">{{dd.d}}</dd></div>
+                  </sc-for>
+                </dl>
+                <section style="display: flex; flex-direction: column; gap: 12px;">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Метки «перепроверить»</h3>
+                  <sc-if value="{{el.tagOn}}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: {{t.bgSurface}}; border: 1px solid {{t.borderStrong}}; border-radius: 6px;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
+                      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                        <p style="margin: 0; font-weight: 600;">Перепроверить: то, на что элемент опирается, изменилось</p>
+                        <p style="margin: 0;">{{el.tag.why}}</p>
+                        <span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{el.tag.by}}, {{el.tag.at}}</span>
+                        <sc-if value="{{el.canTag}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; margin: 4px 0 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Снять метку</button></sc-if>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{el.showAddTag}}" hint-placeholder-val="{{ false }}">
+                    <button type="button" data-shell="item" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; border-top: 1px solid {{t.borderSubtle}}; border-bottom: 1px solid {{t.borderSubtle}}; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Добавить метку</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                  </sc-if>
+                </section>
+                <sc-if value="{{el.hasBlock}}" hint-placeholder-val="{{ true }}">
+                  <section style="display: flex; flex-direction: column; gap: 12px;">
+                    <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Блок под точкой</h3>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <sc-for list="{{el.sec}}" as="s" hint-placeholder-count="2">
+                      <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <h4 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: {{t.textSecondary}};">{{s.h}}</h4>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <sc-for list="{{s.i}}" as="it" hint-placeholder-count="1">
+                          <sc-if value="{{it.bar}}" hint-placeholder-val="{{ false }}"><div style="position: relative; padding-left: 16px; color: {{barrierText}};"><span style="position: absolute; left: 0; top: 6px; width: 8px; height: 8px; background: #D90064;"></span>{{it.t}}<sc-if value="{{it.basis}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; color: {{t.textSecondary}};">({{it.basis}})</span></sc-if><sc-for list="{{it.rems}}" as="r" hint-placeholder-count="1"><div style="margin-top: 4px; color: {{t.textPrimary}};">→&nbsp;{{r.t}} <span style="{{r.tagCssUi}}">{{r.tag}}</span></div></sc-for></div></sc-if>
+                          <sc-if value="{{it.plain}}" hint-placeholder-val="{{ true }}"><div><sc-if value="{{it.ch}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.textSecondary}};">{{it.ch}}: </span></sc-if>{{it.t}}<sc-if value="{{it.thing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; color: {{t.textSecondary}};">вещь</span></sc-if><sc-if value="{{it.tag}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 0.3em; {{it.tagCssUi}}">{{it.tag}}</span></sc-if></div></sc-if>
+                        </sc-for>
+                        <sc-if value="{{s.hasGrid}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(3, auto); column-gap: 8px; font-size: 12px; line-height: 20px;"><sc-for list="{{s.cells}}" as="c" hint-placeholder-count="6"><span style="padding: 2px 0; border-bottom: 1px solid {{t.borderSubtle}}; {{c.css}}">{{c.t}}</span></sc-for></div></sc-if>
+                        </div>
+                      </div>
+                    </sc-for>
+                    </div>
+                  </section>
+                </sc-if>
+                <section style="border-top: 1px solid {{t.borderSubtle}}; border-bottom: 1px solid {{t.borderSubtle}};">
+                  <h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;"><button type="button" data-shell="item" aria-expanded="{{linksExpanded}}" aria-controls="xp-links" onClick="{{toggleLinks}}" data-slot="karta.svyazi-s-metodami.title.section-title" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">{{el.linksTitle}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{chevL}};"><path d="M6 9l6 6l6 -6"></path></svg></button></h3>
+                  <sc-if value="{{linksOpen}}" hint-placeholder-val="{{ false }}">
+                  <div id="xp-links">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 8px 24px;">
+                  <sc-if value="{{el.linkOn}}" hint-placeholder-val="{{ true }}">
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 24px;">
+                      <li style="position: relative; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                          <span style="padding-right: 32px; font-weight: 600;">{{el.link.name}}<span style="color: {{t.textSecondary}}; font-weight: 400;">,&nbsp;{{el.link.id}}</span></span>
+                          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{el.link.rel}}</span><span style="padding: 2px 8px; border: 1px solid {{t.borderStrong}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">{{el.link.claim}}</span></div>
+                          <p style="margin: 0;">{{el.link.why}}</p>
+                          <span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{el.link.by}}, {{el.link.at}}</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
+                          <a href="#" data-shell="link" style="display: inline-flex; align-items: center; height: 32px; color: {{t.textPrimary}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">{{el.link.open}}</a>
+                          <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Подтвердить пояснение</button><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Изменить связь</button></sc-if>
+                          <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button></sc-if>
+                          <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="tool" aria-label="Удалить связь" style="position: absolute; top: -4px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button></sc-if>
+                        </div>
+                      </li>
+                    </ul>
+                  </sc-if>
+                  <sc-if value="{{el.linksEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px 0; text-align: center; color: {{t.textSecondary}};">Здесь появятся связи элемента с другими методами и частями стратегии</p></sc-if>
+                  </div>
+                  <sc-if value="{{el.canEditLinks}}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px solid {{t.borderSubtle}};"><button type="button" data-shell="item" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Новая связь</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button></div></sc-if>
+                  </div>
+                  </sc-if>
+                </section>
+                <section style="display: flex; flex-direction: column; gap: 12px;">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">{{el.commentsTitle}}</h3>
+                  <sc-if value="{{el.commentOn}}" hint-placeholder-val="{{ true }}">
+                    <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid {{t.borderSubtle}};">
+                      <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid {{t.borderSubtle}};">
+                        <div style="display: flex; align-items: center; gap: 8px; padding-right: 32px;"><span style="padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыт</span><span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{el.thread.field}}</span></div>
+                        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+                          <sc-for list="{{el.thread.posts}}" as="po" hint-placeholder-count="2">
+                            <li style="display: flex; flex-direction: column; gap: 4px; {{po.css}}"><span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">{{po.by}}, {{po.at}}</span><p style="margin: 0;">{{po.text}}</p></li>
+                          </sc-for>
+                        </ol>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
+                          <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}"><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Решить комментарий</button><button type="button" data-shell="tool" aria-label="Удалить комментарий" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button></sc-if>
+                        </div>
+                      </li>
+                    </ul>
+                  </sc-if>
+                  <sc-if value="{{el.commentsEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px 0; text-align: center; color: {{t.textSecondary}};">Здесь появятся вопросы и сомнения</p></sc-if>
+                  <sc-if value="{{el.canComment}}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-comment" style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Комментарий</label><textarea data-shell="field" id="xp-comment" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; resize: vertical;"></textarea><span style="font-size: 12px; line-height: 20px; color: {{t.textSecondary}};">Вопрос, сомнение или поправка — себе и тому, кому передадут карту</span></div>
+                    <button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgComponent}}; color: {{t.textPrimary}}; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
+                  </sc-if>
+                </section>
+                <sc-if value="{{el.showHistory}}" hint-placeholder-val="{{ true }}">
+                  <div style="border-top: 1px solid {{t.borderSubtle}}; border-bottom: 1px solid {{t.borderSubtle}};">
+                    <button type="button" data-shell="item" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{t.textPrimary}}; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">{{el.historyTitle}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                  </div>
+                </sc-if>
+              </sc-if>
+            </div>
+            <div aria-hidden="true" style="position: relative; z-index: 2; height: 24px; margin: 0 -24px; background: {{t.bgSurface}};"></div>
+            <div aria-hidden="true" data-shell="more" style="position: sticky; bottom: 0; z-index: 1; height: 0; margin: 0 -24px; pointer-events: none;"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: {{t.bgSurface}}; box-shadow: 0px -2px 0px 0px {{t.shadowHard}};"></div></div>
+            </div>
+          </aside>
+        </sc-if>
+      </main>
+    </div>
+  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["holst","element"],"default":"holst"},"state":{"editor":"enum","options":["default","loading-initial","loading-refresh","saving","success","error-load","error-action","partial-failure","offline","stale","locked","read-only","archived-deleted","not-found","empty-first-run"],"default":"default"},"zoom":{"editor":"enum","options":["0.3","0.75","1"],"default":"0.75"},"h":{"editor":null,"default":900},"sx":{"editor":null,"default":null},"sy":{"editor":null,"default":null},"pscroll":{"editor":null,"default":0},"findings":{"editor":null,"default":"closed"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["holst","element"],"default":"holst"},"state":{"editor":"enum","options":["default","loading-initial","loading-refresh","saving","success","error-load","error-action","partial-failure","offline","stale","locked","read-only","archived-deleted","not-found","empty-first-run"],"default":"default"},"zoom":{"editor":"enum","options":["0.3","0.75","1"],"default":"0.75"},"h":{"editor":null,"default":900},"sx":{"editor":null,"default":null},"sy":{"editor":null,"default":null},"pscroll":{"editor":null,"default":0},"findings":{"editor":null,"default":"closed"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"summary":{"editor":"enum","options":["open","closed","hidden"],"default":null},"links":{"editor":"enum","options":["closed","open"],"default":"closed"},"mapsopen":{"editor":"boolean","default":false},"methodsopen":{"editor":"boolean","default":false},"scrollx":{"editor":null,"default":0},"fit":{"editor":null,"default":false},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
 const MAP = {"w":93.5,"h":69.6,"stage":{"x":10.0,"y":0.45},"lanes":[{"name":"Пациент","ext":false,"y":4.6,"h":13.5},{"name":"Администратор","ext":false,"y":18.1,"h":17.25},{"name":"Врач","ext":false,"y":35.35,"h":8.5},{"name":"Лаборатория","ext":true,"y":43.85,"h":25.75}],"solid":"M3 6.6L9.25 6.6M3 20.1L9.25 20.1M11.25 6.6L18.25 6.6M40.85 45.85L49.75 45.85M40.85 45.85L48.5 45.85A0.5 0.5 0 0 0 49 45.35L49 20.6A0.5 0.5 0 0 1 49.5 20.1L49.75 20.1M62.75 37.35L81.5 37.35A0.5 0.5 0 0 0 82 36.85L82 7.1A0.5 0.5 0 0 1 82.5 6.6L82.75 6.6M73.75 6.6L82.75 6.6M9.76 20.1A0.74 0.74 0 0 1 11.24 20.1","dash":"M20.25 6.6L71.75 6.6M20.25 45.85L29.75 45.85M51.75 20.1L59.5 20.1A0.5 0.5 0 0 1 60 20.6L60 36.85A0.5 0.5 0 0 0 60.5 37.35L60.75 37.35","dot":"M10.5 7.35L10.5 19.35M19.5 7.35L19.5 45.1M31.75 45.85Q35.45 44.25 39.15 45.85M51 45.1L72.7482 7.782","arrow":"M9.75 6.6L9.25 6.825L9.25 6.375ZM9.75 20.1L9.25 20.325L9.25 19.875ZM18.75 6.6L18.25 6.825L18.25 6.375ZM72.25 6.6L71.75 6.825L71.75 6.375ZM30.25 45.85L29.75 46.075L29.75 45.625ZM50.25 45.85L49.75 46.075L49.75 45.625ZM50.25 20.1L49.75 20.325L49.75 19.875ZM73 7.35L72.9426 7.8953L72.5538 7.6687ZM61.25 37.35L60.75 37.575L60.75 37.125ZM83.25 6.6L82.75 6.825L82.75 6.375Z","q":{"x":76.5,"y":20.7},"nodes":[{"id":"11","k":"point","x":10.5,"y":6.6,"lane":0,"name":"Оплата анализов","mods":[],"note":"₽ — только анализы вне полиса","sec":[{"h":"Каналы","i":[{"t":"Регистратура"}]},{"h":"Вход","i":[{"t":"направление с перечнем анализов"}]},{"h":"Выход","i":[{"t":"чек и договор","ch":"регистратура","thing":1}]}]},{"id":"11.1","k":"point","x":10.5,"y":20.1,"lane":1,"name":"Приём оплаты анализов","mods":["optional"],"sec":[{"h":"Когда бывает","i":[{"t":"если анализы платные — вне полиса ОМС"}]},{"h":"Каналы","i":[{"t":"Регистратура"}]},{"h":"Вход","i":[{"t":"направление на платные анализы в МИС"}]},{"h":"Средства","i":[{"t":"терминал оплаты на стойке","ch":"регистратура","tag":"есть"}]},{"h":"Выход","i":[{"t":"оплата принята, чек выдан"}]}]},{"id":"12.1","k":"point","x":19.5,"y":6.6,"lane":0,"name":"Сдача анализов","mods":[],"sec":[{"h":"Вход","i":[{"t":"направление на анализы"}]},{"h":"Выход","i":[{"t":"анализы сданы или забор перенесён — на утро другого дня или до направления врача"}]}],"wm":[["change","Правка агента"],["comment","2"]]},{"id":"12","k":"point","x":19.5,"y":45.85,"lane":3,"name":"Забор биоматериала","mods":[],"sec":[{"h":"Вход","i":[{"t":"направление пациента"},{"t":"пациент в процедурной"}]},{"h":"Таблица решений","tbl":{"cols":["Пациент натощак","Направление на руках","Вердикт"],"rows":[["да","да","забор сейчас"],["нет","да","перенос на утро другого дня"],["да","нет","сначала к врачу за направлением"],["нет","нет","к врачу за направлением, забор — утром другого дня"]]}},{"h":"Барьеры","i":[{"t":"«Пришёл не натощак — забор переносим»","bar":1,"basis":"допущение","rems":[{"t":"памятка о подготовке в СМС накануне","tag":"кандидат"}]}]},{"h":"Выход","i":[{"t":"пробирки с маркировкой","thing":1}]}]},{"id":"13","k":"point","x":31.0,"y":45.85,"lane":3,"name":"Анализ проб","mods":["out"],"sec":[{"h":"Вне контроля","i":[{"t":"Лаборатория — внешний партнёр, её процесс сеть не меняет"}]},{"h":"Вход","i":[{"t":"пробирки с направлением"}]},{"h":"Выход","i":[{"t":"результат в системе лаборатории"}]}]},{"id":"С5","k":"event","x":40.0,"y":45.85,"lane":3,"name":"Результат загружен","mods":[],"src":"ЛИС лаборатории, код READY","sec":[]},{"id":"13.1","k":"point","x":51.0,"y":45.85,"lane":3,"name":"Передача результата пациенту","mods":["out"],"sec":[{"h":"Вне контроля","i":[{"t":"Рассылку ведёт лаборатория-партнёр, сеть её не меняет"}]},{"h":"Вход","i":[{"t":"результат в системе лаборатории"}]},{"h":"Выход","i":[{"t":"письмо пациенту с результатом","ch":"почта"}]}]},{"id":"14","k":"point","x":51.0,"y":20.1,"lane":1,"name":"Сверка результатов","mods":[],"note":"Кто и как сверяет — неясно","sec":[{"h":"Вход","i":[{"t":"уведомление лаборатории"}]}],"wm":[["warning","Предупреждение"]],"finding":{"sev":"Предупреждение","kind":"Проверка карты","state":"открыта","msg":"Не заполнен выход, и нет вердиктов таблицы решений: непонятно, что точка даёт следующей.","fix":"Допишите выход."}},{"id":"15","k":"point","x":62.0,"y":37.35,"lane":2,"name":"Разбор результатов","mods":[],"sec":[{"h":"Вход","i":[{"t":"результат анализов в карте пациента"}]},{"h":"Выход","i":[{"t":"заключение и рекомендации"}]}]},{"id":"16","k":"point","x":73.0,"y":6.6,"lane":0,"name":"Получение результата","mods":[],"sec":[{"h":"Каналы","i":[{"t":"Почта"}]},{"h":"Вход","i":[{"t":"письмо лаборатории с результатом","ch":"почта"}]},{"h":"Выход","i":[{"t":"результат на руках"}]},{"h":"Мысли","i":[{"t":"«Цифры есть, а что они значат — непонятно»"}]}]},{"id":"17","k":"point","x":84.0,"y":6.6,"lane":0,"name":"Рекомендации на руках","mods":[],"sec":[{"h":"Вход","i":[{"t":"заключение врача — с приёма или после разбора результатов"}]},{"h":"Выход","i":[{"t":"план лечения и следующий визит, если нужен"}]},{"h":"Чувства","i":[{"t":"облегчение, когда понятно, что делать"}]}],"wm":[["recheck","Перепроверить"]]}],"labels":[{"x":46.25,"y":6.6,"t":"ожидание результата","bg":1},{"x":23.7,"y":45.85,"t":"курьер раз в день","bg":4},{"x":20.5,"y":44.9,"t":"Курьер","ch":1},{"x":60.0,"y":29.925,"t":"когда результат внесут в карту","bg":2},{"x":82.0,"y":22.0,"t":"заключение пациенту","bg":0},{"x":51.6,"y":42.65,"t":"Почта","ch":1}],"delay":{"x":57.1,"y":38.55},"zones":[{"k":"Серая зона","x0":50.0,"ly":25.0,"note":"Как результат попадает в карту пациента — вносит ли его администратор или врач сам смотрит систему лаборатории"},{"k":"Белое пятно","x0":61.0,"ly":5.15,"note":"Что происходит, если результат тревожный, — кто и как быстро связывается с пациентом"}]};
 const TONES = ['#D4E5D6', '#CDE3E8', '#D6DEF1', '#E2D9EB'];
 const LABEL_BG = ['#F5F4F0', '#D4E5D6', '#CDE3E8', '#D6DEF1', '#E2D9EB'];
 const KIND = { point: 'Ключевая точка', trigger: 'Триггер', event: 'Событие' };
 const MARK_CSS = { change: '', recheck: '', pending: 'background: #1E1E1E; border-color: #1E1E1E; color: #F5F4F0;', comment: 'border-color: #83807A; padding: 0 4px;', warning: 'border-color: #83807A;', error: 'border-width: 2px;', hint: 'border-color: #CACACA; color: #57554F;' };
 const TAG_UI = { 'есть': 'padding: 0 4px; border: 1px solid #1E1E1E; border-radius: 4px; background: #1E1E1E; color: #F5F4F0; font-size: 12px; line-height: 16px; font-weight: 600;', 'строим': 'padding: 0 4px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;', 'кандидат': 'color: #57554F; font-size: 12px; line-height: 16px; font-weight: 600;' };
+const isTrue = (v) => v === true || v === 'true';
 const NO_MAP = { 'loading-initial': true, 'error-load': true, 'not-found': true, 'archived-deleted': true };
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { selSet: false, sel: null, add: false, mode: '', placed: false, name: '', saved: false, nameErr: false, legend: true, fSet: false, fOpen: false, panelClosed: false };
+    this.state = { selSet: false, sel: null, add: false, mode: '', placed: false, name: '', saved: false, nameErr: false, legend: true, fSet: false, fOpen: false, panelClosed: false, choice: null, sum: null, links: null };
+    // кнопки описания: между ними фокус переходит после «Убрать» и «Показать»
+    this.el = {};
+    this.keep = {};
+    ['sumHide', 'sumShow', 'main'].forEach((k) => { this.keep[k] = (n) => { this.el[k] = n; }; });
+  }
+
+  focusOn(k) { if (this.el[k]) this.el[k].focus(); }
+
+  // живая доска: сдвиг карты из свойств (sx, sy, scrollx) и прокрутка панели (pscroll) в покое — полем, как на
+  // статичной копии; с первым действием над окном (колесо, указатель, клавиша) поле уходит в прокрутку окна и тела
+  // панели: вид тот же, а спрятанное слева и сверху можно вернуть прокруткой
+  componentDidMount() {
+    this.goLive = () => {
+      if (this.isLive || !this.el.main) return;
+      this.isLive = true;
+      const win = this.el.main.querySelector('[aria-roledescription^="карта"]');
+      const stage = win && win.querySelector(':scope > div');
+      if (stage) {
+        const ml = parseFloat(stage.style.marginLeft) || 0, mt = parseFloat(stage.style.marginTop) || 0;
+        const x = win.scrollLeft + Math.max(0, ml) - ml, y = win.scrollTop + Math.max(0, mt) - mt;
+        stage.style.marginLeft = Math.max(0, ml) + 'px'; stage.style.marginTop = Math.max(0, mt) + 'px';
+        win.scrollLeft = x; win.scrollTop = y;
+      }
+      const reg = this.el.main.querySelector('[aria-label="Подробности элемента"]');
+      const body = reg && reg.firstElementChild;
+      if (body) { const bt = parseFloat(body.style.marginTop) || 0; body.style.marginTop = '0px'; reg.scrollTop = reg.scrollTop - bt; }
+      this.setState({ live: true });
+    };
+    if (this.el.main) ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => this.el.main.addEventListener(ev, this.goLive, { capture: true, passive: true }));
   }
 
   renderVals() {
     const p = this.props;
     const s = this.state;
+    const choice = s.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
     const screen = p.screen || 'holst';
     const st = p.state || 'default';
     const zoom = Number(p.zoom || 0.75);
@@ -562,6 +703,9 @@ class Component extends DCLogic {
     const sx = p.sx !== undefined && p.sx !== null && p.sx !== '' ? Number(p.sx) : (isEl ? 25.4 : 0);
     const sy = p.sy !== undefined && p.sy !== null && p.sy !== '' ? Number(p.sy) : (isEl ? 5 : 0);
     const D = 32 * zoom;
+    // сдвиг листа карты в окне: отрицательная часть на живой доске уходит в прокрутку окна (goLive)
+    const mx = (sx > 0 ? -sx * D : 0) - Number(p.scrollx || 0);
+    const my = -sy * D;
     const px = (v) => Math.round(v * 100) / 100;
 
     const holstNoMap = !isEl && NO_MAP[st] === true;
@@ -666,14 +810,16 @@ class Component extends DCLogic {
       signAlert.text = st === 'error-action' ? 'Кабинет не записал правку, но она не пропала — повторите' : 'Чтобы изменить это место, сначала подтвердите или отклоните правку агента';
     }
 
-    const panelW = (elementOpen && !noMap) || (!isEl && !s.panelClosed && !noMap) ? 376 : 0;
+    const panelW = !noMap ? 376 : 0;
     const midX = showMap ? 'calc(180px + (100% - 180px - ' + panelW + 'px) / 2)' : 'calc((100% - ' + panelW + 'px) / 2)';
 
+    const viewX = panelW ? 'min(' + midX + ', calc(100% - ' + (panelW + 376) + 'px))' : midX;
+
     let mapAlert = null;
-    if (st === 'offline') mapAlert = { role: 'status', pad: '0 16px 8px', text: 'Без связи карта только для чтения: правки не записываются, а введённое остаётся в поле до повтора', text2: 'Карта показана на 10:42: новых правок агента без связи не видно', retry: false, link: '' };
-    if (st === 'read-only') mapAlert = { role: 'status', pad: '0 16px 8px', text: 'Карта устойчивая, её можно только читать и комментировать. Чтобы изменить её, верните карту в работу', text2: '', retry: false, link: 'Версия и выгрузка' };
-    if (st === 'stale') mapAlert = { role: 'status', pad: '8px 16px', text: 'Файлы в стратегии изменили в обход кабинета. Перенести изменения или перезаписать файлы можно на листе версии', text2: '', retry: false, link: 'Открыть версию' };
-    if (findingsFailed) mapAlert = { role: 'status', pad: '0 16px 8px', text: 'Кабинет не открыл находки проверки. Остальное работает', text2: '', retry: true, link: '' };
+    if (st === 'offline') mapAlert = { role: 'status', pad: '0 24px 8px', text: 'Без связи карта только для чтения: правки не записываются, а введённое остаётся в поле до повтора', text2: 'Карта показана на 10:42: новых правок агента без связи не видно', retry: false, link: '' };
+    if (st === 'read-only') mapAlert = { role: 'status', pad: '0 24px 8px', text: 'Карта устойчивая, её можно только читать и комментировать. Чтобы изменить её, верните карту в работу', text2: '', retry: false, link: 'Версия карты' };
+    if (st === 'stale') mapAlert = { role: 'status', pad: '8px 24px', text: 'Файлы в стратегии изменили в обход кабинета. Перенести изменения или перезаписать файлы можно на листе версии', text2: '', retry: false, link: 'Открыть версию' };
+    if (findingsFailed) mapAlert = { role: 'status', pad: '0 24px 8px', text: 'Кабинет не открыл находки проверки. Остальное работает', text2: '', retry: true, link: '' };
     const stageOut = sx > MAP.stage.x - 0.5 || sy * D > padTop + MAP.stage.y * D;
 
     const toasts = st !== 'success' ? [] : (isEl
@@ -682,6 +828,12 @@ class Component extends DCLogic {
 
     const selNode = MAP.nodes.filter((n) => n.id === selId)[0] || MAP.nodes.filter((n) => n.id === '14')[0];
     const selView = nodes.filter((n) => n.id === selNode.id)[0];
+    const tagBase = 'font-size: 12px; line-height: 16px; font-weight: 600;';
+    const panelTag = (tag) => {
+      if (tag === 'есть') return 'padding: 0 4px; border: 1px solid ' + t.borderEmphasis + '; border-radius: 4px; background: ' + t.accentSolid + '; color: ' + t.textOnAccent + '; ' + tagBase;
+      if (tag === 'строим') return 'padding: 0 4px; border: 1px solid ' + t.borderEmphasis + '; border-radius: 4px; ' + tagBase;
+      return 'color: ' + t.textSecondary + '; ' + tagBase;
+    };
     const details = [{ t: 'Дорожка', d: MAP.lanes[selNode.lane].name }];
     if (selNode.note) details.push({ t: 'Уточнение', d: selNode.note });
     if (selNode.src) details.push({ t: 'Система-источник', d: selNode.src });
@@ -702,17 +854,20 @@ class Component extends DCLogic {
       finding: selNode.finding || null,
       details: details,
       hasBlock: selView.sec.length > 0,
-      sec: selView.sec,
+      sec: selView.sec.map((sec) => Object.assign({}, sec, { i: sec.i.map((it) => Object.assign({}, it, {
+        tagCssUi: it.tag ? panelTag(it.tag) : '',
+        rems: it.rems.map((r) => Object.assign({}, r, { tagCssUi: panelTag(r.tag) })),
+      })) })),
       historyTitle: 'История правок: 2',
       panelAlert: '',
       panelAlertRole: 'status',
-      panelAlertBorder: '1px solid #83807A',
+      panelAlertBorder: '1px solid ' + t.borderStrong,
       panelRetry: false,
       panelLock: false,
     };
-    if (isEl && st === 'error-load') { el.panelAlert = 'Кабинет не открыл элемент: [PLACEHOLDER: причина отказа — её называет сервис кабинета]. Карта на месте, знак выбран'; el.panelAlertRole = 'alert'; el.panelAlertBorder = '2px solid #1E1E1E'; el.panelRetry = true; }
+    if (isEl && st === 'error-load') { el.panelAlert = 'Кабинет не открыл элемент: [PLACEHOLDER: причина отказа — её называет сервис кабинета]. Карта на месте, знак выбран'; el.panelAlertRole = 'alert'; el.panelAlertBorder = '2px solid ' + t.borderEmphasis; el.panelRetry = true; }
     if (isEl && st === 'partial-failure') { el.panelAlert = 'Кабинет не открыл историю правок. Остальное работает'; el.panelRetry = true; }
-    if (isEl && st === 'error-action') { el.panelAlert = 'Кабинет не записал правку, но введённое не пропало — повторите'; el.panelAlertRole = 'alert'; el.panelAlertBorder = '2px solid #1E1E1E'; el.panelRetry = true; }
+    if (isEl && st === 'error-action') { el.panelAlert = 'Кабинет не записал правку, но введённое не пропало — повторите'; el.panelAlertRole = 'alert'; el.panelAlertBorder = '2px solid ' + t.borderEmphasis; el.panelRetry = true; }
     if (isEl && st === 'locked') { el.panelAlert = 'Чтобы изменить это поле, сначала подтвердите или отклоните правку агента'; el.panelLock = true; }
     const canTag = st !== 'offline';
     const canEditLinks = st !== 'offline' && st !== 'read-only';
@@ -732,27 +887,60 @@ class Component extends DCLogic {
     el.commentsTitle = 'Комментарии: ' + (el.commentOn ? 1 : 0);
     el.thread = { field: 'Выход', posts: [
       { by: 'Аналитик проекта', at: '30 ноября в 10:05', text: 'Кто сверяет результат с назначением — администратор или врач? Уточнить у старшего администратора', css: '' },
-      { by: 'агент', at: '30 ноября в 10:12', text: 'В расшифровке встречи сверку называют и администратор, и врач. Оставил серой зоной до ответа', css: 'padding-left: 12px; border-left: 2px solid #CACACA;' },
+      { by: 'агент', at: '30 ноября в 10:12', text: 'В расшифровке встречи сверку называют и администратор, и врач. Оставил серой зоной до ответа', css: 'padding-left: 12px; border-left: 2px solid ' + t.borderSubtle + ';' },
     ] };
     el.showHistory = !(isEl && st === 'partial-failure');
-    el.scrollY = -Number(p.pscroll || 0);
+    el.scrollY = s.live ? 0 : -Number(p.pscroll || 0);
 
     const fOpen = s.fSet ? s.fOpen : p.findings === 'open';
     const overview = zoom < 0.75;
-    const segOn = { border: '#1E1E1E', bg: '#F5F4F0', color: '#1E1E1E', weight: 600 };
-    const segOff = { border: 'transparent', bg: 'transparent', color: '#57554F', weight: 400 };
+    const segOn = { border: t.borderEmphasis, bg: t.bgComponent, color: t.textPrimary, weight: 600 };
+    const segOff = { border: 'transparent', bg: 'transparent', color: t.textSecondary, weight: 400 };
     const savedNow = s.saved;
+    // описание карты по умолчанию свёрнуто в строку; доска может задать своё свойством summary
+    const sum = s.sum || (p.summary === 'open' || p.summary === 'closed' || p.summary === 'hidden' ? p.summary : 'closed');
+    // карта, легенда и пустая карта — светлая бумага и тушь в обеих темах: в блоки showMap, showPinnedStage и
+    // showLegend и в константы карты тему не подставлять
+    const onPaper = showMap || emptyMap;
+    // «Связи с методами» сначала свёрнуты; доска может открыть раздел свойством links
+    const linksOpen = s.links === null ? p.links === 'open' : s.links;
+    const crumbEl = elementOpen && !noMap && !(isEl && !s.selSet && st === 'not-found');
     const statusSaving = st === 'saving';
     const statusNotWritten = st === 'error-action';
 
     return {
-      hpx: h + 'px',
-      showHeader: !noMap,
-      showChangesLink: !emptyMap,
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: isTrue(p.fit) ? '100vh' : h + 'px',
+      navh: isTrue(p.fit) ? 'fill' : h - 48,
+      wide: isTrue(p.wide),
+      mapsopen: isTrue(p.mapsopen),
+      methodsopen: isTrue(p.methodsopen),
+      linksOpen: linksOpen,
+      linksExpanded: linksOpen ? 'true' : 'false',
+      chevL: linksOpen ? 'rotate(180deg)' : 'none',
+      toggleLinks: () => this.setState({ links: !linksOpen }),
+      changes: showMap ? '5' : '',
+      crumbMap: !isEl && st === 'not-found' ? '' : 'Запись к врачу',
+      crumbScreen: crumbEl ? KIND[selNode.k] + ' ' + selNode.name + ', ' + selNode.id : '',
+      paper: onPaper ? { bg: '#F5F4F0', ink: '#1E1E1E', scheme: 'light' } : { bg: 'transparent', ink: t.textPrimary, scheme: theme },
+      barrierText: theme === 'dark' ? t.textPrimary : '#AF004D',
+      showSummary: !noMap && sum !== 'hidden',
+      summaryOpen: sum === 'open',
+      summaryHidden: !noMap && sum === 'hidden',
+      summaryExpanded: sum === 'open' ? 'true' : 'false',
+      summaryToggleWord: sum === 'open' ? 'Свернуть описание' : 'Развернуть описание',
+      summaryChev: sum === 'open' ? 'rotate(180deg)' : 'none',
+      toggleSummary: () => this.setState({ sum: sum === 'open' ? 'closed' : 'open' }),
+      keep: this.keep,
+      hideSummary: () => this.setState({ sum: 'hidden' }, () => this.focusOn('sumShow')),
+      showSummaryAgain: () => this.setState({ sum: 'closed' }, () => this.focusOn('sumHide')),
+      refreshX: sum === 'hidden' ? 236 : 196,
       showCommentsTrigger: !emptyMap,
       commentsTitle: 'Открытые комментарии: ' + (2 + (commentOn ? 1 : 0)),
       badge: st === 'read-only' ? 'устойчивая' : 'черновик',
-      badgeCss: st === 'read-only' ? 'background: #1E1E1E; color: #F5F4F0;' : '',
       showStaleBanner: st === 'stale',
       staleSlot: isEl ? 'karta.element.stale.banner' : 'karta.holst.stale.banner',
       showMap: showMap,
@@ -760,8 +948,8 @@ class Component extends DCLogic {
       stageW: px(mapW + pad),
       stageH: px(mapH + padTop),
       padTop: padTop,
-      shiftX: px(sx > 0 ? -sx * D : 0),
-      shiftY: px(-sy * D),
+      shiftX: px(s.live ? Math.max(0, mx) : mx),
+      shiftY: px(s.live ? Math.max(0, my) : my),
       padPx: px(pad),
       mapW: px(mapW),
       mapH: px(mapH),
@@ -815,6 +1003,7 @@ class Component extends DCLogic {
         : { title: 'Карта не найдена', body: 'Возможно, в адресе опечатка или карты нет в этом проекте', restore: false },
       showEdit: !noMap && !readOnly,
       midX: midX,
+      viewX: viewX,
       addOpen: s.add,
       addExpanded: s.add ? 'true' : 'false',
       toggleAdd: () => this.setState({ add: !this.state.add }),
@@ -825,7 +1014,7 @@ class Component extends DCLogic {
       statusSaving: statusSaving,
       statusNotWritten: statusNotWritten,
       showMapAlert: !!mapAlert && !noMap,
-      mapAlert: mapAlert || { role: 'status', pad: '0 16px 8px', text: '', text2: '', retry: false, link: '' },
+      mapAlert: mapAlert || { role: 'status', pad: '0 24px 8px', text: '', text2: '', retry: false, link: '' },
       showPinnedStage: showMap && (stageOut || zoom < 0.34),
       showRefresh: st === 'loading-refresh' && !noMap && !isEl,
       showLegend: showMap,

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карты проекта</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</helmet>
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSurfaceHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSubtle}}; --xp-control-hover: {{t.bgComponentHover}}; --xp-press: {{t.bgComponentActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}};">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="" screen="" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="map" wide="{{wide}}" count="5" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <main aria-label="Карты проекта" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain;">
+      <div style="padding: 32px 40px;">
+        <div style="display: flex; flex-direction: column; gap: 32px; max-width: 1280px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+            <h1 id="xp-maps-title" data-slot="proekty.karty-proekta.title.title" style="min-width: 0; margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Карты проекта «Клиника»</h1>
+            <button type="button" data-xp="solid" data-slot="proekty.karty-proekta.add.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить карту</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="position: relative; width: 360px; max-width: 100%;">
+              <span aria-hidden="true" style="position: absolute; left: 12px; top: 8px; display: inline-flex; color: {{t.iconSubtle}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span>
+              <input type="text" role="searchbox" aria-label="Найти карту" placeholder="Найти карту" data-xp="field" data-slot="proekty.karty-proekta.search.placeholder" value="{{query}}" onChange="{{typeQuery}}" style="display: block; width: 100%; height: 32px; margin: 0; padding: 0 16px 0 40px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgSurface}}; color: {{t.textPrimary}}; font: inherit;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <div role="tablist" aria-labelledby="xp-maps-title" style="display: flex; gap: 16px; border-bottom: 1px solid {{t.borderSubtle}};">
+                <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="2">
+                  <button type="button" role="tab" id="{{tab.id}}" aria-selected="{{tab.on}}" aria-controls="xp-maps-panel" data-xp="tab inset" data-slot="{{tab.slot}}" onClick="{{tab.pick}}" style="position: relative; height: 40px; margin: 0; padding: 0 4px; border: 0; background: transparent; color: {{tab.color}}; font: inherit; font-weight: {{tab.weight}}; white-space: nowrap; cursor: pointer;">{{tab.label}}<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: calc(0px - 1px); height: 2px; background: {{tab.bar}};"></span></button>
+                </sc-for>
+              </div>
+              <div id="xp-maps-panel" role="tabpanel" aria-labelledby="{{panelTab}}">
+                <sc-if value="{{hasCards}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px;">
+                    <sc-for list="{{cards}}" as="m" hint-placeholder-count="3">
+                      <article aria-current="{{m.current}}" data-xp="card" style="position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 8px; background: {{m.bg}};">
+                        <div style="display: flex; align-items: flex-start; gap: 8px; padding: 20px 16px 16px 20px;">
+                          <h2 style="flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;"><a href="{{m.href}}" data-xp="name" style="color: {{t.textPrimary}}; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 8px;"></span>{{m.name}}</a></h2>
+                          <div style="position: relative; z-index: 10; flex: none; margin: calc(0px - 2px) 0;" onKeyDown="{{m.menuKey}}">
+                            <button type="button" aria-label="Действия с картой «{{m.name}}»" title="Действия с картой «{{m.name}}»" aria-haspopup="menu" aria-expanded="{{m.menuOn}}" data-xp="quiet" data-slot="proekty.karty-proekta.more.tooltip" onClick="{{m.toggleMenu}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: {{m.menuBg}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button>
+                            <sc-if value="{{m.menuOpen}}" hint-placeholder-val="{{ false }}">
+                              <div role="menu" aria-label="Действия с картой «{{m.name}}»" style="position: absolute; right: 0; top: calc(100% + 4px); min-width: 180px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                                <button type="button" role="menuitem" data-xp="quiet" data-slot="proekty.karty-proekta.remove.action" onClick="{{m.toggleMenu}}" style="height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; white-space: nowrap; cursor: pointer;">Удалить карту</button>
+                              </div>
+                            </sc-if>
+                          </div>
+                        </div>
+                        <div style="aspect-ratio: 3 / 2; overflow: hidden; background: #F5F4F0;">
+                          <sc-if value="{{m.mini1}}" hint-placeholder-val="{{ true }}"><div style="aspect-ratio: 93.5 / 69.6;"><svg viewBox="0 0 93.5 69.6" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="display: block; width: 100%; height: 100%;"><rect x="0" y="0" width="93.5" height="69.6" fill="#F5F4F0"></rect><rect x="0" y="4.6" width="93.5" height="13.5" fill="#D4E5D6"></rect><rect x="0" y="18.1" width="93.5" height="17.25" fill="#CDE3E8"></rect><rect x="0" y="35.35" width="93.5" height="8.5" fill="#D6DEF1"></rect><rect x="0" y="43.85" width="93.5" height="25.75" fill="#E2D9EB"></rect><path d="M0 4.6H93.5M0 18.1H93.5M0 35.35H93.5M0 43.85H93.5" fill="none" stroke="#CACACA" stroke-width="0.2"></path><rect x="50" y="18.4" width="10.75" height="25.15" fill="#1E1E1E" fill-opacity="0.06"></rect><rect x="61" y="4.9" width="31.7" height="38.65" fill="#F5F4F0" stroke="#57554F" stroke-width="0.12" stroke-dasharray="0.7 0.5"></rect><path d="M3 6.6L9.25 6.6M3 20.1L9.25 20.1M11.25 6.6L18.25 6.6M40.85 45.85L49.75 45.85M40.85 45.85L48.5 45.85A0.5 0.5 0 0 0 49 45.35L49 20.6A0.5 0.5 0 0 1 49.5 20.1L49.75 20.1M62.75 37.35L81.5 37.35A0.5 0.5 0 0 0 82 36.85L82 7.1A0.5 0.5 0 0 1 82.5 6.6L82.75 6.6M73.75 6.6L82.75 6.6M9.76 20.1A0.74 0.74 0 0 1 11.24 20.1" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-linejoin="round"></path><path d="M20.25 6.6L71.75 6.6M20.25 45.85L29.75 45.85M51.75 20.1L59.5 20.1A0.5 0.5 0 0 1 60 20.6L60 36.85A0.5 0.5 0 0 0 60.5 37.35L60.75 37.35" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path><path d="M10.5 7.35L10.5 19.35M19.5 7.35L19.5 45.1M31.75 45.85Q35.45 44.25 39.15 45.85M51 45.1L72.7482 7.782" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path><path d="M9.75 6.6L9.25 6.825L9.25 6.375ZM9.75 20.1L9.25 20.325L9.25 19.875ZM18.75 6.6L18.25 6.825L18.25 6.375ZM72.25 6.6L71.75 6.825L71.75 6.375ZM30.25 45.85L29.75 46.075L29.75 45.625ZM50.25 45.85L49.75 46.075L49.75 45.625ZM50.25 20.1L49.75 20.325L49.75 19.875ZM73 7.35L72.9426 7.8953L72.5538 7.6687ZM61.25 37.35L60.75 37.575L60.75 37.125ZM83.25 6.6L82.75 6.825L82.75 6.375Z" fill="#1E1E1E"></path><circle cx="10.5" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="10.5" cy="20.1" r="0.5" fill="#1E1E1E"></circle><circle cx="19.5" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="19.5" cy="45.85" r="0.5" fill="#1E1E1E"></circle><circle cx="31.0" cy="45.85" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle><path d="M40.0 45.335L40.515 45.85L40.0 46.365L39.485 45.85Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path><circle cx="51.0" cy="45.85" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle><circle cx="51.0" cy="20.1" r="0.5" fill="#1E1E1E"></circle><circle cx="62.0" cy="37.35" r="0.5" fill="#1E1E1E"></circle><circle cx="73.0" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="84.0" cy="6.6" r="0.5" fill="#1E1E1E"></circle></svg></div></sc-if>
+                          <sc-if value="{{m.mini2}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 93.5 62.3333" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="display: block; width: 100%; height: 100%;"><rect x="0" y="0" width="93.5" height="62.3333" fill="#F5F4F0"></rect><rect x="0" y="4.6" width="93.5" height="16" fill="#D4E5D6"></rect><rect x="0" y="20.6" width="93.5" height="22" fill="#CDE3E8"></rect><rect x="0" y="42.6" width="93.5" height="19.7333" fill="#D6DEF1"></rect><path d="M0 4.6H93.5M0 20.6H93.5M0 42.6H93.5" fill="none" stroke="#CACACA" stroke-width="0.2"></path><path d="M9.85 6.6L18.75 6.6M42.75 6.6L79.75 6.6M42.75 22.6L54.75 22.6M56.75 22.6L78.5 22.6A0.5 0.5 0 0 0 79 22.1L79 7.1A0.5 0.5 0 0 1 79.5 6.6L79.75 6.6" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-linejoin="round"></path><path d="M20.75 6.6L40.75 6.6" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path><path d="M42 7.35L42 21.85M56 23.35L56 43.85" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path><path d="M19.25 6.6L18.75 6.825L18.75 6.375ZM41.25 6.6L40.75 6.825L40.75 6.375ZM80.25 6.6L79.75 6.825L79.75 6.375ZM55.25 22.6L54.75 22.825L54.75 22.375ZM80.25 6.6L79.75 6.825L79.75 6.375Z" fill="#1E1E1E"></path><path d="M9 6.085L9.515 6.6L9 7.115L8.485 6.6Z" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></path><circle cx="20" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="42" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="81" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="42" cy="22.6" r="0.5" fill="#1E1E1E"></circle><circle cx="56" cy="22.6" r="0.5" fill="#1E1E1E"></circle><circle cx="56" cy="44.6" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle></svg></sc-if>
+                          <sc-if value="{{m.mini3}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 93.5 62.3333" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="display: block; width: 100%; height: 100%;"><rect x="0" y="0" width="93.5" height="62.3333" fill="#F5F4F0"></rect><rect x="0" y="4.6" width="93.5" height="13.5" fill="#D4E5D6"></rect><rect x="0" y="18.1" width="93.5" height="13.5" fill="#CDE3E8"></rect><rect x="0" y="31.6" width="93.5" height="15.5" fill="#D6DEF1"></rect><rect x="0" y="47.1" width="93.5" height="15.2333" fill="#E2D9EB"></rect><path d="M0 4.6H93.5M0 18.1H93.5M0 31.6H93.5M0 47.1H93.5" fill="none" stroke="#CACACA" stroke-width="0.2"></path><rect x="48.5" y="31.9" width="11" height="14.9" fill="#1E1E1E" fill-opacity="0.06"></rect><path d="M12.75 6.6L24.75 6.6M26.75 20.1L38.75 20.1M40.75 33.6L52.75 33.6" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-linejoin="round"></path><path d="M26.75 6.6L79.75 6.6M54.75 49.1L65.75 49.1" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0.7 0.5"></path><path d="M26 7.35L26 19.35M40 20.85L40 32.85M54 34.35L54 48.35" fill="none" stroke="#1E1E1E" stroke-width="0.12" stroke-dasharray="0 0.5" stroke-linecap="round"></path><path d="M25.25 6.6L24.75 6.825L24.75 6.375ZM80.25 6.6L79.75 6.825L79.75 6.375ZM39.25 20.1L38.75 20.325L38.75 19.875ZM53.25 33.6L52.75 33.825L52.75 33.375ZM66.25 49.1L65.75 49.325L65.75 48.875Z" fill="#1E1E1E"></path><circle cx="12" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="26" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="81" cy="6.6" r="0.5" fill="#1E1E1E"></circle><circle cx="26" cy="20.1" r="0.5" fill="#1E1E1E"></circle><circle cx="40" cy="20.1" r="0.5" fill="#1E1E1E"></circle><circle cx="40" cy="33.6" r="0.5" fill="#1E1E1E"></circle><circle cx="54" cy="33.6" r="0.5" fill="#1E1E1E"></circle><circle cx="54" cy="49.1" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle><circle cx="67" cy="49.1" r="0.44" fill="#F5F4F0" stroke="#1E1E1E" stroke-width="0.12"></circle></svg></sc-if>
+                        </div>
+                        <div style="display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 20px;">
+                          <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span>{{m.status}}, {{m.modality}}</span>
+                            <span data-slot="proekty.karty-proekta.last-change.caption" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Последняя правка: {{m.date}}</span>
+                          </div>
+                          <sc-if value="{{m.hasChanges}}" hint-placeholder-val="{{ true }}"><a href="{{changesHref}}" data-xp="link" data-slot="proekty.karty-proekta.changes.link" style="position: relative; z-index: 10; color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Неразобранные правки: {{m.changes}}</a></sc-if>
+                        </div>
+                        <span aria-hidden="true" data-xp="edge" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; border: {{m.edge}}; border-radius: 8px; pointer-events: none;"></span>
+                      </article>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{nothingFound}}" hint-placeholder-val="{{ false }}">
+                  <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
+                    <p data-slot="proekty.karty-v-proekte.search-empty.empty" style="margin: 0;">Карт с таким названием нет</p>
+                    <button type="button" data-xp="quiet" data-slot="proekty.karty-v-proekte.search-reset.action" onClick="{{resetQuery}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid transparent; background: transparent; color: {{t.textPrimary}}; margin-top: 8px;">Сбросить поиск</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{noArchived}}" hint-placeholder-val="{{ false }}">
+                  <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
+                    <p data-slot="proekty.karty-v-proekte.no-archived.empty" style="margin: 0;">В архиве карт нет</p>
+                    <button type="button" data-xp="quiet" data-slot="proekty.karty-v-proekte.show-active.action" onClick="{{showActive}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid transparent; background: transparent; color: {{t.textPrimary}}; margin-top: 8px;">Показать карты в работе</button>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
+// Демо: «Запись к врачу» — карта из примера шаблона стратегии (вымышленная сеть клиник). «Дозвон в клинику» и «Забор
+// биоматериала» — её точки 3 и 12, взятые как вложенные карты: сами карты, их рисунки, статусы и даты вымышлены.
+// Порядок — по названию, как в контракте блока.
+const MAPS = [
+  { name: 'Дозвон в клинику', status: 'черновик', modality: 'как есть', date: '29 ноября', changes: 0, mini: 2 },
+  { name: 'Забор биоматериала', status: 'устойчивая', modality: 'как есть', date: '28 ноября', changes: 0, mini: 3 },
+  { name: 'Запись к врачу', status: 'черновик', modality: 'как есть', date: '30 ноября', changes: 5, mini: 1, opened: true },
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: null, tab: 'active', query: '', menu: '' };
+  }
+
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const choice = s.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
+    const h = Number(p.h || 900);
+    const sfx = theme === 'dark' ? '-dark' : '';
+    const active = s.tab === 'active';
+    const query = s.query.trim().toLowerCase();
+    const found = active ? MAPS.filter((m) => m.name.toLowerCase().indexOf(query) !== -1) : [];
+    const tab = (key, label, slot) => {
+      const on = s.tab === key;
+      return {
+        id: 'xp-maps-' + key,
+        label: label,
+        slot: slot,
+        on: on ? 'true' : 'false',
+        color: on ? t.textPrimary : t.textSecondary,
+        weight: on ? 600 : 400,
+        bar: on ? t.borderEmphasis : 'transparent',
+        pick: () => this.setState({ tab: key, menu: '' }),
+      };
+    };
+    return {
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: h + 'px',
+      navh: h - 48,
+      wide: p.wide === true || p.wide === 'true',
+      query: s.query,
+      typeQuery: (e) => this.setState({ query: e.target.value, menu: '' }),
+      resetQuery: () => this.setState({ query: '' }),
+      tabs: [
+        tab('active', 'В работе', 'proekty.karty-proekta.active.tab'),
+        tab('archived', 'В архиве', 'proekty.karty-proekta.archived.tab'),
+      ],
+      panelTab: 'xp-maps-' + s.tab,
+      changesHref: 'Pravki-1440' + sfx + '.dc.html',
+      hasCards: found.length > 0,
+      nothingFound: active && found.length === 0,
+      noArchived: !active,
+      showActive: () => this.setState({ tab: 'active' }),
+      cards: found.map((m) => {
+        const open = s.menu === m.name;
+        return {
+          name: m.name,
+          status: m.status,
+          modality: m.modality,
+          date: m.date,
+          changes: m.changes,
+          hasChanges: m.changes > 0,
+          mini1: m.mini === 1,
+          mini2: m.mini === 2,
+          mini3: m.mini === 3,
+          href: m.opened ? 'Holst-1440' + sfx + '.dc.html' : '#',
+          current: m.opened ? 'true' : 'false',
+          bg: m.opened ? t.bgSelected : t.bgSurface,
+          edge: m.opened ? '2px solid ' + t.borderEmphasis : '1px solid ' + t.borderSubtle,
+          menuOpen: open,
+          menuOn: open ? 'true' : 'false',
+          menuBg: open ? t.bgComponentActive : 'transparent',
+          toggleMenu: () => this.setState({ menu: open ? '' : m.name }),
+          menuKey: (e) => { if (e.key === 'Escape') this.setState({ menu: '' }); },
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

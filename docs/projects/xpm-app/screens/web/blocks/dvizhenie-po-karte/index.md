@@ -12,7 +12,7 @@ data:
   map: data:karta
   point: data:tochka
 source: screen
-used-by-screens: [holst, element, spisok-pravok]
+used-by-screens: [holst, element]
 status: draft
 ---
 

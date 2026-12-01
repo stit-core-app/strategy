@@ -33,7 +33,12 @@
 | артефакт | тип | адрес | релиз типа · контракт | последнее чтение | чей аккаунт |
 |---|---|---|---|---|---|
 | `design-system` | Design System | https://claude.ai/artifact/NEyacTGXey6BCGEUHBBpvs | 1795558543-449b · 0.2.47 | 2026-11-30 | аналитик-владелец · приложение Claude (десктоп), аккаунт сессий приложений методов |
+| `design-system` | Design System | https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq | 1795558543-449b · 0.2.47 | 2026-11-30 | аналитик-владелец · приложение Claude (десктоп), аккаунт — тот же, что у строк выше: в нём старые артефакты видны как свои (Artifact quickstart, 30.11, 16:05) |
 | `canvas:web` | Design | https://claude.ai/artifact/3ALegdrUQR4CmaSAjJcYCn | 1795728934-9a32 · 0.2.47 | 2026-11-30 | аналитик-владелец · приложение Claude (десктоп), аккаунт сессий приложений методов |
+| `canvas:web` | Design | https://claude.ai/artifact/HsUtRwenDrsHFNGNABQ7w9 | 1796045103-0e27 · 0.2.47 | 2026-11-30 | аналитик-владелец · приложение Claude (десктоп), аккаунт — тот же, что у строк выше |
+
+Дизайн-система https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq — пилот оболочки одного приложения; старая ДС XPM-app
+не менялась.
 
 ## Загрузки
 

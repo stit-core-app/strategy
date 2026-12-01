@@ -1,7 +1,7 @@
 ---
 slug: karty-proekta
 name: 'Карты проекта'
-description: 'Карты процессов проекта в работе и в архиве, новая карта с чистого листа и удаление карты в архив'
+description: 'Выбор карт проекта: карточки карт в работе и в архиве, поиск по названию, новая карта с чистого листа и удаление карты в архив'
 ui-group: karty-proekta
 ui-blocks:
   - karty-proekta-spisok
@@ -14,6 +14,7 @@ ui-blocks:
 data:
   project: data:proekt
   items: data:karta
+  changes: data:pravka
   points: data:tochka
   context: data:kontekst-karty
 source: screen
@@ -87,12 +88,15 @@ status: draft
 
 # karty-proekta
 
-Карты одного проекта вкладками «В работе» и «В архиве». В строке карты — название процесса, модальность, статус словом
-и цель картирования; строка открывает карту на холсте. Ссылка «Подготовки встреч» с их числом открывает последнюю
-подготовку карты, а на листе подготовки выбирают другую встречу (форма `РИ-3.Р6`). Подготовок у карты ещё нет — вместо
-ссылки сказано, что её собирает агент (форма `РИ-3.Р1`). Карта есть в файлах стратегии, а в кабинете её нет — она
-начата файлами: строка говорит об этом и ведёт на лист версии, где «Перенести из файлов» ставит её в кабинет одной
-правкой (канон общего контекста, «Выгрузка»).
+Выбор карт проекта (слово владельца: «сама карта, выбор карт») — карточки карт вкладками «В работе» и «В архиве» и
+поиск по названию процесса над ними. В карточке — название процесса, превью карты, модальность, статус словом, когда
+была последняя правка и ссылка «Неразобранные правки» с их числом, пока они есть. Карточка открывает карту на холсте,
+ссылка — лист неразобранных правок этой карты. Превью — уменьшенная карта целиком: украшение карточки, имя карты уже в
+её заголовке, поэтому у картинки пустой текст для экранного чтеца. Подготовки встреч карты — в её файлах (раздел
+«Файлы» левой панели), в карточке их нет. Карта есть в файлах стратегии, а в кабинете её нет — она начата файлами:
+карточка говорит об этом и ведёт на лист версии, где «Перенести из файлов» ставит её в кабинет одной правкой (канон
+общего контекста, «Выгрузка»). Поиск ищет по названию процесса на открытой вкладке; ничего не нашлось — «Карт с таким
+названием нет» и «Сбросить поиск» (состояние `empty-filtered` экрана).
 
 Новую карту руками начинают окном «Добавить карту» (форма `РИ-22.Р2`). На виду — то, без чего карту не начать:
 название процесса и модальность. Необязательное собрано в свёрнутый раздел с «необязательно» в заголовке: цель
@@ -115,13 +119,13 @@ status: draft
 tree:
   block-header:
     - layout:row justify=between align=center gap=md:
-        - layout:stack gap=xs:
-            - ui:Link:
-                - text:proekty.karty-proekta.all-projects.link
-            - text:proekty.karty-proekta.title.title
+        - text:proekty.karty-proekta.title.title
         - ui:Button level=primary action=add:
             - icon:plus
             - text:proekty.karty-proekta.add.action
+    - ui:SearchInput:
+        - icon:search
+        - text:proekty.karty-proekta.search.placeholder
   block-body:
     - ui:Tabs:
         - ui:Tabs.List:
@@ -130,26 +134,30 @@ tree:
             - ui:Tabs.Tab:
                 - text:proekty.karty-proekta.archived.tab
         - ui:Tabs.Panel:
-            - ui:List items=data:karta:
-                - ui:List.Item:
-                    - data:karta.name
-                    - data:karta.modality
-                    - ui:Badge value=data:karta.status
-                    - data:karta.purpose
-                    - ui:Link action=open:
-                        - text:proekty.karty-proekta.prep.link
-                    - text:proekty.karty-proekta.no-prep.caption
-                    - text:proekty.karty-proekta.files-only.caption
-                    - ui:Menu:
-                        - ui:Menu.Trigger:
-                            - ui:IconButton:
-                                - icon:dots
-                                - text:proekty.karty-proekta.more.tooltip
-                        - ui:Menu.Content:
-                            - ui:Menu.Item action=remove-map:
-                                - text:proekty.karty-proekta.remove.action
-                            - ui:Menu.Item action=unarchive:
-                                - text:proekty.karty-proekta.restore.action
+            - layout:grid gap=md:
+                - ui:Card items=data:karta action=open:
+                    - ui:Card.Header:
+                        - data:karta.name
+                        - ui:Menu:
+                            - ui:Menu.Trigger:
+                                - ui:IconButton:
+                                    - icon:dots
+                                    - text:proekty.karty-proekta.more.tooltip
+                            - ui:Menu.Content:
+                                - ui:Menu.Item action=remove-map:
+                                    - text:proekty.karty-proekta.remove.action
+                                - ui:Menu.Item action=unarchive:
+                                    - text:proekty.karty-proekta.restore.action
+                    - ui:Card.Body:
+                        - ui:Image value=data:karta
+                        - text:proekty.karty-proekta.files-only.caption
+                    - ui:Card.Footer:
+                        - layout:row wrap=true align=center gap=sm:
+                            - ui:Badge value=data:karta.status
+                            - data:karta.modality
+                            - text:proekty.karty-proekta.last-change.caption
+                        - ui:Link action=open:
+                            - text:proekty.karty-proekta.changes.link
     - ui:Modal:
         - ui:Modal.Header:
             - text:proekty.karty-proekta.add-dialog.title

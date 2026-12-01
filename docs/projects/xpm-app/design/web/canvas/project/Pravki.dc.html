@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Правки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</helmet>
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSurfaceHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSubtle}}; --xp-control-hover: {{t.bgComponentHover}}; --xp-press: {{t.bgComponentActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}};">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="Запись к врачу" screen="Правки" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="changes" wide="{{wide}}" count="{{count}}" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <main aria-label="Неразобранные правки" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
+      <section aria-labelledby="xp-changes-title" style="flex: none; width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 32px 0 0; box-sizing: border-box; border-right: 1px solid {{t.borderSubtle}};">
+        <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 24px 0 40px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px;">
+            <h1 id="xp-changes-title" data-slot="pravki.pravki-agenta.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; text-wrap: balance;">Неразобранные правки: {{count}}</h1>
+            <button type="button" aria-label="Отменить последний ответ" title="Отменить последний ответ" data-xp="quiet" data-slot="pravki.pravki-agenta.undo.tooltip" onClick="{{undo}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer; margin: 0 calc(0px - 8px) 0 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
+          </div>
+          <div role="group" aria-labelledby="xp-changes-title" style="align-self: flex-start; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; max-width: 100%; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: {{t.bgSubtle}};">
+            <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{f.on}}" data-xp="seg" data-slot="{{f.slot}}" onClick="{{f.pick}}" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid {{f.border}}; border-radius: 4px; background: {{f.bg}}; color: {{f.color}}; font: inherit; font-weight: {{f.weight}}; white-space: nowrap; cursor: pointer;">{{f.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+          <ul role="listbox" aria-labelledby="xp-changes-title" onKeyDown="{{listKey}}" style="flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 4px 8px 24px 24px; list-style: none; overscroll-behavior: contain;">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+              <li role="option" aria-selected="{{r.on}}" tabIndex="{{r.tab}}" ref="{{r.keep}}" data-xp="row inset" onClick="{{r.pick}}" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: {{r.bg}}; color: {{t.textPrimary}}; cursor: pointer;">
+                  <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: {{r.bar}};"></span>
+                  <span data-slot="pravki.pravki-agenta.element.caption">{{r.element}}</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: {{t.textSecondary}};">{{r.what}}</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <sc-if value="{{r.clash}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; margin: calc(0px - 1px) 0; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{r.kind}}</span></sc-if>
+                    <span>{{r.meta}}</span>
+                  </span>
+              </li>
+            </sc-for>
+          </ul>
+        </sc-if>
+        <sc-if value="{{filteredOut}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 8px 0 24px; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
+            <p data-slot="pravki.spisok-pravok.empty-filtered.empty" style="margin: 0;">Правок с таким статусом нет</p>
+            <button type="button" data-xp="quiet" data-slot="pravki.spisok-pravok.show-all.action" onClick="{{showAll}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid transparent; background: transparent; color: {{t.textPrimary}}; margin-top: 8px;">Показать все правки</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{cleared}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 8px 0 24px; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
+            <p data-slot="pravki.spisok-pravok.empty-cleared.empty" style="margin: 0;">Все правки разобраны</p>
+            <a href="#" data-xp="link" data-slot="pravki.spisok-pravok.cleared-version.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Версия карты</a>
+          </div>
+        </sc-if>
+      </section>
+      <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="xp-change-title" style="flex: 1 1 auto; min-width: 0; overflow: auto; padding: 32px 24px 24px; box-sizing: border-box; overscroll-behavior: contain;">
+          <div style="display: flex; flex-direction: column; gap: 32px; max-width: 640px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 32px;">
+                <h2 id="xp-change-title" data-slot="pravki.pravki-agenta.details.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Правка {{cur.n}}</h2>
+                <sc-if value="{{cur.clash}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{cur.kind}}</span></sc-if>
+                <sc-if value="{{cur.answerable}}" hint-placeholder-val="{{ true }}"><span style="color: {{t.textSecondary}};">{{cur.kind}}</span></sc-if>
+              </div>
+              <dl style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; margin: 0;">
+                <dt data-slot="pravki.pravki-agenta.who.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Кто</dt>
+                <dd style="margin: 0;">{{cur.by}}</dd>
+                <dt data-slot="pravki.pravki-agenta.when.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Когда</dt>
+                <dd data-slot="pravki.pravki-agenta.when.caption" style="margin: 0;">{{cur.when}}</dd>
+                <dt data-slot="pravki.pravki-agenta.where.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Где</dt>
+                <dd style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0;"><span data-slot="pravki.pravki-agenta.path.caption">{{cur.path}}</span><a href="{{mapHref}}" data-xp="link" data-slot="pravki.pravki-agenta.show-on-map.link" style="white-space: nowrap; color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Открыть на карте</a></dd>
+                <dt data-slot="pravki.pravki-agenta.field.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Поле</dt>
+                <dd style="margin: 0;">{{cur.field}}</dd>
+                <dt data-slot="pravki.pravki-agenta.source.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Откуда</dt>
+                <dd style="margin: 0;"><a href="#" data-xp="link" data-slot="pravki.pravki-agenta.source.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">{{cur.source}}</a></dd>
+              </dl>
+            </div>
+            <sc-if value="{{cur.isCard}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
+                  <span data-slot="pravki.pravki-agenta.element.caption" style="font-weight: 600;"><ins style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;">{{cur.card.title}}</ins></span>
+                  <span data-slot="pravki.pravki-agenta.added.status" style="flex: none; color: {{t.textSecondary}};">Добавлено</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <span data-slot="karta.blok-pod-tochkoj.remedies.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Средства снятия</span>
+                  <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 0 0 20px;">
+                    <sc-for list="{{cur.card.remedies}}" as="m" hint-placeholder-count="2"><li>{{m.t}}</li></sc-for>
+                  </ul>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{cur.isDiff}}" hint-placeholder-val="{{ false }}">
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <thead>
+                  <tr>
+                    <th scope="col" data-slot="pravki.pravki-agenta.before.column-header" style="width: 50%; box-sizing: border-box; padding: 0 12px 8px 0; border-bottom: 1px solid {{t.borderStrong}}; text-align: left; vertical-align: bottom; color: {{t.textSecondary}}; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;">Было</th>
+                    <th scope="col" data-slot="pravki.pravki-agenta.after.column-header" style="width: 50%; box-sizing: border-box; padding: 0 0 8px 12px; border-bottom: 1px solid {{t.borderStrong}}; text-align: left; vertical-align: bottom; color: {{t.textSecondary}}; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;">Стало</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 12px 12px 12px 0; box-sizing: border-box; vertical-align: top; overflow-wrap: break-word;">
+                      <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <sc-if value="{{cur.wasEmpty}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.textSecondary}};">—</span></sc-if>
+                        <sc-for list="{{cur.was}}" as="w" hint-placeholder-count="1"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><del style="color: {{t.textSecondary}}; text-decoration: line-through; text-decoration-thickness: 1px;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.removed-text.aria">удалено: </span>{{g.t}}</del></sc-if></sc-for></span></sc-for>
+                      </div>
+                    </td>
+                    <td style="padding: 12px 0 12px 12px; box-sizing: border-box; vertical-align: top; overflow-wrap: break-word;">
+                      <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <sc-if value="{{cur.nowEmpty}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.textSecondary}};">—</span></sc-if>
+                        <sc-for list="{{cur.now}}" as="w" hint-placeholder-count="2"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><ins style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.added-text.aria">добавлено: </span>{{g.t}}</ins></sc-if></sc-for></span></sc-for>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </sc-if>
+            <sc-if value="{{cur.answerable}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <label for="xp-change-after" data-slot="pravki.pravki-agenta.after.column-header" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Стало</label>
+                <textarea id="xp-change-after" rows="2" data-xp="field" value="{{cur.draft}}" onChange="{{cur.type}}" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgSurface}}; color: {{t.textPrimary}}; font: inherit; resize: vertical;">{{cur.draft}}</textarea>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <p style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="pravki.pravki-agenta.signed-as.caption">Подтверждаете как</span> {{signature}}</p>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                  <button type="button" data-xp="solid" data-slot="pravki.pravki-agenta.confirm.action" onClick="{{cur.confirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}};">Подтвердить</button>
+                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.confirm-edit.action" onClick="{{cur.confirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить и изменить</button>
+                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.reject.action" onClick="{{cur.reject}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отклонить</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+      <sc-if value="{{hasClash}}" hint-placeholder-val="{{ true }}">
+        <aside aria-labelledby="xp-clash-title" style="flex: none; width: 360px; overflow: auto; margin-left: auto; padding: 32px 24px 24px; box-sizing: border-box; border-left: 1px solid {{t.borderSubtle}}; overscroll-behavior: contain;">
+          <div style="display: flex; flex-direction: column; gap: 32px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; align-items: center; min-height: 32px;"><h2 id="xp-clash-title" data-slot="karta.stolknovenie-pravok.title.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Две правки в одном месте</h2></div>
+              <p style="margin: 0;">{{clash.place}}</p>
+              <p data-slot="karta.stolknovenie-pravok.choose.hint" style="margin: 0; color: {{t.textSecondary}};">Подтвердите одну правку: останется она</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span data-slot="karta.stolknovenie-pravok.before.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Было</span>
+                <span>{{clash.before}}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <span data-slot="karta.stolknovenie-pravok.current.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Действующая</span>
+                  <span>{{clash.current}}</span>
+                  <span style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{clash.currentBy}}, {{clash.currentAt}}</span>
+                </div>
+                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.keep-current.action" onClick="{{clash.keep}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить действующую</button>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <span data-slot="karta.stolknovenie-pravok.incoming.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пришедшая</span>
+                  <span><mark style="padding: 0 2px; margin: 0 0 0 calc(0px - 2px); border-radius: 4px; background: {{t.highlightBg}}; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;">{{clash.incoming}}</mark></span>
+                  <span style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{clash.by}}, {{clash.at}}</span>
+                </div>
+                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.take-incoming.action" onClick="{{clash.take}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить пришедшую</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </sc-if>
+      <sc-if value="{{toastRejected}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span data-slot="pravki.spisok-pravok.rejected.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Правка отклонена</span><button type="button" data-xp="quiet" data-slot="pravki.spisok-pravok.rejected-undo.action" onClick="{{undoBack}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отменить</button><button type="button" aria-label="Закрыть" title="Закрыть" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{closeToast}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+      </sc-if>
+      <sc-if value="{{toastKept}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span data-slot="pravki.spisok-pravok.collision-kept.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Оставлена действующая, пришедшая отклонена</span><button type="button" data-xp="quiet" data-slot="pravki.spisok-pravok.collision-kept-undo.action" onClick="{{undoBack}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отменить</button><button type="button" aria-label="Закрыть" title="Закрыть" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{closeToast}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
+// Демо: список правок — общий с превью ДС, из canvas-convention.md. Точки и значения — пример «Запись к врачу» шаблона
+// стратегии (вымышленная сеть клиник), номера, время и столкновение — образцы. Порядок — сначала давние.
+// Контекст правки — из примера карты (map.yaml): этап, точка, барьер или средство, поле и его значения до правки и после.
+// Место в записи встречи: [52:10] у точки 4 — из примера (источник zapis-sessii-kartirovaniya), остальные — образцы.
+const SIGNATURE = 'Аналитик проекта';
+const CLASH = 'столкновение';
+const MAP = 'Запись к врачу';
+const TODAY = '30 ноября';
+// Поле правки — подписи блока под точкой из реестра; у пометки средства — своя строка разбора правки.
+const FIELDS = {
+  in: { label: 'Вход', slot: 'karta.blok-pod-tochkoj.in.label' },
+  barriers: { label: 'Барьеры', slot: 'karta.blok-pod-tochkoj.barriers.label' },
+  remedies: { label: 'Средства снятия', slot: 'karta.blok-pod-tochkoj.remedies.label' },
+  mark: { label: 'Пометка', slot: 'pravki.pravki-agenta.field-mark.caption' },
+};
+const CHANGES = [
+  { n: 31, kind: 'допущение', at: '29 ноября в 17:50', day: '29 ноября', time: '17:50', by: 'агент',
+    place: 'Выбор врача и времени, 2: барьер', stage: 'Запись', point: ['2', 'Выбор врача и времени'], field: 'barriers',
+    source: '18:25', before: '—', after: '«Не понимаю, к какому врачу идти с моей жалобой»',
+    // правка добавляет элемент: барьер целиком, со средствами снятия из примера
+    added: { kind: 'Барьер', remedies: ['подсказка врача по жалобе', 'запись к терапевту по умолчанию'] } },
+  { n: 32, kind: 'допущение', at: '29 ноября в 18:05', day: '29 ноября', time: '18:05', by: 'агент',
+    place: 'Дозвон в клинику, 3: средство снятия', stage: 'Запись', point: ['3', 'Дозвон в клинику'],
+    barrier: 'Жду на линии по десять минут', field: 'remedies', source: '31:40', before: '—', after: 'обратный звонок',
+    was: ['очередь с оценкой ожидания'], now: ['обратный звонок', 'очередь с оценкой ожидания'] },
+  { n: 34, kind: CLASH, at: '29 ноября в 18:40', day: '29 ноября', time: '18:40', by: 'агент',
+    place: 'Подтверждение записи, 6: пометка средства', stage: 'Запись', point: ['6', 'Подтверждение записи'],
+    means: 'памятка, как подготовиться к приёму', field: 'mark', source: '58:30', before: '—', after: 'строим',
+    was: [], now: ['строим'], current: 'кандидат', currentBy: SIGNATURE, currentAt: '29 ноября в 18:20' },
+  { n: 35, kind: 'допущение', at: '30 ноября в 10:12', day: '30 ноября', time: '10:12', by: 'агент',
+    place: 'Подбор врача и слота, 4: средство снятия', stage: 'Запись', point: ['4', 'Подбор врача и слота'],
+    barrier: 'Пока ищу окно, на линии копятся звонки', field: 'remedies', source: '52:10', before: '—',
+    after: 'второй администратор в часы пик', was: [], now: ['второй администратор в часы пик'] },
+  { n: 36, kind: 'допущение', at: '30 ноября в 10:42', day: '30 ноября', time: '10:42', by: 'агент',
+    place: 'Сдача анализов, 12.1: вход', stage: 'Анализы и итог', point: ['12.1', 'Сдача анализов'], field: 'in',
+    source: '1:21:05', before: '—', after: 'направление на анализы', was: [], now: ['направление на анализы'] },
+];
+// Когда: сегодня — словом, раньше — дата (строка реестра pravki.pravki-agenta.when.caption).
+const when = (c) => (c.day === TODAY ? 'сегодня, ' : c.day + ', ') + c.time;
+// Вид и имя элемента (pravki.pravki-agenta.element.caption) и путь к месту правки (pravki.pravki-agenta.path.caption).
+const pointName = (c) => 'Точка ' + c.point[0] + ' «' + c.point[1] + '»';
+const path = (c) => [MAP, c.stage, pointName(c)]
+  .concat(c.barrier ? ['Барьер «' + c.barrier + '»'] : c.means ? ['Средство «' + c.means + '»'] : []).join(' › ');
+// Было и стало по словам: удалённое — в «Было», добавленное — в «Стало». Пробелы — свои части, чтобы слова не слипались.
+const words = (x) => x.split(/(\s+)/).filter((w) => w !== '');
+const diffWords = (a, b) => {
+  const A = words(a);
+  const B = words(b);
+  const L = A.map(() => new Array(B.length + 1).fill(0)).concat([new Array(B.length + 1).fill(0)]);
+  for (let i = A.length - 1; i >= 0; i -= 1) {
+    for (let j = B.length - 1; j >= 0; j -= 1) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const was = [];
+  const now = [];
+  let i = 0;
+  let j = 0;
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) { was.push([A[i], 0]); now.push([B[j], 0]); i += 1; j += 1; }
+    else if (j >= B.length || (i < A.length && L[i + 1][j] >= L[i][j + 1])) { was.push([A[i], 1]); i += 1; }
+    else { now.push([B[j], 1]); j += 1; }
+  }
+  return [was, now];
+};
+// Соседние части с одной пометкой — в один кусок; пробел между двумя пометками остаётся в пометке.
+const segs = (parts) => parts.map((x, i) => {
+  const gap = !x[1] && /^\s+$/.test(x[0]) && i > 0 && i < parts.length - 1 && !!parts[i - 1][1] && !!parts[i + 1][1];
+  return [x[0], x[1] || gap ? 1 : 0];
+}).reduce((out, x) => {
+  const last = out[out.length - 1];
+  if (last && last.mark === x[1]) last.t += x[0]; else out.push({ t: x[0], mark: x[1] });
+  return out;
+}, []).map((g) => ({ t: g.t, plain: !g.mark, mark: !!g.mark }));
+// Поле списком: значения только в одной стороне помечаются целиком, одно изменённое значение — по словам.
+const diffList = (was, now) => {
+  if (was.length === 1 && now.length === 1 && was[0] !== now[0]) {
+    const d = diffWords(was[0], now[0]);
+    return [[{ segs: segs(d[0]) }], [{ segs: segs(d[1]) }]];
+  }
+  return [was.map((x) => ({ segs: segs([[x, now.indexOf(x) === -1 ? 1 : 0]]) })),
+    now.map((x) => ({ segs: segs([[x, was.indexOf(x) === -1 ? 1 : 0]]) }))];
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: null, filter: 'all', sel: 0, done: [], drafts: {}, toast: '' };
+    // Строки списка этой доски: фокус ходит между ними, соседние доски не трогает.
+    this.row = {};
+    this.keep = {};
+    CHANGES.forEach((c) => { this.keep[c.n] = (el) => { this.row[c.n] = el; }; });
+  }
+
+  focusRow(n) { if (this.row[n]) this.row[n].focus(); }
+
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const choice = s.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
+    const h = Number(p.h || 900);
+    const open = CHANGES.filter((c) => s.done.indexOf(c.n) === -1);
+    const list = open.filter((c) => s.filter === 'all' || c.kind === s.filter);
+    const at = (n) => list.map((c) => c.n).indexOf(n);
+    const cur = list[Math.max(0, at(s.sel))] || null;
+    const clash = cur && cur.kind === CLASH ? cur : (open.filter((c) => c.kind === CLASH)[0] || null);
+    // После ответа выбирается следующая правка списка, а у последней — предыдущая; фокус — на её строке.
+    const answer = (c, toast) => () => {
+      const i = at(c.n);
+      const next = cur && c.n !== cur.n ? cur : (list[i + 1] || list[i - 1]);
+      this.setState({ done: s.done.concat([c.n]), sel: next ? next.n : 0, toast: toast }, () => this.focusRow(next ? next.n : 0));
+    };
+    const undo = (back) => () => {
+      if (!s.done.length) return;
+      const n = s.done[s.done.length - 1];
+      this.setState({ done: s.done.slice(0, -1), sel: n, toast: '' }, () => { if (back) this.focusRow(n); });
+    };
+    const filter = (key, label, slot) => {
+      const on = s.filter === key;
+      return {
+        label: label,
+        slot: slot,
+        on: on ? 'true' : 'false',
+        border: on ? t.borderEmphasis : 'transparent',
+        bg: on ? t.bgComponent : 'transparent',
+        color: on ? t.textPrimary : t.textSecondary,
+        weight: on ? 600 : 400,
+        pick: () => this.setState({ filter: key, toast: '' }),
+      };
+    };
+    return {
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: h + 'px',
+      navh: h - 48,
+      wide: p.wide === true || p.wide === 'true',
+      count: open.length,
+      signature: SIGNATURE,
+      mapHref: 'Element-1440' + (theme === 'dark' ? '-dark' : '') + '.dc.html',
+      filters: [
+        filter('all', 'Все', 'pravki.pravki-agenta.all.tab'),
+        filter('допущение', 'Допущения', 'pravki.pravki-agenta.assumed.tab'),
+        filter(CLASH, 'Столкновения', 'pravki.pravki-agenta.collisions.tab'),
+      ],
+      hasList: list.length > 0,
+      filteredOut: open.length > 0 && list.length === 0,
+      cleared: open.length === 0,
+      showAll: () => this.setState({ filter: 'all' }),
+      rows: list.map((c) => {
+        const on = !!cur && c.n === cur.n;
+        return {
+          kind: c.kind,
+          clash: c.kind === CLASH,
+          place: c.place,
+          element: pointName(c),
+          what: FIELDS[c.field].label + ': ' + c.after,
+          meta: [c.kind === CLASH ? '' : c.kind, c.by, when(c)].filter((x) => x).join(' · '),
+          on: on ? 'true' : 'false',
+          tab: on ? '0' : '-1',
+          keep: this.keep[c.n],
+          bg: on ? t.bgSelected : 'transparent',
+          bar: on ? t.borderEmphasis : 'transparent',
+          pick: () => this.setState({ sel: c.n, toast: '' }),
+        };
+      }),
+      // Стрелки, Home и End выбирают правку, фокус остаётся в списке: одна остановка Tab.
+      listKey: (e) => {
+        const to = { ArrowDown: at(cur && cur.n) + 1, ArrowUp: at(cur && cur.n) - 1, Home: 0, End: list.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = list[Math.min(Math.max(to, 0), list.length - 1)];
+        this.setState({ sel: next.n, toast: '' }, () => this.focusRow(next.n));
+      },
+      cur: cur ? (() => {
+        const d = diffList(cur.was || [], cur.now || []);
+        return {
+          n: cur.n,
+          kind: cur.kind,
+          clash: cur.kind === CLASH,
+          answerable: cur.kind !== CLASH,
+          by: cur.by,
+          when: when(cur),
+          path: path(cur),
+          field: FIELDS[cur.field].label,
+          source: 'Запись встречи [' + cur.source + ']',
+          isCard: !!cur.added,
+          isDiff: !cur.added,
+          card: cur.added ? {
+            title: 'Барьер «' + cur.after.replace(/^«|»$/g, '') + '»',
+            remedies: cur.added.remedies.map((x) => ({ t: x })),
+          } : { title: '', remedies: [] },
+          was: d[0],
+          now: d[1],
+          wasEmpty: d[0].length === 0,
+          nowEmpty: d[1].length === 0,
+          draft: s.drafts[cur.n] === undefined ? cur.after : s.drafts[cur.n],
+          type: (e) => this.setState({ drafts: Object.assign({}, s.drafts, { [cur.n]: e.target.value }) }),
+          confirm: answer(cur, ''),
+          reject: answer(cur, 'rejected'),
+        };
+      })() : { card: { title: '', remedies: [] }, was: [], now: [] },
+      hasClash: !!clash,
+      clash: clash ? {
+        place: clash.place,
+        before: clash.before,
+        current: clash.current,
+        currentBy: clash.currentBy,
+        currentAt: clash.currentAt,
+        incoming: clash.after,
+        by: clash.by,
+        at: clash.at,
+        keep: answer(clash, 'kept'),
+        take: answer(clash, ''),
+      } : {},
+      toastRejected: s.toast === 'rejected',
+      toastKept: s.toast === 'kept',
+      undo: undo(false),
+      undoBack: undo(true),
+      // «Закрыть» убирает уведомление, ответ остаётся; фокус — на выбранной правке
+      closeToast: () => this.setState({ toast: '' }, () => this.focusRow(s.sel)),
+    };
+  }
+}
+</script>
+</body>
+</html>

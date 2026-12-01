@@ -6,27 +6,44 @@ status: draft                       # draft — в работе, stable — за
 
 # Зоны — разделы навигации: корневые с order — уровень 1, их дочерние с order — уровень 2; без order — вне навигации.
 zones:
-  - {id: karta, name: Карта, order: 1, object: map}
-  - id: pravki
-    name: Правки агента
-    parent: karta
+  - id: karta
+    name: Карта
     order: 1
+    object: map
+    note: Пункт левой панели — сама карта и выбор карт проекта (слово владельца)
+  - id: pravki
+    name: Правки
+    order: 2
     object: change
-    note: Раздел внутри карты — слово владельца; неподтверждённые правки собраны в нём одним списком
+    note: >-
+      Пункт левой панели со счётчиком неразобранных правок открытой карты (слово владельца); неподтверждённые правки и
+      столкновения собраны в нём одним списком
   - id: podgotovka
     name: Подготовка к встрече
-    order: 2
+    parent: fajly
     object: prep
-    note: Раздел верхнего уровня — слово владельца; подготовка — главное дело, к нему приходят часто
-  - {id: proekty, name: Проекты, order: 3, object: project}
+    note: Вне навигации — лист подготовки открывают из файлов карты (слово владельца)
+  - id: proekty
+    name: Проекты
+    object: project
+    note: >-
+      Вне навигации — к списку проектов ведёт первая крошка «Проекты» в шапке на каждом экране (допущение)
   - id: obuchenie
-    name: Обучение
+    name: База знаний
     order: 4
-    note: Вокруг возможности «Узнать метод и как работать с агентом»; объекта в глоссарии продукта у неё нет
+    note: >-
+      Пункт левой панели — обучение методу и работе с агентом (слово владельца), вокруг возможности «Узнать метод и как
+      работать с агентом»
   - id: podpis
     name: Подпись
     object: signature
     note: Подпись записей — настройка кабинета, вне разделов навигации; её открывают из меню кабинета (допущение)
+  - id: fajly
+    name: Файлы
+    order: 3
+    note: >-
+      Пункт левой панели — подготовки к встречам с вопросами к ним и выгрузки карты для людей (слово владельца); файлы
+      карты в стратегии кабинет пишет сам после каждой правки, это не выгрузка
 
 # Узлы навигации: куда попадают входом или переходом и какие группы блоков там живут.
 places:
@@ -37,13 +54,14 @@ places:
     groups: [proekty-zakazchikov, arkhiv-proekta]
     entry: true
     to: [obuchenie-i-baza]
-    note: При первом входе — путь к обучению методу и тестовой карте
+    note: При первом входе — путь в базу знаний и к тестовой карте
   - id: karty-v-proekte
     name: Карты проекта
-    zone: proekty
+    zone: karta
     carriers: [analitik]
     groups: [karty-proekta]
-    to: [holst, podgotovka-k-vstreche]
+    to: [spisok-pravok]
+    note: Выбор карт проекта — пункт «Карта» левой панели, когда открытой карты нет, и крошка проекта
   - id: holst
     name: Холст карты
     zone: karta
@@ -55,15 +73,16 @@ places:
     carriers: [analitik, uchastnik]
     groups: [podrobnosti-elementa, blok-pod-tochkoj, svyazi-s-metodami, kommentarii-elementa, karta-processa, dvizhenie-po-karte, pravka-karty, stolknovenie-pravok, istoriya-pravok, metki]
   - id: versiya-i-vygruzka
-    name: Версия и выгрузка
+    name: Версия карты
     zone: karta
     carriers: [analitik]
-    groups: [versiya-karty, polnota-karty, vygruzki-karty]
+    groups: [versiya-karty, polnota-karty]
   - id: spisok-pravok
     name: Неподтверждённые правки
     zone: pravki
-    carriers: [analitik, uchastnik]
-    groups: [pravki-agenta, karta-processa, dvizhenie-po-karte]
+    carriers: [analitik]
+    groups: [pravki-agenta, stolknovenie-pravok]
+    note: Список, разбор правки и столкновение рядом — по образцу Карты реализации историй (слово владельца)
   - id: podgotovka-k-vstreche
     name: Подготовка к встрече
     zone: podgotovka
@@ -71,19 +90,26 @@ places:
     groups: [podgotovka-vstrechi, vygruzki-podgotovki]
     to: [holst, spisok-pravok]
   - id: obuchenie-i-baza
-    name: Обучение и база знаний
+    name: База знаний
     zone: obuchenie
     carriers: [analitik]
     groups: [obuchenie-metodu]
     to: [holst]
-    note: Тестовая карта открывается на холсте
+    note: Оглавление и статья; тестовая карта открывается на холсте
   - id: nastrojka-podpisi
     name: Подпись
     zone: podpis
     carriers: [analitik]
     groups: [podpis-zapisej]
-    from-zones: [proekty, karta, pravki, podgotovka, obuchenie]
+    from-zones: [proekty, karta, pravki, fajly, podgotovka, obuchenie]
     note: Открывается из меню кабинета из любого раздела; без подписи кабинет просит её перед первой записью (допущение)
+  - id: fajly-karty
+    name: Файлы карты
+    zone: fajly
+    carriers: [analitik]
+    groups: [podgotovki-karty, vygruzki-karty]
+    to: [podgotovka-k-vstreche]
+    note: Подготовки встреч карты с вопросами к встрече, выгрузки карты для людей и строка о файлах карты в стратегии
 
 # Сценарии задач: путь по историям карты — основной путь, ветвления, ошибки на шагах, пять исходов, чей ход,
 # что меняется и приёмка.
@@ -163,7 +189,7 @@ scenarios:
     goal: Прийти на встречу с листом вопросов и планом и вытянуть из людей всё
     frequency: weekly
     preconditions: [Карта процесса заведена, Агент собрал подготовку к встрече]
-    trigger: [Подготовка к встрече, Агент собрал подготовку]
+    trigger: [Файлы карты — подготовка встречи, Агент собрал подготовку]
     reversibility: undo
     status: draft
     steps:
@@ -217,7 +243,7 @@ scenarios:
       подготовкой (РИ-3), выгрузка подготовки — свой сценарий «Выгрузить подготовку»; правка агента в подготовке — по
       канону общего контекста: правка агента над картой, разбором или подготовкой приходит допущением; частичный
       исход и приёмка — формы РИ-3.Р2, РИ-3.Р5 и РИ-3.Р7; частота — встреча раз в неделю по постуре аналитика в
-      продукте (`user.md`), до слова владельца. Раздел подготовки — верхнего уровня, слово владельца
+      продукте (`user.md`), до слова владельца. Подготовку открывают из файлов карты — слово владельца, форма РИ-3.Р9
 
   - id: dvigatsya-po-karte
     name: Двигаться по карте
@@ -542,7 +568,7 @@ scenarios:
     carriers: [analitik]
     goal: Вести картирование вместе с агентом, не читая книгу метода
     expertise: novice
-    trigger: [Первый вход в кабинет, Раздел «Обучение»]
+    trigger: [Первый вход в кабинет, Раздел «База знаний»]
     status: draft
     steps:
       - story: РИ-2
@@ -576,7 +602,7 @@ scenarios:
         next: [Продолжить обучение, Попросить агента подключить стратегию заказчика]
       - outcome: отменено
         when: Аналитик закрыл обучение
-        show: Обучение остаётся в разделе «Обучение»
+        show: Обучение остаётся в разделе «База знаний»
         next: [Вернуться к обучению, Попросить агента подключить стратегию заказчика]
     changes:
       log: нет

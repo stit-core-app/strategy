@@ -2,9 +2,9 @@
 
 Производный файл: собирает `canvas_input` вместе со входом по роду поверхности, уровню и партии входа; руками не правится. Серьёзность: B — блокирует (critical): на макете — честность макета, тексты, числа, факты и картинки только из входа; после сборки — страницу; S — исправить или принять с записью заказчика (major); D — по месту (minor). Где: «макет» — проверяется на холсте (способ «скрипт» — на статичных копиях артбордов, когда заказчик попросил проверки макета), «после сборки» — на собранной странице в репозитории кода, пункт со способом проверки уходит в манифест готовности. Этап — с какого этапа холста пункт проверяется. Итог и одобрение — `review/REVIEW.md`.
 
-Партия входа (экраны): element, holst.
+Партия входа (экраны): element, fajly-karty, holst, karty-v-proekte, obuchenie-i-baza, spisok-pravok.
 
-Уровень: вне уровней · темы: light · артборды — все ширины приёмки: 2560, 1920, 1440, 1280; вылет на 320, ресайз и зум — на сборке
+Уровень: вне уровней · темы: light, dark · артборды — все ширины приёмки: 2560, 1920, 1440, 1280; вылет на 320, ресайз и зум — на сборке
 
 ## A. Структура
 
@@ -46,7 +46,11 @@
 | экран | класс | артборды |
 |---|---|---|
 | `element` | desktop | 2560, 1920, 1440, 1280 |
+| `fajly-karty` | desktop | 2560, 1920, 1440, 1280 |
 | `holst` | desktop | 2560, 1920, 1440, 1280 |
+| `karty-v-proekte` | desktop | 2560, 1920, 1440, 1280 |
+| `obuchenie-i-baza` | desktop | 2560, 1920, 1440, 1280 |
+| `spisok-pravok` | desktop | 2560, 1920, 1440, 1280 |
 
 ## E. Движение
 
@@ -106,6 +110,18 @@
 | ST-element-S19 | Экран element: состояние locked (S19) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-element-S22 | Экран element: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-element-S23 | Экран element: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S01 | Экран fajly-karty: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S02 | Экран fajly-karty: состояние empty-filtered (S02) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S04 | Экран fajly-karty: состояние partial-few (S04) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S05 | Экран fajly-karty: состояние overflow-many (S05) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S06 | Экран fajly-karty: состояние stale (S06) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S07 | Экран fajly-karty: состояние loading-initial (S07) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S08 | Экран fajly-karty: состояние loading-refresh (S08) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S12 | Экран fajly-karty: состояние success (S12) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S13 | Экран fajly-karty: состояние error-load (S13) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S14 | Экран fajly-karty: состояние error-action (S14) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S22 | Экран fajly-karty: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S23 | Экран fajly-karty: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S01 | Экран holst: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S02 | Экран holst: состояние empty-filtered (S02) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S04 | Экран holst: состояние partial-few (S04) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
@@ -124,13 +140,46 @@
 | ST-holst-S20 | Экран holst: состояние archived-deleted (S20) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S22 | Экран holst: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S23 | Экран holst: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S01 | Экран karty-v-proekte: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S02 | Экран karty-v-proekte: состояние empty-filtered (S02) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S04 | Экран karty-v-proekte: состояние partial-few (S04) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S05 | Экран karty-v-proekte: состояние overflow-many (S05) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S07 | Экран karty-v-proekte: состояние loading-initial (S07) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S08 | Экран karty-v-proekte: состояние loading-refresh (S08) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S12 | Экран karty-v-proekte: состояние success (S12) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S13 | Экран karty-v-proekte: состояние error-load (S13) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S14 | Экран karty-v-proekte: состояние error-action (S14) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S22 | Экран karty-v-proekte: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-karty-v-proekte-S23 | Экран karty-v-proekte: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S01 | Экран obuchenie-i-baza: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S02 | Экран obuchenie-i-baza: состояние empty-filtered (S02) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S04 | Экран obuchenie-i-baza: состояние partial-few (S04) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S05 | Экран obuchenie-i-baza: состояние overflow-many (S05) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S07 | Экран obuchenie-i-baza: состояние loading-initial (S07) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S08 | Экран obuchenie-i-baza: состояние loading-refresh (S08) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-obuchenie-i-baza-S13 | Экран obuchenie-i-baza: состояние error-load (S13) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S01 | Экран spisok-pravok: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S02 | Экран spisok-pravok: состояние empty-filtered (S02) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S03 | Экран spisok-pravok: состояние empty-cleared (S03) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S04 | Экран spisok-pravok: состояние partial-few (S04) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S05 | Экран spisok-pravok: состояние overflow-many (S05) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S06 | Экран spisok-pravok: состояние stale (S06) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S07 | Экран spisok-pravok: состояние loading-initial (S07) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S08 | Экран spisok-pravok: состояние loading-refresh (S08) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S12 | Экран spisok-pravok: состояние success (S12) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S13 | Экран spisok-pravok: состояние error-load (S13) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S14 | Экран spisok-pravok: состояние error-action (S14) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S15 | Экран spisok-pravok: состояние partial-failure (S15) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S16 | Экран spisok-pravok: состояние offline (S16) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S22 | Экран spisok-pravok: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
+| ST-spisok-pravok-S23 | Экран spisok-pravok: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-DYN | Динамика состояний — задержка 3 с, отключение сети, двойная отправка — сценариями shared-api FSD-карты | S | скрипт | после сборки | — | ux 06/01 §2; FSD-карта |
 
 ## V. Среда
 
 | id | вопрос (да = норма) | серьёзность | способ | где | этап | источник |
 |---|---|---|---|---|---|---|
-| V1 | Темы ДС (light) — на всех ширинах приёмки | S | скрипт | после сборки | — | acceptance-widths.yaml#themes; ux 06/01 §7.3 |
+| V1 | Темы ДС (light и dark) — на всех ширинах приёмки; на холсте тёмная тема — твиком | S | скрипт | после сборки | — | acceptance-widths.yaml#themes; ux 06/01 §7.3 |
 | V2 | Сокращённое движение: конечные состояния, невидимого текста 0 (ui_audit.py --reduced-motion) | S | скрипт | макет | mockup | ux 06/01 §7.3 |
 | V3 | Зум браузера 200 % на 1280 — без потери текста и функций | S | скрипт | после сборки | — | ux 08/01 §3.2 |
 | V4 | forced-colors — смысл не потерян; кадр с эмуляцией смотрят глазами | D | глаза | макет | mockup | ux 06/01 §7.3 |

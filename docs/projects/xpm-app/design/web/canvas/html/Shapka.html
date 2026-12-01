@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шапка кабинета — каркас холста</title>
+<meta name="viewport" content="width=1440">
+<!-- dc_to_html: статичная копия артборда Shapka.dc.html; перевод исходника, руками не правится · исходник sha256 36e1cabff59d7c9fafe15b13a3eac39f8d3cac3e7af0a3b7c767bb658ef6fec8 · рамка 1440×48 · твики: choice=, map=Запись к врачу, mapsopen=false, method=kpo, methodsopen=false, project=Клиника, screen=, settheme=, theme=light -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</head>
+<body>
+<header style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 1100; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 48px; padding: 0 8px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 auto; display: flex; align-items: center; gap: 24px; min-width: 0;">
+    <div ref="" style="position: relative; flex: none;">
+      <button type="button" data-shell="btn" ref="" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; white-space: nowrap; cursor: pointer;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 4px; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;" data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса-опыта</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+    </div>
+    <span aria-hidden="true" style="flex: none; width: 1px; height: 20px; background: #cacaca;"></span>
+    <nav aria-label="Путь" data-slot="app.shell.crumbs.aria" style="flex: 1 1 0; min-width: 0;">
+      <ol style="display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap;">
+        <li style="flex: none; display: inline-flex; align-items: center;"><a href="#" data-shell="crumb" data-slot="app.shell.projects.link" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;">Проекты</a></li>
+        <li style="flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #57554f;">›</span><a href="Karty-1440.html" title="Клиника" data-shell="crumb" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Клиника</span></a></li>
+        <li ref="" style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;">
+            <span aria-hidden="true" style="flex: none; color: #57554f;">›</span>
+            <div style="position: relative; display: inline-flex; min-width: 0;">
+            <button type="button" data-shell="pick" ref="" title="Запись к врачу" aria-expanded="false" aria-controls="xp-maps" aria-current="page" style="display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 32px; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: #1e1e1e; font: inherit; cursor: pointer;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Запись к врачу</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+            </div>
+          </li>
+      </ol>
+    </nav>
+  </div>
+  <div style="flex: none; display: flex; align-items: center; gap: 8px;">
+    <div role="radiogroup" aria-label="Оформление" data-slot="app.shell.theme.aria" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #ebe9e5;">
+      <button type="button" data-shell="seg" role="radio" aria-checked="true" aria-label="Светлое" title="Светлое" data-slot="app.shell.theme-light.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; background: #f5f4f0; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Тёмное" title="Тёмное" data-slot="app.shell.theme-dark.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Как в системе" title="Как в системе" data-slot="app.shell.theme-system.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"></path><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path></svg></button>
+    </div>
+    <a href="Znaniya-1440.html" data-shell="btn" data-slot="app.shell.help.link" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 6px; color: #1e1e1e; text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>Помощь</a>
+    <div ref="" style="position: relative;">
+      <button type="button" data-shell="btn" ref="" aria-label="Меню кабинета" title="Меню кабинета" data-slot="app.shell.account.tooltip" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </div>
+</header>
+</body>
+</html>

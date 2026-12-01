@@ -10,7 +10,7 @@
 ## Токены
 
 - Рамка: `color-border-strong`, `radius-md`, фон `color-bg-component`, поля `space-2xs`
-- Пункт — как у Menu: `size-row-menu-item` 28, `type-body`
+- Пункт — как у меню оболочки: `size-row-menu-shell` 36, `type-body`
 - Выбрано: `color-bg-selected` и галочка `color-icon-default`
 - Недоступно: `color-bg-subtle`, `color-text-disabled`, рамка `color-border-subtle`
 

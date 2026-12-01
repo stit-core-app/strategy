@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Файлы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</helmet>
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSurfaceHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSubtle}}; --xp-control-hover: {{t.bgComponentHover}}; --xp-press: {{t.bgComponentActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}};">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="Запись к врачу" screen="Файлы" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="files" wide="{{wide}}" count="5" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <main aria-label="Файлы карты «Запись к врачу»" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; position: relative;">
+      <div style="padding: 32px 40px;">
+        <div style="display: flex; flex-direction: column; gap: 32px; max-width: 1280px;">
+          <h1 data-slot="fajly.fajly-karty.title.title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Файлы карты «Запись к врачу»</h1>
+          <div style="display: grid; grid-template-columns: minmax(0, 640px) 360px; gap: 32px; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 32px; min-width: 0;">
+          <section aria-labelledby="xp-preps-title" style="display: flex; flex-direction: column;">
+            <h2 id="xp-preps-title" data-slot="fajly.podgotovki-karty.preps.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Подготовка к встрече</h2>
+            <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0 calc(0px - 16px); padding: 0; list-style: none;">
+              <sc-for list="{{preps}}" as="x" hint-placeholder-count="1">
+                <li data-xp="row" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 6px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M9 9l1 0"></path><path d="M9 13l6 0"></path><path d="M9 17l6 0"></path></svg>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+                    <a href="#" data-xp="name" style="color: {{t.textPrimary}}; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 6px;"></span>{{x.title}}</a>
+                    <span style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{x.when}}, {{x.status}}</span>
+                  </span>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+          <section aria-labelledby="xp-questions-title" style="display: flex; flex-direction: column;">
+            <h2 id="xp-questions-title" data-slot="fajly.podgotovki-karty.questions.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Вопросы к встрече</h2>
+            <p data-slot="fajly.podgotovki-karty.questions.caption" style="margin: 4px 0 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Вопросы — раздел подготовки: строка открывает его на листе подготовки</p>
+            <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0 calc(0px - 16px); padding: 0; list-style: none;">
+              <sc-for list="{{preps}}" as="x" hint-placeholder-count="1">
+                <li data-xp="row" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 6px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+                    <a href="#" data-xp="name" style="color: {{t.textPrimary}}; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 6px;"></span>{{x.title}}</a>
+                    <span data-slot="fajly.podgotovki-karty.questions-count.caption" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{x.questions}}</span>
+                  </span>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+          </div>
+          <section aria-labelledby="xp-exports-title" style="display: flex; flex-direction: column; gap: 12px;">
+            <h2 id="xp-exports-title" data-slot="karta.vygruzki-karty.title.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Выгрузки</h2>
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
+            <div role="radiogroup" aria-labelledby="xp-kind-label" onKeyDown="{{kindKey}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px;">
+              <span id="xp-kind-label" data-slot="karta.vygruzki-karty.kind.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Что выгрузить</span>
+              <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+                <button type="button" role="radio" aria-checked="{{k.on}}" tabIndex="{{k.tab}}" ref="{{k.keep}}" data-xp="radio" data-slot="{{k.slot}}" onClick="{{k.pick}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: {{t.textPrimary}}; font: inherit; cursor: pointer;"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid {{k.border}}; border-radius: 9999px; background: {{t.bgComponent}};"><span style="width: 8px; height: 8px; border-radius: 9999px; background: {{k.dot}};"></span></span>{{k.label}}</button>
+              </sc-for>
+              <p data-slot="karta.vygruzki-karty.kind.hint" style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Легенда и подписи знаков словами уходят вместе с картой</p>
+            </div>
+            <button type="button" data-xp="quiet" data-slot="karta.vygruzki-karty.export.action" onClick="{{exportMap}}" ref="{{keepExport}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3"></path></svg>Выгрузить карту</button>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span data-slot="karta.vygruzki-karty.last-export.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Последняя выгрузка</span>
+              <span>{{last.label}}, <a href="#" data-xp="link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">{{last.file}}</a></span>
+            </div>
+            </div>
+          </section>
+          </div>
+          <div role="status" style="display: flex; align-items: flex-start; gap: 12px; color: {{t.textSecondary}};">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.iconSubtle}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 4px 12px;"><span data-slot="fajly.fajly-karty.files.section-title">Файлы карты в стратегии</span><a href="#" data-xp="link" data-slot="fajly.fajly-karty.version.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Версия карты</a></div>
+              <span style="font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="fajly.fajly-karty.files-written.status">Записаны в 10:42</span>. <span data-slot="fajly.fajly-karty.files-written.caption">Кабинет записывает их сам после каждой правки</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{exported}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span data-slot="fajly.fajly-karty.export-done.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Выгрузка готова: {{last.say}}</span><a href="#" data-xp="link" data-slot="fajly.fajly-karty.export-done.link" style="display: inline-flex; align-items: center; height: 32px; padding: 0; white-space: nowrap; color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Открыть файл</a><button type="button" aria-label="Закрыть" title="Закрыть" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{closeToast}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
+// Демо: подготовка — из примера «Запись к врачу» (prep.yaml, вымышленная сеть клиник): тема, время и 13 вопросов. Её статус,
+// время записи файлов и последняя выгрузка — образцы.
+const PREPS = [
+  { title: 'Запись к врачу — как пациент попадает на приём и получает результат', when: 'вторник, 10:00–11:30', status: 'готова', questions: 13 },
+];
+const KINDS = [
+  { key: 'pdf', label: 'PDF', say: 'PDF', file: 'Запись к врачу.pdf', slot: 'karta.vygruzki-karty.kind-pdf.label' },
+  { key: 'image', label: 'Картинка', say: 'картинка', file: 'Запись к врачу.png', slot: 'karta.vygruzki-karty.kind-image.label' },
+];
+const plural = (n, one, few, many) => {
+  const d = n % 10;
+  const h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: null, kind: 'pdf', last: 'pdf', exported: false };
+    // Вид выгрузки — радиогруппа, как в ДС: одна остановка Tab, стрелки выбирают вид и переносят на него фокус.
+    this.radio = {};
+    this.keep = {};
+    KINDS.forEach((k) => { this.keep[k.key] = (el) => { this.radio[k.key] = el; }; });
+    // «Закрыть» в уведомлении о выгрузке возвращает фокус на «Выгрузить карту»
+    this.exportBtn = null;
+    this.keepExport = (el) => { this.exportBtn = el; };
+  }
+
+  focusKind(key) { if (this.radio[key]) this.radio[key].focus(); }
+
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const choice = s.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
+    const h = Number(p.h || 900);
+    return {
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: h + 'px',
+      navh: h - 48,
+      wide: p.wide === true || p.wide === 'true',
+      preps: PREPS.map((x) => ({
+        title: x.title,
+        when: x.when,
+        status: x.status,
+        questions: x.questions + ' ' + plural(x.questions, 'вопрос', 'вопроса', 'вопросов'),
+      })),
+      kinds: KINDS.map((k) => {
+        const on = k.key === s.kind;
+        return {
+          label: k.label,
+          slot: k.slot,
+          on: on ? 'true' : 'false',
+          tab: on ? '0' : '-1',
+          keep: this.keep[k.key],
+          border: on ? t.borderEmphasis : t.borderStrong,
+          dot: on ? t.iconDefault : 'transparent',
+          pick: () => this.setState({ kind: k.key, exported: false }),
+        };
+      }),
+      kindKey: (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (step === undefined) return;
+        e.preventDefault();
+        const at = KINDS.findIndex((k) => k.key === s.kind);
+        const next = KINDS[(at + step + KINDS.length) % KINDS.length].key;
+        this.setState({ kind: next, exported: false }, () => this.focusKind(next));
+      },
+      last: KINDS.filter((k) => k.key === s.last)[0],
+      exported: s.exported,
+      exportMap: () => this.setState({ last: s.kind, exported: true }),
+      keepExport: this.keepExport,
+      closeToast: () => this.setState({ exported: false }, () => { if (this.exportBtn) this.exportBtn.focus(); }),
+    };
+  }
+}
+</script>
+</body>
+</html>

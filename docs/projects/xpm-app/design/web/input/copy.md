@@ -3,10 +3,21 @@
 
 | ключ | роль | текст | maxlen | статус |
 |---|---|---|---|---|
-| `app.shell.product.link` | link | XPM-app | 40 | approved |
-| `app.shell.help.tooltip` | tooltip | Помощь | 40 | approved |
-| `app.shell.help.section-title` | section-title | Подсказка метода | 50 | approved |
-| `app.shell.help-learning.link` | link | Обучение методу | 40 | approved |
+| `app.shell.projects.link` | link | Проекты | 20 | approved |
+| `app.shell.all-maps.action` | action | Все карты проекта | 30 | approved |
+| `app.shell.crumbs.aria` | aria | Путь | 20 | approved |
+| `app.shell.theme.aria` | aria | Оформление | 30 | approved |
+| `app.shell.theme-light.tab` | tab | Светлое | 20 | approved |
+| `app.shell.theme-dark.tab` | tab | Тёмное | 20 | approved |
+| `app.shell.theme-system.tab` | tab | Как в системе | 20 | approved |
+| `app.shell.help.link` | link | Помощь | 20 | approved |
+| `app.shell.nav.aria` | aria | Разделы | 20 | approved |
+| `app.shell.nav-map.nav` | nav | Карта | 20 | approved |
+| `app.shell.nav-changes.nav` | nav | Правки | 20 | approved |
+| `app.shell.nav-changes.badge` | badge | {count} | 10 | approved |
+| `app.shell.nav-files.nav` | nav | Файлы | 20 | approved |
+| `app.shell.nav-knowledge.nav` | nav | База знаний | 20 | approved |
+| `app.shell.nav-toggle.tooltip` | tooltip | {state, select, open {Свернуть панель разделов} other {Развернуть панель разделов}} | 40 | approved |
 | `app.shell.account.tooltip` | tooltip | Меню кабинета | 40 | approved |
 | `app.shell.signature.action` | action | Подпись | 20 | approved |
 | `app.shell.logout.action` | action | Выйти | 20 | approved |
@@ -18,6 +29,67 @@
 | `app.shell.session-extend.action` | action | Продлить | 20 | approved |
 | `app.shell.session-logout.action` | action | Выйти | 20 | approved |
 | `app.shell.connection-lost.banner` | banner | Нет связи с сервисом кабинета, правки не записываются. Введённое не пропадёт: повторите, когда связь вернётся | 120 | approved |
+| `proekty.karty-v-proekte.loading.title` | title | Карты проекта | 50 | approved |
+| `proekty.karty-v-proekte.loading-initial.status` | status | Карты открываются | 40 | approved |
+| `proekty.karty-v-proekte.loading-refresh.status` | status | Список обновляется | 40 | approved |
+| `proekty.karty-v-proekte.error-load.inline-message` | inline-message | Кабинет не открыл карты проекта: {reason} | 100 | approved |
+| `proekty.karty-v-proekte.retry.action` | action | Повторить | 20 | approved |
+| `proekty.karty-v-proekte.not-found.title` | title | Проект не найден | 50 | approved |
+| `proekty.karty-v-proekte.not-found.body` | body | Возможно, в адресе опечатка или проект не подключён на этом устройстве | 100 | approved |
+| `proekty.karty-v-proekte.not-found-to-projects.link` | link | К проектам заказчиков | 40 | approved |
+| `proekty.karty-v-proekte.empty-first-run.empty` | empty | Здесь появятся карты процессов. Расскажите о процессе агенту или нажмите «Добавить карту» | 120 | approved |
+| `proekty.karty-v-proekte.no-active.empty` | empty | Все карты в архиве | 120 | approved |
+| `proekty.karty-v-proekte.show-archived.action` | action | Показать карты в архиве | 30 | approved |
+| `proekty.karty-v-proekte.no-archived.empty` | empty | В архиве карт нет | 120 | approved |
+| `proekty.karty-v-proekte.show-active.action` | action | Показать карты в работе | 30 | approved |
+| `proekty.karty-v-proekte.search-empty.empty` | empty | Карт с таким названием нет | 120 | approved |
+| `proekty.karty-v-proekte.search-reset.action` | action | Сбросить поиск | 30 | approved |
+| `proekty.karty-v-proekte.overflow-many.status` | status | Показано {shown} из {total} | 40 | approved |
+| `proekty.karty-v-proekte.read-only.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
+| `proekty.karty-v-proekte.read-only-projects.link` | link | К проектам заказчиков | 40 | approved |
+| `proekty.karty-v-proekte.error-action.inline-message` | inline-message | {op, select, unarchive {Кабинет не вернул карту из архива} other {Кабинет не удалил карту}} — повторите | 100 | approved |
+| `proekty.karty-v-proekte.action-retry.action` | action | Повторить | 20 | approved |
+| `proekty.karty-v-proekte.map-archived.toast` | toast | Карта «{map}» удалена, она в архиве | 60 | approved |
+| `proekty.karty-v-proekte.map-archived-return.action` | action | Вернуть из архива | 20 | approved |
+| `proekty.karty-proekta.title.title` | title | Карты проекта «{project}» | 80 | approved |
+| `proekty.karty-proekta.add.action` | action | Добавить карту | 20 | approved |
+| `proekty.karty-proekta.active.tab` | tab | В работе | 20 | approved |
+| `proekty.karty-proekta.archived.tab` | tab | В архиве | 20 | approved |
+| `proekty.karty-proekta.search.placeholder` | placeholder | Найти карту | 30 | approved |
+| `proekty.karty-proekta.last-change.caption` | caption | Последняя правка: {date} | 40 | approved |
+| `proekty.karty-proekta.changes.link` | link | Неразобранные правки: {count} | 40 | approved |
+| `proekty.karty-proekta.files-only.caption` | caption | Карта есть только в файлах стратегии. Перенести её в кабинет можно на листе версии | 100 | approved |
+| `proekty.karty-proekta.more.tooltip` | tooltip | Действия с картой «{map}» | 110 | approved |
+| `proekty.karty-proekta.remove.action` | action | Удалить карту | 20 | approved |
+| `proekty.karty-proekta.restore.action` | action | Вернуть из архива | 20 | approved |
+| `proekty.karty-proekta.add-dialog.title` | title | Добавить карту | 50 | approved |
+| `proekty.karty-proekta.error-summary.inline-message` | inline-message | Чтобы добавить карту, исправьте {count, plural, one {# поле} few {# поля} many {# полей} other {# поля}} | 90 | approved |
+| `proekty.karty-proekta.add-failed.inline-message` | inline-message | Кабинет не добавил карту, но введённое не пропало — повторите | 90 | approved |
+| `proekty.karty-proekta.map-name.label` | label | Название процесса | 30 | approved |
+| `proekty.karty-proekta.map-name.error` | error | Укажите название процесса | 70 | approved |
+| `proekty.karty-proekta.modality.label` | label | Модальность | 30 | approved |
+| `proekty.karty-proekta.modality-as-is.label` | label | Как есть | 30 | approved |
+| `proekty.karty-proekta.modality-to-be.label` | label | Как будет | 30 | approved |
+| `proekty.karty-proekta.modality-hybrid.label` | label | Гибрид | 30 | approved |
+| `proekty.karty-proekta.modality.error` | error | Выберите модальность | 70 | approved |
+| `proekty.karty-proekta.optional.section-title` | section-title | Цель, граница, контекст и пара — необязательно | 60 | approved |
+| `proekty.karty-proekta.purpose.label` | label | Цель картирования | 30 | approved |
+| `proekty.karty-proekta.purpose.hint` | hint | Зачем нужна карта | 90 | approved |
+| `proekty.karty-proekta.purpose.error` | error | Сократите до {max} знаков | 70 | approved |
+| `proekty.karty-proekta.boundary-start.label` | label | С чего процесс начинается | 30 | approved |
+| `proekty.karty-proekta.boundary.error` | error | Сократите границу до {max} знаков | 70 | approved |
+| `proekty.karty-proekta.boundary-end.label` | label | Чем процесс кончается | 30 | approved |
+| `proekty.karty-proekta.context.label` | label | Контекст создания | 30 | approved |
+| `proekty.karty-proekta.context.hint` | hint | Домен, цели процесса, как он идёт сейчас и что в нём мешает | 90 | approved |
+| `proekty.karty-proekta.context.error` | error | Сократите контекст до {max} знаков | 70 | approved |
+| `proekty.karty-proekta.relation.label` | label | Пара или точка | 30 | approved |
+| `proekty.karty-proekta.relation.hint` | hint | Карта другой модальности — пара, или точка, которую раскроет эта карта | 90 | approved |
+| `proekty.karty-proekta.cancel.action` | action | Отмена | 20 | approved |
+| `proekty.karty-proekta.add-submit.action` | action | Добавить | 20 | approved |
+| `proekty.karty-proekta.remove-confirm.confirm-title` | confirm-title | Удалить карту «{map}»? | 110 | approved |
+| `proekty.karty-proekta.remove-confirm.confirm-body` | confirm-body | Карта и подготовки её встреч уйдут в архив, откуда их можно вернуть | 90 | approved |
+| `proekty.karty-proekta.remove-cancel.action` | action | Отмена | 20 | approved |
+| `proekty.karty-proekta.remove-submit.action` | action | Удалить карту | 20 | approved |
 | `karta.element.written.status` | status | Записано в {time} | 40 | approved |
 | `karta.element.kind.caption` | caption | {kind, select, point {Ключевая точка} lane {Дорожка} trigger {Триггер} event {Событие} link {Линия} barrier {Барьер} stage {Этап} zone {Серая зона} blank {Белое пятно} corridor {Коридор} map {Табличка карты} other {Элемент карты}} | 30 | approved |
 | `karta.element.close.tooltip` | tooltip | Закрыть | 40 | approved |
@@ -53,7 +125,7 @@
 | `karta.element.locked-panel.inline-message` | inline-message | Чтобы изменить это поле, сначала подтвердите или отклоните правку агента | 100 | approved |
 | `karta.element.locked-panel-open.link` | link | Открыть правку | 40 | approved |
 | `karta.element.read-only-stable.inline-message` | inline-message | Карта устойчивая, её можно только читать и комментировать. Чтобы изменить её, верните карту в работу | 120 | approved |
-| `karta.element.read-only-version.link` | link | Версия и выгрузка | 40 | approved |
+| `karta.element.read-only-version.link` | link | Версия карты | 40 | approved |
 | `karta.element.read-only-archived.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
 | `karta.element.stale.banner` | banner | Кабинет не получает новые правки с {time}: данные могли устареть | 110 | approved |
 | `karta.element.stale-retry.action` | action | Повторить | 20 | approved |
@@ -101,7 +173,7 @@
 | `karta.holst.locked.inline-message` | inline-message | Чтобы изменить это место, сначала подтвердите или отклоните правку агента | 100 | approved |
 | `karta.holst.locked-open.link` | link | Открыть правку | 40 | approved |
 | `karta.holst.read-only-stable.inline-message` | inline-message | Карта устойчивая, её можно только читать и комментировать. Чтобы изменить её, верните карту в работу | 120 | approved |
-| `karta.holst.read-only-version.link` | link | Версия и выгрузка | 40 | approved |
+| `karta.holst.read-only-version.link` | link | Версия карты | 40 | approved |
 | `karta.holst.read-only-archived.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
 | `karta.holst.element-removed.toast` | toast | {kind, select, point {Точка удалена} lane {Дорожка удалена} trigger {Триггер удалён} event {Событие удалено} link {Линия удалена} barrier {Барьер удалён} stage {Этап удалён} zone {Серая зона удалена} corridor {Коридор удалён} other {Элемент удалён}} | 40 | approved |
 | `karta.holst.element-removed-undo.action` | action | Отменить | 20 | approved |
@@ -154,8 +226,13 @@
 | `karta.istoriya-pravok.after.label` | label | Стало | 30 | approved |
 | `karta.istoriya-pravok.decided.label` | label | Ответ по правке | 30 | approved |
 | `karta.karta-processa.title.title` | title | Карта «{map}» | 100 | approved |
-| `karta.karta-processa.changes.link` | link | Неразобранные правки: {count} | 40 | approved |
-| `karta.karta-processa.version.link` | link | Версия и выгрузка | 40 | approved |
+| `karta.karta-processa.version.link` | link | Версия карты | 40 | approved |
+| `karta.karta-processa.purpose.label` | label | Цель картирования | 30 | approved |
+| `karta.karta-processa.modality.label` | label | Модальность | 30 | approved |
+| `karta.karta-processa.boundary.label` | label | Граница | 30 | approved |
+| `karta.karta-processa.summary-toggle.tooltip` | tooltip | {state, select, open {Свернуть описание} other {Развернуть описание}} | 40 | approved |
+| `karta.karta-processa.summary-hide.tooltip` | tooltip | Убрать описание | 40 | approved |
+| `karta.karta-processa.summary-show.tooltip` | tooltip | Показать описание карты | 40 | approved |
 | `karta.karta-processa.open-comments.section-title` | section-title | Открытые комментарии: {count} | 50 | approved |
 | `karta.karta-processa.legend.section-title` | section-title | Легенда | 50 | approved |
 | `karta.karta-processa.legend-toggle.tooltip` | tooltip | {state, select, open {Свернуть легенду} other {Развернуть легенду}} | 40 | approved |
@@ -330,6 +407,7 @@
 | `karta.pravka-karty.limit.error` | error | Сократите до {max} знаков | 70 | approved |
 | `karta.stolknovenie-pravok.title.section-title` | section-title | Две правки в одном месте | 50 | approved |
 | `karta.stolknovenie-pravok.choose.hint` | hint | Подтвердите одну правку: останется она | 90 | approved |
+| `karta.stolknovenie-pravok.before.label` | label | Было | 20 | approved |
 | `karta.stolknovenie-pravok.current.label` | label | Действующая | 30 | approved |
 | `karta.stolknovenie-pravok.keep-current.action` | action | Подтвердить действующую | 30 | approved |
 | `karta.stolknovenie-pravok.incoming.label` | label | Пришедшая | 30 | approved |
@@ -352,3 +430,99 @@
 | `karta.svyazi-s-metodami.why.label` | label | Почему связаны (необязательно) | 40 | approved |
 | `karta.svyazi-s-metodami.why.hint` | hint | Пояснение можно дописать позже, но сделать карту устойчивой без него нельзя | 90 | approved |
 | `karta.svyazi-s-metodami.relate.action` | action | Связать | 20 | approved |
+| `karta.vygruzki-karty.title.section-title` | section-title | Выгрузки | 50 | approved |
+| `karta.vygruzki-karty.kind.label` | label | Что выгрузить | 30 | approved |
+| `karta.vygruzki-karty.kind-pdf.label` | label | PDF | 20 | approved |
+| `karta.vygruzki-karty.kind-image.label` | label | Картинка | 20 | approved |
+| `karta.vygruzki-karty.kind.hint` | hint | Легенда и подписи знаков словами уходят вместе с картой | 90 | approved |
+| `karta.vygruzki-karty.kind.error` | error | Выберите, что выгрузить | 70 | approved |
+| `karta.vygruzki-karty.export.action` | action | Выгрузить карту | 20 | approved |
+| `karta.vygruzki-karty.last-export.label` | label | Последняя выгрузка | 30 | approved |
+| `pravki.spisok-pravok.loading.title` | title | Неразобранные правки | 50 | approved |
+| `pravki.spisok-pravok.crumb.nav` | nav | Правки | 20 | approved |
+| `pravki.spisok-pravok.loading-initial.status` | status | Правки открываются | 40 | approved |
+| `pravki.spisok-pravok.loading-refresh.status` | status | Список обновляется | 40 | approved |
+| `pravki.spisok-pravok.error-load.inline-message` | inline-message | Кабинет не открыл список правок: {reason}. Карта на месте | 100 | approved |
+| `pravki.spisok-pravok.retry.action` | action | Повторить | 20 | approved |
+| `pravki.spisok-pravok.not-found.title` | title | Карта не найдена | 50 | approved |
+| `pravki.spisok-pravok.not-found.body` | body | Возможно, в адресе опечатка или карты нет в этом проекте | 100 | approved |
+| `pravki.spisok-pravok.not-found-to-maps.link` | link | К картам проекта | 40 | approved |
+| `pravki.spisok-pravok.empty-first-run.empty` | empty | Неразобранных правок нет | 120 | approved |
+| `pravki.spisok-pravok.empty-cleared.empty` | empty | Все правки разобраны | 120 | approved |
+| `pravki.spisok-pravok.cleared-version.link` | link | Версия карты | 40 | approved |
+| `pravki.spisok-pravok.empty-filtered.empty` | empty | Правок с таким статусом нет | 120 | approved |
+| `pravki.spisok-pravok.show-all.action` | action | Показать все правки | 30 | approved |
+| `pravki.spisok-pravok.partial-failure.inline-message` | inline-message | Кабинет не открыл {parts}. Остальное работает | 100 | approved |
+| `pravki.spisok-pravok.partial-retry.action` | action | Повторить | 20 | approved |
+| `pravki.spisok-pravok.error-action.inline-message` | inline-message | Кабинет не записал ответ по правке: она осталась в списке, повторите | 100 | approved |
+| `pravki.spisok-pravok.answer-retry.action` | action | Повторить | 20 | approved |
+| `pravki.spisok-pravok.rejected.toast` | toast | Правка отклонена | 40 | approved |
+| `pravki.spisok-pravok.rejected-undo.action` | action | Отменить | 20 | approved |
+| `pravki.spisok-pravok.collision-kept.toast` | toast | Оставлена действующая, пришедшая отклонена | 60 | approved |
+| `pravki.spisok-pravok.collision-kept-undo.action` | action | Отменить | 20 | approved |
+| `pravki.spisok-pravok.stale.banner` | banner | Кабинет не получает новые правки с {time}: данные могли устареть | 110 | approved |
+| `pravki.spisok-pravok.stale-retry.action` | action | Повторить | 20 | approved |
+| `pravki.spisok-pravok.offline.inline-message` | inline-message | Без связи правки агента только читают: ответ по правке кабинет не запишет | 100 | approved |
+| `pravki.spisok-pravok.read-only.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
+| `pravki.pravki-agenta.title.title` | title | Неразобранные правки: {count} | 50 | approved |
+| `pravki.pravki-agenta.undo.tooltip` | tooltip | Отменить последний ответ | 40 | approved |
+| `pravki.pravki-agenta.all.tab` | tab | Все | 20 | approved |
+| `pravki.pravki-agenta.assumed.tab` | tab | Допущения | 20 | approved |
+| `pravki.pravki-agenta.collisions.tab` | tab | Столкновения | 20 | approved |
+| `pravki.pravki-agenta.details.section-title` | section-title | Правка {n} | 50 | approved |
+| `pravki.pravki-agenta.who.label` | label | Кто | 20 | approved |
+| `pravki.pravki-agenta.when.label` | label | Когда | 20 | approved |
+| `pravki.pravki-agenta.where.column-header` | column-header | Где | 20 | approved |
+| `pravki.pravki-agenta.before.column-header` | column-header | Было | 20 | approved |
+| `pravki.pravki-agenta.after.column-header` | column-header | Стало | 20 | approved |
+| `pravki.pravki-agenta.signed-as.caption` | caption | Подтверждаете как | 30 | approved |
+| `pravki.pravki-agenta.reject.action` | action | Отклонить | 20 | approved |
+| `pravki.pravki-agenta.confirm-edit.action` | action | Подтвердить и изменить | 30 | approved |
+| `pravki.pravki-agenta.confirm.action` | action | Подтвердить | 20 | approved |
+| `pravki.pravki-agenta.to-record.link` | link | Открыть запись | 30 | approved |
+| `fajly.fajly-karty.crumb.nav` | nav | Файлы | 20 | approved |
+| `fajly.fajly-karty.title.title` | title | Файлы карты «{map}» | 80 | approved |
+| `fajly.fajly-karty.files.section-title` | section-title | Файлы карты в стратегии | 50 | approved |
+| `fajly.fajly-karty.files-written.status` | status | Записаны в {time} | 40 | approved |
+| `fajly.fajly-karty.files-written.caption` | caption | Кабинет записывает их сам после каждой правки | 70 | approved |
+| `fajly.fajly-karty.version.link` | link | Версия карты | 30 | approved |
+| `fajly.fajly-karty.loading-initial.status` | status | Файлы открываются | 40 | approved |
+| `fajly.fajly-karty.loading-refresh.status` | status | Лист обновляется | 40 | approved |
+| `fajly.fajly-karty.error-load.inline-message` | inline-message | Кабинет не открыл файлы карты: {reason}. Карта на месте | 100 | approved |
+| `fajly.fajly-karty.retry.action` | action | Повторить | 20 | approved |
+| `fajly.fajly-karty.not-found.title` | title | Карта не найдена | 50 | approved |
+| `fajly.fajly-karty.not-found.body` | body | Возможно, в адресе опечатка или карты нет в этом проекте | 100 | approved |
+| `fajly.fajly-karty.not-found-to-maps.link` | link | К картам проекта | 40 | approved |
+| `fajly.fajly-karty.no-prep.empty` | empty | Здесь появятся подготовки к встречам по этой карте. Их собирает агент — попросите его подготовить встречу | 120 | approved |
+| `fajly.fajly-karty.export-failed.inline-message` | inline-message | Кабинет не собрал выгрузку «{export}»: {reason}. Карта осталась как была | 120 | approved |
+| `fajly.fajly-karty.export-retry.action` | action | Повторить | 20 | approved |
+| `fajly.fajly-karty.files-changed.inline-message` | inline-message | Файлы в стратегии изменили в обход кабинета. Перенести изменения или перезаписать файлы можно на листе версии | 120 | approved |
+| `fajly.fajly-karty.files-changed-version.link` | link | Открыть версию | 30 | approved |
+| `fajly.fajly-karty.read-only.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
+| `fajly.fajly-karty.export-done.toast` | toast | Выгрузка готова: {export} | 60 | approved |
+| `fajly.fajly-karty.export-done.link` | link | Открыть файл | 30 | approved |
+| `fajly.fajly-karty.prep-removed.toast` | toast | Подготовка «{meeting}» удалена | 60 | approved |
+| `fajly.fajly-karty.prep-removed-undo.action` | action | Отменить | 20 | approved |
+| `fajly.podgotovki-karty.preps.section-title` | section-title | Подготовка к встрече | 50 | approved |
+| `fajly.podgotovki-karty.questions.section-title` | section-title | Вопросы к встрече | 50 | approved |
+| `fajly.podgotovki-karty.questions.caption` | caption | Вопросы — раздел подготовки: строка открывает его на листе подготовки | 100 | approved |
+| `fajly.podgotovki-karty.questions-count.caption` | caption | {count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}} | 30 | approved |
+| `obuchenie.obuchenie-i-baza.loading.title` | title | База знаний | 50 | approved |
+| `obuchenie.obuchenie-i-baza.crumb.nav` | nav | База знаний | 30 | approved |
+| `obuchenie.obuchenie-i-baza.loading-initial.status` | status | Статьи открываются | 40 | approved |
+| `obuchenie.obuchenie-i-baza.loading-refresh.status` | status | Статьи обновляются | 40 | approved |
+| `obuchenie.obuchenie-i-baza.error-load.inline-message` | inline-message | Кабинет не открыл базу знаний: {reason} | 100 | approved |
+| `obuchenie.obuchenie-i-baza.retry.action` | action | Повторить | 20 | approved |
+| `obuchenie.obuchenie-i-baza.test-map-failed.inline-message` | inline-message | Кабинет не открыл тестовую карту: {reason}. База знаний доступна и без неё | 120 | approved |
+| `obuchenie.obuchenie-i-baza.test-map-retry.action` | action | Повторить | 20 | approved |
+| `obuchenie.obuchenie-metodu.title.title` | title | База знаний | 50 | approved |
+| `obuchenie.obuchenie-metodu.test-map.action` | action | Открыть тестовую карту | 30 | approved |
+| `obuchenie.obuchenie-metodu.start.section-title` | section-title | Начать за {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}} | 40 | approved |
+| `obuchenie.obuchenie-metodu.method.section-title` | section-title | Метод | 30 | approved |
+| `obuchenie.obuchenie-metodu.meeting.section-title` | section-title | Встреча | 30 | approved |
+| `obuchenie.obuchenie-metodu.agent.section-title` | section-title | Агент | 30 | approved |
+| `obuchenie.obuchenie-metodu.glossary.section-title` | section-title | Словарь | 30 | approved |
+| `obuchenie.obuchenie-metodu.course-progress.caption` | caption | Пройдено {done} из {total} | 70 | approved |
+| `obuchenie.obuchenie-metodu.lesson-done.badge` | badge | Пройден | 16 | approved |
+| `obuchenie.obuchenie-metodu.read-time.caption` | caption | {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}} чтения | 30 | approved |
+| `obuchenie.obuchenie-metodu.next.link` | link | Дальше | 40 | approved |

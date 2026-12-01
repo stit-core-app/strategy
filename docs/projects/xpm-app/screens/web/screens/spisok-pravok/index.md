@@ -1,144 +1,136 @@
 ---
 slug: spisok-pravok
 name: 'Неразобранные правки'
-description: 'Карта и панель неразобранных правок агента рядом: выбранная правка видна на карте, под списком — что в ней изменилось и ответ'
+description: 'Лист неразобранных правок карты и её подготовок: отбор и список, разбор выбранной правки и её столкновение рядом'
 type: master-detail
 object: change
 main-task: live-sync
 key-action: confirm
 zone: pravki
 place: spisok-pravok
-shell: polotno
-blocks: [karta-processa, dvizhenie-po-karte, pravki-agenta]
-stories: [РИ-5, РИ-6, РИ-7, РИ-9, РИ-11, РИ-21]
-carriers: [analitik, uchastnik]
+shell: osnovnoj
+blocks: [pravki-agenta, stolknovenie-pravok]
+stories: [РИ-9, РИ-10]
+carriers: [analitik]
 route: /projects/:project/maps/:map/changes
 params: {project: project, map: map}
 access: authenticated
-url-state: [tab, panel, view]
+url-state: [filters, panel]
 indexed: false
 viewport: desktop
 entrypoint: false
 transitions-to-screen:
-  - {to: holst, trigger: 'Esc или «Закрыть» в шапке панели', keeps: 'участок и масштаб карты', back: 'ссылка «Неразобранные правки» в шапке карты'}
-  - {to: element, trigger: 'нажатие на знак или ссылка «Открыть элемент» у выбранной правки', keeps: 'участок и масштаб карты', back: 'назад в браузере — та же вкладка и та же правка'}
-  - {to: podgotovka-k-vstreche, trigger: 'ссылка «Открыть подготовку» у правки подготовки', keeps: 'вкладка и выбранная правка списка', back: 'назад в браузере — та же вкладка и та же правка'}
-  - {to: versiya-i-vygruzka, trigger: 'ссылка «Версия и выгрузка» в шапке карты или в сообщении «Все правки разобраны»', keeps: 'участок и масштаб карты', back: 'назад в браузере'}
+  - {to: element, trigger: '«Открыть запись» или «Подтвердить и изменить» у правки элемента карты', keeps: 'отбор и выбранная правка — в адресе списка', back: 'назад в браузере — тот же отбор и та же правка'}
+  - {to: podgotovka-k-vstreche, trigger: '«Открыть запись» или «Подтвердить и изменить» у правки подготовки', keeps: 'отбор и выбранная правка — в адресе списка', back: 'назад в браузере — тот же отбор и та же правка'}
+  - {to: versiya-i-vygruzka, trigger: 'ссылка «Версия карты» в сообщении «Все правки разобраны»', keeps: '—', back: 'назад в браузере'}
   - {to: karty-v-proekte, trigger: 'ссылка «К картам проекта», если карты нет', keeps: '—', back: 'выбор карты в списке'}
 status: draft
 ---
 
 # spisok-pravok
 
-Раздел «Правки агента» внутри карты (слово владельца, зона `pravki`). Аналитик просматривает правки агента на карте и
-по каждой отвечает — подтверждает или отклоняет (способ истории `РИ-9`). Поэтому список не отдельный лист, а панель над
-тем же полотном. Карта показывает элемент выбранной правки с отметкой «Правка агента», панель — список и подробности:
-что изменилось, кто и когда. После ответа выбирается следующая правка, и карта переходит к ней.
+Раздел «Правки» левой панели (слово владельца, зона `pravki`) — лист по образцу «Неразобранных правок» Карты
+реализации историй: список, разбор выбранной правки и её столкновение — три колонки рядом. Аналитик просматривает
+правки агента и по каждой отвечает — подтверждает или отклоняет (способ истории `РИ-9`); на карте их видно отметкой
+«Правка агента», а «Открыть запись» ведёт к месту правки. Число неразобранных — счётчик пункта «Правки» левой
+панели. Последняя крошка — «Правки».
 
-Список один — и для карты, и для подготовок её встреч (форма `РИ-9.Р2`), вкладками «Правки агента» и «Столкновения».
-Вкладка, выбранная правка, участок и масштаб карты — в адресе (`tab`, `panel`, `view`): после перезагрузки разбор
-продолжается с того же места. Главная кнопка — «Подтвердить» у выбранной правки; панели правки карты здесь нет, чтобы
-разбор не смешивался с правкой. Список живой: новые правки приходят, пока он открыт (`stale`, «Решения» `map.md`).
-
-Тип — список и детали рядом: список и подробности стоят в одной панели, карта показывает саму правку. Если не
-открылась сама карта или её нет, экран показывает состояния холста `error-load`, `not-found` и `archived-deleted`;
-`not-found` повторён и здесь, потому что параметр карты есть и в этом маршруте. Что ещё важно:
+Тип — список и детали рядом, основной каркас: список и разбор — в листе (`main`), столкновение — в колонке справа
+(`detail`), как велит канон для этого типа. Отбор «Все», «Допущения», «Столкновения» и выбранная правка — в адресе
+(`filters`, `panel`): после перезагрузки разбор продолжается с того же места. Главная кнопка — «Подтвердить» у
+выбранной правки. Список живой: новые правки приходят, пока он открыт (`stale`, «Решения» `map.md`). Что важно:
 
 - **Пусто — три разных случая.** Правок агента нет совсем — `empty-first-run`. Все разобраны — `empty-cleared`: итог и
-  путь к версии. Пусто на одной вкладке, а на другой правки есть, — `empty-filtered`: «Правок с таким статусом нет» и
-  кнопка на ту вкладку, поэтому столкновение не пропадёт за «Все правки разобраны».
-- **`offline` и `read-only`** — без связи и в проекте из архива на правки не отвечают: кнопок ответа нет, правки
-  только читают. Без связи сообщение стоит вверху окна полотна, как на холсте.
+  путь к версии карты. Под отбором пусто, а правки есть, — `empty-filtered`: «Правок с таким статусом нет» и «Показать
+  все правки», поэтому столкновение не пропадёт за «Все правки разобраны».
+- **Колонка столкновения** видна, когда выбрано столкновение; у выбранной правки-допущения колонки нет, и разбор шире.
+- **`offline` и `read-only`** — без связи и в проекте из архива на правки не отвечают: кнопок ответа нет, правки только
+  читают.
 - **`success`** — «Правка отклонена» и «Оставлена действующая, пришедшая отклонена» держат «Отменить» и живут до
-  закрытия; то же отменяет «Отменить» в шапке панели и Ctrl+Z. Подтверждение говорит о себе сразу: правка ушла из
-  списка, отметка — с карты.
+  закрытия; то же отменяет «Отменить последний ответ» над списком и Ctrl+Z. Подтверждение говорит о себе сразу:
+  правка ушла из списка, отметка — с карты.
 
 ```yaml
 slot-fills:
-  canvas:
-    - block:karta-processa
-    - layout:layer:
-        - block:dvizhenie-po-karte
-  panel: block:pravki-agenta
+  crumb:
+    - text:pravki.spisok-pravok.crumb.nav
+  main: block:pravki-agenta
+  detail: block:stolknovenie-pravok
   overlay: —
 
 states:
   loading-initial:
-    canvas:
+    main:
       - layout:stack gap=md:
           - text:pravki.spisok-pravok.loading.title
           - ui:Skeleton:
-              - text:pravki.spisok-pravok.loading-map.status
-    panel:
-      - layout:stack gap=md:
-          - text:pravki.spisok-pravok.panel.section-title
-          - ui:Skeleton:
               - text:pravki.spisok-pravok.loading-initial.status
+    detail: —
   loading-refresh:
-    panel:
+    main:
       - ui:Spinner:
           - text:pravki.spisok-pravok.loading-refresh.status
       - block:pravki-agenta
   error-load:
-    panel:
+    main:
       - layout:stack gap=md:
-          - text:pravki.spisok-pravok.panel.section-title
+          - text:pravki.spisok-pravok.loading.title
           - ui:Alert:
               - text:pravki.spisok-pravok.error-load.inline-message
               - ui:Button level=secondary:
                   - text:pravki.spisok-pravok.retry.action
+    detail: —
   not-found:
-    canvas:
+    main:
       - layout:stack align=center gap=md:
           - text:pravki.spisok-pravok.not-found.title
           - text:pravki.spisok-pravok.not-found.body
           - ui:Link:
               - text:pravki.spisok-pravok.not-found-to-maps.link
-    panel: —
+    detail: —
   empty-first-run:
-    panel:
+    main:
       - layout:stack gap=md:
-          - text:pravki.spisok-pravok.panel.section-title
+          - text:pravki.spisok-pravok.loading.title
           - ui:EmptyState:
               - text:pravki.spisok-pravok.empty-first-run.empty
+    detail: —
   empty-cleared:
-    panel:
+    main:
       - layout:stack gap=md:
-          - text:pravki.spisok-pravok.panel.section-title
+          - text:pravki.spisok-pravok.loading.title
           - ui:EmptyState:
               - text:pravki.spisok-pravok.empty-cleared.empty
               - ui:Link:
                   - text:pravki.spisok-pravok.cleared-version.link
+    detail: —
   empty-filtered:
-    panel:
+    main:
       - block:pravki-agenta
       - ui:EmptyState:
           - text:pravki.spisok-pravok.empty-filtered.empty
           - ui:Button level=tertiary:
-              - text:pravki.spisok-pravok.show-assumed.action
-          - ui:Button level=tertiary:
-              - text:pravki.spisok-pravok.show-collisions.action
-  partial-few: 'не применимо: одна-три правки идут тем же списком — раскладка панели не меняется'
-  overflow-many: 'не применимо: длинный список прокручивается в своей части панели, общее число правок — в её заголовке, вкладки делят список на правки агента и столкновения'
+              - text:pravki.spisok-pravok.show-all.action
+    detail: —
+  partial-few: 'не применимо: одна-три правки идут тем же списком — раскладка листа не меняется'
+  overflow-many: 'не применимо: длинный список прокручивается в своей колонке, общее число правок — в заголовке листа, отбор делит список на допущения и столкновения'
   partial-failure:
-    canvas:
-      - block:karta-processa
-      - layout:layer:
-          - ui:Alert:
-              - text:pravki.spisok-pravok.partial-failure.inline-message
-              - ui:Button level=tertiary:
-                  - text:pravki.spisok-pravok.partial-retry.action
-          - block:dvizhenie-po-karte
+    main:
+      - ui:Alert:
+          - text:pravki.spisok-pravok.partial-failure.inline-message
+          - ui:Button level=tertiary:
+              - text:pravki.spisok-pravok.partial-retry.action
+      - block:pravki-agenta
   error-action:
-    panel:
+    main:
       - ui:Alert:
           - text:pravki.spisok-pravok.error-action.inline-message
           - ui:Button level=secondary:
               - text:pravki.spisok-pravok.answer-retry.action
       - block:pravki-agenta
   success:
-    canvas:
-      - block:karta-processa
+    main:
+      - block:pravki-agenta
       - layout:layer:
           - ui:Toast:
               - text:pravki.spisok-pravok.rejected.toast
@@ -148,26 +140,20 @@ states:
               - text:pravki.spisok-pravok.collision-kept.toast
               - ui:Button level=tertiary action=undo:
                   - text:pravki.spisok-pravok.collision-kept-undo.action
-          - block:dvizhenie-po-karte
   stale:
-    canvas:
-      - block:karta-processa
-      - layout:layer:
-          - ui:Banner:
-              - text:pravki.spisok-pravok.stale.banner
-              - ui:Button level=tertiary:
-                  - text:pravki.spisok-pravok.stale-retry.action
-          - block:dvizhenie-po-karte
+    main:
+      - ui:Banner:
+          - text:pravki.spisok-pravok.stale.banner
+          - ui:Button level=tertiary:
+              - text:pravki.spisok-pravok.stale-retry.action
+      - block:pravki-agenta
   offline:
-    canvas:
-      - block:karta-processa
-      - layout:layer:
-          - ui:Alert:
-              - text:pravki.spisok-pravok.offline.inline-message
-          - block:dvizhenie-po-karte
-    panel: block:pravki-agenta
+    main:
+      - ui:Alert:
+          - text:pravki.spisok-pravok.offline.inline-message
+      - block:pravki-agenta
   read-only:
-    panel:
+    main:
       - ui:Alert:
           - text:pravki.spisok-pravok.read-only.inline-message
       - block:pravki-agenta
@@ -175,9 +161,9 @@ states:
 
 ## Доступность
 
-- Панель списка — немодальная: фокус не захватывается. При открытии фокус встаёт на её заголовок.
-- Esc делает первое подходящее, изнутри наружу (конвенция `map.md`): закрывает меню, снимает выбор правки и только
-  потом закрывает панель — фокус возвращается на шапку карты. «Закрыть» в шапке панели закрывает её сразу.
-- Между строками списка ходят стрелками. Выбор строки показывает её элемент на карте, но фокус остаётся в списке.
-  После ответа фокус переходит на следующую строку, а её элемент объявляется вежливо (`role="status"`).
-- Перетаскивание вида заменяется так же, как на холсте (экран `holst`, раздел «Доступность»).
+- При смене маршрута фокус встаёт на заголовок листа. Колонка столкновения — область `complementary` с заголовком
+  «Две правки в одном месте».
+- Между строками списка ходят стрелками; выбор строки открывает её разбор, а фокус остаётся в списке. После ответа
+  фокус переходит на следующую строку, а её разбор объявляется вежливо (`role="status"`).
+- Esc делает первое подходящее, изнутри наружу (конвенция `map.md`): закрывает меню и снимает выбор правки.
+- Отбор — одна группа «Все», «Допущения», «Столкновения»: выбранный пункт объявляется, число правок — в заголовке.

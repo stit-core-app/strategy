@@ -316,23 +316,23 @@ form:
     control: Select
     required: true
     format: —
-    validation: 'событие этой карты; проверка при уходе из поля'
+    validation: 'событие этой карты, кроме начала и конца коридора; проверка при уходе из поля'
     error: text:karta.pravka-karty.corridor-event.error
-    default: 'событие, выбранное при добавлении коридора'
+    default: 'нет: событие внутри коридора выбирает человек'
     autocomplete: 'нет: выбор из событий карты'
   - field: data:koridor.from
     control: Select
-    required: —
+    required: true
     format: —
-    validation: 'событие этой карты; применяется при выборе'
+    validation: 'событие этой карты, кроме события внутри; если начало не левее конца, конец очищается той же правкой; применяется при выборе'
     error: text:karta.pravka-karty.corridor-from.error
-    default: 'нет: начало коридора называют люди процесса'
+    default: 'событие, выбранное при добавлении коридора'
     autocomplete: 'нет: выбор из событий карты'
   - field: data:koridor.to
     control: Select
     required: —
     format: —
-    validation: 'событие этой карты правее начала или ничего — тогда коридор открыт; применяется при выборе'
+    validation: 'событие этой карты правее начала, кроме события внутри, или ничего — тогда коридор открыт; применяется при выборе'
     error: —
     default: 'нет: без конца коридор открыт'
     autocomplete: 'нет: выбор из событий карты'

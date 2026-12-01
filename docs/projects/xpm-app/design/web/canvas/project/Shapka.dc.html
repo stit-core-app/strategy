@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шапка кабинета — каркас холста</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+</helmet>
+<header style="--shell-focus: {{t.focusRing}}; --shell-text: {{t.textPrimary}}; --shell-control: {{t.bgComponentHover}}; --shell-control-on: {{t.bgComponentActive}}; --shell-sheet: {{t.bgSurface}}; --shell-row: {{t.bgSurfaceHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; position: relative; z-index: 1100; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 48px; padding: 0 8px; box-sizing: border-box; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 auto; display: flex; align-items: center; gap: 24px; min-width: 0;">
+    <div ref="{{keep.methodsBox}}" onKeyDown="{{methodsKey}}" style="position: relative; flex: none;">
+      <button type="button" data-shell="btn" ref="{{keep.methodsBtn}}" aria-haspopup="menu" aria-expanded="{{methodsExpanded}}" onClick="{{toggleMethods}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: {{methodBg}}; color: {{t.textPrimary}}; font: inherit; white-space: nowrap; cursor: pointer;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 4px; box-sizing: border-box; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;" data-slot="{{methodCodeSlot}}">{{methodCode}}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="{{methodNameSlot}}" style="font-size: 16px; line-height: 24px; font-weight: 600;">{{methodName}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{methodChev}};"><path d="M6 9l6 6l6 -6"></path></svg></button>
+      <sc-if value="{{methodsOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="Метод:" data-slot="app.metody.label.aria" style="position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; display: grid; grid-template-columns: max-content max-content 1fr; column-gap: 12px; width: max-content; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+          <sc-for list="{{methods}}" as="m" hint-placeholder-count="4">
+            <button type="button" data-shell="item" role="menuitemradio" aria-checked="{{m.checked}}" tabIndex="-1" ref="{{m.keep}}" onClick="{{m.pick}}" style="grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: {{m.bg}}; color: {{t.textPrimary}}; font: inherit; text-align: left; white-space: nowrap; cursor: pointer;"><span data-slot="{{m.codeSlot}}" style="font-weight: 600;">{{m.code}}</span><span data-slot="{{m.nameSlot}}">{{m.name}}</span><span style="display: inline-flex; justify-self: end; width: 16px; margin-left: 12px; color: {{t.iconDefault}};"><sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <span aria-hidden="true" style="flex: none; width: 1px; height: 20px; background: {{t.borderSubtle}};"></span>
+    <nav aria-label="Путь" data-slot="app.shell.crumbs.aria" style="flex: 1 1 0; min-width: 0;">
+      <ol style="display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap;">
+        <sc-if value="{{projectsLink}}" hint-placeholder-val="{{ true }}"><li style="flex: none; display: inline-flex; align-items: center;"><a href="#" data-shell="crumb" data-slot="app.shell.projects.link" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: {{t.textSecondary}}; text-decoration: none;">Проекты</a></li></sc-if>
+        <sc-if value="{{projectsLast}}" hint-placeholder-val="{{ false }}"><li style="flex: none; display: inline-flex; align-items: center;"><span aria-current="page" data-slot="app.shell.projects.link" style="padding: 0 4px;">Проекты</span></li></sc-if>
+        <sc-if value="{{projectLink}}" hint-placeholder-val="{{ true }}"><li style="flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: {{t.textSecondary}};">›</span><a href="{{projectHref}}" title="{{project}}" data-shell="crumb" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: {{t.textSecondary}}; text-decoration: none;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{project}}</span></a></li></sc-if>
+        <sc-if value="{{projectLast}}" hint-placeholder-val="{{ false }}"><li style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: {{t.textSecondary}};">›</span><span aria-current="page" title="{{project}}" style="padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{project}}</span></li></sc-if>
+        <sc-if value="{{hasMap}}" hint-placeholder-val="{{ true }}">
+          <li ref="{{keep.mapsBox}}" onKeyDown="{{mapsKey}}" style="flex: {{mapFlex}}; max-width: {{mapMax}}; display: inline-flex; align-items: center; gap: 4px; min-width: 0;">
+            <span aria-hidden="true" style="flex: none; color: {{t.textSecondary}};">›</span>
+            <div style="position: relative; display: inline-flex; min-width: 0;">
+            <button type="button" data-shell="pick" ref="{{keep.mapsBtn}}" title="{{map}}" aria-expanded="{{mapsExpanded}}" aria-controls="xp-maps" aria-current="{{mapCurrent}}" onClick="{{toggleMaps}}" style="display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 32px; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: {{mapBg}}; color: {{mapColor}}; font: inherit; cursor: pointer;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{map}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{mapChev}};"><path d="M6 9l6 6l6 -6"></path></svg></button>
+            <sc-if value="{{mapsOpen}}" hint-placeholder-val="{{ false }}">
+              <div id="xp-maps" style="position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; min-width: 240px; max-width: 360px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                <sc-for list="{{maps}}" as="m" hint-placeholder-count="3">
+                  <a href="{{m.href}}" data-shell="item" aria-current="{{m.current}}" style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap; background: {{m.bg}};"><span style="flex: none; display: inline-flex; width: 16px;"><sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span><span style="flex: 1 1 auto; padding-right: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{m.name}}</span><span style="flex: none; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{m.status}}</span></a>
+                </sc-for>
+                <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: {{t.borderSubtle}};"></span>
+                <a href="{{projectHref}}" data-shell="item" data-slot="app.shell.all-maps.action" style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap;"><span aria-hidden="true" style="flex: none; width: 16px;"></span>Все карты проекта</a>
+              </div>
+            </sc-if>
+            </div>
+          </li>
+        </sc-if>
+        <sc-if value="{{hasScreen}}" hint-placeholder-val="{{ true }}"><li style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: {{t.textSecondary}};">›</span><span aria-current="page" title="{{screenName}}" style="padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">{{screenName}}</span></li></sc-if>
+      </ol>
+    </nav>
+  </div>
+  <div style="flex: none; display: flex; align-items: center; gap: 8px;">
+    <div role="radiogroup" aria-label="Оформление" data-slot="app.shell.theme.aria" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: {{t.bgSubtle}};">
+      <button type="button" data-shell="seg" role="radio" aria-checked="{{segLight.on}}" aria-label="Светлое" title="Светлое" data-slot="app.shell.theme-light.tab" onClick="{{pickLight}}" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid {{segLight.border}}; border-radius: 4px; background: {{segLight.bg}}; color: {{segLight.color}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="{{segDark.on}}" aria-label="Тёмное" title="Тёмное" data-slot="app.shell.theme-dark.tab" onClick="{{pickDark}}" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid {{segDark.border}}; border-radius: 4px; background: {{segDark.bg}}; color: {{segDark.color}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="{{segSystem.on}}" aria-label="Как в системе" title="Как в системе" data-slot="app.shell.theme-system.tab" onClick="{{pickSystem}}" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid {{segSystem.border}}; border-radius: 4px; background: {{segSystem.bg}}; color: {{segSystem.color}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"></path><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path></svg></button>
+    </div>
+    <a href="{{helpHref}}" data-shell="btn" data-slot="app.shell.help.link" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>Помощь</a>
+    <div ref="{{keep.accountBox}}" onKeyDown="{{accountKey}}" style="position: relative;">
+      <button type="button" data-shell="btn" ref="{{keep.accountBtn}}" aria-label="Меню кабинета" title="Меню кабинета" data-slot="app.shell.account.tooltip" aria-haspopup="menu" aria-expanded="{{accountExpanded}}" onClick="{{toggleAccount}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: {{accountBg}}; color: {{t.iconDefault}}; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+      <sc-if value="{{accountOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="Меню кабинета" style="position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; min-width: 180px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+          <button type="button" data-shell="item" role="menuitem" data-slot="app.shell.signature.action" style="height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Подпись</button>
+          <button type="button" data-shell="item" role="menuitem" data-slot="app.shell.logout.action" style="height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; cursor: pointer;">Выйти</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"choice":{"editor":"enum","options":["light","dark","system"],"default":null},"method":{"editor":"enum","options":["kpo","kri","kg","swot"],"default":"kpo"},"methodsopen":{"editor":"boolean","default":false},"project":{"editor":null,"default":"Клиника"},"map":{"editor":null,"default":"Запись к врачу"},"screen":{"editor":null,"default":""},"mapsopen":{"editor":"boolean","default":false},"settheme":{"editor":null},"$preview":{"width":1440,"height":48}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#e5dfd0',
+    bgSurface: '#f5f4f0',
+    bgSurfaceRaised: '#f5f4f0',
+    bgSurfaceHover: '#ebe9e5',
+    bgSubtle: '#ebe9e5',
+    bgComponent: '#f5f4f0',
+    bgComponentHover: '#ebe9e5',
+    bgComponentActive: '#dfdeda',
+    bgSelected: '#fee5cd',
+    bgSelectedHover: '#fcd8b8',
+    borderSubtle: '#cacaca',
+    borderStrong: '#83807a',
+    borderStrongHover: '#57554f',
+    borderEmphasis: '#1e1e1e',
+    textPrimary: '#1e1e1e',
+    textSecondary: '#57554f',
+    textDisabled: '#a4a29e',
+    textOnAccent: '#f5f4f0',
+    iconDefault: '#1e1e1e',
+    iconSubtle: '#57554f',
+    accentSolid: '#1e1e1e',
+    accentSolidHover: '#2e2e2c',
+    accentSolidActive: '#333331',
+    accentText: '#1e1e1e',
+    accentTextHover: '#2e2e2c',
+    focusRing: '#1e1e1e',
+    selectionBg: '#f9e4a3',
+    highlightBg: '#fdf1c3',
+    counterBg: '#f5c79f',
+    counterText: '#1e1e1e',
+    overlayScrim: 'rgb(30 30 30 / 0.32)',
+    shadowHard: 'rgb(30 30 30 / 0.18)',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#412d1c',
+    bgSelectedHover: '#4d3623',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#504019',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+  },
+};
+const METHODS = [
+  { key: 'kpo', code: 'КПО', name: 'Карта процесса-опыта' },
+  { key: 'kri', code: 'КРИ', name: 'Карта реализации историй' },
+  { key: 'kg', code: 'КГ', name: 'Карта гипотез' },
+  { key: 'swot', code: 'SWOT', name: 'LinkedSWOT' },
+];
+const SLOT = (key, part) => 'app.metody.' + key + '-' + part + '.action';
+// Демо: имена — из примера «Запись к врачу» шаблона стратегии (карта и две её точки как вложенные карты), статусы — образцы.
+// Порядок — по имени, как у карточек на экране «Карты проекта».
+const MAPS = [
+  { name: 'Дозвон в клинику', status: 'черновик' },
+  { name: 'Забор биоматериала', status: 'устойчивая' },
+  { name: 'Запись к врачу', status: 'черновик' },
+];
+const isTrue = (v) => v === true || v === 'true';
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { methods: null, maps: null, account: false };
+    // Обёртка с кнопкой и меню: нажатие вне обёртки закрывает меню. Кнопка: на неё возвращается фокус. Строки — пункты меню методов.
+    this.el = {};
+    this.rows = [];
+    this.keep = {};
+    ['methodsBox', 'methodsBtn', 'mapsBox', 'mapsBtn', 'accountBox', 'accountBtn'].forEach((k) => { this.keep[k] = (n) => { this.el[k] = n; }; });
+    this.keepRow = METHODS.map((m, i) => (n) => { this.rows[i] = n; });
+    this.onDown = (e) => {
+      const open = this.open();
+      const next = {};
+      Object.keys(open).forEach((k) => {
+        const box = this.el[k + 'Box'];
+        if (open[k] && box && !box.contains(e.target)) next[k] = false;
+      });
+      if (Object.keys(next).length) this.setState(next);
+    };
+  }
+
+  componentDidMount() { document.addEventListener('pointerdown', this.onDown); }
+
+  componentWillUnmount() { document.removeEventListener('pointerdown', this.onDown); }
+
+  // Что открыто сейчас: до первого нажатия — как задано доской.
+  open() {
+    const s = this.state;
+    const map = this.props.map === undefined || this.props.map === null ? 'Запись к врачу' : String(this.props.map);
+    return {
+      methods: s.methods === null ? isTrue(this.props.methodsopen) : s.methods,
+      maps: !!map && (s.maps === null ? isTrue(this.props.mapsopen) : s.maps),
+      account: s.account,
+    };
+  }
+
+  current() {
+    const i = METHODS.findIndex((m) => m.key === this.props.method);
+    return i < 0 ? 0 : i;
+  }
+
+  focus(k) { if (this.el[k]) this.el[k].focus(); }
+
+  focusRow(i) { if (this.rows[i]) this.rows[i].focus(); }
+
+  openMethods() { this.setState({ methods: true, maps: false, account: false }, () => this.focusRow(this.current())); }
+
+  closeBack(k) { this.setState({ [k]: false }, () => this.focus(k + 'Btn')); }
+
+  methodsKey(e) {
+    const n = METHODS.length;
+    if (!this.open().methods) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); this.openMethods(); }
+      return;
+    }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.closeBack('methods'); return; }
+    // Tab уходит дальше от кнопки: фокус сначала на ней, потом обычный шаг браузера.
+    if (e.key === 'Tab') { this.focus('methodsBtn'); this.setState({ methods: false }); return; }
+    const i = this.rows.indexOf(e.target);
+    const now = i < 0 ? this.current() : i;
+    let to = -1;
+    if (e.key === 'ArrowDown') to = i < 0 ? now : (now + 1) % n;
+    else if (e.key === 'ArrowUp') to = i < 0 ? now : (now + n - 1) % n;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ch = e.key.toLowerCase();
+      for (let k = 1; k <= n && to < 0; k += 1) {
+        const m = METHODS[(now + k) % n];
+        if (m.code.toLowerCase().startsWith(ch) || m.name.toLowerCase().startsWith(ch)) to = (now + k) % n;
+      }
+    }
+    if (to >= 0) { e.preventDefault(); this.focusRow(to); }
+  }
+
+  renderVals() {
+    const p = this.props;
+    const dark = p.theme === 'dark';
+    const t = THEMES[dark ? 'dark' : 'light'];
+    const choice = p.choice || (dark ? 'dark' : 'light');
+    const project = p.project === undefined || p.project === null ? 'Клиника' : String(p.project);
+    const map = p.map === undefined || p.map === null ? 'Запись к врачу' : String(p.map);
+    const screenName = p.screen ? String(p.screen) : '';
+    const open = this.open();
+    const at = this.current();
+    const sfx = dark ? '-dark' : '';
+    const seg = (v) => (choice === v
+      ? { on: 'true', border: t.borderEmphasis, bg: t.bgComponent, color: t.textPrimary }
+      : { on: 'false', border: 'transparent', bg: 'transparent', color: t.textSecondary });
+    const pick = (v) => () => { if (typeof p.settheme === 'function') p.settheme(v); };
+    return {
+      t: t,
+      keep: this.keep,
+      methodCode: METHODS[at].code,
+      methodCodeSlot: SLOT(METHODS[at].key, 'code'),
+      methodName: METHODS[at].name,
+      methodNameSlot: SLOT(METHODS[at].key, 'name'),
+      methodBg: open.methods ? t.bgComponentActive : 'transparent',
+      methodChev: open.methods ? 'rotate(180deg)' : 'none',
+      methodsOpen: open.methods,
+      methodsExpanded: open.methods ? 'true' : 'false',
+      toggleMethods: () => { if (open.methods) this.setState({ methods: false }); else this.openMethods(); },
+      methodsKey: (e) => this.methodsKey(e),
+      // Экранов других методов в пилоте нет: их пункты выглядят обычно, но выбор только закрывает меню.
+      methods: METHODS.map((m, i) => ({
+        code: m.code,
+        codeSlot: SLOT(m.key, 'code'),
+        name: m.name,
+        nameSlot: SLOT(m.key, 'name'),
+        on: i === at,
+        checked: i === at ? 'true' : 'false',
+        bg: i === at ? t.bgSelected : 'transparent',
+        keep: this.keepRow[i],
+        pick: () => this.closeBack('methods'),
+      })),
+      project: project,
+      map: map,
+      screenName: screenName,
+      projectsLink: !!(project || map || screenName),
+      projectsLast: !(project || map || screenName),
+      projectLink: !!project && !!(map || screenName),
+      projectLast: !!project && !map && !screenName,
+      projectHref: 'Karty-1440' + sfx + '.dc.html',
+      helpHref: 'Znaniya-1440' + sfx + '.dc.html',
+      hasMap: !!map,
+      hasScreen: !!screenName,
+      mapCurrent: screenName ? 'false' : 'page',
+      // Сокращается сначала последняя крошка (базис 96, растёт до своего текста), потом имена карты и проекта.
+      mapFlex: screenName ? '0 1 auto' : '1 0 96px',
+      mapMax: screenName ? 'none' : 'max-content',
+      mapColor: screenName && !open.maps ? t.textSecondary : t.textPrimary,
+      mapBg: open.maps ? t.bgSurfaceHover : 'transparent',
+      mapChev: open.maps ? 'rotate(180deg)' : 'none',
+      mapsOpen: open.maps,
+      mapsExpanded: open.maps ? 'true' : 'false',
+      toggleMaps: () => this.setState({ maps: !open.maps, methods: false, account: false }),
+      mapsKey: (e) => { if (e.key === 'Escape' && open.maps) { e.preventDefault(); e.stopPropagation(); this.closeBack('maps'); } },
+      maps: MAPS.map((m) => ({
+        name: m.name,
+        status: m.status,
+        on: m.name === map,
+        current: m.name === map ? 'true' : 'false',
+        bg: m.name === map ? t.bgSelected : 'transparent',
+        href: m.name === map ? 'Holst-1440' + sfx + '.dc.html' : '#',
+      })),
+      segLight: seg('light'),
+      segDark: seg('dark'),
+      segSystem: seg('system'),
+      pickLight: pick('light'),
+      pickDark: pick('dark'),
+      pickSystem: pick('system'),
+      accountOpen: open.account,
+      accountExpanded: open.account ? 'true' : 'false',
+      accountBg: open.account ? t.bgComponentActive : 'transparent',
+      toggleAccount: () => this.setState({ account: !open.account, methods: false, maps: false }),
+      accountKey: (e) => { if (e.key === 'Escape' && open.account) { e.preventDefault(); e.stopPropagation(); this.closeBack('account'); } },
+    };
+  }
+}
+</script>
+</body>
+</html>

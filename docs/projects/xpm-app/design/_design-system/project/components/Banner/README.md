@@ -10,7 +10,8 @@
 ## Токены
 
 - `color-bg-surface` — фон, `color-border-subtle` — граница снизу 1 px
-- `space-sm` × `space-md` — поля 12 × 16, `space-sm` — от иконки до текста
+- `space-sm` × `space-inset-panel` — поля 12 × 24: текст на одной линии с описанием карты над ним; `space-sm` — от
+  иконки до текста
 - Иконка 16 `color-icon-default` — по первой строке текста
 - Текст — `type-body`, не шире `size-content-max`; действие — Button третьего уровня
 

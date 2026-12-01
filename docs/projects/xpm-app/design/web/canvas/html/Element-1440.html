@@ -2,42 +2,122 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Элемент карты — 1440</title>
+<title>Элемент карты, 1440 — прототип</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Element-1440.dc.html; перевод исходника, руками не правится · исходник sha256 24f06e9b782c41a9c3dc77c16aadbdd9983a5f0c138b87b76bd8b404f03f05bc · рамка 1440×900 · твики: — -->
+<!-- dc_to_html: статичная копия артборда Element-1440.dc.html; перевод исходника, руками не правится · исходник sha256 52b8c2040979503b7d47cbfe483d9484311dfb441441c20cf5ddf2fb18ffebad · рамка 1440×900 · твики: — -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
-<style>body{margin:0}</style>
+<style>body{margin:0}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+[data-shell="region"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="link"]:hover{text-decoration-thickness:2px !important}
+[data-shell="field"]:hover{border-color:var(--shell-edge) !important}
+[data-shell="solid"]:hover{background:var(--shell-solid) !important;border-color:var(--shell-solid) !important}
+[aria-roledescription^="карта"]{overscroll-behavior:contain}</style>
 </head>
 <body>
-<div style="width: 100%; min-width: 0; background: #E5DFD0; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #1E1E1E;">
-<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #E5DFD0; color: #1E1E1E; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
-
-  <header style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; padding: 0 16px; box-sizing: border-box; background: #F5F4F0; border-bottom: 1px solid #CACACA;">
-    <a href="#" data-slot="app.shell.product.link" style="color: #1E1E1E; text-decoration: none; font-size: 16px; line-height: 24px; font-weight: 600;">XPM-app</a>
-    <div style="display: flex; align-items: center; gap: 4px;">
-      <button type="button" aria-label="Помощь" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg></button>
-      <button type="button" aria-label="Меню кабинета" aria-haspopup="dialog" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+<div style="width: 100%; min-width: 0; background: #e5dfd0; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #1e1e1e;">
+<div style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-edge: #57554f; --shell-solid: #2e2e2c; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; width: 100%; height: 100vh; display: flex; flex-direction: column; overflow: hidden; color-scheme: light; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <header style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 1100; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 48px; padding: 0 8px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 auto; display: flex; align-items: center; gap: 24px; min-width: 0;">
+    <div ref="" style="position: relative; flex: none;">
+      <button type="button" data-shell="btn" ref="" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; white-space: nowrap; cursor: pointer;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 4px; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;" data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса-опыта</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
     </div>
-  </header>
-
-  <div style="flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; min-height: 48px; padding: 4px 16px; box-sizing: border-box;">
-      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0;">
-        <h1 data-slot="karta.karta-processa.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Карта «Запись к врачу»</h1>
-        <span style="color: #57554F;">как есть</span>
-        <span style="display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; ">черновик</span>
-      </div>
-      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px;">
-        <a href="#" data-slot="karta.karta-processa.changes.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Неразобранные правки: 2</a>
-        <a href="#" data-slot="karta.karta-processa.version.link" style="color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Версия и выгрузка</a>
-        <button type="button" aria-expanded="false" data-slot="karta.karta-processa.open-comments.section-title" style="display: inline-flex; align-items: center; gap: 4px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><span>Открытые комментарии: 3</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
-      </div>
+    <span aria-hidden="true" style="flex: none; width: 1px; height: 20px; background: #cacaca;"></span>
+    <nav aria-label="Путь" data-slot="app.shell.crumbs.aria" style="flex: 1 1 0; min-width: 0;">
+      <ol style="display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap;">
+        <li style="flex: none; display: inline-flex; align-items: center;"><a href="#" data-shell="crumb" data-slot="app.shell.projects.link" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;">Проекты</a></li>
+        <li style="flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #57554f;">›</span><a href="Karty-1440.html" title="Клиника" data-shell="crumb" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Клиника</span></a></li>
+        <li ref="" style="flex: 0 1 auto; max-width: none; display: inline-flex; align-items: center; gap: 4px; min-width: 0;">
+            <span aria-hidden="true" style="flex: none; color: #57554f;">›</span>
+            <div style="position: relative; display: inline-flex; min-width: 0;">
+            <button type="button" data-shell="pick" ref="" title="Запись к врачу" aria-expanded="false" aria-controls="xp-maps" aria-current="false" style="display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 32px; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: #57554f; font: inherit; cursor: pointer;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Запись к врачу</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+            </div>
+          </li>
+        <li style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #57554f;">›</span><span aria-current="page" title="Ключевая точка Сверка результатов, 14" style="padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">Ключевая точка Сверка результатов, 14</span></li>
+      </ol>
+    </nav>
+  </div>
+  <div style="flex: none; display: flex; align-items: center; gap: 8px;">
+    <div role="radiogroup" aria-label="Оформление" data-slot="app.shell.theme.aria" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #ebe9e5;">
+      <button type="button" data-shell="seg" role="radio" aria-checked="true" aria-label="Светлое" title="Светлое" data-slot="app.shell.theme-light.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; background: #f5f4f0; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Тёмное" title="Тёмное" data-slot="app.shell.theme-dark.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></button>
+      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Как в системе" title="Как в системе" data-slot="app.shell.theme-system.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"></path><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path></svg></button>
     </div>
+    <a href="Znaniya-1440.html" data-shell="btn" data-slot="app.shell.help.link" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 6px; color: #1e1e1e; text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>Помощь</a>
+    <div ref="" style="position: relative;">
+      <button type="button" data-shell="btn" ref="" aria-label="Меню кабинета" title="Меню кабинета" data-slot="app.shell.account.tooltip" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </div>
+</header>
+  <div style="flex: 1 1 auto; min-height: 0; display: flex;">
+    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 100%; padding: 8px 4px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
+    <li>
+        <a href="Holst-1440.html" data-shell="nav" aria-current="page" aria-label="Карта" title="Карта" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #fee5cd; color: #1e1e1e; font-weight: 600; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #1e1e1e;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
+        </a>
+      </li><li>
+        <a href="Pravki-1440.html" data-shell="nav" aria-current="false" aria-label="Правки: 5" title="Правки: 5" data-slot="app.shell.nav-changes.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6l9 0M11 12l9 0M11 18l9 0"></path></svg>
+          <span data-slot="app.shell.nav-changes.badge" style="position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 4px; background: #f5c79f; color: #1e1e1e; font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums;">5</span>
+        </a>
+      </li><li>
+        <a href="Fajly-1440.html" data-shell="nav" aria-current="false" aria-label="Файлы" title="Файлы" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
+        </a>
+      </li><li>
+        <a href="Znaniya-1440.html" data-shell="nav" aria-current="false" aria-label="База знаний" title="База знаний" data-slot="app.shell.nav-knowledge.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6l0 13M12 6l0 13M21 6l0 13"></path></svg>
+        </a>
+      </li>
+  </ul>
+  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" title="Развернуть панель разделов" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: auto 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
+</nav>
+    <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; background: #f5f4f0; border-top: 1px solid #cacaca; border-left: 1px solid #cacaca; border-top-left-radius: 8px;">
+      <div style="flex: none; background: #f5f4f0; border-bottom: 1px solid #cacaca;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; min-height: 48px; padding: 8px 16px 8px 24px; box-sizing: border-box;">
+            <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0;">
+              <h1 data-slot="karta.karta-processa.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px;">Карта «Запись к врачу»</h1>
+              <span style="color: #57554f; white-space: nowrap;">черновик</span>
+            </div>
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px;">
+              <button type="button" data-shell="btn" aria-expanded="false" data-slot="karta.karta-processa.open-comments.section-title" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;"><span>Открытые комментарии: 3</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #57554f;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+              <a href="#" data-shell="link" data-slot="karta.karta-processa.version.link" style="color: #1e1e1e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Версия карты</a>
+              <span style="display: inline-flex; gap: 2px;">
+                <button type="button" data-shell="tool" aria-label="Развернуть описание" title="Развернуть описание" aria-expanded="false" aria-controls="xp-map-summary" data-slot="karta.karta-processa.summary-toggle.tooltip" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                <button type="button" data-shell="tool" ref="" aria-label="Убрать описание" title="Убрать описание" data-slot="karta.karta-processa.summary-hide.tooltip" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+              </span>
+            </div>
+          </div>
+        </div>
+      <main ref="" aria-label="Карта «Запись к врачу»" style="position: relative; flex: 1 1 auto; min-height: 0;">
 
-  <main aria-label="Карта «Запись к врачу»" style="position: relative; flex: 1 1 auto; min-height: 0; background: #F5F4F0; border-top: 1px solid #CACACA;">
-
+<div style="position: absolute; inset: 0; z-index: 0; color-scheme: light; background: #F5F4F0; color: #1E1E1E;">
     <div role="group" aria-roledescription="карта процесса" aria-label="Карта «Запись к врачу»" aria-describedby="xp-map-desc" tabindex="0" style="position: absolute; inset: 0; z-index: 0; overflow: auto; scrollbar-color: #83807A transparent;">
         <span id="xp-map-desc" hidden>4 дорожки, 11 узлов; подробности</span>
-        <div style="position: relative; width: 2244px; height: 1742.4px; margin-left: -609.6px; margin-top: -120px;">
+        <div style="position: relative; width: 2244px; height: 1742.4px; margin-left: -658.6px; margin-top: -120px;">
 
           <div aria-label="Дорожки" style="position: sticky; left: 0; z-index: 100; width: 180px; height: 100%; pointer-events: none;">
             <div style="position: absolute; left: 0; right: 0; top: 182.4px; height: 324px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 16px; background: #D4E5D6; border-top: 1px solid transparent; border-right: 1px solid #CACACA; pointer-events: auto;">
@@ -317,20 +397,6 @@
 
     <div aria-hidden="true" style="position: absolute; left: 16px; top: 16px; z-index: 101; max-width: 148px; padding: 4px 0; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;">Анализы и итог</div>
 
-    <div style="position: absolute; top: 16px; left: calc(180px + (100% - 180px - 376px) / 2); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div role="toolbar" aria-label="Правка карты" style="position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
-            <button type="button" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #1E1E1E; border-radius: 6px; background: #1E1E1E; color: #F5F4F0; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить</button>
-            <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-            <button type="button" aria-label="Соединить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6.5 17.5l11 -11"></path></svg></button>
-            <button type="button" aria-label="Перенести" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9l3 3l-3 3"></path><path d="M15 12h6"></path><path d="M6 9l-3 3l3 3"></path><path d="M3 12h6"></path><path d="M9 18l3 3l3 -3"></path><path d="M12 15v6"></path><path d="M15 6l-3 -3l-3 3"></path><path d="M12 3v6"></path></svg></button>
-            <button type="button" aria-label="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
-            <button type="button" aria-label="Отменить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
-          </div>
-          <span role="status" style="font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;">Записано в 10:42</span>
-        </div>
-      </div>
-
     <section aria-label="Легенда" style="position: absolute; left: 196px; bottom: 72px; z-index: 50; width: 360px; max-width: calc(100% - 212px); display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 8px 12px; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <h2 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600;">Легенда</h2>
@@ -353,118 +419,121 @@
             <dt style="margin: 0; text-align: center; font-weight: 600;">ЛИС</dt><dd style="margin: 0;">лабораторная информационная система партнёра</dd>
           </dl>
         </section>
-
-    <div style="position: absolute; bottom: 16px; left: calc(180px + (100% - 180px - 376px) / 2); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-        <div role="toolbar" aria-label="Движение по карте" style="display: flex; align-items: center; gap: 2px; padding: 4px; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); white-space: nowrap;">
-          <div role="radiogroup" aria-label="Уровень подробностей" style="display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #EBE9E5;">
-            <button type="button" role="radio" aria-checked="false" style="padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554F; font: inherit; font-weight: 400; cursor: pointer;">Общий вид</button>
-            <button type="button" role="radio" aria-checked="true" style="padding: 0 12px; border: 1px solid #1E1E1E; border-radius: 4px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Подробности</button>
-          </div>
-          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-          <button type="button" aria-label="Отдалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M21 21l-6 -6"></path></svg></button>
-          <span role="status" style="min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;">75 %</span>
-          <button type="button" aria-label="Приблизить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M10 7l0 6"></path><path d="M21 21l-6 -6"></path></svg></button>
-          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg>Вся карта</button>
-          <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #CACACA;"></span>
-          <label for="xp-to-point" style="padding: 0 8px 0 4px; font-size: 12px; line-height: 20px; color: #57554F;">К точке</label>
-          <input id="xp-to-point" inputmode="text" style="width: 64px; height: 32px; box-sizing: border-box; padding: 0 12px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit;">
-          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Перейти</button>
-        </div>
-      </div>
-
-    <aside aria-label="Элемент карты" style="position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 60; width: 360px; max-width: calc(100% - 32px); display: flex; flex-direction: column; box-sizing: border-box; background: #F5F4F0; border: 1px solid #CACACA; border-radius: 8px; box-shadow: 0px 2px 0px 0px rgb(30 30 30 / 0.18);">
-        <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 12px;">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
-            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
-              <span style="font-size: 12px; line-height: 20px; color: #57554F;">Ключевая точка</span>
-              <h2 tabindex="-1" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Сверка результатов<span style="color: #57554F; font-weight: 400;">,&nbsp;14</span></h2>
-            </div>
-            <button type="button" aria-label="Закрыть" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              <button type="button" style="height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Изменить</button>
-              <button type="button" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
-            </div>
-        </div>
-        <div role="region" aria-label="Подробности элемента" tabindex="0" style="flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 16px 24px; scrollbar-color: #83807A transparent;">
-        <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 0px;">
-
-          <section style="display: flex; flex-direction: column; gap: 8px;">
-                <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки проверки: 1</h3>
-                <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; background: #F5F4F0; border: 1px solid #83807A; border-radius: 6px;">
-                  <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">Предупреждение</span></div>
-                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">Проверка карты</span><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыта</span></div>
-                  <p style="margin: 0;">Не заполнен выход, и нет вердиктов таблицы решений: непонятно, что точка даёт следующей.</p>
-                  <p style="margin: 8px 0 0;">Допишите выход.</p>
-                </div>
-                <a href="#" style="align-self: flex-start; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К находкам</a>
-              </section>
-            <dl style="display: flex; flex-direction: column; gap: 12px; margin: 0;">
-              <div style="display: flex; flex-direction: column; gap: 2px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: #57554F;">Дорожка</dt><dd style="margin: 0; max-width: 480px;">Администратор</dd></div><div style="display: flex; flex-direction: column; gap: 2px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: #57554F;">Уточнение</dt><dd style="margin: 0; max-width: 480px;">Кто и как сверяет — неясно</dd></div>
-            </dl>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Метки «перепроверить»</h3>
-              <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px 12px 12px; background: #F5F4F0; border: 1px solid #83807A; border-radius: 6px;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
-                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-                    <p style="margin: 0; font-weight: 600;">Перепроверить: то, на что элемент опирается, изменилось</p>
-                    <p style="margin: 0;">Изменился выход точки 13.1: результат приходит пациенту письмом, а не в карту пациента — проверить, откуда сверка берёт результат</p>
-                    <span style="font-size: 12px; line-height: 20px; color: #57554F;">агент, 29 ноября в 18:40</span>
-                    <button type="button" style="align-self: flex-start; height: 32px; margin: 4px 0 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Снять метку</button>
-                  </div>
-                </div>
-            </section>
-            <section style="display: flex; flex-direction: column; gap: 12px;">
-                <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Блок под точкой</h3>
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                    <h4 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: #57554F;">Вход</h4>
-                    
-                      <div>уведомление лаборатории</div>
-                  </div>
-              </section>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Связи с методами: 1</h3>
-              <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #CACACA;">
-                  <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #CACACA;">
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                      <span style="padding-right: 32px; font-weight: 600;">Звонок накануне<span style="color: #57554F; font-weight: 400;">,&nbsp;Г-3</span></span>
-                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="font-size: 12px; line-height: 20px; color: #57554F;">возвращает</span><span style="padding: 2px 8px; border: 1px solid #83807A; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">допущение</span></div>
-                      <p style="margin: 0;">Звонок накануне напоминает только о первом приёме: повторный приём после анализов процесс не назначает, и пациент остаётся с результатом один</p>
-                      <span style="font-size: 12px; line-height: 20px; color: #57554F;">агент, 29 ноября в 18:40</span>
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
-                      <a href="#" style="display: inline-flex; align-items: center; height: 32px; color: #1E1E1E; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">Открыть в «Карта гипотез»</a>
-                      <button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Подтвердить пояснение</button><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Изменить связь</button>
-                      <button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
-                      <button type="button" aria-label="Удалить связь" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
-                    </div>
-                  </li>
-                </ul>
-              <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Новая связь</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
-            </section>
-            <section style="display: flex; flex-direction: column; gap: 8px;">
-              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Комментарии: 1</h3>
-              <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #CACACA;">
-                  <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #CACACA;">
-                    <div style="display: flex; align-items: center; gap: 8px; padding-right: 32px;"><span style="padding: 2px 8px; border: 1px solid #1E1E1E; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыт</span><span style="font-size: 12px; line-height: 20px; color: #57554F;">Выход</span></div>
-                    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
-                      <li style="display: flex; flex-direction: column; gap: 2px; "><span style="font-size: 12px; line-height: 20px; color: #57554F;">Аналитик проекта, 30 ноября в 10:05</span><p style="margin: 0;">Кто сверяет результат с назначением — администратор или врач? Уточнить у старшего администратора</p></li><li style="display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid #CACACA;"><span style="font-size: 12px; line-height: 20px; color: #57554F;">агент, 30 ноября в 10:12</span><p style="margin: 0;">В расшифровке встречи сверку называют и администратор, и врач. Оставил серой зоной до ответа</p></li>
-                    </ol>
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
-                      <button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button><button type="button" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Решить комментарий</button><button type="button" aria-label="Удалить комментарий" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1E1E1E; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
-                    </div>
-                  </li>
-                </ul>
-              <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-comment" style="font-size: 12px; line-height: 20px; color: #57554F;">Комментарий</label><textarea id="xp-comment" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; resize: vertical;"></textarea><span style="font-size: 12px; line-height: 20px; color: #57554F;">Вопрос, сомнение или поправка — себе и тому, кому передадут карту</span></div>
-                <button type="button" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid #83807A; border-radius: 6px; background: #F5F4F0; color: #1E1E1E; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
-            </section>
-            <div style="border-top: 1px solid #CACACA; border-bottom: 1px solid #CACACA;">
-                <button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 8px; border: 0; background: transparent; color: #1E1E1E; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">История правок: 2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+</div>
+        <div style="position: absolute; top: 16px; left: calc(180px + (100% - 180px - 376px) / 2); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div role="toolbar" aria-label="Правка карты" style="position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; background: #f5f4f0; border: 1px solid #cacaca; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18);">
+                <button type="button" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid #1e1e1e; border-radius: 6px; background: #1e1e1e; color: #f5f4f0; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить</button>
+                <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #cacaca;"></span>
+                <button type="button" aria-label="Соединить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M6.5 17.5l11 -11"></path></svg></button>
+                <button type="button" aria-label="Перенести" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9l3 3l-3 3"></path><path d="M15 12h6"></path><path d="M6 9l-3 3l3 3"></path><path d="M3 12h6"></path><path d="M9 18l3 3l3 -3"></path><path d="M12 15v6"></path><path d="M15 6l-3 -3l-3 3"></path><path d="M12 3v6"></path></svg></button>
+                <button type="button" aria-label="Удалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
+                <button type="button" aria-label="Отменить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
               </div>
-        </div>
-        </div>
-      </aside>
-  </main>
+              <span role="status" style="font-size: 12px; line-height: 20px; color: #57554F; white-space: nowrap;">Записано в 10:42</span>
+            </div>
+          </div>
+        <div style="position: absolute; bottom: 16px; left: min(calc(180px + (100% - 180px - 376px) / 2), calc(100% - 752px)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div role="toolbar" aria-label="Движение по карте" style="display: flex; align-items: center; gap: 2px; padding: 4px; background: #f5f4f0; border: 1px solid #cacaca; border-radius: 8px; box-shadow: 0px 4px 0px 0px rgb(30 30 30 / 0.18); white-space: nowrap;">
+              <div role="radiogroup" aria-label="Уровень подробностей" style="display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #ebe9e5;">
+                <button type="button" role="radio" aria-checked="false" style="padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; font: inherit; font-weight: 400; cursor: pointer;">Общий вид</button>
+                <button type="button" role="radio" aria-checked="true" style="padding: 0 12px; border: 1px solid #1e1e1e; border-radius: 4px; background: #f5f4f0; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Подробности</button>
+              </div>
+              <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #cacaca;"></span>
+              <button type="button" aria-label="Отдалить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M21 21l-6 -6"></path></svg></button>
+              <span role="status" style="min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;">75 %</span>
+              <button type="button" aria-label="Приблизить" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M7 10l6 0"></path><path d="M10 7l0 6"></path><path d="M21 21l-6 -6"></path></svg></button>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg>Вся карта</button>
+              <span style="align-self: stretch; width: 1px; margin: 4px 2px; background: #cacaca;"></span>
+              <label for="xp-to-point" style="padding: 0 8px 0 4px; font-size: 12px; line-height: 20px; color: #57554f;">К точке</label>
+              <input id="xp-to-point" inputmode="text" style="width: 64px; height: 32px; box-sizing: border-box; padding: 0 12px; border: 1px solid #83807a; border-radius: 6px; background: #f5f4f0; color: #1e1e1e; font: inherit;">
+              <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Перейти</button>
+            </div>
+          </div>
+        <aside aria-label="Элемент карты" style="position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 60; width: 360px; max-width: calc(100% - 32px); display: flex; flex-direction: column; box-sizing: border-box; background: #f5f4f0; border: 1px solid #cacaca; border-radius: 8px; box-shadow: 0px 2px 0px 0px rgb(30 30 30 / 0.18);">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 24px 24px 16px;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                  <span style="font-size: 12px; line-height: 20px; color: #57554f;">Ключевая точка</span>
+                  <h2 tabindex="-1" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Сверка результатов<span style="color: #57554f; font-weight: 400;">,&nbsp;14</span></h2>
+                </div>
+                <button type="button" data-shell="tool" aria-label="Закрыть" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <button type="button" data-shell="btn" style="height: 32px; padding: 0 16px; border: 1px solid #83807a; border-radius: 6px; background: #f5f4f0; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Изменить</button>
+                  <button type="button" data-shell="btn" style="height: 32px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
+                </div>
+            </div>
+            <div data-shell="region" role="region" aria-label="Подробности элемента" tabindex="0" style="flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 24px 0;">
+            <div style="display: flex; flex-direction: column; gap: 32px; margin-top: 0px;">
+
+              <section style="display: flex; flex-direction: column; gap: 12px;">
+                    <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Находки проверки: 1</h3>
+                    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #f5f4f0; border: 1px solid #83807a; border-radius: 6px;">
+                      <div style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><span style="font-weight: 600;">Предупреждение</span></div>
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;"><span style="padding: 2px 8px; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">Проверка карты</span><span style="padding: 2px 8px; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыта</span></div>
+                      <p style="margin: 0;">Не заполнен выход, и нет вердиктов таблицы решений: непонятно, что точка даёт следующей.</p>
+                      <p style="margin: 8px 0 0;">Допишите выход.</p>
+                    </div>
+                    <a href="#" data-shell="link" style="align-self: flex-start; color: #1e1e1e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;">К находкам</a>
+                  </section>
+                <dl style="display: flex; flex-direction: column; gap: 12px; margin: 0;">
+                  <div style="display: flex; flex-direction: column; gap: 4px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: #57554f;">Дорожка</dt><dd style="margin: 0; max-width: 480px;">Администратор</dd></div><div style="display: flex; flex-direction: column; gap: 4px;"><dt style="margin: 0; font-size: 12px; line-height: 20px; color: #57554f;">Уточнение</dt><dd style="margin: 0; max-width: 480px;">Кто и как сверяет — неясно</dd></div>
+                </dl>
+                <section style="display: flex; flex-direction: column; gap: 12px;">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Метки «перепроверить»</h3>
+                  <div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #f5f4f0; border: 1px solid #83807a; border-radius: 6px;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px;"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg>
+                      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                        <p style="margin: 0; font-weight: 600;">Перепроверить: то, на что элемент опирается, изменилось</p>
+                        <p style="margin: 0;">Изменился выход точки 13.1: результат приходит пациенту письмом, а не в карту пациента — проверить, откуда сверка берёт результат</p>
+                        <span style="font-size: 12px; line-height: 20px; color: #57554f;">агент, 29 ноября в 18:40</span>
+                        <button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; margin: 4px 0 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Снять метку</button>
+                      </div>
+                    </div>
+                </section>
+                <section style="display: flex; flex-direction: column; gap: 12px;">
+                    <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Блок под точкой</h3>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <h4 style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: #57554f;">Вход</h4>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                        
+                          <div>уведомление лаборатории</div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                <section style="border-top: 1px solid #cacaca; border-bottom: 1px solid #cacaca;">
+                  <h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;"><button type="button" data-shell="item" aria-expanded="false" aria-controls="xp-links" data-slot="karta.svyazi-s-metodami.title.section-title" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">Связи с методами: 1</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button></h3>
+                </section>
+                <section style="display: flex; flex-direction: column; gap: 12px;">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Комментарии: 1</h3>
+                  <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #cacaca;">
+                      <li style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #cacaca;">
+                        <div style="display: flex; align-items: center; gap: 8px; padding-right: 32px;"><span style="padding: 2px 8px; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;">открыт</span><span style="font-size: 12px; line-height: 20px; color: #57554f;">Выход</span></div>
+                        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+                          <li style="display: flex; flex-direction: column; gap: 4px; "><span style="font-size: 12px; line-height: 20px; color: #57554f;">Аналитик проекта, 30 ноября в 10:05</span><p style="margin: 0;">Кто сверяет результат с назначением — администратор или врач? Уточнить у старшего администратора</p></li><li style="display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid #cacaca;"><span style="font-size: 12px; line-height: 20px; color: #57554f;">агент, 30 ноября в 10:12</span><p style="margin: 0;">В расшифровке встречи сверку называют и администратор, и врач. Оставил серой зоной до ответа</p></li>
+                        </ol>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;">
+                          <button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button><button type="button" data-shell="btn" style="height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Решить комментарий</button><button type="button" data-shell="tool" aria-label="Удалить комментарий" style="position: absolute; top: 8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l16 0"></path><path d="M10 11l0 6"></path><path d="M14 11l0 6"></path><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"></path><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"></path></svg></button>
+                        </div>
+                      </li>
+                    </ul>
+                  <div style="display: flex; flex-direction: column; gap: 4px;"><label for="xp-comment" style="font-size: 12px; line-height: 20px; color: #57554f;">Комментарий</label><textarea data-shell="field" id="xp-comment" rows="3" style="width: 100%; box-sizing: border-box; padding: 8px 16px; border: 1px solid #83807a; border-radius: 6px; background: #f5f4f0; color: #1e1e1e; font: inherit; resize: vertical;"></textarea><span style="font-size: 12px; line-height: 20px; color: #57554f;">Вопрос, сомнение или поправка — себе и тому, кому передадут карту</span></div>
+                    <button type="button" data-shell="btn" style="align-self: flex-start; height: 32px; padding: 0 16px; border: 1px solid #83807a; border-radius: 6px; background: #f5f4f0; color: #1e1e1e; font: inherit; font-weight: 600; cursor: pointer;">Прокомментировать</button>
+                </section>
+                <div style="border-top: 1px solid #cacaca; border-bottom: 1px solid #cacaca;">
+                    <button type="button" data-shell="item" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 8px; border: 0; background: transparent; color: #1e1e1e; font: inherit; font-weight: 600; text-align: left; cursor: pointer;"><span style="flex: 1 1 0;">История правок: 2</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57554f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg></button>
+                  </div>
+            </div>
+            <div aria-hidden="true" style="position: relative; z-index: 2; height: 24px; margin: 0 -24px; background: #f5f4f0;"></div>
+            <div aria-hidden="true" data-shell="more" style="position: sticky; bottom: 0; z-index: 1; height: 0; margin: 0 -24px; pointer-events: none;"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #f5f4f0; box-shadow: 0px -2px 0px 0px rgb(30 30 30 / 0.18);"></div></div>
+            </div>
+          </aside>
+      </main>
+    </div>
+  </div>
 </div>
 </div>
 </body>

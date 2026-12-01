@@ -11,7 +11,7 @@
 
 - Подпись — `type-caption`, `color-text-secondary`
 - Значение — `type-body`, `color-text-primary`, не шире `size-content-text-max`
-- `space-3xs` — от подписи до значения, `space-sm` — между парами
+- `space-2xs` 4 — от подписи до значения, `space-sm` 12 — между парами
 - Рядом — колонки 1 : 2, `space-sm` между ними
 
 ## Что даёт потребитель
