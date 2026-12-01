@@ -13,6 +13,7 @@
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
 [data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
 [data-xp~="name"]:focus-visible{outline:none}
 [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
@@ -21,9 +22,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
 @media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
-[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
-[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
 [data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
 [data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
 [data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
@@ -37,6 +51,11 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
 [data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
 [data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
 [data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
 [data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
@@ -55,20 +74,21 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
-::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
 </helmet>
-<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSurfaceHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSubtle}}; --xp-control-hover: {{t.bgComponentHover}}; --xp-press: {{t.bgComponentActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}};">
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSheetHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSheet}}; --xp-control-hover: {{t.bgSheetHover}}; --xp-press: {{t.bgSheetActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; --shell-selection: {{t.selectionBg}}; --shell-selection-text: {{t.textPrimary}};">
   <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="Запись к врачу" screen="Правки" hint-size="100%,48px"></dc-import>
   <div style="flex: 1 1 0; min-height: 0; display: flex;">
     <dc-import name="LevayaPanel" theme="{{theme}}" section="changes" wide="{{wide}}" count="{{count}}" h="{{navh}}" hint-size="48px,100%"></dc-import>
-    <main aria-label="Неразобранные правки" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSurface}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
-      <section aria-labelledby="xp-changes-title" style="flex: none; width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 32px 0 0; box-sizing: border-box; border-right: 1px solid {{t.borderSubtle}};">
+    <main aria-label="Неразобранные правки" onMouseMove="{{tipMove}}" onMouseLeave="{{tipLeave}}" onFocus="{{tipFocus}}" onBlur="{{tipBlur}}" onKeyDown="{{tipKey}}" onMouseDown="{{tipDown}}" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSheet}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
+      <section aria-labelledby="xp-changes-title" style="flex: none; width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 32px 0 0; box-sizing: border-box; border-right: 1px solid {{t.borderSheet}};">
         <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 24px 0 40px;">
           <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px;">
             <h1 id="xp-changes-title" data-slot="pravki.pravki-agenta.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; text-wrap: balance;">Неразобранные правки: {{count}}</h1>
-            <button type="button" aria-label="Отменить последний ответ" title="Отменить последний ответ" data-xp="quiet" data-slot="pravki.pravki-agenta.undo.tooltip" onClick="{{undo}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer; margin: 0 calc(0px - 8px) 0 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
+            <button type="button" aria-label="Отменить последний ответ" aria-disabled="{{undoOff}}" data-tip="{{undoTip}}" data-xp="quiet" data-slot="pravki.pravki-agenta.undo.tooltip" onClick="{{undo}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer; margin: 0 calc(0px - 8px) 0 0; color: {{undoColor}}; cursor: {{undoCursor}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
           </div>
-          <div role="group" aria-labelledby="xp-changes-title" style="align-self: flex-start; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; max-width: 100%; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: {{t.bgSubtle}};">
+          <div role="group" aria-labelledby="xp-changes-title" style="align-self: flex-start; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; max-width: 100%; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: {{t.bgSheetHover}};">
             <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
               <button type="button" aria-pressed="{{f.on}}" data-xp="seg" data-slot="{{f.slot}}" onClick="{{f.pick}}" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid {{f.border}}; border-radius: 4px; background: {{f.bg}}; color: {{f.color}}; font: inherit; font-weight: {{f.weight}}; white-space: nowrap; cursor: pointer;">{{f.label}}</button>
             </sc-for>
@@ -82,8 +102,8 @@ input::placeholder{color:var(--xp-muted);opacity:1}
                   <span data-slot="pravki.pravki-agenta.element.caption">{{r.element}}</span>
                   <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: {{t.textSecondary}};">{{r.what}}</span>
                   <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <sc-if value="{{r.clash}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; margin: calc(0px - 1px) 0; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{r.kind}}</span></sc-if>
-                    <span>{{r.meta}}</span>
+                    <sc-if value="{{r.clash}}" hint-placeholder-val="{{ false }}"><span data-tip="collision" style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; margin: calc(0px - 1px) 0; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{r.kind}}</span></sc-if>
+                    <span><sc-if value="{{r.assumed}}" hint-placeholder-val="{{ true }}"><span data-tip="assumed">{{r.kind}}</span> · </sc-if>{{r.rest}}</span>
                   </span>
               </li>
             </sc-for>
@@ -98,18 +118,30 @@ input::placeholder{color:var(--xp-muted);opacity:1}
         <sc-if value="{{cleared}}" hint-placeholder-val="{{ false }}">
           <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 8px 0 24px; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
             <p data-slot="pravki.spisok-pravok.empty-cleared.empty" style="margin: 0;">Все правки разобраны</p>
-            <a href="#" data-xp="link" data-slot="pravki.spisok-pravok.cleared-version.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Версия карты</a>
+            <a href="#" data-xp="link" data-slot="pravki.spisok-pravok.cleared-version.link" onClick="{{demoVersion}}" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Версия карты</a>
           </div>
         </sc-if>
       </section>
-      <sc-if value="{{hasList}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{hasReview}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{noCur}}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Неразобранные правки" style="flex: 1 1 auto; min-width: 0; padding: 32px 24px 24px; box-sizing: border-box;">
+            <div role="status" style="display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; color: {{t.textSecondary}};">
+              <p data-slot="pravki.pravki-agenta.none-selected.empty" style="margin: 0;">Выберите правку в списке</p>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{hasCur}}" hint-placeholder-val="{{ true }}">
         <section aria-labelledby="xp-change-title" style="flex: 1 1 auto; min-width: 0; overflow: auto; padding: 32px 24px 24px; box-sizing: border-box; overscroll-behavior: contain;">
           <div style="display: flex; flex-direction: column; gap: 32px; max-width: 640px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
-              <div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 32px;">
-                <h2 id="xp-change-title" data-slot="pravki.pravki-agenta.details.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Правка {{cur.n}}</h2>
-                <sc-if value="{{cur.clash}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{cur.kind}}</span></sc-if>
-                <sc-if value="{{cur.answerable}}" hint-placeholder-val="{{ true }}"><span style="color: {{t.textSecondary}};">{{cur.kind}}</span></sc-if>
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 32px;">
+                <div role="status" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px;">
+                  <h2 id="xp-change-title" data-slot="pravki.pravki-agenta.details.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Правка {{cur.n}}</h2>
+                  <sc-if value="{{cur.clash}}" hint-placeholder-val="{{ false }}"><span data-tip="collision" style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid {{t.borderEmphasis}}; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; color: {{t.textPrimary}};"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>{{cur.kind}}</span></sc-if>
+                  <sc-if value="{{cur.assumed}}" hint-placeholder-val="{{ true }}"><span data-tip="assumed" style="color: {{t.textSecondary}};">{{cur.kind}}</span></sc-if>
+                  <sc-if value="{{cur.done}}" hint-placeholder-val="{{ false }}"><span data-slot="pravki.pravki-agenta.result.status" style="color: {{t.textSecondary}};">{{cur.result}}</span></sc-if>
+                </div>
+                <sc-if value="{{cur.hasNext}}" hint-placeholder-val="{{ false }}"><button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.next.action" onClick="{{cur.next}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}};">Следующая правка</button></sc-if>
               </div>
               <dl style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; margin: 0;">
                 <dt data-slot="pravki.pravki-agenta.who.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Кто</dt>
@@ -121,13 +153,13 @@ input::placeholder{color:var(--xp-muted);opacity:1}
                 <dt data-slot="pravki.pravki-agenta.field.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Поле</dt>
                 <dd style="margin: 0;">{{cur.field}}</dd>
                 <dt data-slot="pravki.pravki-agenta.source.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Откуда</dt>
-                <dd style="margin: 0;"><a href="#" data-xp="link" data-slot="pravki.pravki-agenta.source.link" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">{{cur.source}}</a></dd>
+                <dd style="margin: 0;"><a href="#" data-xp="link" data-tip="source" data-slot="pravki.pravki-agenta.source.link" onClick="{{demoSource}}" style="color: {{t.accentText}}; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">{{cur.source}}</a></dd>
               </dl>
             </div>
             <sc-if value="{{cur.isCard}}" hint-placeholder-val="{{ true }}">
-              <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+              <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid {{t.borderSheet}}; border-radius: 6px;">
                 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
-                  <span data-slot="pravki.pravki-agenta.element.caption" style="font-weight: 600;"><ins style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;">{{cur.card.title}}</ins></span>
+                  <span data-slot="pravki.pravki-agenta.element.caption" style="font-weight: 600;"><ins data-tip="added" style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;">{{cur.card.title}}</ins></span>
                   <span data-slot="pravki.pravki-agenta.added.status" style="flex: none; color: {{t.textSecondary}};">Добавлено</span>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 4px;">
@@ -151,13 +183,13 @@ input::placeholder{color:var(--xp-muted);opacity:1}
                     <td style="padding: 12px 12px 12px 0; box-sizing: border-box; vertical-align: top; overflow-wrap: break-word;">
                       <div style="display: flex; flex-direction: column; gap: 4px;">
                         <sc-if value="{{cur.wasEmpty}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.textSecondary}};">—</span></sc-if>
-                        <sc-for list="{{cur.was}}" as="w" hint-placeholder-count="1"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><del style="color: {{t.textSecondary}}; text-decoration: line-through; text-decoration-thickness: 1px;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.removed-text.aria">удалено: </span>{{g.t}}</del></sc-if></sc-for></span></sc-for>
+                        <sc-for list="{{cur.was}}" as="w" hint-placeholder-count="1"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><del data-tip="removed" style="color: {{t.textSecondary}}; text-decoration: line-through; text-decoration-thickness: 1px;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.removed-text.aria">удалено: </span>{{g.t}}</del></sc-if></sc-for></span></sc-for>
                       </div>
                     </td>
                     <td style="padding: 12px 0 12px 12px; box-sizing: border-box; vertical-align: top; overflow-wrap: break-word;">
                       <div style="display: flex; flex-direction: column; gap: 4px;">
                         <sc-if value="{{cur.nowEmpty}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.textSecondary}};">—</span></sc-if>
-                        <sc-for list="{{cur.now}}" as="w" hint-placeholder-count="2"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><ins style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.added-text.aria">добавлено: </span>{{g.t}}</ins></sc-if></sc-for></span></sc-for>
+                        <sc-for list="{{cur.now}}" as="w" hint-placeholder-count="2"><span><sc-for list="{{w.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.plain}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.mark}}" hint-placeholder-val="{{ false }}"><ins data-tip="added" style="padding: 0 2px; border-radius: 4px; background: {{t.highlightBg}}; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;"><span style="position: absolute; width: 1px; height: 1px; margin: calc(0px - 1px); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;" data-slot="pravki.pravki-agenta.added-text.aria">добавлено: </span>{{g.t}}</ins></sc-if></sc-for></span></sc-for>
                       </div>
                     </td>
                   </tr>
@@ -167,100 +199,75 @@ input::placeholder{color:var(--xp-muted);opacity:1}
             <sc-if value="{{cur.answerable}}" hint-placeholder-val="{{ true }}">
               <div style="display: flex; flex-direction: column; gap: 4px;">
                 <label for="xp-change-after" data-slot="pravki.pravki-agenta.after.column-header" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Стало</label>
-                <textarea id="xp-change-after" rows="2" data-xp="field" value="{{cur.draft}}" onChange="{{cur.type}}" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgSurface}}; color: {{t.textPrimary}}; font: inherit; resize: vertical;">{{cur.draft}}</textarea>
+                <sc-if value="{{cur.editable}}" hint-placeholder-val="{{ true }}"><textarea id="xp-change-after" rows="2" data-xp="field" value="{{cur.draft}}" onChange="{{cur.type}}" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 6px; background: {{t.bgSheet}}; color: {{t.textPrimary}}; font: inherit; resize: vertical;">{{cur.draft}}</textarea></sc-if><sc-if value="{{cur.readonly}}" hint-placeholder-val="{{ false }}"><textarea id="xp-change-after" rows="2" readOnly="{{cur.readonly}}" value="{{cur.draft}}" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid {{t.borderSheet}}; border-radius: 6px; background: {{t.bgSheetHover}}; color: {{t.textPrimary}}; font: inherit; resize: none;">{{cur.draft}}</textarea></sc-if>
               </div>
               <div style="display: flex; flex-direction: column; gap: 12px;">
                 <p style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="pravki.pravki-agenta.signed-as.caption">Подтверждаете как</span> {{signature}}</p>
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-                  <button type="button" data-xp="solid" data-slot="pravki.pravki-agenta.confirm.action" onClick="{{cur.confirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}};">Подтвердить</button>
-                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.confirm-edit.action" onClick="{{cur.confirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить и изменить</button>
-                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.reject.action" onClick="{{cur.reject}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отклонить</button>
+                  <sc-if value="{{cur.pending}}" hint-placeholder-val="{{ true }}"><button type="button" ref="{{keepConfirm}}" data-xp="solid" data-slot="pravki.pravki-agenta.confirm.action" onClick="{{cur.confirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}};">Подтвердить</button></sc-if>
+                  <sc-if value="{{cur.undoAt1}}" hint-placeholder-val="{{ false }}"><button type="button" ref="{{keepUndo}}" data-xp="quiet" data-slot="pravki.pravki-agenta.answer-undo.action" onClick="{{cur.undoConfirm}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; min-width: {{cur.undoW}};">Отменить</button></sc-if>
+                  <sc-if value="{{cur.holdAt1}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.accentSolid}}; background: {{t.accentSolid}}; color: {{t.textOnAccent}}; visibility: hidden;">Подтвердить</span><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; visibility: hidden;">Подтвердить и изменить</span></sc-if>
+                  <sc-if value="{{cur.pending}}" hint-placeholder-val="{{ true }}"><a href="{{mapHref}}" data-xp="quiet" data-tip="confirmEdit" data-slot="pravki.pravki-agenta.confirm-edit.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; text-decoration: none;">Подтвердить и изменить</a></sc-if>
+                  <sc-if value="{{cur.pending}}" hint-placeholder-val="{{ true }}"><button type="button" ref="{{keepReject}}" data-xp="quiet" data-tip="reject" data-slot="pravki.pravki-agenta.reject.action" onClick="{{cur.reject}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}};">Отклонить</button></sc-if>
+                  <sc-if value="{{cur.undoAt3}}" hint-placeholder-val="{{ false }}"><button type="button" ref="{{keepUndo}}" data-xp="quiet" data-slot="pravki.pravki-agenta.answer-undo.action" onClick="{{cur.undoReject}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; min-width: {{cur.undoW}};">Отменить</button></sc-if>
                 </div>
               </div>
             </sc-if>
           </div>
         </section>
+        </sc-if>
       </sc-if>
       <sc-if value="{{hasClash}}" hint-placeholder-val="{{ true }}">
-        <aside aria-labelledby="xp-clash-title" style="flex: none; width: 360px; overflow: auto; margin-left: auto; padding: 32px 24px 24px; box-sizing: border-box; border-left: 1px solid {{t.borderSubtle}}; overscroll-behavior: contain;">
+        <aside aria-labelledby="xp-clash-title" style="flex: none; width: 360px; overflow: auto; margin-left: auto; padding: 32px 24px 24px; box-sizing: border-box; border-left: 1px solid {{t.borderSheet}}; overscroll-behavior: contain; background: {{t.bgSurface}};">
           <div style="display: flex; flex-direction: column; gap: 32px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="display: flex; align-items: center; min-height: 32px;"><h2 id="xp-clash-title" data-slot="karta.stolknovenie-pravok.title.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Две правки в одном месте</h2></div>
               <p style="margin: 0;">{{clash.place}}</p>
-              <p data-slot="karta.stolknovenie-pravok.choose.hint" style="margin: 0; color: {{t.textSecondary}};">Подтвердите одну правку: останется она</p>
+              <div role="status">
+                <sc-if value="{{clash.pending}}" hint-placeholder-val="{{ true }}"><p data-slot="karta.stolknovenie-pravok.choose.hint" style="margin: 0; color: {{t.textSecondary}};">Подтвердите одну правку: останется она</p></sc-if>
+                <sc-if value="{{clash.done}}" hint-placeholder-val="{{ false }}"><p data-slot="karta.stolknovenie-pravok.result.status" style="margin: 0; color: {{t.textSecondary}};">{{clash.result}}</p></sc-if>
+              </div>
             </div>
             <div style="display: flex; flex-direction: column; gap: 16px;">
               <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span data-slot="karta.stolknovenie-pravok.before.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Было</span>
+                <span data-tip="before" data-slot="karta.stolknovenie-pravok.before.label" style="align-self: flex-start; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Было</span>
                 <span>{{clash.before}}</span>
               </div>
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSheet}}; border-radius: 6px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <span data-slot="karta.stolknovenie-pravok.current.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Действующая</span>
+                  <span data-tip="current" data-slot="karta.stolknovenie-pravok.current.label" style="align-self: flex-start; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Действующая</span>
                   <span>{{clash.current}}</span>
                   <span style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{clash.currentBy}}, {{clash.currentAt}}</span>
                 </div>
-                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.keep-current.action" onClick="{{clash.keep}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить действующую</button>
+                <sc-if value="{{clash.pending}}" hint-placeholder-val="{{ true }}"><button type="button" ref="{{keepKeep}}" data-xp="quiet" data-slot="karta.stolknovenie-pravok.keep-current.action" onClick="{{clash.keep}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}};">Подтвердить действующую</button></sc-if>
+                <sc-if value="{{clash.undoAtKeep}}" hint-placeholder-val="{{ false }}"><button type="button" ref="{{keepClashUndo}}" data-xp="quiet" data-slot="karta.stolknovenie-pravok.answer-undo.action" onClick="{{clash.undoKeep}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; min-width: {{clash.undoW}};">Отменить</button></sc-if>
+                <sc-if value="{{clash.holdKeep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; visibility: hidden;">Подтвердить действующую</span></sc-if>
               </div>
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSubtle}}; border-radius: 6px;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid {{t.borderSheet}}; border-radius: 6px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <span data-slot="karta.stolknovenie-pravok.incoming.label" style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пришедшая</span>
+                  <span data-tip="incoming" data-slot="karta.stolknovenie-pravok.incoming.label" style="align-self: flex-start; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пришедшая</span>
                   <span><mark style="padding: 0 2px; margin: 0 0 0 calc(0px - 2px); border-radius: 4px; background: {{t.highlightBg}}; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;">{{clash.incoming}}</mark></span>
                   <span style="color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{clash.by}}, {{clash.at}}</span>
                 </div>
-                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.take-incoming.action" onClick="{{clash.take}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Подтвердить пришедшую</button>
+                <sc-if value="{{clash.pending}}" hint-placeholder-val="{{ true }}"><button type="button" ref="{{keepTake}}" data-xp="quiet" data-slot="karta.stolknovenie-pravok.take-incoming.action" onClick="{{clash.take}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}};">Подтвердить пришедшую</button></sc-if>
+                <sc-if value="{{clash.undoAtTake}}" hint-placeholder-val="{{ false }}"><button type="button" ref="{{keepClashUndo}}" data-xp="quiet" data-slot="karta.stolknovenie-pravok.answer-undo.action" onClick="{{clash.undoTake}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; min-width: {{clash.undoW}};">Отменить</button></sc-if>
+                <sc-if value="{{clash.undoAtKeep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}}; visibility: hidden;">Подтвердить пришедшую</span></sc-if>
               </div>
             </div>
           </div>
         </aside>
       </sc-if>
-      <sc-if value="{{toastRejected}}" hint-placeholder-val="{{ false }}">
-        <div role="status" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span data-slot="pravki.spisok-pravok.rejected.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Правка отклонена</span><button type="button" data-xp="quiet" data-slot="pravki.spisok-pravok.rejected-undo.action" onClick="{{undoBack}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отменить</button><button type="button" aria-label="Закрыть" title="Закрыть" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{closeToast}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
-      </sc-if>
-      <sc-if value="{{toastKept}}" hint-placeholder-val="{{ false }}">
-        <div role="status" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: 360px; max-width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};"><span data-slot="pravki.spisok-pravok.collision-kept.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Оставлена действующая, пришедшая отклонена</span><button type="button" data-xp="quiet" data-slot="pravki.spisok-pravok.collision-kept-undo.action" onClick="{{undoBack}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgComponent}}; color: {{t.textPrimary}};">Отменить</button><button type="button" aria-label="Закрыть" title="Закрыть" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{closeToast}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
-      </sc-if>
+      <div onMouseEnter="{{toastsHold}}" onMouseLeave="{{toastsGo}}" onFocus="{{toastsHold}}" onBlur="{{toastsGo}}" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: 360px; max-width: 100%; pointer-events: none;">
+      <sc-if value="{{demo.on}}" hint-placeholder-val="{{ false }}"><div role="status" data-xp="toast" data-turn="{{demo.turn}}" style="order: {{demo.order}}; visibility: {{demo.vis}}; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; pointer-events: auto;"><span data-slot="app.demo.not-ready.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">В макете этого экрана пока нет</span><button type="button" aria-label="Закрыть" data-tip="close" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{demo.close}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div></sc-if>
+      </div>
+      <sc-if value="{{tipOn}}" hint-placeholder-val="{{ false }}"><div role="tooltip" data-xp="tip" data-slot="{{tip.slot}}" style="position: absolute; left: {{tip.left}}px; top: {{tip.top}}px; z-index: 1500; max-width: 280px; padding: 4px 12px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 4px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; color: {{t.textPrimary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; white-space: nowrap; transform: translateX(-50%); pointer-events: none;">{{tip.text}}</div></sc-if>
     </main>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"fit":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 const THEMES = {
   light: {
-    bgCanvas: '#e5dfd0',
-    bgSurface: '#f5f4f0',
-    bgSurfaceRaised: '#f5f4f0',
-    bgSurfaceHover: '#ebe9e5',
-    bgSubtle: '#ebe9e5',
-    bgComponent: '#f5f4f0',
-    bgComponentHover: '#ebe9e5',
-    bgComponentActive: '#dfdeda',
-    bgSelected: '#fee5cd',
-    bgSelectedHover: '#fcd8b8',
-    borderSubtle: '#cacaca',
-    borderStrong: '#83807a',
-    borderStrongHover: '#57554f',
-    borderEmphasis: '#1e1e1e',
-    textPrimary: '#1e1e1e',
-    textSecondary: '#57554f',
-    textDisabled: '#a4a29e',
-    textOnAccent: '#f5f4f0',
-    iconDefault: '#1e1e1e',
-    iconSubtle: '#57554f',
-    accentSolid: '#1e1e1e',
-    accentSolidHover: '#2e2e2c',
-    accentSolidActive: '#333331',
-    accentText: '#1e1e1e',
-    accentTextHover: '#2e2e2c',
-    focusRing: '#1e1e1e',
-    selectionBg: '#f9e4a3',
-    highlightBg: '#fdf1c3',
-    counterBg: '#f5c79f',
-    counterText: '#1e1e1e',
-    overlayScrim: 'rgb(30 30 30 / 0.32)',
-    shadowHard: 'rgb(30 30 30 / 0.18)',
-  },
-  dark: {
     bgCanvas: '#110e0a',
     bgSurface: '#191713',
     bgSurfaceRaised: '#201e1a',
@@ -269,8 +276,8 @@ const THEMES = {
     bgComponent: '#191713',
     bgComponentHover: '#262420',
     bgComponentActive: '#2f2c28',
-    bgSelected: '#412d1c',
-    bgSelectedHover: '#4d3623',
+    bgSelected: '#2d364c',
+    bgSelectedHover: '#364057',
     borderSubtle: '#383531',
     borderStrong: '#7d7a74',
     borderStrongHover: '#a29e98',
@@ -287,18 +294,183 @@ const THEMES = {
     accentText: '#e2ded5',
     accentTextHover: '#f1eee7',
     focusRing: '#e2ded5',
-    selectionBg: '#504019',
+    selectionBg: '#434f6d',
     highlightBg: '#453719',
     counterBg: '#e9b588',
     counterText: '#191713',
     overlayScrim: 'rgb(0 0 0 / 0.6)',
     shadowHard: 'rgb(0 0 0 / 0.5)',
+    bgSheet: '#23211e',
+    bgSheetHover: '#2e2c28',
+    bgSheetActive: '#383631',
+    borderSheet: '#56544f',
   },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#2d364c',
+    bgSelectedHover: '#364057',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#434f6d',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+    bgSheet: '#23211e',
+    bgSheetHover: '#2e2c28',
+    bgSheetActive: '#383631',
+    borderSheet: '#56544f',
+  },
+};
+// Подсказка ДС: у элемента data-tip — имя подсказки из TIPS экрана. По наведению и по фокусу с клавиатуры, с задержкой;
+// под элементом, у нижнего края — над ним: не перекрывает его и не ловит мышь. Esc, нажатие и уход убирают.
+const TIP_DELAY = 400;
+const tipEl = (el, root) => {
+  while (el && el !== root && el.getAttribute) { if (el.getAttribute('data-tip')) return el; el = el.parentNode; }
+  return null;
+};
+// Элемент с подсказкой под указателем. У карточки-ссылки слой ссылки лежит поверх её строк — ищем под ним.
+const tipAt = (e) => {
+  const root = e.currentTarget;
+  let el = tipEl(e.target, root);
+  if (!el && e.target.closest && e.target.closest('[data-xp~="name"]') && document.elementsFromPoint) {
+    const under = document.elementsFromPoint(e.clientX, e.clientY);
+    for (let i = 0; i < under.length && !el; i += 1) {
+      if (under[i] === root) break;
+      el = tipEl(under[i], root);
+    }
+  }
+  return el;
+};
+const tipVals = (cmp, tips) => {
+  const st = cmp.state.tip;
+  const hide = () => {
+    clearTimeout(cmp.tipTimer);
+    cmp.tipPending = null;
+    if (cmp.state.tip) cmp.setState({ tip: null });
+  };
+  const show = (el, root) => {
+    const id = el.getAttribute('data-tip');
+    if (!tips[id] || cmp.tipPending === el) return;
+    hide();
+    cmp.tipPending = el;
+    cmp.tipTimer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      const m = root.getBoundingClientRect();
+      const k = root.offsetWidth ? m.width / root.offsetWidth : 1;
+      // ширина — по длине строки, только чтобы прижать подсказку к краю листа; одна строка — 30 по высоте
+      const w = Math.min(280, tips[id].label.length * 7 + 26);
+      const cx = (r.left + r.width / 2 - m.left) / k;
+      const below = (r.bottom - m.top) / k + 4;
+      const top = below + 30 > root.clientHeight - 8 ? (r.top - m.top) / k - 4 - 30 : below;
+      cmp.setState({ tip: { id: id, left: Math.round(Math.max(8 + w / 2, Math.min(cx, root.clientWidth - 8 - w / 2))), top: Math.round(top) } });
+    }, TIP_DELAY);
+  };
+  return {
+    tipOn: !!st,
+    tip: st ? { text: tips[st.id].label, slot: tips[st.id].slot, left: st.left, top: st.top } : { text: '', slot: '', left: 0, top: 0 },
+    // после нажатия подсказка того же элемента молчит, пока указатель его не покинет
+    tipMove: (e) => {
+      const el = tipAt(e);
+      if (el && el === cmp.tipMute) return;
+      cmp.tipMute = null;
+      if (el) show(el, e.currentTarget); else hide();
+    },
+    tipLeave: hide,
+    tipFocus: (e) => {
+      const el = tipEl(e.target, e.currentTarget);
+      if (el && e.target.matches && e.target.matches(':focus-visible')) show(el, e.currentTarget);
+    },
+    tipBlur: hide,
+    tipKey: (e) => { if (e.key === 'Escape') hide(); },
+    tipDown: (e) => { cmp.tipMute = tipAt(e); hide(); },
+    tipHide: hide,
+  };
+};
+// Уведомления листа — стопкой снизу вверх: новое встаёт над прежним и не двигает его, поэтому второй клик тем же местом
+// попадает в ту же кнопку. Ушедшее нижнее держит своё место, пока видно верхнее: «Закрыть» соседа не окажется под указателем.
+// Без действия — 6 с, с действием — до закрытия (map.md); пока указатель или фокус в стопке, все ждут.
+const TOAST_MS = 6000;
+const toastsOf = (cmp) => cmp.state.toasts || [];
+const toastSeen = (cmp, id) => toastsOf(cmp).some((x) => x.id === id && !x.gone);
+const toastTimer = (cmp, id, ms) => {
+  cmp.toastTimers = cmp.toastTimers || {};
+  clearTimeout(cmp.toastTimers[id]);
+  if (ms) cmp.toastTimers[id] = setTimeout(() => toastHide(cmp, id), ms);
+};
+// done — после перерисовки: до неё узлы списка ещё старые, и фокус с них терялся бы
+const toastHide = (cmp, id, patch, done) => {
+  toastTimer(cmp, id, 0);
+  const list = toastsOf(cmp).map((x) => (x.id === id ? Object.assign({}, x, { gone: true }) : x));
+  while (list.length && list[list.length - 1].gone) list.pop();
+  cmp.setState(Object.assign({ toasts: list }, patch), done);
+};
+// ms — сколько живёт: 0 — до закрытия
+const toastShow = (cmp, id, ms, patch, done) => {
+  const old = toastsOf(cmp);
+  const has = old.some((x) => x.id === id);
+  const list = has
+    ? old.map((x) => (x.id === id ? Object.assign({}, x, { gone: false, ms: ms, turn: x.turn + 1 }) : x))
+    : old.concat([{ id: id, ms: ms, turn: 0, gone: false }]);
+  cmp.setState(Object.assign({ toasts: list }, patch), done);
+  toastTimer(cmp, id, ms);
+};
+const toastVals = (cmp, id, close) => {
+  const list = toastsOf(cmp);
+  const at = list.map((x) => x.id).indexOf(id);
+  const x = list[at];
+  return { on: !!x, vis: x && x.gone ? 'hidden' : 'visible', order: String(-at), turn: String(x ? x.turn % 2 : 0), close: close };
+};
+const toastsVals = (cmp) => ({
+  toastsHold: () => toastsOf(cmp).forEach((x) => toastTimer(cmp, x.id, 0)),
+  toastsGo: () => toastsOf(cmp).forEach((x) => { if (!x.gone) toastTimer(cmp, x.id, x.ms); }),
+});
+const toastsEnd = (cmp) => Object.keys(cmp.toastTimers || {}).forEach((id) => clearTimeout(cmp.toastTimers[id]));
+// Уведомление макета: у клика нет доски в показе. Второй клик тем же местом его убирает, клик по другому — показывает заново.
+const demoVals = (cmp) => Object.assign(toastsVals(cmp), {
+  // «Закрыть» возвращает фокус туда, откуда уведомление открыли
+  demo: toastVals(cmp, 'demo', () => { const from = cmp.demoFrom; toastHide(cmp, 'demo'); if (from && from.focus) from.focus(); }),
+});
+const demoClick = (cmp, id) => (e) => {
+  if (e && e.preventDefault) e.preventDefault();
+  if (toastSeen(cmp, 'demo') && cmp.demoId === id) { toastHide(cmp, 'demo'); return; }
+  cmp.demoId = id;
+  cmp.demoFrom = e && e.currentTarget ? e.currentTarget : null;
+  toastShow(cmp, 'demo', TOAST_MS);
+};
+// Высота экрана. fit — во всё окно, как у карты: страница не прокручивается, левая панель видна целиком; иначе — h доски.
+const screenHeight = (p) => {
+  if (p.fit === true || p.fit === 'true') return { hpx: '100vh', navh: 'fill' };
+  const h = Number(p.h || 900);
+  return { hpx: h + 'px', navh: h - 48 };
 };
 // Демо: список правок — общий с превью ДС, из canvas-convention.md. Точки и значения — пример «Запись к врачу» шаблона
 // стратегии (вымышленная сеть клиник), номера, время и столкновение — образцы. Порядок — сначала давние.
 // Контекст правки — из примера карты (map.yaml): этап, точка, барьер или средство, поле и его значения до правки и после.
 // Место в записи встречи: [52:10] у точки 4 — из примера (источник zapis-sessii-kartirovaniya), остальные — образцы.
+// Правка 33 меняет значение: вход точки 6 «СМС с подтверждением» → выход точки 5 примера, «СМС с датой, временем и адресом приёма».
 const SIGNATURE = 'Аналитик проекта';
 const CLASH = 'столкновение';
 const MAP = 'Запись к врачу';
@@ -320,6 +492,10 @@ const CHANGES = [
     place: 'Дозвон в клинику, 3: средство снятия', stage: 'Запись', point: ['3', 'Дозвон в клинику'],
     barrier: 'Жду на линии по десять минут', field: 'remedies', source: '31:40', before: '—', after: 'обратный звонок',
     was: ['очередь с оценкой ожидания'], now: ['обратный звонок', 'очередь с оценкой ожидания'] },
+  { n: 33, kind: 'допущение', at: '29 ноября в 18:12', day: '29 ноября', time: '18:12', by: 'агент',
+    place: 'Подтверждение записи, 6: вход', stage: 'Запись', point: ['6', 'Подтверждение записи'], field: 'in',
+    source: '44:15', before: 'СМС с подтверждением', after: 'СМС с датой, временем и адресом приёма',
+    was: ['СМС с подтверждением'], now: ['СМС с датой, временем и адресом приёма'] },
   { n: 34, kind: CLASH, at: '29 ноября в 18:40', day: '29 ноября', time: '18:40', by: 'агент',
     place: 'Подтверждение записи, 6: пометка средства', stage: 'Запись', point: ['6', 'Подтверждение записи'],
     means: 'памятка, как подготовиться к приёму', field: 'mark', source: '58:30', before: '—', after: 'строим',
@@ -328,9 +504,6 @@ const CHANGES = [
     place: 'Подбор врача и слота, 4: средство снятия', stage: 'Запись', point: ['4', 'Подбор врача и слота'],
     barrier: 'Пока ищу окно, на линии копятся звонки', field: 'remedies', source: '52:10', before: '—',
     after: 'второй администратор в часы пик', was: [], now: ['второй администратор в часы пик'] },
-  { n: 36, kind: 'допущение', at: '30 ноября в 10:42', day: '30 ноября', time: '10:42', by: 'агент',
-    place: 'Сдача анализов, 12.1: вход', stage: 'Анализы и итог', point: ['12.1', 'Сдача анализов'], field: 'in',
-    source: '1:21:05', before: '—', after: 'направление на анализы', was: [], now: ['направление на анализы'] },
 ];
 // Когда: сегодня — словом, раньше — дата (строка реестра pravki.pravki-agenta.when.caption).
 const when = (c) => (c.day === TODAY ? 'сегодня, ' : c.day + ', ') + c.time;
@@ -376,17 +549,44 @@ const diffList = (was, now) => {
   return [was.map((x) => ({ segs: segs([[x, now.indexOf(x) === -1 ? 1 : 0]]) })),
     now.map((x) => ({ segs: segs([[x, was.indexOf(x) === -1 ? 1 : 0]]) }))];
 };
+// Подсказки экрана (Tooltip ДС): имя → строка реестра.
+const TIPS = {
+  undo: { label: 'Отменить последний ответ', slot: 'pravki.pravki-agenta.undo.tooltip' },
+  undoEmpty: { label: 'Сначала ответьте на правку', slot: 'pravki.pravki-agenta.undo-empty.tooltip' },
+  close: { label: 'Закрыть', slot: 'app.shell.toast-close.tooltip' },
+  assumed: { label: 'Агент предложил сам — ждёт вашего «да»', slot: 'pravki.pravki-agenta.assumed.tooltip' },
+  collision: { label: 'Две правки в одном месте — выберите одну', slot: 'pravki.pravki-agenta.collision.tooltip' },
+  source: { label: 'Место в записи встречи, где это сказано', slot: 'pravki.pravki-agenta.source.tooltip' },
+  added: { label: 'Добавлено этой правкой', slot: 'pravki.pravki-agenta.added-mark.tooltip' },
+  removed: { label: 'Удалено этой правкой', slot: 'pravki.pravki-agenta.removed-mark.tooltip' },
+  confirmEdit: { label: 'Подтвердить и сразу изменить руками', slot: 'pravki.pravki-agenta.confirm-edit.tooltip' },
+  reject: { label: 'Место вернётся к виду до правки', slot: 'pravki.pravki-agenta.reject.tooltip' },
+  before: { label: 'Значение до обеих правок', slot: 'karta.stolknovenie-pravok.before.tooltip' },
+  current: { label: 'Правка, которая сейчас на карте', slot: 'karta.stolknovenie-pravok.current.tooltip' },
+  incoming: { label: 'Пришла со старой версией карты', slot: 'karta.stolknovenie-pravok.incoming.tooltip' },
+};
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { choice: null, filter: 'all', sel: 0, done: [], drafts: {}, toast: '' };
+    // sel: выбранная правка (0 — первая списка, -1 — выбор снят вторым кликом); done и res — ответы и их итог;
+    // w — ширина нажатой кнопки ответа: «Отменить» встаёт на её место той же ширины; clashN — решённое столкновение справа.
+    this.state = { choice: null, filter: 'all', prevFilter: '', sel: 0, last: 0, done: [], res: {}, drafts: {}, w: 0, clashN: 0,
+      tip: null, toasts: [] };
     // Строки списка этой доски: фокус ходит между ними, соседние доски не трогает.
     this.row = {};
     this.keep = {};
     CHANGES.forEach((c) => { this.keep[c.n] = (el) => { this.row[c.n] = el; }; });
+    // Кнопки ответа и «Отменить» на их месте: фокус после ответа — на «Отменить», после отмены — на прежней кнопке.
+    this.btn = {};
+    this.keepBtn = {};
+    ['confirm', 'reject', 'keep', 'take', 'undo', 'clashUndo'].forEach((k) => { this.keepBtn[k] = (el) => { this.btn[k] = el; }; });
   }
 
   focusRow(n) { if (this.row[n]) this.row[n].focus(); }
+
+  focusBtn(k) { if (this.btn[k]) this.btn[k].focus(); }
+
+  componentWillUnmount() { clearTimeout(this.tipTimer); toastsEnd(this); }
 
   renderVals() {
     const p = this.props;
@@ -395,23 +595,49 @@ class Component extends DCLogic {
     const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
     const t = THEMES[theme];
-    const h = Number(p.h || 900);
-    const open = CHANGES.filter((c) => s.done.indexOf(c.n) === -1);
+    const high = screenHeight(p);
+    const byN = (n) => CHANGES.filter((c) => c.n === n)[0] || null;
+    const isDone = (n) => s.done.indexOf(n) !== -1;
+    const open = CHANGES.filter((c) => !isDone(c.n));
     const list = open.filter((c) => s.filter === 'all' || c.kind === s.filter);
     const at = (n) => list.map((c) => c.n).indexOf(n);
-    const cur = list[Math.max(0, at(s.sel))] || null;
-    const clash = cur && cur.kind === CLASH ? cur : (open.filter((c) => c.kind === CLASH)[0] || null);
-    // После ответа выбирается следующая правка списка, а у последней — предыдущая; фокус — на её строке.
-    const answer = (c, toast) => () => {
-      const i = at(c.n);
-      const next = cur && c.n !== cur.n ? cur : (list[i + 1] || list[i - 1]);
-      this.setState({ done: s.done.concat([c.n]), sel: next ? next.n : 0, toast: toast }, () => this.focusRow(next ? next.n : 0));
+    // Разбор: снятый выбор — пусто; отвеченная правка остаётся в разборе; иначе — выбранная строка, по умолчанию первая.
+    const cur = s.sel === -1 ? null : (isDone(s.sel) ? byN(s.sel) : (list[Math.max(0, at(s.sel))] || null));
+    const curDone = !!cur && isDone(cur.n);
+    // Столкновение справа: выбранное, только что решённое или первое открытое.
+    const clash = cur && cur.kind === CLASH ? cur : (s.clashN && byN(s.clashN)) || open.filter((c) => c.kind === CLASH)[0] || null;
+    const clashDone = !!clash && isDone(clash.n);
+    // Остановка Tab в списке: выбранная строка, без выбора — снятая или первая.
+    const tabN = cur && !curDone ? cur.n : (at(s.last) !== -1 ? s.last : (list[0] ? list[0].n : 0));
+    this.tabStop = tabN;
+    const next = curDone ? (list.filter((c) => c.n > cur.n)[0] || list[0] || null) : null;
+    // Ответ: правка уходит из списка, разбор остаётся на ней; нажатая кнопка становится «Отменить» той же ширины.
+    const answer = (c, result, where) => (e) => {
+      const w = e && e.currentTarget ? e.currentTarget.offsetWidth : 0;
+      const inReview = !!cur && cur.n === c.n;
+      this.setState({
+        done: s.done.concat([c.n]),
+        res: Object.assign({}, s.res, { [c.n]: result }),
+        w: w,
+        sel: inReview ? c.n : s.sel,
+        clashN: c.kind === CLASH ? c.n : s.clashN,
+      }, () => this.focusBtn(where));
     };
-    const undo = (back) => () => {
+    // «Отменить» на месте кнопки: правка снова ждёт ответа и возвращается в список; фокус — на прежнюю кнопку.
+    const undoOne = (c, back) => () => {
+      const res = Object.assign({}, s.res);
+      delete res[c.n];
+      this.setState({ done: s.done.filter((n) => n !== c.n), res: res }, () => this.focusBtn(back));
+    };
+    // Иконка над списком: отменяет последний ответ, разбор — на этой правке.
+    const undoLast = () => {
       if (!s.done.length) return;
       const n = s.done[s.done.length - 1];
-      this.setState({ done: s.done.slice(0, -1), sel: n, toast: '' }, () => { if (back) this.focusRow(n); });
+      const res = Object.assign({}, s.res);
+      delete res[n];
+      this.setState({ done: s.done.slice(0, -1), res: res, sel: n });
     };
+    // Отбор: второй клик по активному возвращает прежний.
     const filter = (key, label, slot) => {
       const on = s.filter === key;
       return {
@@ -419,19 +645,21 @@ class Component extends DCLogic {
         slot: slot,
         on: on ? 'true' : 'false',
         border: on ? t.borderEmphasis : 'transparent',
-        bg: on ? t.bgComponent : 'transparent',
+        bg: on ? t.bgSheet : 'transparent',
         color: on ? t.textPrimary : t.textSecondary,
         weight: on ? 600 : 400,
-        pick: () => this.setState({ filter: key, toast: '' }),
+        pick: () => this.setState(on ? (s.prevFilter ? { filter: s.prevFilter, prevFilter: key } : {}) : { filter: key, prevFilter: s.filter }),
       };
     };
-    return {
+    const result = (c) => (s.res[c.n] === 'rejected' || s.res[c.n] === 'kept' ? 'отклонена' : 'подтверждена');
+    const pickRow = (c, on) => this.setState(on ? { sel: -1, last: c.n, clashN: 0 } : { sel: c.n, clashN: 0 });
+    const vals = {
       t: t,
       theme: theme,
       choice: choice,
       setTheme: (v) => this.setState({ choice: v }),
-      hpx: h + 'px',
-      navh: h - 48,
+      hpx: high.hpx,
+      navh: high.navh,
       wide: p.wide === true || p.wide === 'true',
       count: open.length,
       signature: SIGNATURE,
@@ -444,9 +672,13 @@ class Component extends DCLogic {
       hasList: list.length > 0,
       filteredOut: open.length > 0 && list.length === 0,
       cleared: open.length === 0,
-      showAll: () => this.setState({ filter: 'all' }),
+      // разбор виден, пока есть список или в нём остаётся последняя отвеченная правка
+      hasReview: list.length > 0 || curDone,
+      hasCur: !!cur,
+      noCur: !cur,
+      showAll: () => this.setState({ filter: 'all', prevFilter: s.filter }),
       rows: list.map((c) => {
-        const on = !!cur && c.n === cur.n;
+        const on = !!cur && !curDone && c.n === cur.n;
         return {
           kind: c.kind,
           clash: c.kind === CLASH,
@@ -454,28 +686,46 @@ class Component extends DCLogic {
           element: pointName(c),
           what: FIELDS[c.field].label + ': ' + c.after,
           meta: [c.kind === CLASH ? '' : c.kind, c.by, when(c)].filter((x) => x).join(' · '),
+          // статус словом — с подсказкой, отдельно от «кто · когда»
+          assumed: c.kind !== CLASH,
+          rest: [c.by, when(c)].join(' · '),
           on: on ? 'true' : 'false',
-          tab: on ? '0' : '-1',
+          tab: c.n === tabN ? '0' : '-1',
           keep: this.keep[c.n],
           bg: on ? t.bgSelected : 'transparent',
           bar: on ? t.borderEmphasis : 'transparent',
-          pick: () => this.setState({ sel: c.n, toast: '' }),
+          // второй клик по выбранной строке снимает выбор
+          pick: () => pickRow(c, on),
         };
       }),
-      // Стрелки, Home и End выбирают правку, фокус остаётся в списке: одна остановка Tab.
+      // Стрелки, Home и End выбирают правку; Enter и пробел выбирают строку или снимают выбор. Одна остановка Tab.
       listKey: (e) => {
-        const to = { ArrowDown: at(cur && cur.n) + 1, ArrowUp: at(cur && cur.n) - 1, Home: 0, End: list.length - 1 }[e.key];
-        if (to === undefined) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          const r = list[at(tabN)];
+          if (!r) return;
+          e.preventDefault();
+          pickRow(r, !!cur && !curDone && cur.n === r.n);
+          return;
+        }
+        const from = at(tabN);
+        const to = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: list.length - 1 }[e.key];
+        if (to === undefined || !list.length) return;
         e.preventDefault();
-        const next = list[Math.min(Math.max(to, 0), list.length - 1)];
-        this.setState({ sel: next.n, toast: '' }, () => this.focusRow(next.n));
+        const nx = list[Math.min(Math.max(to, 0), list.length - 1)];
+        this.setState({ sel: nx.n, clashN: 0 }, () => this.focusRow(nx.n));
       },
       cur: cur ? (() => {
         const d = diffList(cur.was || [], cur.now || []);
+        const r = s.res[cur.n];
         return {
           n: cur.n,
           kind: cur.kind,
-          clash: cur.kind === CLASH,
+          clash: cur.kind === CLASH && !curDone,
+          assumed: cur.kind !== CLASH && !curDone,
+          done: curDone,
+          result: curDone ? result(cur) : '',
+          hasNext: !!next,
+          next: () => { if (next) this.setState({ sel: next.n, clashN: 0 }, () => this.focusRow(next.n)); },
           answerable: cur.kind !== CLASH,
           by: cur.by,
           when: when(cur),
@@ -494,10 +744,26 @@ class Component extends DCLogic {
           nowEmpty: d[1].length === 0,
           draft: s.drafts[cur.n] === undefined ? cur.after : s.drafts[cur.n],
           type: (e) => this.setState({ drafts: Object.assign({}, s.drafts, { [cur.n]: e.target.value }) }),
-          confirm: answer(cur, ''),
-          reject: answer(cur, 'rejected'),
+          // места кнопок ответа: до ответа — кнопки; после — «Отменить» на месте нажатой, остальные держат место
+          pending: !curDone,
+          editable: !curDone,
+          readonly: curDone,
+          undoAt1: curDone && r === 'confirmed',
+          undoAt3: curDone && r === 'rejected',
+          holdAt1: curDone && r === 'rejected',
+          undoW: s.w + 'px',
+          confirm: answer(cur, 'confirmed', 'undo'),
+          reject: answer(cur, 'rejected', 'undo'),
+          undoConfirm: undoOne(cur, 'confirm'),
+          undoReject: undoOne(cur, 'reject'),
         };
       })() : { card: { title: '', remedies: [] }, was: [], now: [] },
+      keepConfirm: this.keepBtn.confirm,
+      keepReject: this.keepBtn.reject,
+      keepUndo: this.keepBtn.undo,
+      keepKeep: this.keepBtn.keep,
+      keepTake: this.keepBtn.take,
+      keepClashUndo: this.keepBtn.clashUndo,
       hasClash: !!clash,
       clash: clash ? {
         place: clash.place,
@@ -508,16 +774,50 @@ class Component extends DCLogic {
         incoming: clash.after,
         by: clash.by,
         at: clash.at,
-        keep: answer(clash, 'kept'),
-        take: answer(clash, ''),
+        pending: !clashDone,
+        done: clashDone,
+        result: clashDone ? (s.res[clash.n] === 'kept' ? 'Оставлена действующая' : 'Оставлена пришедшая') : '',
+        undoAtKeep: clashDone && s.res[clash.n] === 'kept',
+        undoAtTake: clashDone && s.res[clash.n] === 'taken',
+        holdKeep: clashDone && s.res[clash.n] === 'taken',
+        undoW: s.w + 'px',
+        keep: answer(clash, 'kept', 'clashUndo'),
+        take: answer(clash, 'taken', 'clashUndo'),
+        undoKeep: undoOne(clash, 'keep'),
+        undoTake: undoOne(clash, 'take'),
       } : {},
-      toastRejected: s.toast === 'rejected',
-      toastKept: s.toast === 'kept',
-      undo: undo(false),
-      undoBack: undo(true),
-      // «Закрыть» убирает уведомление, ответ остаётся; фокус — на выбранной правке
-      closeToast: () => this.setState({ toast: '' }, () => this.focusRow(s.sel)),
+      undo: undoLast,
+      // ответов нет — отмена недоступна, а подсказка говорит почему
+      undoOff: s.done.length ? 'false' : 'true',
+      undoTip: s.done.length ? 'undo' : 'undoEmpty',
+      undoColor: s.done.length ? t.iconDefault : t.textDisabled,
+      undoCursor: s.done.length ? 'pointer' : 'default',
+      demoSource: demoClick(this, 'source'),
+      demoVersion: demoClick(this, 'version'),
     };
+    const tips = tipVals(this, TIPS);
+    const field = (e) => e.target && e.target.id === 'xp-change-after';
+    return Object.assign(vals, tips, demoVals(this), {
+      // Esc, изнутри наружу (map.md): убирает подсказку, возвращает значение в поле «Стало», снимает выбор правки.
+      // Ctrl+Z вне поля отменяет последний ответ.
+      tipKey: (e) => {
+        if (e.key === 'Escape') {
+          if (s.tip) { tips.tipHide(); return; }
+          if (cur && field(e) && s.drafts[cur.n] !== undefined && s.drafts[cur.n] !== cur.after) {
+            const drafts = Object.assign({}, s.drafts);
+            delete drafts[cur.n];
+            this.setState({ drafts: drafts });
+            return;
+          }
+          if (cur) this.setState({ sel: -1, last: cur.n, clashN: 0 }, () => this.focusRow(this.tabStop));
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ' && !field(e) && s.done.length) {
+          e.preventDefault();
+          undoLast();
+        }
+      },
+    });
   }
 }
 </script>

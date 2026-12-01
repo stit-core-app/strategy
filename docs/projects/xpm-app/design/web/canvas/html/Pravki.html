@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <title>Правки</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Pravki.dc.html; перевод исходника, руками не правится · исходник sha256 d836c92033cfe8d0bc1d46e6ed3f61908f87d6e3a286e88c0dda3fd697916bf1 · рамка 1440×900 · твики: h=900, theme=light, wide=false -->
+<!-- dc_to_html: статичная копия артборда Pravki.dc.html; перевод исходника, руками не правится · исходник sha256 321294c471e012d1187db4288b6ff2b3c755634b85de387e95cda8e1091b8723 · рамка 1440×900 · твики: fit=false, h=900, theme=light, wide=false -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
 [data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
 [data-xp~="name"]:focus-visible{outline:none}
 [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
@@ -18,9 +19,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
 @media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
-[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
-[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
 [data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
 [data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
 [data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
@@ -34,6 +48,11 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
 [data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
 [data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
 [data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
 [data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
@@ -52,198 +71,182 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
-::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
 </head>
 <body>
-<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: #1e1e1e; --xp-muted: #57554f; --xp-hover: #ebe9e5; --xp-solid-hover: #2e2e2c; --xp-edge-hover: #57554f; --xp-text: #1e1e1e; --xp-line: #cacaca; --xp-control-hover: #ebe9e5; --xp-press: #dfdeda; --xp-solid-press: #333331; --xp-link-hover: #2e2e2c; --shell-thumb: #83807a; --shell-thumb-hover: #57554f;">
-  <header style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 1100; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 48px; padding: 0 8px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
-  <div style="flex: 1 1 auto; display: flex; align-items: center; gap: 24px; min-width: 0;">
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #2e2c28; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #56544f; --xp-control-hover: #2e2c28; --xp-press: #383631; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5;">
+  <header ref="" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1100; display: flex; align-items: center; gap: 24px; width: 100%; height: 48px; padding: 0 16px 0 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0;">
     <div ref="" style="position: relative; flex: none;">
-      <button type="button" data-shell="btn" ref="" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; font: inherit; white-space: nowrap; cursor: pointer;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 4px; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;" data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса-опыта</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+      <button type="button" data-shell="btn" data-hint="method:kpo" data-hint-side="right" ref="" aria-haspopup="menu" aria-expanded="false" style="position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 32px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 6px; color: #e2ded5; font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; white-space: nowrap; cursor: pointer; border: 1px solid #e2ded5; background: transparent;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Карта процесса-опыта</span></button>
     </div>
-    <span aria-hidden="true" style="flex: none; width: 1px; height: 20px; background: #cacaca;"></span>
-    <nav aria-label="Путь" data-slot="app.shell.crumbs.aria" style="flex: 1 1 0; min-width: 0;">
-      <ol style="display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap;">
-        <li style="flex: none; display: inline-flex; align-items: center;"><a href="#" data-shell="crumb" data-slot="app.shell.projects.link" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;">Проекты</a></li>
-        <li style="flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #57554f;">›</span><a href="Karty-1440.html" title="Клиника" data-shell="crumb" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #57554f; text-decoration: none;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Клиника</span></a></li>
-        <li ref="" style="flex: 0 1 auto; max-width: none; display: inline-flex; align-items: center; gap: 4px; min-width: 0;">
-            <span aria-hidden="true" style="flex: none; color: #57554f;">›</span>
-            <div style="position: relative; display: inline-flex; min-width: 0;">
-            <button type="button" data-shell="pick" ref="" title="Запись к врачу" aria-expanded="false" aria-controls="xp-maps" aria-current="false" style="display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 32px; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: #57554f; font: inherit; cursor: pointer;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Запись к врачу</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
-            </div>
-          </li>
-        <li style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #57554f;">›</span><span aria-current="page" title="Правки" style="padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">Правки</span></li>
-      </ol>
-    </nav>
+    <div ref="" style="flex: 1 1 0; min-width: 0; display: flex;">
+        <div ref="" style="position: relative; min-width: 0;">
+          <button type="button" data-shell="btn" data-hint="map" ref="" aria-expanded="false" aria-controls="xp-maps" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 6px; color: #e2ded5; font: inherit; white-space: nowrap; cursor: pointer; position: relative; max-width: 100%; background: transparent;"><span data-slot="app.shell.map-switch.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Карта: </span><span data-part="map-name" style="flex: 0 1 auto; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Запись к врачу</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">, </span><span data-part="map-status" style="flex: none; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">черновик</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+        </div>
+      </div>
   </div>
-  <div style="flex: none; display: flex; align-items: center; gap: 8px;">
-    <div role="radiogroup" aria-label="Оформление" data-slot="app.shell.theme.aria" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #ebe9e5;">
-      <button type="button" data-shell="seg" role="radio" aria-checked="true" aria-label="Светлое" title="Светлое" data-slot="app.shell.theme-light.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; background: #f5f4f0; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button>
-      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Тёмное" title="Тёмное" data-slot="app.shell.theme-dark.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></button>
-      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Как в системе" title="Как в системе" data-slot="app.shell.theme-system.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"></path><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path></svg></button>
-    </div>
-    <a href="Znaniya-1440.html" data-shell="btn" data-slot="app.shell.help.link" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 6px; color: #1e1e1e; text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>Помощь</a>
-    <div ref="" style="position: relative;">
-      <button type="button" data-shell="btn" ref="" aria-label="Меню кабинета" title="Меню кабинета" data-slot="app.shell.account.tooltip" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
-    </div>
+  <div style="flex: none; display: flex; align-items: center;">
   </div>
 </header>
   <div style="flex: 1 1 0; min-height: 0; display: flex;">
-    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #1e1e1e; --shell-text: #1e1e1e; --shell-control: #ebe9e5; --shell-control-on: #dfdeda; --shell-sheet: #f5f4f0; --shell-row: #ebe9e5; --shell-thumb: #83807a; --shell-thumb-hover: #57554f; position: relative; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 852px; padding: 8px 4px; box-sizing: border-box; background: #e5dfd0; color: #1e1e1e; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 852px; padding: 8px 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" data-hint="Развернуть панель разделов" data-hint-side="right" data-hint-gap="12" data-hint-always="" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
   <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
     <li>
-        <a href="Holst-1440.html" data-shell="nav" aria-current="false" aria-label="Карта" title="Карта" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
+        <a href="Holst-1440.html" data-shell="nav" aria-current="false" aria-label="Карта" data-hint="Карта" data-hint-side="right" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
           <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
         </a>
       </li><li>
-        <a href="Pravki-1440.html" data-shell="nav" aria-current="page" aria-label="Правки: 5" title="Правки: 5" data-slot="app.shell.nav-changes.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #fee5cd; color: #1e1e1e; font-weight: 600; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #1e1e1e;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6l9 0M11 12l9 0M11 18l9 0"></path></svg>
-          <span data-slot="app.shell.nav-changes.badge" style="position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 4px; background: #f5c79f; color: #1e1e1e; font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums;">5</span>
-        </a>
-      </li><li>
-        <a href="Fajly-1440.html" data-shell="nav" aria-current="false" aria-label="Файлы" title="Файлы" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
-        </a>
-      </li><li>
-        <a href="Znaniya-1440.html" data-shell="nav" aria-current="false" aria-label="База знаний" title="База знаний" data-slot="app.shell.nav-knowledge.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #1e1e1e; font-weight: 400; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6l0 13M12 6l0 13M21 6l0 13"></path></svg>
+        <a href="Fajly-1440.html" data-shell="nav" aria-current="false" aria-label="Файлы" data-hint="Файлы" data-hint-side="right" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
         </a>
       </li>
   </ul>
-  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" title="Развернуть панель разделов" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: auto 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
+  <div ref="" data-part="foot" style="position: relative; flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: auto;">
+    <a href="Znaniya-1440.html" data-shell="nav" aria-current="false" data-hint="help" data-hint-side="right" aria-label="Помощь" data-slot="app.shell.help.tooltip" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; position: relative; font-weight: 400;"><span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M7.5 8a4.5 4.5 0 1 1 6.75 3.9c-1.4 .8 -2.25 1.7 -2.25 3.1"></path><path d="M12 20v.01"></path></svg></a>
+    <div ref="" style="position: relative;">
+      <button type="button" data-shell="nav" data-hint="account" data-hint-side="right" aria-label="Профиль" data-slot="app.shell.account.nav" aria-haspopup="menu" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </div>
 </nav>
-    <main aria-label="Неразобранные правки" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: #f5f4f0; border-top: 1px solid #cacaca; border-left: 1px solid #cacaca; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
-      <section aria-labelledby="xp-changes-title" style="flex: none; width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 32px 0 0; box-sizing: border-box; border-right: 1px solid #cacaca;">
+    <main aria-label="Неразобранные правки" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: #23211e; border-top: 1px solid #383531; border-left: 1px solid #383531; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
+      <section aria-labelledby="xp-changes-title" style="flex: none; width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 32px 0 0; box-sizing: border-box; border-right: 1px solid #56544f;">
         <div style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 0 24px 0 40px;">
           <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px;">
             <h1 id="xp-changes-title" data-slot="pravki.pravki-agenta.title.title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; text-wrap: balance;">Неразобранные правки: 5</h1>
-            <button type="button" aria-label="Отменить последний ответ" title="Отменить последний ответ" data-xp="quiet" data-slot="pravki.pravki-agenta.undo.tooltip" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer; margin: 0 calc(0px - 8px) 0 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
+            <button type="button" aria-label="Отменить последний ответ" aria-disabled="true" data-tip="undoEmpty" data-xp="quiet" data-slot="pravki.pravki-agenta.undo.tooltip" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer; margin: 0 calc(0px - 8px) 0 0; color: #7d7a74; cursor: default;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 14l-4 -4l4 -4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg></button>
           </div>
-          <div role="group" aria-labelledby="xp-changes-title" style="align-self: flex-start; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; max-width: 100%; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #ebe9e5;">
-            <button type="button" aria-pressed="true" data-xp="seg" data-slot="pravki.pravki-agenta.all.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid #1e1e1e; border-radius: 4px; background: #f5f4f0; color: #1e1e1e; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">Все</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="pravki.pravki-agenta.assumed.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Допущения</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="pravki.pravki-agenta.collisions.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #57554f; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Столкновения</button>
+          <div role="group" aria-labelledby="xp-changes-title" style="align-self: flex-start; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; max-width: 100%; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #2e2c28;">
+            <button type="button" aria-pressed="true" data-xp="seg" data-slot="pravki.pravki-agenta.all.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 4px; background: #23211e; color: #e2ded5; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">Все</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="pravki.pravki-agenta.assumed.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Допущения</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="pravki.pravki-agenta.collisions.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Столкновения</button>
           </div>
         </div>
         <ul role="listbox" aria-labelledby="xp-changes-title" style="flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 4px 8px 24px 24px; list-style: none; overscroll-behavior: contain;">
-            <li role="option" aria-selected="true" tabIndex="0" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: #fee5cd; color: #1e1e1e; cursor: pointer;">
-                  <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #1e1e1e;"></span>
+            <li role="option" aria-selected="true" tabIndex="0" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: #2d364c; color: #e2ded5; cursor: pointer;">
+                  <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #e2ded5;"></span>
                   <span data-slot="pravki.pravki-agenta.element.caption">Точка 2 «Выбор врача и времени»</span>
-                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #57554f;">Барьеры: «Не понимаю, к какому врачу идти с моей жалобой»</span>
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <span>допущение · агент · 29 ноября, 17:50</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #bebab2;">Барьеры: «Не понимаю, к какому врачу идти с моей жалобой»</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <span><span data-tip="assumed">допущение</span> · агент · 29 ноября, 17:50</span>
                   </span>
-              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;">
+              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;">
                   <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
                   <span data-slot="pravki.pravki-agenta.element.caption">Точка 3 «Дозвон в клинику»</span>
-                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #57554f;">Средства снятия: обратный звонок</span>
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <span>допущение · агент · 29 ноября, 18:05</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #bebab2;">Средства снятия: обратный звонок</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <span><span data-tip="assumed">допущение</span> · агент · 29 ноября, 18:05</span>
                   </span>
-              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;">
+              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;">
                   <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
                   <span data-slot="pravki.pravki-agenta.element.caption">Точка 6 «Подтверждение записи»</span>
-                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #57554f;">Пометка: строим</span>
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <span style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid #1e1e1e; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; margin: calc(0px - 1px) 0; color: #1e1e1e;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>столкновение</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #bebab2;">Вход: СМС с датой, временем и адресом приёма</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <span><span data-tip="assumed">допущение</span> · агент · 29 ноября, 18:12</span>
+                  </span>
+              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;">
+                  <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
+                  <span data-slot="pravki.pravki-agenta.element.caption">Точка 6 «Подтверждение записи»</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #bebab2;">Пометка: строим</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <span data-tip="collision" style="display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid #e2ded5; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; margin: calc(0px - 1px) 0; color: #e2ded5;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M11 6h5a2 2 0 0 1 2 2v8"></path><path d="M14 9l-3 -3l3 -3"></path><path d="M13 18h-5a2 2 0 0 1 -2 -2v-8"></path><path d="M10 15l3 3l-3 3"></path></svg>столкновение</span>
                     <span>агент · 29 ноября, 18:40</span>
                   </span>
-              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;">
+              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;">
                   <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
                   <span data-slot="pravki.pravki-agenta.element.caption">Точка 4 «Подбор врача и слота»</span>
-                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #57554f;">Средства снятия: второй администратор в часы пик</span>
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <span>допущение · агент · сегодня, 10:12</span>
-                  </span>
-              </li><li role="option" aria-selected="false" tabIndex="-1" ref="" data-xp="row inset" style="position: relative; display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 6px; background: transparent; color: #1e1e1e; cursor: pointer;">
-                  <span aria-hidden="true" style="position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-                  <span data-slot="pravki.pravki-agenta.element.caption">Точка 12.1 «Сдача анализов»</span>
-                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #57554f;">Вход: направление на анализы</span>
-                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
-                    <span>допущение · агент · сегодня, 10:42</span>
+                  <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #bebab2;">Средства снятия: второй администратор в часы пик</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">
+                    <span><span data-tip="assumed">допущение</span> · агент · сегодня, 10:12</span>
                   </span>
               </li>
           </ul>
       </section>
-      <section aria-labelledby="xp-change-title" style="flex: 1 1 auto; min-width: 0; overflow: auto; padding: 32px 24px 24px; box-sizing: border-box; overscroll-behavior: contain;">
+      
+        <section aria-labelledby="xp-change-title" style="flex: 1 1 auto; min-width: 0; overflow: auto; padding: 32px 24px 24px; box-sizing: border-box; overscroll-behavior: contain;">
           <div style="display: flex; flex-direction: column; gap: 32px; max-width: 640px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
-              <div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 32px;">
-                <h2 id="xp-change-title" data-slot="pravki.pravki-agenta.details.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Правка 31</h2>
-                <span style="color: #57554f;">допущение</span>
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 32px;">
+                <div role="status" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px;">
+                  <h2 id="xp-change-title" data-slot="pravki.pravki-agenta.details.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Правка 31</h2>
+                  <span data-tip="assumed" style="color: #bebab2;">допущение</span>
+                </div>
               </div>
               <dl style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; margin: 0;">
-                <dt data-slot="pravki.pravki-agenta.who.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Кто</dt>
+                <dt data-slot="pravki.pravki-agenta.who.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Кто</dt>
                 <dd style="margin: 0;">агент</dd>
-                <dt data-slot="pravki.pravki-agenta.when.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Когда</dt>
+                <dt data-slot="pravki.pravki-agenta.when.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Когда</dt>
                 <dd data-slot="pravki.pravki-agenta.when.caption" style="margin: 0;">29 ноября, 17:50</dd>
-                <dt data-slot="pravki.pravki-agenta.where.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Где</dt>
-                <dd style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0;"><span data-slot="pravki.pravki-agenta.path.caption">Запись к врачу › Запись › Точка 2 «Выбор врача и времени»</span><a href="Element-1440.html" data-xp="link" data-slot="pravki.pravki-agenta.show-on-map.link" style="white-space: nowrap; color: #1e1e1e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Открыть на карте</a></dd>
-                <dt data-slot="pravki.pravki-agenta.field.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Поле</dt>
+                <dt data-slot="pravki.pravki-agenta.where.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Где</dt>
+                <dd style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0;"><span data-slot="pravki.pravki-agenta.path.caption">Запись к врачу › Запись › Точка 2 «Выбор врача и времени»</span><a href="Element-1440.html" data-xp="link" data-slot="pravki.pravki-agenta.show-on-map.link" style="white-space: nowrap; color: #e2ded5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Открыть на карте</a></dd>
+                <dt data-slot="pravki.pravki-agenta.field.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Поле</dt>
                 <dd style="margin: 0;">Барьеры</dd>
-                <dt data-slot="pravki.pravki-agenta.source.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Откуда</dt>
-                <dd style="margin: 0;"><a href="#" data-xp="link" data-slot="pravki.pravki-agenta.source.link" style="color: #1e1e1e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Запись встречи [18:25]</a></dd>
+                <dt data-slot="pravki.pravki-agenta.source.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Откуда</dt>
+                <dd style="margin: 0;"><a href="#" data-xp="link" data-tip="source" data-slot="pravki.pravki-agenta.source.link" style="color: #e2ded5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Запись встречи [18:25]</a></dd>
               </dl>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid #cacaca; border-radius: 6px;">
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid #56544f; border-radius: 6px;">
                 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
-                  <span data-slot="pravki.pravki-agenta.element.caption" style="font-weight: 600;"><ins style="padding: 0 2px; border-radius: 4px; background: #fdf1c3; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;">Барьер «Не понимаю, к какому врачу идти с моей жалобой»</ins></span>
-                  <span data-slot="pravki.pravki-agenta.added.status" style="flex: none; color: #57554f;">Добавлено</span>
+                  <span data-slot="pravki.pravki-agenta.element.caption" style="font-weight: 600;"><ins data-tip="added" style="padding: 0 2px; border-radius: 4px; background: #453719; color: inherit; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;">Барьер «Не понимаю, к какому врачу идти с моей жалобой»</ins></span>
+                  <span data-slot="pravki.pravki-agenta.added.status" style="flex: none; color: #bebab2;">Добавлено</span>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <span data-slot="karta.blok-pod-tochkoj.remedies.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Средства снятия</span>
+                  <span data-slot="karta.blok-pod-tochkoj.remedies.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Средства снятия</span>
                   <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 0 0 20px;">
                     <li>подсказка врача по жалобе</li><li>запись к терапевту по умолчанию</li>
                   </ul>
                 </div>
               </div>
             <div style="display: flex; flex-direction: column; gap: 4px;">
-                <label for="xp-change-after" data-slot="pravki.pravki-agenta.after.column-header" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Стало</label>
-                <textarea id="xp-change-after" rows="2" data-xp="field" value="«Не понимаю, к какому врачу идти с моей жалобой»" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid #83807a; border-radius: 6px; background: #f5f4f0; color: #1e1e1e; font: inherit; resize: vertical;">«Не понимаю, к какому врачу идти с моей жалобой»</textarea>
+                <label for="xp-change-after" data-slot="pravki.pravki-agenta.after.column-header" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Стало</label>
+                <textarea id="xp-change-after" rows="2" data-xp="field" value="«Не понимаю, к какому врачу идти с моей жалобой»" style="display: block; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px; box-sizing: border-box; border: 1px solid #7d7a74; border-radius: 6px; background: #23211e; color: #e2ded5; font: inherit; resize: vertical;">«Не понимаю, к какому врачу идти с моей жалобой»</textarea>
               </div>
               <div style="display: flex; flex-direction: column; gap: 12px;">
-                <p style="margin: 0; color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="pravki.pravki-agenta.signed-as.caption">Подтверждаете как</span> Аналитик проекта</p>
+                <p style="margin: 0; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="pravki.pravki-agenta.signed-as.caption">Подтверждаете как</span> Аналитик проекта</p>
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-                  <button type="button" data-xp="solid" data-slot="pravki.pravki-agenta.confirm.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #1e1e1e; background: #1e1e1e; color: #f5f4f0;">Подтвердить</button>
-                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.confirm-edit.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #83807a; background: #f5f4f0; color: #1e1e1e;">Подтвердить и изменить</button>
-                  <button type="button" data-xp="quiet" data-slot="pravki.pravki-agenta.reject.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #83807a; background: #f5f4f0; color: #1e1e1e;">Отклонить</button>
+                  <button type="button" ref="" data-xp="solid" data-slot="pravki.pravki-agenta.confirm.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #e2ded5; background: #e2ded5; color: #191713;">Подтвердить</button>
+                  <a href="Element-1440.html" data-xp="quiet" data-tip="confirmEdit" data-slot="pravki.pravki-agenta.confirm-edit.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #7d7a74; background: #23211e; color: #e2ded5; text-decoration: none;">Подтвердить и изменить</a>
+                  <button type="button" ref="" data-xp="quiet" data-tip="reject" data-slot="pravki.pravki-agenta.reject.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #7d7a74; background: #23211e; color: #e2ded5;">Отклонить</button>
                 </div>
               </div>
           </div>
         </section>
-      <aside aria-labelledby="xp-clash-title" style="flex: none; width: 360px; overflow: auto; margin-left: auto; padding: 32px 24px 24px; box-sizing: border-box; border-left: 1px solid #cacaca; overscroll-behavior: contain;">
+      <aside aria-labelledby="xp-clash-title" style="flex: none; width: 360px; overflow: auto; margin-left: auto; padding: 32px 24px 24px; box-sizing: border-box; border-left: 1px solid #56544f; overscroll-behavior: contain; background: #191713;">
           <div style="display: flex; flex-direction: column; gap: 32px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="display: flex; align-items: center; min-height: 32px;"><h2 id="xp-clash-title" data-slot="karta.stolknovenie-pravok.title.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Две правки в одном месте</h2></div>
               <p style="margin: 0;">Подтверждение записи, 6: пометка средства</p>
-              <p data-slot="karta.stolknovenie-pravok.choose.hint" style="margin: 0; color: #57554f;">Подтвердите одну правку: останется она</p>
+              <div role="status">
+                <p data-slot="karta.stolknovenie-pravok.choose.hint" style="margin: 0; color: #bebab2;">Подтвердите одну правку: останется она</p>
+              </div>
             </div>
             <div style="display: flex; flex-direction: column; gap: 16px;">
               <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span data-slot="karta.stolknovenie-pravok.before.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Было</span>
+                <span data-tip="before" data-slot="karta.stolknovenie-pravok.before.label" style="align-self: flex-start; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Было</span>
                 <span>—</span>
               </div>
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid #cacaca; border-radius: 6px;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid #56544f; border-radius: 6px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <span data-slot="karta.stolknovenie-pravok.current.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Действующая</span>
+                  <span data-tip="current" data-slot="karta.stolknovenie-pravok.current.label" style="align-self: flex-start; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Действующая</span>
                   <span>кандидат</span>
-                  <span style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Аналитик проекта, 29 ноября в 18:20</span>
+                  <span style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Аналитик проекта, 29 ноября в 18:20</span>
                 </div>
-                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.keep-current.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #83807a; background: #f5f4f0; color: #1e1e1e;">Подтвердить действующую</button>
+                <button type="button" ref="" data-xp="quiet" data-slot="karta.stolknovenie-pravok.keep-current.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #7d7a74; background: #23211e; color: #e2ded5;">Подтвердить действующую</button>
               </div>
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid #cacaca; border-radius: 6px;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid #56544f; border-radius: 6px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <span data-slot="karta.stolknovenie-pravok.incoming.label" style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пришедшая</span>
-                  <span><mark style="padding: 0 2px; margin: 0 0 0 calc(0px - 2px); border-radius: 4px; background: #fdf1c3; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;">строим</mark></span>
-                  <span style="color: #57554f; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">агент, 29 ноября в 18:40</span>
+                  <span data-tip="incoming" data-slot="karta.stolknovenie-pravok.incoming.label" style="align-self: flex-start; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Пришедшая</span>
+                  <span><mark style="padding: 0 2px; margin: 0 0 0 calc(0px - 2px); border-radius: 4px; background: #453719; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;">строим</mark></span>
+                  <span style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">агент, 29 ноября в 18:40</span>
                 </div>
-                <button type="button" data-xp="quiet" data-slot="karta.stolknovenie-pravok.take-incoming.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #83807a; background: #f5f4f0; color: #1e1e1e;">Подтвердить пришедшую</button>
+                <button type="button" ref="" data-xp="quiet" data-slot="karta.stolknovenie-pravok.take-incoming.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #7d7a74; background: #23211e; color: #e2ded5;">Подтвердить пришедшую</button>
               </div>
             </div>
           </div>
         </aside>
+      <div style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: 360px; max-width: 100%; pointer-events: none;">
+      </div>
     </main>
   </div>
 </div>

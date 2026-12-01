@@ -16,20 +16,20 @@ acceptance_widths:
 - 1920
 - 1440
 - 1280
-demo_anchor: '2026-11-30'
+demo_anchor: '2026-12-01'
 check:
   error: 0
   warning: 20
   hint: 5
 files:
-  ACCEPTANCE.md: sha256:91a551104c14502b704db12c67186e07a099119aed4c22d01bb44c548feb47c9
+  ACCEPTANCE.md: sha256:e01c0a57047109c0e818c0a83dcc1f4a19f6e11218990318678fc4d76a7c2029
   assets.md: sha256:aac935bc8922ba05cce43feed2659c6bee2f79aa8ac936612a7a2cae30833eaa
-  brief.yaml: sha256:b8459c67d27ae85cb0281b455bdac45c4e0f89023d5538d7d08b136e169bb696
-  contract.md: sha256:5ea77d6c7be9c9de7d926de6f9fa9c2791fe80084c8f4a396350fea336cd06b5
-  copy.md: sha256:2b4f278c763a09d0695fd5e6ea1031e30c2393552b3ef84627811a451fe16243
-  demo-data.json: sha256:14f978bd3b8948a3b046b091a5ef0789388d35c34ad215768e923fde87e1c953
+  brief.yaml: sha256:f8fc17c168efec4dfc1d73e84fc9a8ceb4256e5798d9112f4fd0eb9987cd6602
+  contract.md: sha256:0a250f5e61ba382bdd30be7c6b07e20d6f3a388e03834868518b6d8fee84d9e2
+  copy.md: sha256:17a45d869c02cf156b6ba4fef4dbffa6f3f56900c43fd3995f5bcba338b6cc3d
+  demo-data.json: sha256:afe878720c8f82dbcf77bba4d19ad06b9139de25d8a236f4e9c73fb0a35750a6
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:85f42d61dcc8021c143c9ff4d0a9916af1575c429e0a397bf16a47d9b9b0bcfc
+manifest: sha256:a69aea7ef51ba86fc93394f4b06dc5a273ccd4586375048e9bc4231778e44ce3
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -45,14 +45,14 @@ manifest: sha256:85f42d61dcc8021c143c9ff4d0a9916af1575c429e0a397bf16a47d9b9b0bcf
 |---|---|---|---|
 | action | `docs/projects/xpm-app/action.md` | — | `sha256:88d698181f4dd29ddd53a60f9f1abf6e8c0b06600bb3677d4d0275de6693b6f4` |
 | capability | `docs/projects/xpm-app/capability/web.md` | — | `sha256:b2ae8a4e919940581a789828cd6675ad1953b7f9e00c0ba161edbfb5bfe07640` |
-| artifacts | `docs/projects/xpm-app/design/ARTIFACTS.md` | — | `sha256:3a5621b4a782a78f6d7933843f93e0c3d8f334defff7dfbcb0184aade757bbbb` |
-| design-md | `docs/projects/xpm-app/design/DESIGN.md` | — | `sha256:1c3cd1ba536d3bc0358a70b46cf3268cde7fb19548daf9bfbf1fd54524d68d25` |
-| ds-project | `docs/projects/xpm-app/design/_design-system/project` | — | `sha256:ccc94973104e184ebc17615ff594a75808becbadbecfab75e79b65d9ee814ee7` |
-| app-brief | `docs/projects/xpm-app/design/app-brief.yaml` | proposed | `sha256:6303a407a16745f8f68c6a142befd150076bc82a5e12538d852f36e58f169dff` |
+| artifacts | `docs/projects/xpm-app/design/ARTIFACTS.md` | — | `sha256:92f189b90b17aa5936050b7e7a9ac0085518671e76844d96853c917f425aa65d` |
+| design-md | `docs/projects/xpm-app/design/DESIGN.md` | — | `sha256:59f3922bec90788543ee76318cdabf9c96ba761277f51440a04a06f92717ad80` |
+| ds-project | `docs/projects/xpm-app/design/_design-system/project` | — | `sha256:511f424aa66b0ac8244f82fd820edf268aab3f98316a31be0acf663c64714c9f` |
+| app-brief | `docs/projects/xpm-app/design/app-brief.yaml` | proposed | `sha256:5b2b338b6918a6dfba7d148644fb02a46ccfa0b633886fc880a8885317dbbbb9` |
 | brand | `docs/projects/xpm-app/design/brand.yaml` | draft | `sha256:3e91210fb2ff697d2d441ea3b5cde93bd686c6700d50b940c2b94af54a213e4b` |
-| tokens-css | `docs/projects/xpm-app/design/system.tokens.css` | — | `sha256:5be200f5e05775b9c85ab5eccbcdc1255cb39b4bda87de5bbe62923d24ee046b` |
-| tokens | `docs/projects/xpm-app/design/system.tokens.json` | — | `sha256:a80a0a018d30d27766552852530aa31c5714eb9ff93f1d866e72b24c29929351` |
-| system | `docs/projects/xpm-app/design/system.yaml` | proposed | `sha256:fed82ee77a4b04d87bc1df39c82eb86ad3a3b7c90f1e7f63d3d661b8d5d2d471` |
+| tokens-css | `docs/projects/xpm-app/design/system.tokens.css` | — | `sha256:ef29efa1855fdfbfa1475adc050885d5b69b9ccd27155a5df45d1fccd7ff8bc2` |
+| tokens | `docs/projects/xpm-app/design/system.tokens.json` | — | `sha256:c92fcd7971216e2aa92333d2b892f0a8a8c348a9c7e0e3b5512fd92e02806ced` |
+| system | `docs/projects/xpm-app/design/system.yaml` | proposed | `sha256:07ce91caa504695ae177301826631b572659859455ebf24bd668e8bc7a814e1e` |
 | ia | `docs/projects/xpm-app/interface/web/ia.yaml` | draft | `sha256:f7d206fd03e7c438d2d472679ea28fb0ff5e5977581ecd8d69827c6828959ab7` |
 | story-map | `docs/projects/xpm-app/interface/web/story-map.yaml` | draft | `sha256:5b90d833e3a2a22978f3ed9408b2e01a1f74a714023f7d6eb1bb34f251b9aa13` |
 | object | `docs/projects/xpm-app/object.md` | — | `sha256:33d2bafb6928d8ac2698dea12b75689d47d625246bb91dac97422447ee713e99` |
@@ -70,7 +70,7 @@ manifest: sha256:85f42d61dcc8021c143c9ff4d0a9916af1575c429e0a397bf16a47d9b9b0bcf
 | screens | `docs/projects/xpm-app/screens/web/blocks/podgotovki-karty/index.md` | draft | `sha256:41ca89d376e744079710407c4c6b0e0934335a8ebd27a73444378e67c9b8be82` |
 | screens | `docs/projects/xpm-app/screens/web/blocks/podrobnosti-elementa/index.md` | draft | `sha256:912a9f915f7ac24f7d8854a8e2a59dc73638e18082353c921d2e9dbb539edb4e` |
 | screens | `docs/projects/xpm-app/screens/web/blocks/polnota-karty/index.md` | draft | `sha256:3e83d0a338b954830e54ea5fe6dd33e1b5bdc579d87e08103447aee68c45e759` |
-| screens | `docs/projects/xpm-app/screens/web/blocks/pravka-karty/index.md` | draft | `sha256:3b5c9561c2207827fd77290c2fa48957e68d2bc41add9689a934b8f346817bd9` |
+| screens | `docs/projects/xpm-app/screens/web/blocks/pravka-karty/index.md` | draft | `sha256:6122a355fe2dcad1c84b82db3127a86f54f861b169157c66ef34f942da6e52eb` |
 | screens | `docs/projects/xpm-app/screens/web/blocks/pravki-agenta/index.md` | draft | `sha256:5bb6a0229134e14c031c1df38cc146a81dbb48631116e91e992861165e685d14` |
 | screens | `docs/projects/xpm-app/screens/web/blocks/proekty-zakazchikov/index.md` | draft | `sha256:76d5c93dd655b88f63597875b39c3f52fa340fbfffde18a1eaf5e7a671692a21` |
 | screens | `docs/projects/xpm-app/screens/web/blocks/stolknovenie-pravok/index.md` | draft | `sha256:3e36b206c710ef158527f5365fbcda18c39a6761a3de097e1b250a50982077ff` |
@@ -87,7 +87,7 @@ manifest: sha256:85f42d61dcc8021c143c9ff4d0a9916af1575c429e0a397bf16a47d9b9b0bcf
 | screens | `docs/projects/xpm-app/screens/web/screens/spisok-pravok/index.md` | draft | `sha256:fedb43fc93f0d9e66c8df346492bfafb453959071bab93049192cf5e83ec45bf` |
 | screens | `docs/projects/xpm-app/screens/web/shells/osnovnoj/index.md` | draft | `sha256:7ae6731697b2026d51c0900ad2b5899f647bdb442a5794fad933e2e2d17f05af` |
 | screens | `docs/projects/xpm-app/screens/web/shells/polotno/index.md` | draft | `sha256:0fbfc6b013feca027448367cec36d568571650410811e7a2a14082cf4121c76a` |
-| screens | `docs/projects/xpm-app/screens/web/texts.md` | — | `sha256:ce86021f5813d53c63599a5628b904be9e53c20741f958d491c957368710c8c3` |
+| screens | `docs/projects/xpm-app/screens/web/texts.md` | — | `sha256:c9ceba8bceba8fcea362417db381adc776264a1d1b90b782d8c4a4d81912973a` |
 | user | `docs/projects/xpm-app/user.md` | — | `sha256:05404b10917965f1125a720e8c11655e927cc69e9e8abd0ec5592f9296dcfc86` |
 | vision | `docs/projects/xpm-app/vision.md` | draft | `sha256:2e9cb97fe5cbd4bd1c28d4d690c22090b95c6ce87812f145056f2bc39b60bea4` |
 | voice-product | `docs/projects/xpm-app/voice.product.yaml` | draft | `sha256:19789c629e0d8da04d3108b880cc72d5bac6d0ce27591548e1407c2cd99ad481` |

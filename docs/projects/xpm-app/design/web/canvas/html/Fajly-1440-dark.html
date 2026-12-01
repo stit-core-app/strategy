@@ -2,12 +2,13 @@
 <html lang="ru">
 <head><meta charset="utf-8"><title>Файлы, 1440, тёмная — прототип</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Fajly-1440-dark.dc.html; перевод исходника, руками не правится · исходник sha256 ee681a0df723fd31a125acead781a9df1fd445c736c79120a997e07e1e9362c9 · рамка 1440×900 · твики: — -->
+<!-- dc_to_html: статичная копия артборда Fajly-1440-dark.dc.html; перевод исходника, руками не правится · исходник sha256 dc99e0de3691e8165256b37d2fafe36cb36e9e7f1cf653cec8f58082c8f732da · рамка 1440×900 · твики: — -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
 [data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
 [data-xp~="name"]:focus-visible{outline:none}
 [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
 [data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
@@ -16,22 +17,134 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 input::placeholder{color:var(--xp-muted);opacity:1}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
 [data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
 @media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
-[data-xp~="quiet"]:not([aria-expanded="true"]):hover{background:var(--xp-hover) !important}
-[data-xp~="quiet"]:not([aria-expanded="true"]):active{background:var(--xp-press) !important}
-[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
-[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:not([aria-disabled="true"]):hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:not([aria-disabled="true"]):active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
 [data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
 [data-xp~="link"]:active{background:var(--xp-control-hover) !important}
 [data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
 [data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
 [data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
 [data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
-[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
-[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:not([aria-disabled="true"]):hover>span[aria-hidden="true"],[data-xp~="check"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:not([aria-disabled="true"]):active>span[aria-hidden="true"],[data-xp~="check"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="check"][aria-checked="true"]:hover>span[aria-hidden="true"]{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
 [data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
 [data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
 [data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
+[data-xp~="fpage"]{container-type:inline-size;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+[data-xp~="fcol"]{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:16px;padding:24px;box-sizing:border-box}
+[data-xp~="ftop"]{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+[data-xp~="ftop"]>h1{min-width:0}
+[data-xp~="ftools"]{display:flex;align-items:center;gap:16px;min-width:0;margin-left:auto}
+[data-xp~="fbusy"]{display:inline-flex;align-items:center;gap:8px;min-width:0}
+[data-xp~="fbig"]{position:absolute;inset:min(24px,4vmin);display:flex;flex-direction:column;border-radius:8px;overflow:hidden}
+[data-xp~="fbig"]>[data-xp~="fscroll"]{position:relative}
+[data-xp~="fbigbody"]>[data-xp~="fmd"]{max-width:1120px;margin:0 auto}
+[data-xp~="fbigbody"] [data-xp~="fmd"] :is(th,td){overflow-wrap:break-word}
+[data-xp~="fbigbody"]>[data-xp~="fsheets"]{width:auto;max-width:1200px;min-width:0;margin:0 auto}
+[data-xp~="fpan"]{position:absolute;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+[data-xp~="fpan"][data-near]{cursor:grab}
+[data-xp~="fpan"][data-near][data-drag]{cursor:grabbing}
+[data-xp~="fpan"]>[data-xp~="fimg"]{position:absolute;left:0;top:0;width:auto;height:auto;max-width:none;transform-origin:0 0;pointer-events:none}
+[data-xp~="fx"]{flex:1 1 0;min-height:0;display:grid;grid-template-columns:fit-content(248px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;border:1px solid var(--xp-line);border-radius:8px}
+[data-xp~="fpane"]{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+[data-xp~="ftree"]{min-width:184px}
+[data-xp~="fview"]{container-type:inline-size;border-left:1px solid var(--xp-line)}
+[data-xp~="fscroll"]{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+[data-xp~="fnode"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="fnode"][aria-selected="true"]{background:var(--xp-pick)}
+[data-xp~="fnode"][aria-selected="true"]:hover{background:var(--xp-pick-hover)}
+[data-xp~="fnode"][aria-selected="true"]::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--xp-strong)}
+[data-xp~="fnode"]{position:relative;display:flex;align-items:flex-start;gap:6px;min-height:32px;padding-right:8px;border-radius:6px;cursor:pointer;-webkit-user-select:none;user-select:none;box-sizing:border-box}
+[data-xp~="fnode"]>[data-xp="fn"]{padding:6px 0}
+[data-xp~="fnode"]>[data-xp="fn"]::after{content:attr(data-name);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600}
+[data-xp~="fnode"]>[data-xp="fi"]{margin-top:8px}
+[data-xp~="fnode"]>[data-xp~="ftwist"]{margin-top:4px}
+[data-xp~="fnode"]:not([aria-selected="true"]):hover{background:var(--xp-hover)}
+[data-xp~="fnode"]:not([aria-selected="true"]):active{background:var(--xp-press)}
+[data-xp~="ftwist"]{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;border-radius:4px}
+[data-xp~="ftwist"]:hover{background:var(--xp-press)}
+[data-xp~="fturn"]{transition:transform 150ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="fmeta"]{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);gap:0 16px;margin:0}
+[data-xp~="fmeta"]>div{min-width:0}
+[data-xp~="fmeta"] dd{min-height:40px;margin:0;overflow-wrap:anywhere}
+[data-xp~="fcode"]{padding:12px 0 24px;font-family:ui-monospace,"DejaVu Sans Mono","Liberation Mono","Cascadia Mono",Menlo,Consolas,monospace;font-size:13px;line-height:20px;font-variant-ligatures:none}
+[data-xp~="fpart"]{content-visibility:auto}
+[data-xp~="fln"]{position:relative;min-height:20px;padding:0 24px 0 calc(64px + (var(--in) + 2) * 1ch);text-indent:calc((var(--in) + 2) * -1ch);white-space:pre-wrap;overflow-wrap:anywhere}
+[data-xp~="fln"]::before{content:attr(data-n);position:absolute;left:0;top:0;width:48px;text-align:right;text-indent:0;color:var(--xp-muted);-webkit-user-select:none;user-select:none}
+[data-xp~="fln"] b{font-weight:600}
+[data-xp~="fln"] i{font-style:normal;color:var(--xp-muted)}
+[data-xp~="fln"] mark{padding:0 2px;margin:0 -2px;border-radius:4px;background:var(--xp-mark);color:inherit;font-weight:600}
+[data-xp~="fmd"]{padding:16px 24px 32px;overflow-wrap:break-word}
+[data-xp~="fmd"]>*{margin:0}
+[data-xp~="fmd"]>[data-h]{font-weight:600}
+[data-xp~="fmd"]>[data-h="1"]{font-size:20px;line-height:28px;letter-spacing:-0.2px}
+[data-xp~="fmd"]>[data-h="2"]{margin-top:32px;font-size:16px;line-height:24px}
+[data-xp~="fmd"]>[data-h="3"]{margin-top:24px;font-size:14px;line-height:20px}
+[data-xp~="fmd"]>[data-h="4"]{margin-top:20px;font-size:14px;line-height:20px}
+[data-xp~="fmd"]>[data-h="3"]{padding-bottom:4px;border-bottom:1px solid var(--xp-line)}
+[data-xp~="fmd"]>p,[data-xp~="fmd"]>ul,[data-xp~="fmd"]>ol,[data-xp~="fmd"]>table{margin-top:12px}
+[data-xp~="fmd"]>p{max-width:63ch;text-wrap:pretty}
+[data-xp~="fmd"] ul,[data-xp~="fmd"] ol{padding-left:20px}
+[data-xp~="fmd"] li{max-width:63ch;margin-top:4px}
+[data-xp~="fmd"] ul ul{margin:4px 0 0}
+[data-xp~="fmd"] code{padding:0 4px;border-radius:4px;background:var(--xp-subtle);font-family:ui-monospace,"DejaVu Sans Mono","Liberation Mono","Cascadia Mono",Menlo,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+[data-xp~="fmd"] table{width:100%;border-collapse:collapse}
+[data-xp~="fmd"] th,[data-xp~="fmd"] td{padding:8px 12px 8px 0;border-bottom:1px solid var(--xp-line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+[data-xp~="fcell"]{max-width:63ch}
+[data-xp~="fmd"] th{font-size:12px;line-height:16px;letter-spacing:0.12px}
+[data-xp~="fbar"]{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+[data-xp~="fbar"]>:last-child{margin-left:auto}
+[data-xp~="fsheets"]{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:16px 24px 24px;box-sizing:border-box}
+[data-xp~="fsheet"]{--xp-line:var(--xp-paper-line);--xp-muted:var(--xp-paper-muted);--xp-subtle:var(--xp-paper-subtle);--xp-focus:var(--xp-ink);width:100%;padding:24px;box-sizing:border-box;border:1px solid var(--xp-edge);border-radius:4px;background:var(--xp-paper);color:var(--xp-ink)}
+[data-xp~="fsheet"][data-xp~="fmd"]{padding:24px}
+[data-xp~="fsheet"][data-xp~="fpic"]{padding:0;overflow:hidden}
+[data-xp~="fsheet"]>[data-xp~="fzoom"]:not(:first-child),[data-xp~="fsheet"]>[data-xp~="fimg"]:not(:first-child){margin-top:16px}
+[data-xp~="fzoom"]{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+[data-xp~="fimg"]{display:block;width:100%;height:auto}
+[data-xp~="fpairs"]{display:grid;gap:8px;margin:8px 0 0}
+[data-xp~="fpairs"]>div{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px}
+[data-xp~="fpairs"] dt{color:var(--xp-muted)}
+[data-xp~="fpairs"] dd{max-width:63ch;margin:0;overflow-wrap:anywhere}
+[data-xp~="fpairs"] ul{margin:0;padding-left:16px}
+[data-xp~="fpairs"] li{margin-top:0}
+[data-xp~="fmute"]{color:var(--xp-muted)}
+[data-xp~="fmd"]>[data-xp~="fmute"]{margin-top:4px}
+[data-xp~="fmd"]>[data-xp~="fask"]{margin-top:16px;font-weight:600}
+[data-xp~="fmd"]>[data-xp~="fplan"]{display:grid;gap:8px;padding:0;list-style:none}
+[data-xp~="fplan"]>li{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:16px;max-width:none;margin:0}
+[data-xp~="fplan"]>li>div{display:flex;flex-direction:column;max-width:63ch}
+[data-xp~="fcode"],[data-xp~="fmd"],[data-xp~="fsheets"],[data-xp~="fpan"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@container (max-width: 619.98px){[data-xp~="fcol"]{overflow:auto;padding:16px}[data-xp~="fx"]{flex:none;display:flex;flex-direction:column}[data-xp~="ftree"]{flex:none}[data-xp~="fview"]{flex:none;height:480px;border-left:0;border-top:1px solid var(--xp-line)}}
+@container (max-width: 519.98px){[data-xp~="fpairs"]>div,[data-xp~="fplan"]>li{grid-template-columns:minmax(0,1fr)}}
+@container (max-width: 439.98px){[data-xp~="fmeta"]{grid-template-columns:minmax(0,1fr);gap:8px}[data-xp~="fmeta"] dd{min-height:20px}}
+@container (min-width: 760px){[data-xp~="fmeta"]{grid-template-columns:repeat(3,max-content);column-gap:24px}[data-xp~="fmeta"] dd{min-height:20px}}
+@container (min-width: 1160px){[data-xp~="fx"]{grid-template-columns:fit-content(280px) minmax(0,1fr)}}
+@container (min-width: 1700px){[data-xp~="fx"]{grid-template-columns:fit-content(320px) minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){[data-xp~="fturn"]{transition:none}[data-xp~="fcode"],[data-xp~="fmd"],[data-xp~="fsheets"],[data-xp~="fpan"]{animation:none}}
+
+@media (max-height: 399.98px){[data-xp~="fbig"]{overflow:auto}[data-xp~="fbig"]>[data-xp~="fscroll"]{flex:none;height:calc(100vh - 32px);min-height:160px}}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
 [data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
 [data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
@@ -50,127 +163,128 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
-::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}</style>
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
+<style>html[data-nav="wide"] [data-sc-name="LevayaPanel"]>.sc-placeholder{width:240px !important}</style>
+<script>try{if(sessionStorage.getItem('xp-nav')==='wide')document.documentElement.dataset.nav='wide'}catch(e){}</script>
 </head>
 <body>
 <div style="width: 100%; min-width: 0; background: #110e0a; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #e2ded5;">
-<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #262420; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #383531; --xp-control-hover: #262420; --xp-press: #2f2c28; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98;">
-  <header style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; position: relative; z-index: 1100; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 48px; padding: 0 8px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
-  <div style="flex: 1 1 auto; display: flex; align-items: center; gap: 24px; min-width: 0;">
+<div style="width: 100%; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-edge: #7d7a74; --xp-mark: #453719; --xp-subtle: #2e2c28; --xp-subtle2: #2e2c28; --xp-pick: #2d364c; --xp-pick-hover: #364057; --xp-strong: #e2ded5; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #2e2c28; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #56544f; --xp-control-hover: #2e2c28; --xp-press: #383631; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5;">
+  <header ref="" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1100; display: flex; align-items: center; gap: 24px; width: 100%; height: 48px; padding: 0 16px 0 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0;">
     <div ref="" style="position: relative; flex: none;">
-      <button type="button" data-shell="btn" ref="" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; white-space: nowrap; cursor: pointer;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 4px; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px;" data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="font-size: 16px; line-height: 24px; font-weight: 600;">Карта процесса-опыта</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+      <button type="button" data-shell="btn" data-hint="method:kpo" data-hint-side="right" ref="" aria-haspopup="menu" aria-expanded="false" style="position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 32px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 6px; color: #e2ded5; font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; white-space: nowrap; cursor: pointer; border: 1px solid #e2ded5; background: transparent;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Карта процесса-опыта</span></button>
     </div>
-    <span aria-hidden="true" style="flex: none; width: 1px; height: 20px; background: #383531;"></span>
-    <nav aria-label="Путь" data-slot="app.shell.crumbs.aria" style="flex: 1 1 0; min-width: 0;">
-      <ol style="display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap;">
-        <li style="flex: none; display: inline-flex; align-items: center;"><a href="#" data-shell="crumb" data-slot="app.shell.projects.link" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #bebab2; text-decoration: none;">Проекты</a></li>
-        <li style="flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #bebab2;">›</span><a href="Karty-1440-dark.html" title="Клиника" data-shell="crumb" style="display: inline-flex; align-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 4px; color: #bebab2; text-decoration: none;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Клиника</span></a></li>
-        <li ref="" style="flex: 0 1 auto; max-width: none; display: inline-flex; align-items: center; gap: 4px; min-width: 0;">
-            <span aria-hidden="true" style="flex: none; color: #bebab2;">›</span>
-            <div style="position: relative; display: inline-flex; min-width: 0;">
-            <button type="button" data-shell="pick" ref="" title="Запись к врачу" aria-expanded="false" aria-controls="xp-maps" aria-current="false" style="display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 32px; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: #bebab2; font: inherit; cursor: pointer;"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">Запись к врачу</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
-            </div>
-          </li>
-        <li style="flex: 1 0 96px; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; min-width: 0;"><span aria-hidden="true" style="flex: none; color: #bebab2;">›</span><span aria-current="page" title="Файлы" style="padding: 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;">Файлы</span></li>
-      </ol>
-    </nav>
+    <div ref="" style="flex: 1 1 0; min-width: 0; display: flex;">
+        <div ref="" style="position: relative; min-width: 0;">
+          <button type="button" data-shell="btn" data-hint="map" ref="" aria-expanded="false" aria-controls="xp-maps" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 6px; color: #e2ded5; font: inherit; white-space: nowrap; cursor: pointer; position: relative; max-width: 100%; background: transparent;"><span data-slot="app.shell.map-switch.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Карта: </span><span data-part="map-name" style="flex: 0 1 auto; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Запись к врачу</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">, </span><span data-part="map-status" style="flex: none; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">черновик</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+        </div>
+      </div>
   </div>
-  <div style="flex: none; display: flex; align-items: center; gap: 8px;">
-    <div role="radiogroup" aria-label="Оформление" data-slot="app.shell.theme.aria" style="display: inline-flex; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #15120f;">
-      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Светлое" title="Светлое" data-slot="app.shell.theme-light.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button>
-      <button type="button" data-shell="seg" role="radio" aria-checked="true" aria-label="Тёмное" title="Тёмное" data-slot="app.shell.theme-dark.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 4px; background: #191713; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></button>
-      <button type="button" data-shell="seg" role="radio" aria-checked="false" aria-label="Как в системе" title="Как в системе" data-slot="app.shell.theme-system.tab" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z"></path><path d="M7 20h10"></path><path d="M9 16v4"></path><path d="M15 16v4"></path></svg></button>
-    </div>
-    <a href="Znaniya-1440-dark.html" data-shell="btn" data-slot="app.shell.help.link" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 6px; color: #e2ded5; text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>Помощь</a>
-    <div ref="" style="position: relative;">
-      <button type="button" data-shell="btn" ref="" aria-label="Меню кабинета" title="Меню кабинета" data-slot="app.shell.account.tooltip" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
-    </div>
+  <div style="flex: none; display: flex; align-items: center;">
+    <span style="flex: none; width: 168px; display: inline-flex; align-items: center; justify-content: flex-end; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; white-space: nowrap;"><span role="status" data-slot="fajly.fajly-karty.files-written.status" style="display: inline-flex; align-items: center; gap: 8px; color: #bebab2;">Записано в 10:42</span></span>
   </div>
 </header>
   <div style="flex: 1 1 0; min-height: 0; display: flex;">
-    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; position: relative; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 852px; padding: 8px 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 100%; padding: 8px 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" data-hint="Развернуть панель разделов" data-hint-side="right" data-hint-gap="12" data-hint-always="" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
   <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
     <li>
-        <a href="Holst-1440-dark.html" data-shell="nav" aria-current="false" aria-label="Карта" title="Карта" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
+        <a href="Holst-1440-dark.html" data-shell="nav" aria-current="false" aria-label="Карта" data-hint="Карта" data-hint-side="right" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
           <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
         </a>
       </li><li>
-        <a href="Pravki-1440-dark.html" data-shell="nav" aria-current="false" aria-label="Правки: 5" title="Правки: 5" data-slot="app.shell.nav-changes.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5M3.5 11.5l1.5 1.5l2.5 -2.5M3.5 17.5l1.5 1.5l2.5 -2.5M11 6l9 0M11 12l9 0M11 18l9 0"></path></svg>
-          <span data-slot="app.shell.nav-changes.badge" style="position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 4px; background: #e9b588; color: #191713; font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums;">5</span>
-        </a>
-      </li><li>
-        <a href="Fajly-1440-dark.html" data-shell="nav" aria-current="page" aria-label="Файлы" title="Файлы" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #412d1c; color: #e2ded5; font-weight: 600; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #e2ded5;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
-        </a>
-      </li><li>
-        <a href="Znaniya-1440-dark.html" data-shell="nav" aria-current="false" aria-label="База знаний" title="База знаний" data-slot="app.shell.nav-knowledge.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
-          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6l0 13M12 6l0 13M21 6l0 13"></path></svg>
+        <a href="Fajly-1440-dark.html" data-shell="nav" aria-current="page" aria-label="Файлы" data-hint="Файлы" data-hint-side="right" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #2d364c; color: #e2ded5; font-weight: 600; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #e2ded5;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
         </a>
       </li>
   </ul>
-  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" title="Развернуть панель разделов" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: auto 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
+  <div ref="" data-part="foot" style="position: relative; flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: auto;">
+    <a href="Znaniya-1440.html" data-shell="nav" aria-current="false" data-hint="help" data-hint-side="right" aria-label="Помощь" data-slot="app.shell.help.tooltip" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; position: relative; font-weight: 400;"><span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M7.5 8a4.5 4.5 0 1 1 6.75 3.9c-1.4 .8 -2.25 1.7 -2.25 3.1"></path><path d="M12 20v.01"></path></svg></a>
+    <div ref="" style="position: relative;">
+      <button type="button" data-shell="nav" data-hint="account" data-hint-side="right" aria-label="Профиль" data-slot="app.shell.account.nav" aria-haspopup="menu" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </div>
 </nav>
-    <main aria-label="Файлы карты «Запись к врачу»" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: #191713; border-top: 1px solid #383531; border-left: 1px solid #383531; border-top-left-radius: 8px; overscroll-behavior: contain; position: relative;">
-      <div style="padding: 32px 40px;">
-        <div style="display: flex; flex-direction: column; gap: 32px; max-width: 1280px;">
+    <main aria-label="Файлы карты «Запись к врачу»" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: #23211e; border-top: 1px solid #383531; border-left: 1px solid #383531; border-top-left-radius: 8px; overscroll-behavior: contain; position: relative; display: flex; flex-direction: column; overflow: hidden;">
+      <div data-xp="fpage">
+      <div data-xp="fcol">
+        <div data-xp="ftop">
           <h1 data-slot="fajly.fajly-karty.title.title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Файлы карты «Запись к врачу»</h1>
-          <div style="display: grid; grid-template-columns: minmax(0, 640px) 360px; gap: 32px; align-items: start;">
-          <div style="display: flex; flex-direction: column; gap: 32px; min-width: 0;">
-          <section aria-labelledby="xp-preps-title" style="display: flex; flex-direction: column;">
-            <h2 id="xp-preps-title" data-slot="fajly.podgotovki-karty.preps.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Подготовка к встрече</h2>
-            <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0 calc(0px - 16px); padding: 0; list-style: none;">
-              <li data-xp="row" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 6px;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M9 9l1 0"></path><path d="M9 13l6 0"></path><path d="M9 17l6 0"></path></svg>
-                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
-                    <a href="#" data-xp="name" style="color: #e2ded5; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 6px;"></span>Запись к врачу — как пациент попадает на приём и получает результат</a>
-                    <span style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">вторник, 10:00–11:30, готова</span>
-                  </span>
-                </li>
-            </ul>
-          </section>
-          <section aria-labelledby="xp-questions-title" style="display: flex; flex-direction: column;">
-            <h2 id="xp-questions-title" data-slot="fajly.podgotovki-karty.questions.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Вопросы к встрече</h2>
-            <p data-slot="fajly.podgotovki-karty.questions.caption" style="margin: 4px 0 0; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Вопросы — раздел подготовки: строка открывает его на листе подготовки</p>
-            <ul style="display: flex; flex-direction: column; gap: 4px; margin: 0 calc(0px - 16px); padding: 0; list-style: none;">
-              <li data-xp="row" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 6px;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 17v.01"></path><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"></path></svg>
-                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
-                    <a href="#" data-xp="name" style="color: #e2ded5; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 6px;"></span>Запись к врачу — как пациент попадает на приём и получает результат</a>
-                    <span data-slot="fajly.podgotovki-karty.questions-count.caption" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">13 вопросов</span>
-                  </span>
-                </li>
-            </ul>
-          </section>
-          </div>
-          <section aria-labelledby="xp-exports-title" style="display: flex; flex-direction: column; gap: 12px;">
-            <h2 id="xp-exports-title" data-slot="karta.vygruzki-karty.title.section-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Выгрузки</h2>
-            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
-            <div role="radiogroup" aria-labelledby="xp-kind-label" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px;">
-              <span id="xp-kind-label" data-slot="karta.vygruzki-karty.kind.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Что выгрузить</span>
-              <button type="button" role="radio" aria-checked="true" tabIndex="0" ref="" data-xp="radio" data-slot="karta.vygruzki-karty.kind-pdf.label" style="display: inline-flex; align-items: center; gap: 8px; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #e2ded5; font: inherit; cursor: pointer;"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 9999px; background: #191713;"><span style="width: 8px; height: 8px; border-radius: 9999px; background: #e2ded5;"></span></span>PDF</button><button type="button" role="radio" aria-checked="false" tabIndex="-1" ref="" data-xp="radio" data-slot="karta.vygruzki-karty.kind-image.label" style="display: inline-flex; align-items: center; gap: 8px; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #e2ded5; font: inherit; cursor: pointer;"><span aria-hidden="true" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #7d7a74; border-radius: 9999px; background: #191713;"><span style="width: 8px; height: 8px; border-radius: 9999px; background: transparent;"></span></span>Картинка</button>
-              <p data-slot="karta.vygruzki-karty.kind.hint" style="margin: 0; color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Легенда и подписи знаков словами уходят вместе с картой</p>
-            </div>
-            <button type="button" data-xp="quiet" data-slot="karta.vygruzki-karty.export.action" ref="" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #7d7a74; background: #191713; color: #e2ded5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3"></path></svg>Выгрузить карту</button>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <span data-slot="karta.vygruzki-karty.last-export.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Последняя выгрузка</span>
-              <span>PDF, <a href="#" data-xp="link" style="color: #e2ded5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Запись к врачу.pdf</a></span>
-            </div>
-            </div>
-          </section>
-          </div>
-          <div role="status" style="display: flex; align-items: flex-start; gap: 12px; color: #bebab2;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <div style="display: flex; flex-wrap: wrap; gap: 4px 12px;"><span data-slot="fajly.fajly-karty.files.section-title">Файлы карты в стратегии</span><a href="#" data-xp="link" data-slot="fajly.fajly-karty.version.link" style="color: #e2ded5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; border-radius: 4px;">Версия карты</a></div>
-              <span style="font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="fajly.fajly-karty.files-written.status">Записаны в 10:42</span>. <span data-slot="fajly.fajly-karty.files-written.caption">Кабинет записывает их сам после каждой правки</span></span>
-            </div>
+          <div data-xp="ftools">
+            <span role="status" data-xp="fbusy" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"></span>
           </div>
         </div>
+        <div data-xp="fx">
+          <section data-xp="fpane ftree">
+            <div data-xp="fscroll" style="padding: 8px;">
+              <div role="tree" aria-label="Файлы карты" data-slot="fajly.provodnik-karty.tree.aria" style="display: flex; flex-direction: column; gap: 4px;">
+                <div role="treeitem" aria-level="1" aria-setsize="2" aria-posinset="1" aria-selected="false" aria-expanded="true" aria-label="Карта" tabIndex="-1" data-id="docs/xpm/clinic/" data-xp="fnode" ref="" style="padding-left: 4px;">
+                    <span data-xp="ftwist" data-tip="foldClose" aria-hidden="true" style="width: 24px; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-xp="fturn" style="flex: none; transform: rotate(90deg);"><path d="M9 6l6 6l-6 6"></path></svg></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg></span>
+                    <span data-xp="fn" data-name="Карта" data-slot="fajly.provodnik-karty.folder-map.label" style="min-width: 0; overflow-wrap: anywhere; font-weight: 600;">Карта</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="1" aria-selected="false" aria-expanded="" aria-label="Выгрузки" tabIndex="-1" data-id="docs/xpm/clinic/export/" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg></span>
+                    <span data-xp="fn" data-name="Выгрузки" data-slot="karta.vygruzki-karty.title.section-title" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">Выгрузки</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="2" aria-selected="true" aria-expanded="" aria-label="map.yaml" tabIndex="0" data-id="docs/xpm/clinic/map.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="map.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 600;">map.yaml</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="3" aria-selected="false" aria-expanded="" aria-label="map.md" tabIndex="-1" data-id="docs/xpm/clinic/map.md" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M9 9l1 0"></path><path d="M9 13l6 0"></path><path d="M9 17l6 0"></path></svg></span>
+                    <span data-xp="fn" data-name="map.md" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">map.md</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="4" aria-selected="false" aria-expanded="" aria-label="map.comments.yaml" tabIndex="-1" data-id="docs/xpm/clinic/map.comments.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="map.comments.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">map.comments.yaml</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="5" aria-selected="false" aria-expanded="" aria-label="map.changes.yaml" tabIndex="-1" data-id="docs/xpm/clinic/map.changes.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="map.changes.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">map.changes.yaml</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="6" aria-selected="false" aria-expanded="" aria-label="map.marks.yaml" tabIndex="-1" data-id="docs/xpm/clinic/map.marks.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="map.marks.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">map.marks.yaml</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="7" aria-posinset="7" aria-selected="false" aria-expanded="" aria-label="map.findings.yaml" tabIndex="-1" data-id="docs/xpm/clinic/map.findings.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="map.findings.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">map.findings.yaml</span>
+                  </div><div role="treeitem" aria-level="1" aria-setsize="2" aria-posinset="2" aria-selected="false" aria-expanded="true" aria-label="Подготовка к встрече" tabIndex="-1" data-id=".claude/skills/entrypoint/state/xpm/clinic/" data-xp="fnode" ref="" style="padding-left: 4px;">
+                    <span data-xp="ftwist" data-tip="foldClose" aria-hidden="true" style="width: 24px; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-xp="fturn" style="flex: none; transform: rotate(90deg);"><path d="M9 6l6 6l-6 6"></path></svg></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg></span>
+                    <span data-xp="fn" data-name="Подготовка к встрече" data-slot="fajly.podgotovki-karty.preps.section-title" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">Подготовка к встрече</span>
+                  </div><div role="treeitem" aria-level="2" aria-setsize="1" aria-posinset="1" aria-selected="false" aria-expanded="" aria-label="prep.yaml" tabIndex="-1" data-id=".claude/skills/entrypoint/state/xpm/clinic/prep.yaml" data-xp="fnode" ref="" style="padding-left: 20px;">
+                    <span data-xp="" data-tip="" aria-hidden="true" style="width: 24px; flex: none;"></span>
+                    <span data-xp="fi" aria-hidden="true" style="display: inline-flex; flex: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bebab2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M10 13l-1 2l1 2"></path><path d="M14 13l1 2l-1 2"></path></svg></span>
+                    <span data-xp="fn" data-name="prep.yaml" data-slot="" style="min-width: 0; overflow-wrap: anywhere; font-weight: 400;">prep.yaml</span>
+                  </div>
+              </div>
+            </div>
+          </section>
+          <section data-xp="fpane fview" aria-label="Просмотр файла" data-slot="fajly.provodnik-karty.preview.aria">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 24px; border-bottom: 1px solid #56544f;">
+              <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;">
+                <h2 id="xp-file-title" style="flex: 1 1 120px; min-width: 0; padding: 4px 0; overflow-wrap: anywhere; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">map.yaml</h2>
+                <div role="group" aria-label="Как показать файл" data-slot="fajly.provodnik-karty.view.aria" style="display: inline-grid; flex: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #2e2c28;"><button type="button" aria-pressed="true" data-xp="seg" data-slot="fajly.provodnik-karty.view-look.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid #e2ded5; border-radius: 4px; background: #23211e; color: #e2ded5; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;">Карта</button><button type="button" aria-pressed="false" data-xp="seg" data-slot="fajly.provodnik-karty.view-file.tab" style="display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #bebab2; font: inherit; font-weight: 400; white-space: nowrap; cursor: pointer;">Файл</button></div>
+                <button type="button" aria-label="Открыть крупно" data-tip="big" data-xp="quiet" data-slot="fajly.provodnik-karty.big.tooltip" ref="" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer; margin-right: calc(0px - 8px);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M16 4l4 0l0 4"></path><path d="M14 10l6 -6"></path><path d="M8 20l-4 0l0 -4"></path><path d="M4 20l6 -6"></path></svg></button>
+              </div>
+              <span data-slot="fajly.provodnik-karty.about-map.caption" style="color: #bebab2;">Карта: дорожки, знаки, линии и описания</span>
+              <dl data-xp="fmeta">
+                <div><dt data-slot="fajly.provodnik-karty.place.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Где лежит</dt><dd><span style="display: inline-flex; align-items: flex-start; gap: 4px; max-width: 100%;"><span data-path="docs/xpm/clinic/map.yaml" style="min-width: 0; overflow-wrap: anywhere;">docs/xpm/clinic/map.yaml</span><span style="position: relative; display: inline-flex; flex: none; align-items: center;"><button type="button" aria-label="Скопировать полный путь" data-tip="copy" data-xp="quiet" data-slot="fajly.provodnik-karty.copy-path.tooltip" data-copy="file" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: #e2ded5; cursor: pointer; background: transparent; margin: -2px 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"></path><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"></path></svg></button><span role="status" data-xp="fcopied" style="position: absolute; left: auto; right: 0; top: auto; bottom: calc(100% + 2px); transform: none; z-index: 3; white-space: nowrap; pointer-events: none;"></span></span></span></dd></div>
+                <div><dt data-slot="fajly.provodnik-karty.written.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Записан</dt><dd>сегодня, 10:42</dd></div>
+                <div><dt data-slot="fajly.provodnik-karty.written-by.label" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Кто записывает</dt><dd data-slot="fajly.provodnik-karty.by-cabinet.caption">Кабинет, после каждой правки</dd></div>
+              </dl>
+            </div>
+            <div data-xp="fscroll scroll" role="region" tabIndex="0" aria-label="map.yaml" ref="" style="display: block;"><div ref=""></div></div>
+          </section>
+        </div>
+      </div>
+      </div>
+      <div style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: 360px; max-width: 100%; pointer-events: none;">
       </div>
     </main>
   </div>

@@ -741,7 +741,7 @@
 
 Пробел: у объекта `material` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента (docs/projects/xpm-app/object.md)
 
-Набор: `demo-data.json` рядом с контрактом — производный (`scripts/project/demo_data.py`, зерно `xpm-app`, «сегодня» — 2026-11-30); каждая запись и набор — `example: true`: макет на нём допустим, публикация — нет. Числа на экране — только из набора.
+Набор: `demo-data.json` рядом с контрактом — производный (`scripts/project/demo_data.py`, зерно `xpm-app`, «сегодня» — 2026-12-01); каждая запись и набор — `example: true`: макет на нём допустим, публикация — нет. Числа на экране — только из набора.
 
 ЗАПРЕТ: числа без источника в наборе; «10k+ users»; «Welcome back, John»; выдуманные отзывы и логотипы.
 
@@ -952,7 +952,7 @@
 | `karta.element.kind.caption` | `caption` | {kind, select, point {Ключевая точка} lane {Дорожка} trigger {Триггер} event {Событие} link {Линия} barrier {Барьер} stage {Этап} zone {Серая зона} blank {Белое пятно} corridor {Коридор} map {Табличка карты} other {Элемент карты}} | 30 | `approved` |
 | `karta.element.close.tooltip` | `tooltip` | Закрыть | 40 | `approved` |
 | `karta.element.edit.action` | `action` | Изменить | 20 | `approved` |
-| `karta.element.comment.action` | `action` | Прокомментировать | 20 | `approved` |
+| `karta.element.comment.action` | `action` | К комментариям | 20 | `approved` |
 | `karta.element.loading.title` | `title` | Карта процесса | 50 | `approved` |
 | `karta.element.loading-initial.status` | `status` | Карта открывается | 40 | `approved` |
 | `karta.element.panel.section-title` | `section-title` | Элемент карты | 50 | `approved` |
@@ -1000,7 +1000,7 @@
 | `karta.element.mark-added.toast` | `toast` | Метка добавлена | 40 | `approved` |
 | `karta.element.mark-removed.toast` | `toast` | Метка снята | 40 | `approved` |
 | `karta.holst.written.status` | `status` | Записано в {time} | 40 | `approved` |
-| `karta.holst.findings-open.action` | `action` | Находки и серые зоны | 30 | `approved` |
+| `karta.holst.findings-open.action` | `action` | Что разобрать | 30 | `approved` |
 | `karta.holst.loading.title` | `title` | Карта процесса | 50 | `approved` |
 | `karta.holst.loading-initial.status` | `status` | Карта открывается | 40 | `approved` |
 | `karta.holst.error-load.inline-message` | `inline-message` | Кабинет не открыл карту: {reason}. Проект и его карты на месте | 100 | `approved` |
@@ -1098,7 +1098,7 @@
 | `karta.karta-processa.recheck-mark.badge` | `badge` | Перепроверить | 20 | `approved` |
 | `karta.karta-processa.pending-mark.badge` | `badge` | Не записано | 20 | `approved` |
 | `karta.kommentarii-elementa.title.section-title` | `section-title` | Комментарии: {count} | 50 | `approved` |
-| `karta.kommentarii-elementa.reply.action` | `action` | Прокомментировать | 20 | `approved` |
+| `karta.kommentarii-elementa.reply.action` | `action` | Ответить | 20 | `approved` |
 | `karta.kommentarii-elementa.resolve.action` | `action` | Решить комментарий | 30 | `approved` |
 | `karta.kommentarii-elementa.reopen.action` | `action` | Открыть снова | 20 | `approved` |
 | `karta.kommentarii-elementa.remove.tooltip` | `tooltip` | Удалить комментарий | 40 | `approved` |
@@ -1120,7 +1120,7 @@
 | `karta.nakhodki-i-probely.retry.action` | `action` | Повторить | 20 | `approved` |
 | `karta.nakhodki-i-probely.empty-first-run.empty` | `empty` | Находок нет | 120 | `approved` |
 | `karta.nakhodki-i-probely.not-run.caption` | `caption` | {kind, select, check {Проверка карты ещё не запускалась} other {Смысловой аудит ещё не запускали}} | 70 | `approved` |
-| `karta.nakhodki-i-probely.title.section-title` | `section-title` | Находки и серые зоны | 50 | `approved` |
+| `karta.nakhodki-i-probely.title.section-title` | `section-title` | Что разобрать | 50 | `approved` |
 | `karta.nakhodki-i-probely.next-zone.action` | `action` | К следующей зоне | 20 | `approved` |
 | `karta.nakhodki-i-probely.collapse.tooltip` | `tooltip` | Свернуть панель | 40 | `approved` |
 | `karta.nakhodki-i-probely.findings.section-title` | `section-title` | Находки проверки: {count} | 50 | `approved` |
@@ -1129,7 +1129,7 @@
 | `karta.nakhodki-i-probely.risk.label` | `label` | Чем грозит | 30 | `approved` |
 | `karta.nakhodki-i-probely.suggestion.label` | `label` | Как исправить | 30 | `approved` |
 | `karta.nakhodki-i-probely.evidence.label` | `label` | Основание | 30 | `approved` |
-| `karta.nakhodki-i-probely.zones.section-title` | `section-title` | Серые зоны: {count} | 50 | `approved` |
+| `karta.nakhodki-i-probely.zones.section-title` | `section-title` | Серые зоны и белые пятна: {count} | 50 | `approved` |
 | `karta.otvet-na-nakhodku.title.section-title` | `section-title` | Ответ на находку | 50 | `approved` |
 | `karta.otvet-na-nakhodku.error-not-answered.caption` | `caption` | Ошибку ответом не закрыть, её исправляют | 70 | `approved` |
 | `karta.otvet-na-nakhodku.answer-choice.label` | `label` | Ответ | 30 | `approved` |
@@ -1181,7 +1181,7 @@
 | `karta.pravka-karty.mode-connect.status` | `status` | Выберите второй узел: нажатием или стрелками и Enter | 90 | `approved` |
 | `karta.pravka-karty.mode-move.status` | `status` | Выберите дорожку и столбец: нажатием или стрелками и Enter | 90 | `approved` |
 | `karta.pravka-karty.mode-place.status` | `status` | Выберите место нового элемента: нажатием или стрелками и Enter | 90 | `approved` |
-| `karta.pravka-karty.mode-zone.status` | `status` | Выберите участок: первую точку, потом последнюю | 90 | `approved` |
+| `karta.pravka-karty.mode-zone.status` | `status` | Выберите последнюю точку участка: нажатием или стрелками и Enter | 90 | `approved` |
 | `karta.pravka-karty.mode-cancel.action` | `action` | Отмена | 20 | `approved` |
 | `karta.pravka-karty.point-name.label` | `label` | Имя точки | 30 | `approved` |
 | `karta.pravka-karty.point-name.error` | `error` | Укажите имя точки | 70 | `approved` |
@@ -1259,7 +1259,7 @@
 | `karta.pravka-karty.sign-move.action` | `action` | Перенести | 20 | `approved` |
 | `karta.pravka-karty.lane-up.action` | `action` | Перенести выше | 20 | `approved` |
 | `karta.pravka-karty.lane-down.action` | `action` | Перенести ниже | 20 | `approved` |
-| `karta.pravka-karty.sign-comment.action` | `action` | Прокомментировать | 20 | `approved` |
+| `karta.pravka-karty.sign-comment.action` | `action` | К комментариям | 20 | `approved` |
 | `karta.pravka-karty.sign-remove.action` | `action` | Удалить | 20 | `approved` |
 | `karta.pravka-karty.point-lane.error` | `error` | Выберите дорожку этой карты | 70 | `approved` |
 | `karta.pravka-karty.limit.error` | `error` | Сократите до {max} знаков | 70 | `approved` |
@@ -1276,7 +1276,7 @@
 | `karta.svyazi-s-metodami.open-neighbour.link` | `link` | Открыть в «{method}» | 40 | `approved` |
 | `karta.svyazi-s-metodami.why-confirm.action` | `action` | Подтвердить пояснение | 30 | `approved` |
 | `karta.svyazi-s-metodami.edit.action` | `action` | Изменить связь | 20 | `approved` |
-| `karta.svyazi-s-metodami.ask.action` | `action` | Прокомментировать | 20 | `approved` |
+| `karta.svyazi-s-metodami.ask.action` | `action` | К комментариям | 20 | `approved` |
 | `karta.svyazi-s-metodami.remove.tooltip` | `tooltip` | Удалить связь | 40 | `approved` |
 | `karta.svyazi-s-metodami.new.section-title` | `section-title` | Новая связь | 50 | `approved` |
 | `karta.svyazi-s-metodami.address.label` | `label` | Адрес записи | 30 | `approved` |
@@ -1341,8 +1341,8 @@
 | `fajly.fajly-karty.crumb.nav` | `nav` | Файлы | 20 | `approved` |
 | `fajly.fajly-karty.title.title` | `title` | Файлы карты «{map}» | 80 | `approved` |
 | `fajly.fajly-karty.files.section-title` | `section-title` | Файлы карты в стратегии | 50 | `approved` |
-| `fajly.fajly-karty.files-written.status` | `status` | Записаны в {time} | 40 | `approved` |
-| `fajly.fajly-karty.files-written.caption` | `caption` | Кабинет записывает их сам после каждой правки | 70 | `approved` |
+| `fajly.fajly-karty.files-written.status` | `status` | Записано в {time} | 40 | `approved` |
+| `fajly.fajly-karty.files-written.caption` | `caption` | Карта и её текст для чтения: кабинет записывает их в стратегию после каждой правки | 100 | `approved` |
 | `fajly.fajly-karty.version.link` | `link` | Версия карты | 30 | `approved` |
 | `fajly.fajly-karty.loading-initial.status` | `status` | Файлы открываются | 40 | `approved` |
 | `fajly.fajly-karty.loading-refresh.status` | `status` | Лист обновляется | 40 | `approved` |
@@ -1425,7 +1425,7 @@
 21. Сгенерированное ИИ помечено как сгенерированное; ассистент не выдаёт себя за человека.
 22. Никаких выдуманных чисел, метрик, логотипов и имён в интерфейсе (см. 01-state-matrix.md §6.3).
 
-Бан-лист холста — `brief.yaml` этого входа (`design_system.bans`: приметы дефолтного вида и запреты проекта); запреты брифа на вид: градиентов нет нигде — фон, кнопки, границы, карта: поиск gradient( в стилях — 0; стекла нет: backdrop-filter — 0 элементов, панели над картой сплошные; неона и свечения нет: тени с нулевым смещением и размытием больше 8 px — 0, цветных теней нет; эмодзи и маскотов нет: эмодзи в интерфейсе — 0, персонажей и талисманов нет; пиктограммы дорожек — «человек» и «машина»; «SaaS-фиолетового» нет: акцент, выделение и фокус — вне полосы оттенков 270–320°; лавандовый тон дорожки #EADEF6 — тон стандарта, не акцент; разноцветных стикеров досок нет: заливки цветом у комментариев, заметок и карточек — 0; тон — только у дорожек карты, тёплые пастели — только у выбора, счётчика и подсветки оболочки; кричат только барьеры: хрома OKLCH больше 0,12 — только у барьера (#D90064 и его ступени для текста и тёмной темы); статусы и находки — формой, толщиной и словом, выбор — абрикосом со вторым признаком; цвет — не единственный носитель смысла: дорожку называет имя, барьер — раздел «Барьеры», статус — слово (нотация, принцип 1; WCAG 1.4.1); почти-чёрный — ступень нейтрали: #1E1E1E — токен шкалы, литералов цвета в компонентах нет (ui 11/04, маркер 33); тени у карточек и строк нет — карточка держится на границе 1 px; модель глубины листов — ручка «тени» карточки стиля (ui 12/04 §1.4); кегль интерфейса не больше 32 px; надписи карты масштабируются вместе с картой (ui 12/04 §1.4); кнопок-пилюль нет (ui 12/04 §1.4); капс-надзаголовков и мета-строк через «·» нет; прописные — только у подписей этапа и ряда по нотации (ui 11/04 §2.9).
+Бан-лист холста — `brief.yaml` этого входа (`design_system.bans`: приметы дефолтного вида и запреты проекта); запреты брифа на вид: градиентов нет нигде — фон, кнопки, границы, карта: поиск gradient( в стилях — 0; стекла нет: backdrop-filter — 0 элементов, панели над картой сплошные; неона и свечения нет: тени с нулевым смещением и размытием больше 8 px — 0, цветных теней нет; эмодзи и маскотов нет: эмодзи в интерфейсе — 0, персонажей и талисманов нет; пиктограммы дорожек — «человек» и «машина»; «SaaS-фиолетового» нет: акцент, выделение и фокус — вне полосы оттенков 270–320°; лавандовый тон дорожки #EADEF6 — тон стандарта, не акцент; разноцветных стикеров досок нет: заливки цветом у комментариев, заметок и карточек — 0; тон — только у дорожек карты, пастели — только у выбора, счётчика и подсветки оболочки; кричат только барьеры: хрома OKLCH больше 0,12 — только у барьера (#D90064 и его ступени для текста и тёмной темы); статусы и находки — формой, толщиной и словом, выбор — синим из семьи цветов карты со вторым признаком; цвет — не единственный носитель смысла: дорожку называет имя, барьер — раздел «Барьеры», статус — слово (нотация, принцип 1; WCAG 1.4.1); почти-чёрный — ступень нейтрали: #1E1E1E — токен шкалы, литералов цвета в компонентах нет (ui 11/04, маркер 33); тени у карточек и строк нет — карточка держится на границе 1 px; модель глубины листов — ручка «тени» карточки стиля (ui 12/04 §1.4); кегль интерфейса не больше 32 px; надписи карты масштабируются вместе с картой (ui 12/04 §1.4); кнопок-пилюль нет (ui 12/04 §1.4); капс-надзаголовков и мета-строк через «·» нет; прописные — только у подписей этапа и ряда по нотации (ui 11/04 §2.9).
 
 ## Примеры
 
