@@ -306,12 +306,13 @@
               "type": "array",
               "items": {
                 "type": "object",
-                "description": "Строка таблицы: значения условий по колонкам; у триггера — узел ветки (to), у точки — вердикт (verdict).",
+                "description": "Строка таблицы: значения условий по колонкам; у триггера — узел ветки (to) и подпись ветки (label), у точки — вердикт (verdict).",
                 "required": ["cells"],
                 "additionalProperties": false,
                 "properties": {
                   "cells": { "$ref": "#/$defs/texts" },
                   "to": { "$ref": "#/$defs/id", "description": "Узел, в который ведёт ветка строки, — у триггера." },
+                  "label": { "$ref": "#/$defs/text", "description": "Подпись строки — у триггера, слово-два: подписывает её ветку и видна в обоих видах в начале ветки (references/notation.md § Узлы). Без подписи ветку называют ячейки строки." },
                   "verdict": { "$ref": "#/$defs/text", "description": "Вердикт строки — у точки: что решено при этих условиях." }
                 }
               }
@@ -328,7 +329,7 @@
           "if": { "properties": { "type": { "const": "point" } } },
           "then": {
             "not": { "anyOf": [ { "required": ["role"] }, { "required": ["source"] }, { "required": ["code"] }, { "required": ["attach"] } ] },
-            "properties": { "table": { "properties": { "rows": { "items": { "not": { "required": ["to"] } } } } } }
+            "properties": { "table": { "properties": { "rows": { "items": { "not": { "anyOf": [ { "required": ["to"] }, { "required": ["label"] } ] } } } } } }
           }
         },
         {

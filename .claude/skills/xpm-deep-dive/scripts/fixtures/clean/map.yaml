@@ -142,8 +142,8 @@ nodes:
     table:
       columns: [Документы, Товар]
       rows:
-        - {cells: [в порядке, цел], to: "4"}
-        - {cells: [нет чека, —], to: "3"}
+        - {cells: [в порядке, цел], to: "4", label: Да}
+        - {cells: [нет чека, —], to: "3", label: Нет}
   - {id: С2, type: event, role: веха, lane: buyer, name: Заявка одобрена, attach: "3", channels: [chat]}
   - id: "4"
     type: point

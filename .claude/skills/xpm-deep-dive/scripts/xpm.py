@@ -3,16 +3,18 @@
 с ней, сборка её читаемого вида map.md, заведение новой карты, PDF подготовки к сессии картирования, адреса элементов
 карты, реестр правил и самопроверка.
 
-Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build, и файлы
-общего контекста методов — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
+Карта — docs/xpm/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build, вид
+карты map.view.yaml — закрепления раскладки по схеме schemas/view.schema.json, необязательный, и файлы общего
+контекста методов — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
 (.claude/rules/method-layers.md §4): их проверяет общая проверка .claude/skills/method-context/ по индексу карты.
 Подготовка к сессии — .claude/skills/entrypoint/state/xpm/<map>/prep.yaml по схеме schemas/prep.schema.json.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/xpm-deep-dive/venv/bin/python -I .claude/skills/xpm-deep-dive/scripts/xpm.py <команда> …
 
-  check [MAP…] [--json] [--repo PATH]     схема, машинные правила, подготовка к сессии (PREP-SCHEMA) и файлы общего
-                                          контекста рядом с картой (CTX-…); без MAP — все docs/xpm/*/map.yaml
+  check [MAP…] [--json] [--repo PATH]     схема, машинные правила, подготовка к сессии (PREP-SCHEMA), вид карты
+                                          (VIEW-SCHEMA, XPM-V01) и файлы общего контекста рядом с картой (CTX-…); без
+                                          MAP — все docs/xpm/*/map.yaml
   build [MAP…] [--repo PATH]              собрать map.md рядом с map.yaml; без MAP — все карты
   new NAME [--modality "как есть"|"как будет"|гибрид] [--actor ИМЯ] [--repo PATH]
                                           добавить docs/xpm/<slug>/map.yaml: паспорт и дорожка-актор
@@ -35,7 +37,8 @@ docs/xpm/<slug>/.
 
 Карту и подготовку любая команда читает строго (README method-context, «Строгое чтение своих файлов»): с повтором
 ключа, циклом или бомбой псевдонимов файл не прочитан. У карты check даёт одну XPM-SCHEMA, остальные правила по ней
-молчат, index пуст, build отказывает; у подготовки — одну PREP-SCHEMA, а prep-pdf отказывает.
+молчат, index пуст, build отказывает; у подготовки — одну PREP-SCHEMA, а prep-pdf отказывает; у вида — одну
+VIEW-SCHEMA, а закрепления не сверяются.
 
 Предупреждения и подсказки, которые человек решил «принята» или «ложная» в файле находок карты (audit: xpm.py,
 lens: check), check не показывает и не считает; на ошибке и на правиле, которое решением не закрывают (rules), решение
@@ -122,6 +125,8 @@ ACT = True
 RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, что проверяет, ACT)
     "XPM-SCHEMA": ("error", "файл читается строго (YAML без повторов ключей) и проходит схему"),
     "PREP-SCHEMA": ("error", "подготовка к сессии (prep.yaml) читается строго и проходит схему; map — эта карта"),
+    "VIEW-SCHEMA": ("error", "вид карты (map.view.yaml), если он есть, читается строго и проходит схему; map — эта "
+                             "карта"),
     "XPM-S01": ("warning", "паспорт: name, system, purpose, position, modality, boundary.start и end, authors", ACT),
     "XPM-S02": ("warning", "есть актор; дорожка-агент не стоит выше актора", ACT),
     "XPM-S03": ("error", "ссылки на дорожки, ряды, каналы, узлы и вложенные карты целы; id и линии не повторяются"),
@@ -165,6 +170,9 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, что
                            "связей слоя", ACT),
     "XPM-L03": ("info", "пояснение связи — допущение: владелец его не подтвердил; у карты stable — warning", ACT),
     "XPM-L05": ("warning", "у связи есть пояснение (why): на сессии его дописывают после; у карты stable — error", ACT),
+    "XPM-V01": ("warning", "закрепление вида ведёт на узел или линию карты и не спорит с ней: ряд — из рядов дорожки "
+                           "узла, у узла без своего ряда; точки излома — на дорожках и рядах карты; стороны — по виду "
+                           "линии; подпись — у линии с подписью или каналом; на элемент одно закрепление", ACT),
 }.items()}
 ACTS = frozenset(code for code, r in RULES.items() if r.act)   # решением не закрывают — для общей проверки
 STABLE_SEVERITY = {"XPM-F06": "warning", "XPM-L03": "warning", "XPM-L05": "error"}   # тяжесть у карты stable
@@ -519,11 +527,16 @@ def schema_message(e) -> str:
     if v == "additionalProperties":
         tail = e.message.split("(", 1)[1] if "(" in e.message else ""
         extra = ", ".join(f"«{x}»" for x in re.findall(r"'([^']+)'", tail))
+        if list(e.absolute_path)[-1:] == ["set"] and isinstance(e.schema, dict):     # закрепление вида: узел или линия
+            whom = ("узлу задают col, row и gap, а out, in, via, over и label — линии"
+                    if "узлу" in str(e.schema.get("description")) else
+                    "линии задают out, in, via, over и label, а col, row и gap — узлу")
+            return f"лишнее поле {extra} — {whom}: уберите его или поправьте ref"
         return f"лишнее поле {extra} — в схеме такого нет: уберите его или назовите по схеме"
     if v == "enum":
         allowed = ", ".join(f"«{x}»" for x in e.validator_value)
         return f"значение {json.dumps(inst, ensure_ascii=False)} не из списка — возьмите одно из: {allowed}"
-    if v == "const" and list(e.absolute_path) in (["xpm"], ["xpm-prep"]) and isinstance(inst, int) \
+    if v == "const" and list(e.absolute_path) in (["xpm"], ["xpm-prep"], ["xpm-view"]) and isinstance(inst, int) \
             and not isinstance(inst, bool):
         want = e.validator_value
         if inst < want:
@@ -545,6 +558,8 @@ def schema_message(e) -> str:
         return "пустая строка — напишите текст или уберите поле"
     if v == "minItems":
         return f"список пуст — нужен хотя бы {e.validator_value} элемент"
+    if v == "minProperties":
+        return "пусто — задайте хотя бы одно поле или уберите его"
     if v == "pattern":
         if str(e.validator_value).startswith("^business:material:"):
             return (f"«{inst}» — не адрес материала: business:material:<slug>, где slug — строка "
@@ -552,6 +567,13 @@ def schema_message(e) -> str:
         if str(e.validator_value).startswith("^business:stakeholder:"):
             return (f"«{inst}» — не адрес стейкхолдера: business:stakeholder:<slug>, где slug — строка "
                     "docs/business/stakeholder.md")
+        if str(e.validator_value).startswith("^xpm:map:"):
+            return f"«{inst}» — не адрес карты: xpm:map:<map>, где map — папка docs/xpm/<map>/"
+        if str(e.validator_value).startswith("^xpm:(?:"):
+            return (f"«{inst}» — не адрес узла или линии: узел — xpm:<вид>:<map>/<id>, вид — point, trigger или "
+                    "event по type узла; линия — xpm:link:<map>/<from>><to>")
+        if e.validator_value == r"\S":
+            return "пояснение пустое — напишите, что было плохо: что на что легло или куда ушла линия"
         if str(e.validator_value).startswith("^[a-z]+:"):
             return (f"«{inst}» — не адрес связи: запись слоя — <слой>:<вид>:<slug>, элемент метода — "
                     "<код>:<вид>:<карта>/<id>, например business:business-problem:<slug> или hm:goal:<карта>/Ц-1")
@@ -582,6 +604,13 @@ def schema_message(e) -> str:
         return f"не по форме — {what[:1].lower() + what[1:] if what else 'строка или словарь по схеме'}"
     if v == "minimum":
         return f"значение {inst} меньше {e.validator_value}"
+    if v == "exclusiveMinimum":
+        return f"значение {inst} — нужно больше {e.validator_value}"
+    if v == "maximum":
+        return f"значение {inst} больше {e.validator_value}"
+    if v == "multipleOf":
+        return (f"значение {inst} — не через {e.validator_value}: столбец — целым числом, просвет между столбцами — "
+                "половиной")
     if v == "not" and isinstance(inst, dict) and inst.get("type") in FORBIDDEN:
         bad = [k for k in FORBIDDEN[inst["type"]] if k in inst]
         return (f"у узла типа «{TYPE_WORD[inst['type']]}» ({inst['type']}) не бывает полей "
@@ -590,8 +619,9 @@ def schema_message(e) -> str:
         sp = list(e.schema_path)
         branch = sp[sp.index("allOf") + 1] if "allOf" in sp else None
         if branch == 0:
-            return ("у строки таблицы решений точки не бывает to — строка точки даёт вердикт (verdict) и никуда не "
-                    "ведёт: уберите to или сделайте узел триггером")
+            bad = " и ".join(k for k in ("to", "label") if k in inst) or "to"
+            return (f"у строки таблицы решений точки не бывает {bad} — строка точки даёт вердикт (verdict) и никуда не "
+                    f"ведёт, ветки с подписью у неё нет: уберите {bad} или сделайте узел триггером")
         if branch == 1:
             return ("у строки таблицы решений триггера не бывает verdict — строка триггера и есть ветка в узел (to): "
                     "уберите verdict или сделайте узел точкой")
@@ -607,8 +637,8 @@ def schema_at(kind: str, pointer: str):
 
 
 def schema_errors(kind: str, data):
-    """→ [(путь, сообщение)] по схеме kind (map · prep); у подготовки ещё даты at по календарю: образец схемы держит
-    только форму."""
+    """→ [(путь, сообщение)] по схеме kind (map · prep · view); у подготовки и вида ещё даты at по календарю: образец
+    схемы держит только форму."""
     errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
     out = []
     for e in errs:
@@ -618,7 +648,7 @@ def schema_errors(kind: str, data):
             out.append(([key], ready_message(key, data["status"]["state"])))
         else:
             out.append((path, schema_message(e)))
-    return out + (ctx.bad_times(data) if kind == "prep" else [])
+    return out + (ctx.bad_times(data) if kind in ("prep", "view") else [])
 
 
 def prep_gaps(prep: dict) -> list[str]:
@@ -717,7 +747,8 @@ class Model:
                     continue
                 have.add((nid, to))
                 cells = [c for c in texts(as_dict(r).get("cells")) if c not in EMPTY_CELLS]
-                self.links.append(Link(src=nid, dst=to, type="ток", label=" · ".join(cells), implicit=True))
+                label = txt(as_dict(r).get("label")) or " · ".join(cells)     # подпись строки — подпись её ветки
+                self.links.append(Link(src=nid, dst=to, type="ток", label=label, implicit=True))
         self.out, self.inc = {}, {}
         for x in self.links:
             self.out.setdefault(x.src, []).append(x)
@@ -851,6 +882,7 @@ class Checker:
         self._seen = set()
         self.data, self.yaml_error = load_yaml(path)
         self.m = Model(self.data)
+        self.view = None            # вид карты (map.view.yaml), прочитанный check_view
         self.under = (repo / DOCS_XPM / self.slug / "map.yaml").resolve() == path.resolve()
         self.arg = self.slug if self.under else show(path, repo)       # как назвать карту в подсказках
 
@@ -979,8 +1011,35 @@ class Checker:
         if isinstance(own, str) and own != self.slug and not any(path[:1] == ["map"] for path, _ in errs):
             add(f"map: подготовка карты «{own}» лежит у карты «{self.slug}» — измените map или перенесите файл", "map")
 
+    def view_path(self) -> Path:
+        """Вид карты — закрепления раскладки рядом с картой: map.view.yaml у map.yaml."""
+        return self.path.with_name(f"{self.path.stem}.view.yaml")
+
+    def check_view(self):
+        """Вид карты, если он есть: читается строго, проходит схему, map — эта карта. Файл свой, поэтому он проверяется
+        и у карты, которая не прочиталась; закрепления по карте сверяет v01 — только у прочитанного вида."""
+        p = self.view_path()
+        if not p.is_file():
+            return
+
+        def add(message):
+            self.add("VIEW-SCHEMA", message, file=p.name)
+
+        data, err = load_yaml(p)
+        if err or not isinstance(data, dict):
+            add(f"{p.name} {err or 'пуст или не словарь — нужен вид по схеме view.schema.json'}")
+            return
+        errs = schema_errors("view", data)
+        for path, msg in errs:
+            add(f"{fmt_path(path)}: {msg}")
+        own = data.get("map")
+        if isinstance(own, str) and own != self.addr("map") and not any(path[:1] == ["map"] for path, _ in errs):
+            add(f"map: вид карты «{own}» лежит у карты «{self.addr('map')}» — измените map или перенесите файл")
+        self.view = data
+
     def run(self) -> list[Finding]:
         self.check_prep()
+        self.check_view()
         if self.yaml_error:
             self.add("XPM-SCHEMA", f"map.yaml {self.yaml_error}")
             return self.sorted_items()
@@ -992,7 +1051,7 @@ class Checker:
         for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.s13, self.s14,
                      self.s15, self.c01, self.c02, self.c05, self.c06, self.c07, self.c08, self.c21, self.f01, self.f02,
                      self.f03, self.f04, self.f05, self.f06, self.f08, self.f09, self.f10, self.f11, self.f12, self.f13,
-                     self.f14, self.l01_l02, self.l03, self.l05):
+                     self.f14, self.l01_l02, self.l03, self.l05, self.v01):
             rule()
         return self.sorted_items()
 
@@ -1765,6 +1824,95 @@ class Checker:
         elif mt.group(1) != source_hash(self.data):
             self.add("XPM-F09", f"map.md собран из другой версии map.yaml — пересоберите: xpm.py build {self.arg}")
 
+    # --- вид карты (map.view.yaml)
+
+    VIEW_REF = re.compile(r"^xpm:(?:(point|trigger|event):([a-z0-9]+(?:-[a-z0-9]+)*)/(.+)"
+                          r"|link:([a-z0-9]+(?:-[a-z0-9]+)*)/([^>]+)>(.+))$")
+    TRIGGER_OUT = ("право", "верх", "низ")     # ветки триггера — по вершинам ромба (notation.md § Узлы)
+
+    def v01(self):
+        """Закрепления вида — по карте: узел того вида, что в адресе, или линия из links либо ветка строки таблицы
+        триггера; ряд — из рядов дорожки узла, у узла без своего row; точки излома — на дорожках и рядах карты;
+        стороны — по виду линии: линия тока выходит из точки и события справа, из триггера — по вершинам, входит
+        слева, взаимодействие примыкает сверху и снизу; подпись — у линии с подписью или каналом; на элемент одно
+        закрепление. Закрепление, у которого адрес не по форме, назвала VIEW-SCHEMA — здесь оно пропускается."""
+        if not isinstance(self.view, dict):
+            return
+        m, name, first = self.m, self.view_path().name, {}
+        lines = {}
+        for x in m.links:
+            lines.setdefault((x.src, x.dst), []).append(x)
+        for k, pin in enumerate(as_list(self.view.get("pins")), 1):
+            ref = as_dict(pin).get("ref")
+            hit = self.VIEW_REF.match(ref) if isinstance(ref, str) else None
+            if not hit:
+                continue
+            st = as_dict(as_dict(pin).get("set"))
+
+            def add(message, node=None, link=None):
+                self.add("XPM-V01", f"закрепление {k} ({ref}): {message}", node=node, link=link, file=name)
+
+            kind, slug, nid, lslug, a, b = hit.groups()
+            if (slug or lslug) != self.slug:
+                add(f"ведёт на карту «{slug or lslug}», а вид — карты «{self.slug}»: в адресе — карта этого вида")
+                continue
+            if ref in first:
+                add(f"у элемента уже есть закрепление {first[ref]} — сведите set обоих в одно")
+                continue
+            first[ref] = k
+            if kind:
+                n = m.node.get(nid)
+                if n is None:
+                    add(f"узла {nid} на карте нет — снимите закрепление: узел удалён или его номер другой")
+                    continue
+                t = n.get("type")
+                if t != kind:
+                    fix = (f"адрес узла — xpm:{t}:{self.slug}/{nid}" if t in TYPE_WORD
+                           else "вид узла неизвестен — поправьте его type в карте")
+                    add(f"{m.who(nid)} — не {TYPE_WORD[kind]}: в адресе — вид узла по его type; {fix}", node=nid)
+                    continue
+                row = sid(st.get("row"))
+                if row is not None:
+                    lane, own = sid(n.get("lane")), sid(n.get("row"))
+                    rows = m.rows_of(lane)
+                    if row not in rows:
+                        add(f"ряда «{row}» нет в дорожке «{m.lane_name(lane)}» — ряды дорожки: "
+                            f"{', '.join(rows) if rows else 'нет, она — один ряд'}", node=nid)
+                    elif own is not None and own != row:
+                        add(f"у {m.who(nid, 'gen')} ряд записан в карте — «{own}»: ряд — часть карты, вид его не "
+                            "меняет; уберите row из закрепления или поправьте карту", node=nid)
+                continue
+            got = lines.get((a, b))
+            at = f"{a}→{b}"
+            if not got:
+                add(f"линии {a} → {b} на карте нет — снимите закрепление: линию удалили или в адресе не та сторона, "
+                    "адрес — от from к to", node=a if a in m.node else None)
+                continue
+            for i, pt in enumerate(as_list(st.get("via")), 1):
+                lane, row = sid(as_dict(pt).get("lane")), sid(as_dict(pt).get("row"))
+                if lane is not None and lane not in m.lane:
+                    add(f"точка излома {i}: дорожки «{lane}» на карте нет", link=at)
+                elif lane is not None and row is not None and row not in m.rows_of(lane):
+                    add(f"точка излома {i}: ряда «{row}» нет в дорожке «{m.lane_name(lane)}»", link=at)
+            x = got[0]
+            for key, end in (("out", a), ("in", b)):
+                side = st.get(key)
+                if not isinstance(side, str):
+                    continue
+                if x.interaction:
+                    ok, rule = ("верх", "низ"), "взаимодействие примыкает к знаку сверху и снизу"
+                elif key == "in":
+                    ok, rule = ("лево",), "линия тока входит в знак слева"
+                elif as_dict(m.node.get(end)).get("type") == "trigger":
+                    ok, rule = self.TRIGGER_OUT, "ветки выходят из правой, верхней и нижней вершин ромба"
+                else:
+                    ok, rule = ("право",), "линия тока выходит из знака справа"
+                if side not in ok:
+                    add(f"{key}: «{side}» у {m.who(end, 'gen')} — {rule} (references/notation.md § Линии): "
+                        f"поставьте {' или '.join(f'«{w}»' for w in ok)} или уберите {key}", link=at)
+            if "label" in st and not any(y.label or y.channel for y in got):
+                add("у линии нет ни подписи, ни канала — закреплять нечего: уберите label из set", link=at)
+
 
 def _stem(w: str) -> str:
     k = 0
@@ -2138,6 +2286,8 @@ def node_md(m: Model, n: dict, level: str) -> list[str]:
                 end = md_cell(r.get("verdict")) if txt(r.get("verdict")) else "вердикт не записан"
             else:
                 end = f"→ {md_cell(sid(r.get('to')))}" if sid(r.get("to")) else "ветка не указана"
+                if txt(r.get("label")):
+                    end += f" «{md_cell(r.get('label'))}»"
             out.append("| " + " | ".join(md_cell(c) for c in cells) + f" | {end} |")
     return out + [""]
 
@@ -2601,10 +2751,45 @@ R_EVENT = 0.6 * D           # событие — диагональ 1,2 d
 R_WIP = 0.9 * D             # кольцо «в разработке» — 1,8 d
 GAP = 0.25 * D              # зазор между концом линии и контуром знака
 NAME_SIZE = 0.6 * D         # кегль имени узла; подпись ветки — 0,45 d курсивом
+# Ширины знаков листа «Заготовка карты» — по Noto Sans: им Chromium печатает лист там, где системного шрифта
+# интерфейса нет (prep.css, --xp-font). Сотые доли кегля, по три цифры на знак, округлены вверх; сняты с файлов
+# NotoSans-Regular, -Italic и -Bold. Свес знаков за ширину — у курсива до 0,1 кегля с каждой стороны, у прямых — 0,05.
+GLYPHS = ("АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяЁё"
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+          " .,:;!?«»\"'()-–—·…/№%+=<>[]&*_°#@$€₽„“”‘’")
+GLYPH_W = {style: {c: int(w[3 * k: 3 * k + 3]) / 100 for k, c in enumerate(GLYPHS)} for style, w in (
+    ("regular", "064062065053070056086059077077062071091075079074061064056063081059075070104105070086065064106064057"
+                "060058044059057075049065065053058075064061063062048048051073053064062090091070078060050084056056057"
+                "064065064073056052073075034028062053091076079061079063055056074060093059057058057062048062057035062"
+                "062026026054026094062061062062042048037062051079053051047058058058058058058058058058058026027027027"
+                "027027044051051041023030030033050100027080038102084058058058058033033074056045043065090058058059042"
+                "036036018018"),
+    ("italic", "057057060048063052079054071071057065085068073068057059051058076053068065096097064080056059099058057055"
+               "055046057050085045058058049055070061057058058046088047068049060056088090060073053046079054052050057060"
+               "059067052048068068033028057048085071073057073058051051068056086053051054057058046058050032058058026026"
+               "050026088058057058058040044034058047073049047045056056056056056056056056056056026026026026026027043048"
+               "048040022029029032048096026077036096080058058058058029029068056040043065085056056059043036036018018"),
+    ("bold", "069064068057077056095065083083068075095077080075063064058067086067079073108112073091064067107067061063"
+             "063048067060088056072072062065085067062066064052056057082058069066097099071085062052088060056060069068"
+             "064074056055073077039034067057095082080063080066056058076065097067063058061064052064060039064066031031"
+             "062031099066062064064046050044066057086058057049058058058058058058058058058058026029029029029029048062"
+             "062048027034034033050100029086042103091058058058058034034075055042043065090058058060052045045022022"),
+)}
+GLYPH_INK = {"regular": 0.05, "italic": 0.1, "bold": 0.05}
 
 
-def sheet_svg(m: Model | None, prep: dict) -> str:
-    """Альбомный лист «Заготовка карты»: дорожки карты и участников, узлы карты, место рисовать."""
+def text_w(text: str, size: float, style: str = "regular") -> float:
+    """Ширина строки листа по ширинам знаков Noto Sans (без свеса); незнакомый знак — шириной «Ш»."""
+    w = GLYPH_W[style]
+    return size * sum(w.get(c, w["Ш"]) for c in text)
+
+
+def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
+    """Альбомный лист «Заготовка карты»: дорожки карты и участников, узлы карты, место рисовать.
+
+    gaps — запас за столбцом (номер столбца → ширина): подписи веток ромба негде встать, не задев соседей, — лист
+    раскладывается заново с запасом за столбцом этого ромба, шагом 0,5 d и не больше 5 d на столбец."""
+    gaps = dict(gaps or {})
     W, H = 277.0, 158.0                             # мм: область рисунка на листе A4 альбомом
     label_w = 38.0
     parts = [as_dict(x) for x in as_list(prep.get("participants"))]
@@ -2650,7 +2835,10 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
     unit_h = max(13.0, min(38.0, (H - strip_h) / max(units, 1)))   # мало дорожек — больше места рисовать
     col_w = (W - label_w) / ncol if ncol else 0
     col_w = max(col_w, 13.5) if ncol else 0
-    vw = max(W, label_w + col_w * ncol)
+    vw = max(W, label_w + col_w * ncol + sum(gaps.values()))
+
+    def colx(c):                                     # левый край столбца с запасами столбцов левее
+        return label_w + col_w * c + sum(v for k, v in gaps.items() if k < c)
     vh = max(H, strip_h + unit_h * units)
     # координаты рядов
     y, lane_y, row_y = strip_h, [], {}
@@ -2700,7 +2888,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                f'y2="{lane_y[-1][1]:.2f}"/>')
 
     def cx(i):
-        return label_w + col_w * (cols[i] + 0.5)
+        return colx(cols[i]) + col_w * 0.5
 
     def cy(i):
         n = m.node[i]
@@ -2712,8 +2900,8 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
         starts = sorted({cols[sid(s.get("from"))]: txt(s.get("name")) for s in m.stages
                          if sid(s.get("from")) in cols}.items())
         for k, (c, name) in enumerate(starts):
-            xx = label_w + col_w * c
-            span = ((starts[k + 1][0] if k + 1 < len(starts) else ncol) - c) * col_w
+            xx = colx(c) - gaps.get(c - 1, 0) / 2
+            span = colx(starts[k + 1][0] if k + 1 < len(starts) else ncol) - colx(c)
             if c > 0:
                 out.append(f'<line class="sv-stage" x1="{xx:.2f}" y1="1" x2="{xx:.2f}" y2="{lane_y[-1][1]:.2f}"/>')
             for j, line in enumerate(wrap_label(name.upper(), max(3, int((span - 1.6) / 1.45)), 2)):
@@ -2741,6 +2929,9 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
         splits = {i for i in pos if sum(1 for x in m.out.get(i, []) if x.flow and x.dst in pos) >= 2}
         verticals = []                                # (x, y от, y до, исток) — чужой вертикали избегаем
         labels = []                                   # подписи ветвей: рисуются после линий
+        up, down = {}, {}                             # ромб → самая правая вертикаль вверх и вниз сразу за ним
+        segs = []                                     # (линия, точки) нарисованных линий — препятствия для подписей
+        fan = {}                                      # узел → его линии тока: ветки одного ромба
         for x in m.links:
             if x.src not in pos or x.dst not in pos or x.src == x.dst:
                 continue
@@ -2756,12 +2947,13 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 mark = ' marker-end="url(#ar)"' if not x.sync else ""
                 out.append(f'<line class="sv-inter" x1="{x1 + ux * ra:.2f}" y1="{y1 + uy * ra:.2f}" '
                            f'x2="{x2 - ux * rb:.2f}" y2="{y2 - uy * rb:.2f}"{mark}/>')
+                segs.append((id(x), [(x1 + ux * ra, y1 + uy * ra), (x2 - ux * rb, y2 - uy * rb)]))
                 continue
             cls = "sv-flow sv-dash" if x.dashed else "sv-flow"
             mark = ' marker-end="url(#ar)"'               # стрелка на каждом входе в узел
             branch = m.node[x.src].get("type") == "trigger" and x.label
             r = 0.5 * D
-            label_at = None
+            label_at, rise = None, None               # rise — вертикаль вверх сразу за знаком
             if x.back or x2 < x1 - 0.1:               # возврат: вправо, вверх над рядом, влево, вниз, в знак слева
                 yt = min(y1, y2) - min(unit_h * 0.34, 6.5)
                 xa, xb = x1 + ra + r, x2 - rb - r
@@ -2769,7 +2961,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                      f"L{xa:.2f},{yt + r:.2f} Q{xa:.2f},{yt:.2f} {xa - r:.2f},{yt:.2f} L{xb + r:.2f},{yt:.2f} "
                      f"Q{xb:.2f},{yt:.2f} {xb:.2f},{yt + r:.2f} L{xb:.2f},{y2 - r:.2f} Q{xb:.2f},{y2:.2f} "
                      f"{xb + r:.2f},{y2:.2f} L{x2 - rb:.2f},{y2:.2f}")
-                label_at = ("free", (xa + xb) / 2, yt - 0.7, "middle")
+                label_at, rise = ("stack", x.src, xa, y1, -1, r, abs(y1 - yt)), xa   # правее подъёма, над рядом
             elif abs(y1 - y2) < 0.1 and any(abs(py - y1) < 0.1 and x1 < px < x2 for j, (px, py) in pos.items()
                                              if j not in (x.src, x.dst)):
                 # в своём ряду между концами стоят чужие узлы — линия огибает их сверху, а не протыкает «шампуром»
@@ -2779,10 +2971,10 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                      f"L{xa:.2f},{yt + r:.2f} Q{xa:.2f},{yt:.2f} {xa + r:.2f},{yt:.2f} L{xb - r:.2f},{yt:.2f} "
                      f"Q{xb:.2f},{yt:.2f} {xb:.2f},{yt + r:.2f} L{xb:.2f},{y2 - r:.2f} Q{xb:.2f},{y2:.2f} "
                      f"{x2 - rb:.2f},{y2:.2f}")
-                label_at = ("free", (xa + xb) / 2, yt - 0.7, "middle")
+                label_at, rise = ("top", x.src, xa + r, yt, xb - r), xa             # над верхом, сразу за поворотом
             elif abs(y1 - y2) < 0.1:
                 d = f"M{x1 + ra:.2f},{y1:.2f} L{x2 - rb:.2f},{y2:.2f}"
-                label_at = ("free", (x1 + ra + x2 - rb) / 2, y1 - 0.9, "middle")
+                label_at = ("start", x.src, x1 + ra, y1, x2 - rb, None)
             else:                                     # на другой ряд или дорожку — излом со скруглением 0,5 d
                 sy = 1 if y2 > y1 else -1
                 r = max(0.2, min(r, abs(y2 - y1) / 2))
@@ -2792,7 +2984,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 lo_y, hi_y = min(y1, y2), max(y1, y2)
                 cand = []
                 for k in range(c1, max(c1, c2 - 1) + 1):
-                    g = label_w + col_w * (k + 1)
+                    g = colx(k + 1) - gaps.get(k, 0) / 2
                     cross = sum(1 for j, (px, py) in pos.items() if j not in (x.src, x.dst) and (
                         (abs(py - y1) < 0.1 and x1 < px < g) or (abs(py - y2) < 0.1 and g < px < x2)))
                     shared = sum(1 for vx, va, vb, vs in verticals
@@ -2803,24 +2995,168 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 verticals.append((best[2], lo_y, hi_y, x.src))
                 d = (f"M{x1 + ra:.2f},{y1:.2f} L{xm - r:.2f},{y1:.2f} Q{xm:.2f},{y1:.2f} {xm:.2f},{y1 + sy * r:.2f} "
                      f"L{xm:.2f},{y2 - sy * r:.2f} Q{xm:.2f},{y2:.2f} {xm + r:.2f},{y2:.2f} L{x2 - rb:.2f},{y2:.2f}")
-                if xm - x1 <= col_w:                  # ответвление сразу за знаком — подпись вдоль вертикали
+                if xm - x1 <= col_w + gaps.get(c1, 0):  # ответвление сразу за знаком — подпись вдоль вертикали
                     label_at = ("stack", x.src, xm, y1, sy, r, abs(y2 - y1))
-                else:                                 # поворот у цели — подпись над первой горизонталью
-                    label_at = ("free", (x1 + ra + xm - r) / 2, y1 - 0.9, "middle")
+                    rise = xm if sy < 0 else None
+                    if sy > 0 and m.node[x.src].get("type") == "trigger":
+                        down[x.src] = max(down.get(x.src, xm), xm)
+                else:                                 # поворот у цели — подпись над горизонталью сразу за знаком,
+                    label_at = ("start", x.src, x1 + ra, y1, xm - r, (xm, sy, r, y2, x2 - rb))
             out.append(f'<path class="{cls}" d="{d}"{mark}/>')
+            nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", d)]
+            segs.append((id(x), list(zip(nums[0::2], nums[1::2]))))
+            fan.setdefault(x.src, set()).add(id(x))
+            if rise is not None and m.node[x.src].get("type") == "trigger":
+                up[x.src] = max(up.get(x.src, rise), rise)
             if branch and label_at:
-                labels.append((label_at, short(x.label, 16)))
-        stacked = {}                                  # подписи ветвей одной вертикали — друг под другом
-        for spec, text in sorted(labels, key=lambda t: t[0][6] if t[0][0] == "stack" else 0):
-            if spec[0] == "free":
-                _, lx, ly_, anchor = spec
-            else:
-                _, src, xm, y1, sy, r, _dy = spec
-                k = stacked.get((src, round(xm, 1), sy), 0)
-                stacked[(src, round(xm, 1), sy)] = k + 1
-                lx, ly_, anchor = xm + 0.7, y1 + sy * (r + 1.8 + 2.3 * k) + (0.6 if sy > 0 else 0), "start"
-            out.append(f'<text class="sv-branch" x="{lx:.2f}" y="{ly_:.2f}" font-size="{0.45 * D:.2f}" '
-                       f'text-anchor="{anchor}">{esc(text)}</text>')
+                labels.append((label_at, x.label, id(x)))
+        # подписи веток триггера — в начале своей ветки, сразу за ромбом (references/notation.md § Линии, «Место
+        # подписи линии»). Рамка подписи с запасом 0,12 d не задевает знаков, номеров, имён, других подписей и чужих
+        # линий и не пересекает рамок дорожек. Подсказки в PDF нет, поэтому без «…»: у ромба — над линией (у вертикали
+        # — справа) одной строкой или в две по словам, потом с другой стороны линии, потом дальше по своей части
+        # ветки — там, где линий других веток того же ромба рядом нет; места нет нигде — где задевает меньше всего
+        chars = max(6, int((col_w - 1.4) / 1.12))
+        keep = 0.12 * D                               # запас рамки подписи
+        size = 0.45 * D                               # кегль подписи ветки
+        # строка над горизонталью и под ней — так, что рамка с запасом не задевает линию (линия — полоса 0,44 мм)
+        lift, drop = 0.22 + keep + 0.25 * size + 0.01, 0.22 + keep + 0.8 * size + 0.01
+        paths = {key: pts for key, pts in segs if key is not None}
+
+        def tbox(x, y, text, size, anchor="start", style="regular"):
+            """Рамка строки: ширина — по знакам Noto Sans со свесом; 0,8 кегля над линией букв, 0,25 под ней."""
+            w, ink = text_w(text, size, style), GLYPH_INK[style] * size
+            left = x - w / 2 if anchor == "middle" else x - w if anchor == "end" else x
+            return left - ink, y - 0.8 * size, left + w + ink, y + 0.25 * size
+
+        def near(px, py, pts, tol=0.35) -> bool:      # точка лежит на ломаной
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                vx, vy = bx - ax, by - ay
+                t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / ((vx * vx + vy * vy) or 1.0)))
+                if (ax + t * vx - px) ** 2 + (ay + t * vy - py) ** 2 < tol * tol:
+                    return True
+            return False
+
+        # занятое на листе: (рамка, вес, линия, запас); ряд этапов, колонка подписей, край листа и рамки дорожек —
+        # без запаса: подпись их только не пересекает
+        taken = [((-10.0, -10.0, vw + 10, strip_h), 10, None, 0.0), ((-10.0, -10.0, label_w, vh + 10), 10, None, 0.0),
+                 ((vw, -10.0, vw + 10, vh + 10), 10, None, 0.0)]
+        taken += [((0.0, bot - 0.05, vw, bot + 0.05), 3, None, 0.0) for _top, bot in lane_y]
+        for i, (x0, y0) in pos.items():
+            n, r0 = m.node[i], rad(i)
+            ring = R_WIP if n.get("wip") is True else r0
+            top = y0 - max(ring, R_OPT_ARC if n.get("optional") is True else r0)
+            taken += [((x0 - ring, top, x0 + ring, y0 + ring), 10, None, keep),
+                      (tbox(x0 - r0 - 0.5, y0 - r0 - 0.6, str(i), 1.9, "end"), 5, None, keep)]
+            att = sid(n.get("attach"))
+            if n.get("role") == "веха" and att in pos and att != i:
+                segs.append((None, [(x0, y0 + R_EVENT + GAP), (pos[att][0], pos[att][1] - rad(att) - GAP)]))
+            if n.get("edge") in EDGE:
+                xe = x0 - r0 - GAP if n.get("edge") == "начало" else x0 + r0 + GAP
+                segs.append((None, [(xe, y0), (xe + (-1.5 if n.get("edge") == "начало" else 1.5) * D, y0)]))
+            if n.get("type") == "event" and n.get("role") == "веха" and y0 < strip_h:
+                taken += [(tbox(x0 + 2.8, y0 + 0.8, line, 1.9, "start", "italic"), 5, None, keep)
+                          for line in wrap_label(txt(n.get("name")), chars + 4, 1)]
+                continue
+            ly = y0 + max(r0, R_POINT) + 3.0
+            for line in wrap_label(txt(n.get("name")), chars, 3):
+                taken.append((tbox(x0, ly, line, NAME_SIZE, "middle", "bold"), 5, None, keep))
+                ly += NAME_SIZE * 1.2
+        for key, pts in segs:                         # линии — цепочкой малых рамок по ходу
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                steps = max(1, int(((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5 / 0.8))
+                taken += [((ax + (bx - ax) * j / steps - 0.22, ay + (by - ay) * j / steps - 0.22,
+                            ax + (bx - ax) * j / steps + 0.22, ay + (by - ay) * j / steps + 0.22), 1, key, keep)
+                          for j in range(steps + 1)]
+
+        def mine(own, src) -> set:
+            """Своя линия подписи и общий с ней ствол других веток того же ромба — не препятствие."""
+            sibs, path = fan.get(src, set()) - {own}, paths[own]
+            return {k for k, (b, _w, key, _p) in enumerate(taken) if key == own or (
+                key in sibs and near((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, path))}
+
+        def clash(boxes, skip) -> float:
+            hit = 0.0
+            for k, ((bx0, by0, bx1, by1), wgt, _key, pad) in enumerate(taken):
+                if k in skip:
+                    continue
+                for ax0, ay0, ax1, ay1 in boxes:
+                    dx = min(ax1 + pad, bx1) - max(ax0 - pad, bx0)
+                    dy = min(ay1 + pad, by1) - max(ay0 - pad, by0)
+                    if dx > 0 and dy > 0:
+                        hit += wgt * dx * dy
+            return hit
+
+        def along(own, src) -> list:
+            """Места дальше по своей части ветки: по ходу линии, где других веток того же ромба рядом нет; у
+            горизонтали — над ней и под ней, у вертикали — справа и слева."""
+            others = [paths[k] for k in fan.get(src, set()) - {own}]
+            pts, spots = paths[own], []
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                length = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+                flat, tall = abs(by - ay) < 0.01, abs(bx - ax) < 0.01
+                if length < 0.5 or not (flat or tall):
+                    continue
+                for j in range(int(length / 2.0) + 1):
+                    px, py = ax + (bx - ax) * j * 2.0 / length, ay + (by - ay) * j * 2.0 / length
+                    if any(near(px, py, o, 1.2) for o in others):   # своя часть — не у развилки
+                        continue
+                    if flat:
+                        sx, anchor = (px + 0.6, "start") if bx > ax else (px - 0.6, "end")
+                        spots += [(sx, py - lift, -1, anchor), (sx, py + drop, 1, anchor)]
+                    else:
+                        g = 1 if by > ay else -1
+                        spots += [(px + 0.7, py, g, "start"), (px - 0.7, py, g, "end")]
+            return spots
+
+        def split2(text: str):
+            words = text.split()
+            if len(words) < 2:
+                return None
+            cut = min(range(1, len(words)), key=lambda i: max(len(" ".join(words[:i])), len(" ".join(words[i:]))))
+            return [" ".join(words[:cut]), " ".join(words[cut:])]
+
+        tight = set()                                 # ромбы, подписям которых чистого места не нашлось
+
+        def place(skip, text, spots, src=None):
+            """Места по порядку: на каждом — одной строкой, потом в две по словам; первое, что ничего не задевает,
+            иначе — где задевает меньше всего."""
+            best = None
+            for x, y, grow, anchor in spots:         # grow: строки растут вверх (-1) или вниз (1) от строки у линии
+                for lines in (([text], split2(text)) if split2(text) else ([text],)):
+                    ys = [y - 2.0 * (len(lines) - 1 - j) if grow < 0 else y + 2.0 * j for j in range(len(lines))]
+                    boxes = [tbox(x, yy, line, size, anchor, "italic") for yy, line in zip(ys, lines)]
+                    cost = clash(boxes, skip)
+                    if best is None or cost < best[0]:
+                        best = (cost, x, ys, lines, anchor, boxes)
+                    if cost == 0:
+                        break
+                if best[0] == 0:
+                    break
+            if best[0] > 0 and src is not None:
+                tight.add(src)
+            _, x, ys, lines, anchor, boxes = best
+            taken.extend((b, 5, None, keep) for b in boxes)
+            for yy, line in zip(ys, lines):
+                out.append(f'<text class="sv-branch" x="{x:.2f}" y="{yy:.2f}" font-size="{size:.2f}" '
+                           f'text-anchor="{anchor}">{esc(line)}</text>')
+
+        kinds = {"stack": 0, "start": 1, "top": 2}
+        for spec, label, own in sorted(labels, key=lambda t: (kinds[t[0][0]],
+                                                              t[0][6] if t[0][0] == "stack" else t[0][4])):
+            text, src = txt(label).strip("«»\"' "), spec[1]
+            at = pos[src][0] + rad(src) + keep + 0.2      # сразу за правой вершиной ромба
+            if spec[0] == "stack":                    # ветка сворачивает сразу за ромбом — у вертикали справа, слева
+                _, _, xm, y1, sy, r, _dy = spec
+                y0 = y1 + sy * (r + 1.8) + (0.6 if sy > 0 else 0)
+                spots = [(xm + 0.7, y0, sy, "start"), (xm - 0.7, y0, sy, "end")]
+            elif spec[0] == "start":                  # ветка уходит по ряду — над линией правее подъёмов, под ней
+                _, _, _x0, y1, _x_end, _turn = spec
+                spots = [(max(at, up.get(src, 0.0) + 0.7), y1 - lift, -1, "start"),
+                         (max(at, down.get(src, 0.0) + 0.7), y1 + drop, 1, "start")]
+            else:                                     # обход сверху — над верхом сразу за поворотом, под ним
+                _, _, x0, yt, _x_end = spec
+                spots = [(x0 + 0.6, yt - lift, -1, "start"), (x0 + 0.6, yt + drop, 1, "start")]
+            place(mine(own, src), text, spots + along(own, src), src)
         for i, (x0, y0) in pos.items():               # ножки вех к точкам: точечные, без стрелки
             n = m.node[i]
             att = sid(n.get("attach"))
@@ -2829,8 +3165,7 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                 top = ay - rad(att) - GAP - (R_OPT_ARC - R_POINT if m.node[att].get("optional") is True else 0)
                 out.append(f'<line class="sv-inter" x1="{x0:.2f}" y1="{y0 + R_EVENT + GAP:.2f}" x2="{ax:.2f}" '
                            f'y2="{top:.2f}"/>')
-        # узлы; имя точки, вопрос триггера и имя события — одним кеглем 0,6 d и одной жирностью
-        chars = max(6, int((col_w - 1.4) / 1.12))
+        # узлы; имя точки, вопрос триггера и имя события — одним кеглем 0,6 d и одной жирностью; chars — выше
         for i, (x0, y0) in pos.items():
             n = m.node[i]
             t = n.get("type")
@@ -2868,6 +3203,10 @@ def sheet_svg(m: Model | None, prep: dict) -> str:
                            f'text-anchor="middle">{esc(line)}</text>')
                 ly += NAME_SIZE * 1.2
     out.append("</svg>")
+    if m is not None and cols:
+        grow = {cols[t]: gaps.get(cols[t], 0) + 0.5 * D for t in tight if gaps.get(cols[t], 0) < 5 * D}
+        if grow:                                     # тесно — запас за столбцом ромба и раскладка заново
+            return sheet_svg(m, prep, {**gaps, **grow})
     return "\n".join(out)
 
 
@@ -3497,7 +3836,7 @@ def selftest() -> int:
                        "| у кого | род | адрес | пояснение | статус |",
                        "| карта | служит | `business:business-problem:", "соответствует `ajtbd:segment:",
                        "| канал | связи | заметка |", "**Связи:**", "раскрывает `ajtbd:job:", "участник «",
-                       "источник `business:material:", "_(подтверждено — ", "; слова участника"):
+                       "источник `business:material:", "_(подтверждено — ", "; слова участника", "| → 4 «Да» |"):
             if needle not in md:
                 problems.append(f"map.md чистой фикстуры: нет «{needle}»")
 
@@ -3821,6 +4160,51 @@ def selftest() -> int:
         if schema_at("prep", "#/$defs/at").get("pattern") != as_dict(as_dict(shared.get("$defs")).get("at")).get(
                 "pattern"):
             problems.append("prep.schema.json: образец at не такой, как у файлов общего контекста")
+
+        # вид карты (map.view.yaml): верный вид у копии чистой карты — ни одной находки; повтор ключа — одна
+        # VIEW-SCHEMA, закрепления не сверяются; вид чужой карты; ошибка карты виду не мешает, а закрепления без карты
+        # не сверяются
+        if schema_at("view", "#/$defs/at").get("pattern") != as_dict(as_dict(shared.get("$defs")).get("at")).get(
+                "pattern"):
+            problems.append("view.schema.json: образец at не такой, как у файлов общего контекста")
+        cv = fx / "view-clean"
+        shutil.copytree(fx / "clean", cv)
+        signed = {"why": "Подпись ветки легла на имя точки", "by": "агент", "at": at}
+        view = {"xpm-view": 1, "map": "xpm:map:view-clean", "pins": [
+            {"ref": "xpm:point:view-clean/1", "set": {"col": 1, "row": "main", "gap": 2.5}, **signed},
+            {"ref": "xpm:trigger:view-clean/Т1", "set": {"gap": 3}, **signed},
+            {"ref": "xpm:link:view-clean/Т1>7",
+             "set": {"out": "низ", "in": "лево", "label": {"overview": "начало", "details": "начало"}}, **signed},
+            {"ref": "xpm:link:view-clean/7>3", "set": {"out": "низ", "in": "верх"}, **signed},
+            {"ref": "xpm:link:view-clean/4>5", "set": {"via": [{"col": 4.5, "lane": "courier"}],
+                                                       "label": {"overview": "скрыть"}}, **signed},
+            {"ref": "xpm:link:view-clean/Т2>3", "set": {"over": True}, **signed}]}
+        vp = cv / "map.view.yaml"
+        good = yaml.safe_dump(view, allow_unicode=True, sort_keys=False)
+        vp.write_text(good, encoding="utf-8")
+        compare("верный вид у чистой карты", check_map(cv / "map.yaml", root),
+                as_dict(expected.get("check")).get("clean"))
+        for label, text, words in (("вид с повтором ключа", good + "map: xpm:map:view-clean\n", "повторяется"),
+                                   ("вид чужой карты", good.replace("map: xpm:map:view-clean", "map: xpm:map:clinic"),
+                                    "лежит у карты «xpm:map:view-clean»")):
+            vp.write_text(text, encoding="utf-8")
+            items = check_map(cv / "map.yaml", root)
+            if [(f.code, f.file) for f in items] != [("VIEW-SCHEMA", "map.view.yaml")] or words not in items[0].message:
+                problems.append(f"{label}: ждём одну VIEW-SCHEMA со словами «{words}», а вышло "
+                                f"{[(f.code, f.message) for f in items]}")
+        vp.write_text(good, encoding="utf-8")
+        (cv / "map.yaml").write_text((cv / "map.yaml").read_text(encoding="utf-8") + "\nmap: {}\n", encoding="utf-8")
+        compare("верный вид у карты с повтором ключа", check_map(cv / "map.yaml", root), {"XPM-SCHEMA": 1})
+
+        # подпись строки таблицы решений триггера — подпись её ветки; у строки точки подписи не бывает
+        tm = Model({"nodes": [{"id": "Т", "type": "trigger", "table": {"columns": ["Сумма"], "rows": [
+            {"cells": ["до 10 000"], "to": "1", "label": "сразу"}, {"cells": ["больше"], "to": "2"}]}}]})
+        if [(x.dst, x.label) for x in tm.out.get("Т", [])] != [("1", "сразу"), ("2", "больше")]:
+            problems.append("подпись строки таблицы триггера: ветка без подписи строки — ждём её подписью ветки, "
+                            "без неё — ячейки строки")
+        if not any("не бывает to и label" in f.message for f in check_map(fx / "broken" / "map.yaml", root)
+                   if f.code == "XPM-SCHEMA"):
+            problems.append("фикстура broken: нет находки схемы о to и label у строки таблицы точки")
 
         # что вернёт load_yaml: << читается, остальное — причина словами и как исправить
         q = root / "load.yaml"

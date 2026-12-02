@@ -28,7 +28,7 @@ changes:
     items:
       - {ref: fx:item:demo/1, op: изменение, before: {name: Запись}, after: {name: Запись на приём}}
     state: подтверждено
-    decided: {by: аналитик студии, at: "2026-11-01T09:40:00+03:00", n: 6}
+    decided: {by: аналитик студии, at: "2026-11-01T09:40:00+03:00", n: 6, from: агент}   # from не из списка — CTX-SCHEMA
   - n: 6                     # confirm от агента — CTX-N02
     at: "2026-11-01T09:50:00+03:00"
     by: агент

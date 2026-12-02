@@ -5,3 +5,4 @@ path	kind	smoke	xfail
 ../xpm-deep-dive/scripts/README.md	data	data	
 ../xpm-deep-dive/schemas/map.schema.json	data	data	
 ../xpm-deep-dive/schemas/prep.schema.json	data	data	
+../xpm-deep-dive/schemas/view.schema.json	data	data	

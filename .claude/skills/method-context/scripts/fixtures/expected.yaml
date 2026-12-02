@@ -5,7 +5,7 @@
 check:
   clean: {}
   seeded:
-    CTX-SCHEMA: 1    # решённая ветка без resolved
+    CTX-SCHEMA: 2    # решённая ветка без resolved; decided.from правки 5 не из списка
     CTX-F01: 3       # у дополнения слоя, у подготовки, без карты рядом
     CTX-F02: 1       # файл комментариев со списком меток
     CTX-F03: 1       # пустой журнал второй карты
@@ -37,7 +37,7 @@ check:
 cli:
   clean: {}
   seeded:            # без индекса: не сверяются имя карты (CTX-M01), свои элементы и поля, статусы (CTX-K04)
-    CTX-SCHEMA: 1
+    CTX-SCHEMA: 2
     CTX-F01: 3
     CTX-F02: 1
     CTX-F03: 1
