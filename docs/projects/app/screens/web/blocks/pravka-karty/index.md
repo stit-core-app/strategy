@@ -391,11 +391,12 @@ status: draft
 # pravka-karty
 
 Правка карты руками — та же работа, что агент делает со слов людей процесса (формы `РИ-12.Р1`, `РИ-8.Р2`,
-`РИ-27.Р2`): поправку участника на встрече и после неё аналитик вносит теми же инструментами. Панель правки плавает
-вверху по центру окна полотна, а на `xs` встаёт над ним в поток (каркас `polotno`). На ней — «Добавить» с меню видов
-элемента, «Соединить», «Перенести», «Удалить» и «Отменить». Те же действия над выбранным знаком — в его меню: оно
-открывается кнопкой «Ещё» у знака, правой кнопкой мыши или Shift+F10, и набор пунктов один при любом способе
-(ux 04/10 §2.3). У дорожки в меню есть «Перенести выше» и «Перенести ниже».
+`РИ-27.Р2`): поправку участника на встрече и после неё аналитик вносит теми же инструментами. Группа правки — первая на
+островке внизу по центру видимой части окна полотна (каркас `polotno`): «Добавить» с меню видов элемента и «Отменить»
+(слово владельца 30.11: с островка уходят «Соединить», «Перенести» и «Удалить»). Действия над выбранным знаком — в его
+меню: оно открывается кнопкой «Ещё» у знака и в шапке панели элемента, правой кнопкой мыши или Shift+F10, и набор
+пунктов один при любом способе (ux 04/10 §2.3): «Соединить», «Перенести», «К комментариям» и «Удалить»; у дорожки —
+«Перенести выше», «Перенести ниже» и «Удалить», у линии и коридора — «Удалить». Delete удаляет выбранный знак.
 
 **Новый элемент.** Узел встаёт на дорожку выбранного знака, в следующий столбец; ничего не выбрано — включается выбор
 места: строка режима просит указать место нажатием на полотне или стрелками и Enter. Барьер добавляют к выбранной
@@ -409,29 +410,19 @@ status: draft
 заканчивают Enter или уходом из поля — она записывается. Esc возвращает записанное значение, а новый элемент без имени
 убирает (порядок Esc — конвенция `map.md`).
 
-**Свойства** — в поповере «Свойства элемента»: у каждого есть начальное значение, поэтому обязательных полей в поповере
-нет (ux 04/07 §4.2). Состав — по атрибутам глоссария:
-
-- у точки — дорожка, основание, «вне контроля» и почему, «опциональная» и когда бывает, «в разработке», граница,
-  уточнение;
-- у дорожки — человек или машина, внешний участник, ряды, уточнение;
-- у триггера — дорожка и уточнение;
-- у события — назначение, дорожка, точка вехи, система-источник и код внешнего сигнала, уточнение;
-- у линии — вид, подпись линии, «Штриховая», возврат, направление взаимодействия, канал, задержка — сколько и почему;
-- у серой зоны — вид и дорожки, у этапа — с какого узла, у коридора — начало, конец и уточнение.
-
-Дерево перечисляет поля всех видов, а на экране — поля одного выбранного элемента. Ряд и столбец узла, участников
-совместной точки и таблицу решений правит агент — в кабинете для них полей нет. Решение сессии: в поповере и без них
-десяток полей, а это предел для поповера (ux 04/07 §1.2).
+**Свойства** — раздел «Свойства» панели элемента (блок `podrobnosti-elementa`): поля правятся на месте, Enter или уход
+из поля записывают, Esc возвращает прежнее. Ряд и столбец узла, участников совместной точки и таблицу решений правит
+агент — в кабинете они только читаются.
 
 **Запись.** Правка видна на карте сразу и сразу видна агенту (форма `РИ-12.Р5`), записывается по ходу работы:
 состояния `saving` и `error-action` — у экранов. Место с неразобранной правкой агента правят только через ответ на неё —
 состояние `locked`. Без связи с сервисом кабинета карта только для чтения: команды панели недоступны, причина — в
 сообщении над полотном (состояние `offline`).
 
-**Без перетаскивания.** «Соединить» и «Перенести» работают нажатиями. Строка режима называет, что выбрать: второй узел
-— нажатием или стрелками и Enter, дорожку и столбец — так же (WCAG 2.5.7; клавиатурный контракт знаков —
-`design/system.yaml`). «Отмена» в строке и Esc выходят из режима. «Удалить» уносит элемент вместе с его линиями.
+**Без перетаскивания.** Знаки не перетаскивают: перетаскивание мышью двигает полотно. «Соединить» и «Перенести» работают
+нажатиями. Строка режима называет, что выбрать: второй узел — нажатием или стрелками и Enter, дорожку и столбец — так же
+(WCAG 2.5.7; README дизайн-системы, «Нотация карты»: соединение и перенос — кликами и клавишами, без
+перетаскивания). «Отмена» в строке и Esc выходят из режима. «Удалить» уносит элемент вместе с его линиями.
 «Отменить» и Ctrl+Z отменяют последнее своё действие на этой карте — правку руками, удаление элемента или комментария,
 ответ на правку агента (действие `undo`); уведомление об удалении или отклонении держит ту же отмену. Удалённое агентом остаётся на карте с
 отметкой «Правка агента», пока аналитик не подтвердит удаление (словарь действий, `remove`).
@@ -483,15 +474,6 @@ tree:
                     - ui:Tooltip:
                         - ui:Tooltip.Content:
                             - text:karta.pravka-karty.need-event.tooltip
-        - ui:IconButton action=connect:
-            - icon:line
-            - text:karta.pravka-karty.connect.tooltip
-        - ui:IconButton action=move:
-            - icon:arrows-move
-            - text:karta.pravka-karty.move.tooltip
-        - ui:IconButton action=remove:
-            - icon:trash
-            - text:karta.pravka-karty.remove.tooltip
         - ui:IconButton action=undo:
             - icon:arrow-back-up
             - text:karta.pravka-karty.undo.tooltip
@@ -567,175 +549,12 @@ tree:
                 - ui:Select value=data:koridor.event
                 - ui:Field.Error:
                     - text:karta.pravka-karty.corridor-event.error
-        - ui:Popover:
-            - ui:Popover.Trigger:
-                - ui:IconButton:
-                    - icon:adjustments
-                    - text:karta.pravka-karty.properties.tooltip
-            - ui:Popover.Content:
-                - layout:stack gap=md:
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.point-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-lane.label
-                            - ui:Select value=data:tochka.lane
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-basis.label
-                            - ui:RadioGroup value=data:tochka.basis
-                        - ui:Switch value=data:tochka.control:
-                            - text:karta.pravka-karty.point-control.label
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-control-reason.label
-                            - ui:TextInput value=data:tochka.control-reason
-                        - ui:Switch value=data:tochka.optional:
-                            - text:karta.pravka-karty.point-optional.label
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-condition.label
-                            - ui:TextInput value=data:tochka.condition
-                        - ui:Switch value=data:tochka.wip:
-                            - text:karta.pravka-karty.point-wip.label
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-edge.label
-                            - ui:RadioGroup value=data:tochka.edge
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.point-note.label
-                            - ui:TextInput value=data:tochka.note
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.lane-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.lane-form.label
-                            - ui:RadioGroup value=data:dorozhka.form
-                        - ui:Switch value=data:dorozhka.external:
-                            - text:karta.pravka-karty.lane-external.label
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.lane-rows.label
-                            - ui:TagInput value=data:dorozhka.rows
-                            - ui:Field.Hint:
-                                - text:karta.pravka-karty.lane-rows.hint
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.lane-note.label
-                            - ui:TextInput value=data:dorozhka.note
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.trigger-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.trigger-lane.label
-                            - ui:Select value=data:trigger.lane
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.trigger-note.label
-                            - ui:TextInput value=data:trigger.note
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.event-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-role.label
-                            - ui:Select value=data:sobytie.role
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-lane.label
-                            - ui:Select value=data:sobytie.lane
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-attach.label
-                            - ui:Select value=data:sobytie.attach
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-source.label
-                            - ui:TextInput value=data:sobytie.source
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-code.label
-                            - ui:TextInput value=data:sobytie.code
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.event-note.label
-                            - ui:TextInput value=data:sobytie.note
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.link-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-type.label
-                            - ui:RadioGroup value=data:liniya.type
-                            - ui:Field.Error:
-                                - text:karta.pravka-karty.link-type.error
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-label.label
-                            - ui:TextInput value=data:liniya.label
-                            - ui:Field.Error:
-                                - text:karta.pravka-karty.link-label.error
-                        - ui:Switch value=data:liniya.gap:
-                            - text:karta.pravka-karty.link-gap.label
-                        - ui:Switch value=data:liniya.back:
-                            - text:karta.pravka-karty.link-back.label
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-direction.label
-                            - ui:RadioGroup value=data:liniya.direction
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-channel.label
-                            - ui:Select value=data:liniya.channel
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-delay-time.label
-                            - ui:TextInput value=data:liniya.delay-time
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.link-delay-reason.label
-                            - ui:TextInput value=data:liniya.delay-reason
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.zone-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.zone-kind.label
-                            - ui:RadioGroup value=data:seraya-zona.kind
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.zone-lanes.label
-                            - ui:Listbox value=data:seraya-zona.lanes
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.stage-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.stage-from.label
-                            - ui:Select value=data:etap.from
-                            - ui:Field.Error:
-                                - text:karta.pravka-karty.stage-from.error
-                    - layout:stack gap=sm:
-                        - text:karta.pravka-karty.corridor-properties.section-title
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.corridor-from.label
-                            - ui:Select value=data:koridor.from
-                            - ui:Field.Error:
-                                - text:karta.pravka-karty.corridor-from.error
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.corridor-to.label
-                            - ui:Select value=data:koridor.to
-                        - ui:Field:
-                            - ui:Field.Label:
-                                - text:karta.pravka-karty.corridor-note.label
-                            - ui:TextInput value=data:koridor.note
         - ui:Menu:
             - ui:Menu.Trigger:
                 - ui:IconButton:
                     - icon:dots
                     - text:karta.pravka-karty.sign-menu.tooltip
             - ui:Menu.Content:
-                - ui:Menu.Item action=edit:
-                    - text:karta.pravka-karty.sign-edit.action
                 - ui:Menu.Item action=connect:
                     - text:karta.pravka-karty.sign-connect.action
                 - ui:Menu.Item action=move:

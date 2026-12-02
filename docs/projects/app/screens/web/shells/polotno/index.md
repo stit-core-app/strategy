@@ -1,25 +1,25 @@
 ---
 slug: polotno
 name: 'Каркас полотна'
-description: 'Шапка и левая панель основного каркаса, полотно карты во всё остальное окно, панель над полотном справа и слот окон'
+description: 'Шапка и левая панель основного каркаса, полотно карты во всё остальное окно, островок кнопок, панель справа и слот окон'
 slots:
-  crumb:   { required: false, accepts: 'tree', landmark: — }
+  status:  { required: false, accepts: 'tree', landmark: — }
   canvas:  { required: true,  accepts: 'block | tree', landmark: main }
   panel:   { required: false, accepts: 'block | tree', landmark: complementary }
   overlay: { required: false, accepts: 'block (modal/drawer)', landmark: — }
 responsive:
   xs:
-    crumb:   visible
+    status:  visible
     canvas:  visible
     panel:   fullscreen
     overlay: visible
   sm:
-    crumb:   visible
+    status:  visible
     canvas:  visible
     panel:   overlay
     overlay: visible
   md:
-    crumb:   visible
+    status:  visible
     canvas:  visible
     panel:   overlay
     overlay: visible
@@ -28,35 +28,44 @@ status: draft
 
 # polotno
 
-Полноэкранная капсула двух экранов карты: сам холст (`holst`) и элемент (`element`). Шапка с переключателем методов,
-крошками, оформлением, помощью и меню и левая панель разделов — те же, что у основного каркаса `osnovnoj`, вместе с
-правилами крошек, пунктов панели и `xs` (на кнопке метода остаётся код); меню кабинета и окно «Задать подпись» —
-тоже оттуда. Левая панель по умолчанию свёрнута в рельс: карте нужна вся ширина окна. Правее панели — описание
-карты и под ним окно полотна до низа окна браузера, без полей страницы. Полотно прокручивается полосами прокрутки и
-масштабируется в своём окне.
+Полноэкранная капсула двух экранов карты: сам холст (`holst`) и элемент (`element`). Шапка — значок метода,
+переключатель карты и строка записи — и левая панель разделов с «Помощью» и профилем внизу — те же, что у основного
+каркаса `osnovnoj`, вместе с правилами переключателя, пунктов панели и `xs`; окно «Задать подпись» — тоже оттуда.
+Левая панель по умолчанию свёрнута в рельс: карте нужна вся ширина окна. Правее панели — окно полотна до низа окна
+браузера, без полей страницы и без строки над картой: имя и статус карты — в переключателе карты в шапке. Полотно
+цельное, как в Фигме: его двигают и масштабируют в своём окне, а колонка имён дорожек и ряд этапов — части карты и к
+краю окна не прилипают.
 
 **Места частей над полотном** — одни на двух экранах, чтобы части не закрывали друг друга (дизайн-система, раздел
 Layout, «Каркас полотна»):
 
-- у левого края окна полотна — колонка заголовков дорожек, в левом нижнем углу — легенда (`MapCanvas`);
-- вверху по центру — панель правки, внизу по центру — панель вида, уведомления — над панелью вида;
-- справа — панель экрана (`panel`): на холсте — находки и серые зоны, на элементе — сам элемент. Она плавает над
-  полотном и его не сжимает: её открыли или закрыли — карта осталась на месте экрана;
-- сообщение о карте целиком — ошибка, нет связи, карта только для чтения — вверху окна полотна, под описанием карты;
-- поле, меню и сообщение у знака — у самого знака.
+- островок кнопок — внизу по центру видимой части окна полотна, одни иконки с подсказками: «Добавить» и «Отменить»;
+  комментарии, «Что разобрать», описание карты и легенда; поиск, «Подробности», «Вся карта» и «Только карта». Строка
+  режима правки — отдельной полосой над островком, уведомления — над ней;
+- справа — панель экрана (`panel`) на всю высоту под шапкой: на элементе — сам элемент, а по кнопкам островка — его
+  виды: комментарии, «Что разобрать», описание карты, легенда и поиск. Панель лежит над полотном и его не сжимает:
+  открыли, сменили или спрятали панель — карта стоит на месте. Видимая часть окна — всё, что левее панели: по ней
+  считаются середина островка, уведомления, «Вся карта» и переход к знаку;
+- имя дорожки, ушедшее за край или ставшее мельче читаемого, повторяет ярлычок у левого края видимой части;
+- сообщение о карте целиком — ошибка, нет связи, карта только для чтения — полосой под шапкой, в потоке: окно полотна
+  сдвигается вниз, знаков полоса не закрывает;
+- плашка, поле, меню и сообщение у знака — у самого знака.
 
 Знак в фокусе под эти части не уходит: вид сдвигается, чтобы знак и поле у него было видно (WCAG 2.4.11).
 
-**Панель экрана** на `sm` и `md` — немодальная: фокус не захватывает, а закрывают её кнопка «Закрыть» и Esc. Esc
-делает первое подходящее, изнутри наружу (конвенция `map.md`): закрывает меню, возвращает записанное значение в поле,
-выходит из режима правки, снимает выбор знака и только потом закрывает панель. Фокус возвращается на знак или ссылку,
-которые её открыли (ux 08/02 §8.12). Закрытую панель холста открывает кнопка «Находки и серые зоны» у правого края.
+**Панель экрана** на `sm` и `md` — немодальная: фокус не захватывает. Её прячет к правому краю кнопка «Скрыть панель»
+справа вверху; спрятанная панель не теряет ни выбора знака, ни набранного, а та же кнопка на том же месте — со знаком
+и номером выбранного — возвращает её. Esc и нажатие на пустое место карты снимают выбор. Esc делает одно на нажатие, по шагам изнутри наружу (конвенция
+`map.md`): меню, карточку знака, режим правки, поле, строку списка, список, панель, выбор. Фокус возвращается на знак
+или кнопку, которые открыли панель (ux 08/02 §8.12).
 
-**Увеличение до 400 %** (`xs`, WCAG 1.4.10). Страница прокручивается: шапка, описание карты и панели инструментов
-встают над окном полотна в поток, а окно полотна — не ниже окна браузера, поэтому полотну всегда хватает высоты. Само
-полотно — двумерное содержание, исключение критерия: оно прокручивается в своём окне, заголовки дорожек остаются у его
-левого края, легенда свёрнута до кнопки. Левая панель — рельсом. Панель экрана — во всю ширину окна поверх полотна, с
-«Закрыть». Панель находок на холсте закрыта и открывается только кнопкой: полотно ею не закрыто. Окна — не шире окна
+**«Только карта»** на островке гасит шапку и левую панель на месте и раскрывает лист карты до краёв окна; островок
+остаётся, где был. Выход — та же кнопка и Esc.
+
+**Увеличение до 400 %** (`xs`, WCAG 1.4.10). Страница прокручивается: шапка и полоса сообщения встают над окном полотна
+в поток, а окно полотна — не ниже окна браузера, поэтому полотну всегда хватает высоты. Само полотно — двумерное
+содержание, исключение критерия: оно прокручивается в своём окне. Левая панель — рельсом. Панель экрана — во всю
+ширину окна поверх полотна, с «Скрыть панель», и открывается только кнопкой: полотно ею не закрыто. Окна — не шире окна
 браузера за вычетом `space-md` с каждой стороны, кнопки в них переносятся (`DESIGN.md`, «Правило раскладки по
 ступеням»).
 
@@ -64,76 +73,64 @@ Layout, «Каркас полотна»):
 tree:
   - layout:stack:
       - ui:TopBar:
-          - layout:row align=center gap=md:
-              - block:metody
-              - ui:Breadcrumbs:
-                  - text:app.shell.crumbs.aria
-                  - ui:Breadcrumbs.Item:
-                      - ui:Link:
-                          - text:app.shell.projects.link
-                  - ui:Breadcrumbs.Item:
-                      - ui:Link:
-                          - data:proekt.name
-                  - ui:Breadcrumbs.Item:
-                      - ui:Menu:
-                          - ui:Menu.Trigger:
-                              - ui:Button level=tertiary:
-                                  - data:karta.name
-                                  - icon:chevron-down
-                          - ui:Menu.Content:
+          - layout:row justify=between align=center gap=md:
+              - layout:row align=center gap=sm:
+                  - block:metody
+                  - ui:Menu:
+                      - ui:Menu.Trigger:
+                          - text:app.shell.map-switch.aria
+                          - ui:Button level=tertiary:
+                              - data:karta.name
+                              - data:karta.status
+                              - icon:chevron-down
+                      - ui:Menu.Content:
+                          - ui:Menu.Group:
+                              - data:proekt.name
                               - ui:Menu.Item action=open:
+                                  - icon:check
                                   - data:karta.name
-                                  - ui:Badge value=data:karta.status
-                              - ui:Menu.Item:
-                                  - text:app.shell.all-maps.action
-                  - ui:Breadcrumbs.Item fills=$crumb
-          - layout:row align=center gap=sm:
-              - ui:SegmentedControl:
-                  - text:app.shell.theme.aria
-                  - ui:SegmentedControl.Item:
-                      - icon:sun
-                      - text:app.shell.theme-light.tab
-                  - ui:SegmentedControl.Item:
-                      - icon:moon
-                      - text:app.shell.theme-dark.tab
-                  - ui:SegmentedControl.Item:
-                      - icon:device-desktop
-                      - text:app.shell.theme-system.tab
-              - ui:Link action=open:
-                  - icon:help
-                  - text:app.shell.help.link
-              - ui:Menu:
-                  - ui:Menu.Trigger:
-                      - ui:IconButton:
-                          - icon:user
-                          - text:app.shell.account.tooltip
-                  - ui:Menu.Content:
-                      - ui:Menu.Item:
-                          - text:app.shell.signature.action
-                      - ui:Menu.Item:
-                          - text:app.shell.logout.action
+                                  - data:karta.status
+                          - ui:Menu.Separator
+                          - ui:Menu.Item:
+                              - text:app.shell.all-maps.action
+                          - ui:Menu.Item:
+                              - ui:Link:
+                                  - text:app.shell.projects.link
+              - layout:row align=center fills=$status
       - layout:row:
           - ui:Sidebar items=nav:
               - text:app.shell.nav.aria
+              - ui:IconButton:
+                  - icon:layout-sidebar-left-expand
+                  - text:app.shell.nav-toggle.tooltip
               - ui:Sidebar.Item:
                   - icon:map
                   - text:app.shell.nav-map.nav
               - ui:Sidebar.Item:
-                  - icon:list-check
-                  - text:app.shell.nav-changes.nav
-                  - ui:Badge:
-                      - text:app.shell.nav-changes.badge
-              - ui:Sidebar.Item:
                   - icon:folder
                   - text:app.shell.nav-files.nav
-              - ui:Sidebar.Item:
-                  - icon:book
-                  - text:app.shell.nav-knowledge.nav
-              - ui:IconButton:
-                  - icon:layout-sidebar-left-expand
-                  - text:app.shell.nav-toggle.tooltip
+              - ui:Sidebar.Group:
+                  - ui:Sidebar.Item:
+                      - ui:Link action=open:
+                          - icon:help
+                          - text:app.shell.help.link
+                  - ui:Menu:
+                      - ui:Menu.Trigger:
+                          - ui:Sidebar.Item:
+                              - icon:user
+                              - text:app.shell.account.nav
+                      - ui:Menu.Content:
+                          - text:app.shell.account.tooltip
+                          - ui:Menu.Item:
+                              - text:app.shell.signature.action
+                          - ui:Menu.Item:
+                              - text:app.shell.logout.action
           - layout:stack fills=$canvas
-      - layout:layer fills=$panel
+      - layout:layer:
+          - ui:IconButton:
+              - icon:layout-sidebar-right-collapse
+              - text:app.shell.side-toggle.tooltip
+          - layout:stack fills=$panel
       - layout:layer fills=$overlay
       - ui:Modal:
           - ui:Modal.Header:

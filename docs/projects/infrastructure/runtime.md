@@ -47,6 +47,9 @@
 
 | slug | name | type | environment | servers | status |
 |---|---|---|---|---|---|
+| `local` | Установка на компьютере | `compose` | `prod` | `` [`analyst-computer`] `` | `draft` |
+| `on-server` | Приложение на сервере | `compose` | `prod` | `` [`app-server`] `` | `draft` |
+| `copies` | Копии базы | `compose` | `prod` | `` [`copies-server`] `` | `draft` |
 
 > Заполняется под бизнес. Примеры: `main-cluster` · «Основной кластер» ·
 > `kubernetes` · `prod` · `` [`srv-prod-1`, `srv-prod-2`] `` · `draft`;

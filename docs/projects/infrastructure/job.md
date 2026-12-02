@@ -60,6 +60,8 @@
 
 | slug | name | trigger | target | status |
 |---|---|---|---|---|
+| `db-copy` | Копия базы | `` `schedule: раз в сутки` `` | `` [`service:app/backend`] `` | `draft` |
+| `restore-check` | Проверка восстановления | `` `schedule: раз в неделю` `` | `` [`service:app/backend`, `runtime:copies`] `` | `draft` |
 
 > Заполняется под бизнес. Пример: `pg-backup` · «Бэкап баз» ·
 > `` `schedule: каждую ночь` `` ·

@@ -5,20 +5,15 @@
 |---|---|---|---|---|
 | `app.shell.projects.link` | link | Проекты | 20 | approved |
 | `app.shell.all-maps.action` | action | Все карты проекта | 30 | approved |
-| `app.shell.crumbs.aria` | aria | Путь | 20 | approved |
-| `app.shell.theme.aria` | aria | Оформление | 30 | approved |
-| `app.shell.theme-light.tab` | tab | Светлое | 20 | approved |
-| `app.shell.theme-dark.tab` | tab | Тёмное | 20 | approved |
-| `app.shell.theme-system.tab` | tab | Как в системе | 20 | approved |
+| `app.shell.map-switch.aria` | aria | Карта: | 20 | approved |
 | `app.shell.help.link` | link | Помощь | 20 | approved |
 | `app.shell.nav.aria` | aria | Разделы | 20 | approved |
 | `app.shell.nav-map.nav` | nav | Карта | 20 | approved |
-| `app.shell.nav-changes.nav` | nav | Правки | 20 | approved |
-| `app.shell.nav-changes.badge` | badge | {count} | 10 | approved |
 | `app.shell.nav-files.nav` | nav | Файлы | 20 | approved |
-| `app.shell.nav-knowledge.nav` | nav | База знаний | 20 | approved |
 | `app.shell.nav-toggle.tooltip` | tooltip | {state, select, open {Свернуть панель разделов} other {Развернуть панель разделов}} | 40 | approved |
+| `app.shell.side-toggle.tooltip` | tooltip | {state, select, open {Скрыть панель} other {Показать панель}} | 40 | approved |
 | `app.shell.account.tooltip` | tooltip | Меню кабинета | 40 | approved |
+| `app.shell.account.nav` | nav | Профиль | 20 | approved |
 | `app.shell.signature.action` | action | Подпись | 20 | approved |
 | `app.shell.logout.action` | action | Выйти | 20 | approved |
 | `app.shell.signature-dialog.title` | title | Задать подпись | 50 | approved |
@@ -29,6 +24,7 @@
 | `app.shell.session-extend.action` | action | Продлить | 20 | approved |
 | `app.shell.session-logout.action` | action | Выйти | 20 | approved |
 | `app.shell.connection-lost.banner` | banner | Нет связи с сервисом кабинета, правки не записываются. Введённое не пропадёт: повторите, когда связь вернётся | 120 | approved |
+| `app.shell.back-to-list.aria` | aria | Назад: {name} | 60 | approved |
 | `proekty.karty-v-proekte.loading.title` | title | Карты проекта | 50 | approved |
 | `proekty.karty-v-proekte.loading-initial.status` | status | Карты открываются | 40 | approved |
 | `proekty.karty-v-proekte.loading-refresh.status` | status | Список обновляется | 40 | approved |
@@ -92,8 +88,6 @@
 | `proekty.karty-proekta.remove-submit.action` | action | Удалить карту | 20 | approved |
 | `karta.element.written.status` | status | Записано в {time} | 40 | approved |
 | `karta.element.kind.caption` | caption | {kind, select, point {Ключевая точка} lane {Дорожка} trigger {Триггер} event {Событие} link {Линия} barrier {Барьер} stage {Этап} zone {Серая зона} blank {Белое пятно} corridor {Коридор} map {Табличка карты} other {Элемент карты}} | 30 | approved |
-| `karta.element.close.tooltip` | tooltip | Закрыть | 40 | approved |
-| `karta.element.edit.action` | action | Изменить | 20 | approved |
 | `karta.element.comment.action` | action | К комментариям | 20 | approved |
 | `karta.element.loading.title` | title | Карта процесса | 50 | approved |
 | `karta.element.loading-initial.status` | status | Карта открывается | 40 | approved |
@@ -142,7 +136,10 @@
 | `karta.element.mark-added.toast` | toast | Метка добавлена | 40 | approved |
 | `karta.element.mark-removed.toast` | toast | Метка снята | 40 | approved |
 | `karta.holst.written.status` | status | Записано в {time} | 40 | approved |
-| `karta.holst.findings-open.action` | action | Что разобрать | 30 | approved |
+| `karta.holst.comments-open.tooltip` | tooltip | Открытые комментарии: {count} | 60 | approved |
+| `karta.holst.findings-open.tooltip` | tooltip | Что разобрать. Правки: {changes}, находки: {findings}, зоны и пятна: {zones} | 80 | approved |
+| `karta.holst.legend-open.tooltip` | tooltip | Легенда | 40 | approved |
+| `karta.holst.summary-open.tooltip` | tooltip | Описание карты | 40 | approved |
 | `karta.holst.loading.title` | title | Карта процесса | 50 | approved |
 | `karta.holst.loading-initial.status` | status | Карта открывается | 40 | approved |
 | `karta.holst.error-load.inline-message` | inline-message | Кабинет не открыл карту: {reason}. Проект и его карты на месте | 100 | approved |
@@ -186,6 +183,11 @@
 | `karta.blok-pod-tochkoj.barriers.label` | label | Барьеры | 30 | approved |
 | `karta.blok-pod-tochkoj.means.label` | label | Средства | 30 | approved |
 | `karta.blok-pod-tochkoj.out.label` | label | Выход | 30 | approved |
+| `karta.blok-pod-tochkoj.table.label` | label | Таблица решений | 30 | approved |
+| `karta.blok-pod-tochkoj.table-verdict.label` | label | Вердикт | 30 | approved |
+| `karta.blok-pod-tochkoj.feelings.label` | label | Чувства | 30 | approved |
+| `karta.blok-pod-tochkoj.insights.label` | label | Инсайты | 30 | approved |
+| `karta.blok-pod-tochkoj.ideas.label` | label | Идеи | 30 | approved |
 | `karta.blok-pod-tochkoj.in-default.placeholder` | placeholder | Выход точки «{point}» | 60 | approved |
 | `karta.blok-pod-tochkoj.item-channel.placeholder` | placeholder | Канал | 30 | approved |
 | `karta.blok-pod-tochkoj.item-remove.tooltip` | tooltip | Удалить из раздела | 40 | approved |
@@ -206,17 +208,17 @@
 | `karta.blok-pod-tochkoj.barrier-add.action` | action | Добавить барьер | 20 | approved |
 | `karta.blok-pod-tochkoj.means-add.action` | action | Добавить средство | 20 | approved |
 | `karta.blok-pod-tochkoj.out-add.action` | action | Добавить выход | 20 | approved |
-| `karta.blok-pod-tochkoj.done.action` | action | Закончить правку | 20 | approved |
-| `karta.dvizhenie-po-karte.overview.tab` | tab | Общий вид | 20 | approved |
-| `karta.dvizhenie-po-karte.details.tab` | tab | Подробности | 20 | approved |
-| `karta.dvizhenie-po-karte.zoom-out.tooltip` | tooltip | Отдалить | 40 | approved |
-| `karta.dvizhenie-po-karte.scale.status` | status | {scale} % | 12 | approved |
-| `karta.dvizhenie-po-karte.zoom-in.tooltip` | tooltip | Приблизить | 40 | approved |
+| `karta.blok-pod-tochkoj.channels-add.action` | action | Добавить канал | 20 | approved |
+| `karta.blok-pod-tochkoj.actions-add.action` | action | Добавить действие | 20 | approved |
+| `karta.blok-pod-tochkoj.item-mark.placeholder` | placeholder | Пометка | 20 | approved |
+| `karta.blok-pod-tochkoj.thoughts.label` | label | Мысли | 30 | approved |
+| `karta.blok-pod-tochkoj.item-thing.caption` | caption | вещь | 10 | approved |
+| `karta.blok-pod-tochkoj.item-remove.aria` | aria | Удалить из раздела: {item} | 220 | approved |
+| `karta.dvizhenie-po-karte.details-switch.label` | label | Подробности | 20 | approved |
+| `karta.dvizhenie-po-karte.details-switch.tooltip` | tooltip | Описания под знаками и тексты зон. Выключите — карта сожмётся, останутся имена (Ctrl+Q или Alt+Q) | 100 | approved |
 | `karta.dvizhenie-po-karte.whole-map.action` | action | Вся карта | 20 | approved |
-| `karta.dvizhenie-po-karte.to-point.label` | label | К точке | 30 | approved |
-| `karta.dvizhenie-po-karte.to-point.error` | error | Точки {number} на карте нет | 70 | approved |
-| `karta.dvizhenie-po-karte.to-point.action` | action | Перейти | 20 | approved |
-| `karta.dvizhenie-po-karte.blocks-in-details.hint` | hint | Блоки под точками видны в подробностях | 90 | approved |
+| `karta.dvizhenie-po-karte.zen-toggle.aria` | aria | Только карта | 30 | approved |
+| `karta.dvizhenie-po-karte.zen-toggle.tooltip` | tooltip | {state, select, on {Показать шапку и разделы (Esc)} other {Только карта}} | 40 | approved |
 | `karta.istoriya-pravok.loading-initial.status` | status | История правок открывается | 40 | approved |
 | `karta.istoriya-pravok.error-load.inline-message` | inline-message | Кабинет не открыл историю правок. Остальное работает | 100 | approved |
 | `karta.istoriya-pravok.retry.action` | action | Повторить | 20 | approved |
@@ -230,15 +232,46 @@
 | `karta.karta-processa.purpose.label` | label | Цель картирования | 30 | approved |
 | `karta.karta-processa.modality.label` | label | Модальность | 30 | approved |
 | `karta.karta-processa.boundary.label` | label | Граница | 30 | approved |
-| `karta.karta-processa.summary-toggle.tooltip` | tooltip | {state, select, open {Свернуть описание} other {Развернуть описание}} | 40 | approved |
-| `karta.karta-processa.summary-hide.tooltip` | tooltip | Убрать описание | 40 | approved |
-| `karta.karta-processa.summary-show.tooltip` | tooltip | Показать описание карты | 40 | approved |
-| `karta.karta-processa.open-comments.section-title` | section-title | Открытые комментарии: {count} | 50 | approved |
 | `karta.karta-processa.legend.section-title` | section-title | Легенда | 50 | approved |
-| `karta.karta-processa.legend-toggle.tooltip` | tooltip | {state, select, open {Свернуть легенду} other {Развернуть легенду}} | 40 | approved |
+| `karta.karta-processa.legend-channel.label` | label | канал точки | 40 | approved |
+| `karta.karta-processa.legend-channel.tooltip` | tooltip | Канал точки — значок и слово. Плашки стоят под именем точки в обоих видах, полное имя — в подсказке плашки | 140 | approved |
+| `karta.karta-processa.legend-channel-in.label` | label | вход | 40 | approved |
+| `karta.karta-processa.legend-channel-out.label` | label | выход | 40 | approved |
+| `karta.karta-processa.legend-channel-both.label` | label | вход и выход | 40 | approved |
+| `karta.karta-processa.legend-channel-tmp.label` | label | временная плашка | 40 | approved |
+| `karta.karta-processa.legend-channel-lit.tooltip` | tooltip | Плашка горит, пока точка выбрана: у неё — каналы входа и выхода, у соседей — каналы передачи. Временная — канала нет среди каналов точки | 140 | approved |
+| `karta.karta-processa.legend-keys.section-title` | section-title | Клавиши | 30 | approved |
+| `karta.karta-processa.legend-key-arrows.label` | label | Стрелки | 20 | approved |
+| `karta.karta-processa.legend-key-arrows.caption` | caption | перейти к соседнему знаку: вправо и влево — по дорожке, вверх и вниз — на соседнюю | 120 | approved |
+| `karta.karta-processa.legend-key-enter.label` | label | Enter | 20 | approved |
+| `karta.karta-processa.legend-key-enter.caption` | caption | выбрать знак и открыть его панель, ещё раз — снять выбор | 120 | approved |
+| `karta.karta-processa.legend-key-menu.label` | label | Shift+F10 | 20 | approved |
+| `karta.karta-processa.legend-key-menu.caption` | caption | открыть меню знака; в нём стрелки, Home и End, Tab закрывает | 120 | approved |
+| `karta.karta-processa.legend-key-delete.label` | label | Delete | 20 | approved |
+| `karta.karta-processa.legend-key-delete.caption` | caption | удалить выбранный знак | 120 | approved |
+| `karta.karta-processa.legend-key-undo.label` | label | Ctrl+Z | 20 | approved |
+| `karta.karta-processa.legend-key-undo.caption` | caption | отменить последнюю правку карты; в поле — сначала незаписанный текст | 120 | approved |
+| `karta.karta-processa.legend-key-esc.label` | label | Esc | 20 | approved |
+| `karta.karta-processa.legend-key-esc.caption` | caption | закрыть по шагам: меню, карточку, режим, поле, строку, список, панель, выбор | 140 | approved |
+| `karta.karta-processa.legend-key-details.label` | label | Ctrl+Q, Alt+Q | 20 | approved |
+| `karta.karta-processa.legend-key-details.caption` | caption | убрать или вернуть подробности — описания под знаками | 120 | approved |
+| `karta.karta-processa.legend-key-search.label` | label | / | 20 | approved |
+| `karta.karta-processa.legend-key-search.caption` | caption | открыть поиск по карте | 120 | approved |
+| `karta.karta-processa.legend-key-zoom.label` | label | + − 0 | 20 | approved |
+| `karta.karta-processa.legend-key-zoom.caption` | caption | сделать карту крупнее, мельче или показать целиком | 120 | approved |
+| `karta.karta-processa.legend-key-island.label` | label | Tab, стрелки | 20 | approved |
+| `karta.karta-processa.legend-key-island.caption` | caption | пройти по кнопкам островка: стрелки, Home и End; в меню Tab закрывает | 140 | approved |
+| `karta.karta-processa.legend-key-lists.label` | label | ↑ ↓ Home End | 20 | approved |
+| `karta.karta-processa.legend-key-lists.caption` | caption | перейти между строками в списках правой панели; Esc сворачивает строку | 120 | approved |
 | `karta.karta-processa.change-mark.badge` | badge | Правка агента | 20 | approved |
 | `karta.karta-processa.recheck-mark.badge` | badge | Перепроверить | 20 | approved |
 | `karta.karta-processa.pending-mark.badge` | badge | Не записано | 20 | approved |
+| `karta.karta-processa.node-channel.tooltip` | tooltip | Канал: {channel} | 140 | approved |
+| `karta.karta-processa.node-channels.aria` | aria | Каналы: {channels} | 200 | approved |
+| `karta.karta-processa.node-channel-in.tooltip` | tooltip | Вход по каналу: {channel} | 140 | approved |
+| `karta.karta-processa.node-channel-out.tooltip` | tooltip | Выход по каналу: {channel} | 140 | approved |
+| `karta.karta-processa.node-channels-in.aria` | aria | Вход по каналам: {channels} | 200 | approved |
+| `karta.karta-processa.node-channels-out.aria` | aria | Выход по каналам: {channels} | 200 | approved |
 | `karta.kommentarii-elementa.title.section-title` | section-title | Комментарии: {count} | 50 | approved |
 | `karta.kommentarii-elementa.reply.action` | action | Ответить | 20 | approved |
 | `karta.kommentarii-elementa.resolve.action` | action | Решить комментарий | 30 | approved |
@@ -250,6 +283,10 @@
 | `karta.kommentarii-elementa.text.hint` | hint | Вопрос, сомнение или поправка — себе и тому, кому передадут карту | 90 | approved |
 | `karta.kommentarii-elementa.text.error` | error | Введите текст комментария | 70 | approved |
 | `karta.kommentarii-elementa.comment.action` | action | Прокомментировать | 20 | approved |
+| `karta.kommentarii-karty.title.section-title` | section-title | Комментарии карты | 40 | approved |
+| `karta.kommentarii-karty.open.section-title` | section-title | Открытые: {count} | 40 | approved |
+| `karta.kommentarii-karty.done.section-title` | section-title | Решённые: {count} | 40 | approved |
+| `karta.kommentarii-karty.replies.caption` | caption | {count, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответа}} | 20 | approved |
 | `karta.metki.title.section-title` | section-title | Метки «перепроверить» | 50 | approved |
 | `karta.metki.recheck.inline-message` | inline-message | Перепроверить: то, на что элемент опирается, изменилось | 100 | approved |
 | `karta.metki.recheck.action` | action | Снять метку | 20 | approved |
@@ -264,7 +301,10 @@
 | `karta.nakhodki-i-probely.not-run.caption` | caption | {kind, select, check {Проверка карты ещё не запускалась} other {Смысловой аудит ещё не запускали}} | 70 | approved |
 | `karta.nakhodki-i-probely.title.section-title` | section-title | Что разобрать | 50 | approved |
 | `karta.nakhodki-i-probely.next-zone.action` | action | К следующей зоне | 20 | approved |
-| `karta.nakhodki-i-probely.collapse.tooltip` | tooltip | Свернуть панель | 40 | approved |
+| `karta.nakhodki-i-probely.zone-position.status` | status | Зона {position} из {count} | 40 | approved |
+| `karta.nakhodki-i-probely.spot-zone.caption` | caption | {kind} · {position} из {count} | 40 | approved |
+| `karta.nakhodki-i-probely.spot-off.tooltip` | tooltip | Снять подсветку | 40 | approved |
+| `karta.nakhodki-i-probely.no-zones.tooltip` | tooltip | Серых зон и белых пятен на карте нет | 60 | approved |
 | `karta.nakhodki-i-probely.findings.section-title` | section-title | Находки проверки: {count} | 50 | approved |
 | `karta.nakhodki-i-probely.kind-check.badge` | badge | Проверка карты | 20 | approved |
 | `karta.nakhodki-i-probely.kind-audit.badge` | badge | Смысловой аудит | 20 | approved |
@@ -272,6 +312,17 @@
 | `karta.nakhodki-i-probely.suggestion.label` | label | Как исправить | 30 | approved |
 | `karta.nakhodki-i-probely.evidence.label` | label | Основание | 30 | approved |
 | `karta.nakhodki-i-probely.zones.section-title` | section-title | Серые зоны и белые пятна: {count} | 50 | approved |
+| `karta.nakhodki-i-probely.changes.section-title` | section-title | Неразобранные правки: {count} | 50 | approved |
+| `karta.nakhodki-i-probely.zones-empty.empty` | empty | Серых зон и белых пятен на карте нет | 120 | approved |
+| `karta.nakhodki-i-probely.ask-who.label` | label | Кого спросить | 30 | approved |
+| `karta.nakhodki-i-probely.ask-what.label` | label | Что спросить | 30 | approved |
+| `karta.nakhodki-i-probely.zone-span.caption` | caption | от {fromKind, select, trigger {триггера} event {события} other {точки}} {from} до {toKind, select, trigger {триггера} event {события} other {точки}} {to} | 60 | approved |
+| `karta.nakhodki-i-probely.zone-point.caption` | caption | у {kind, select, trigger {триггера} event {события} other {точки}} {point} | 40 | approved |
+| `karta.nakhodki-i-probely.zone-close.label` | label | Как закрыть | 30 | approved |
+| `karta.nakhodki-i-probely.zone-close.caption` | caption | Выясните это на встрече, допишите карту и уберите зону | 90 | approved |
+| `karta.nakhodki-i-probely.ask-what.hint` | hint | Вопрос на строку | 60 | approved |
+| `karta.nakhodki-i-probely.empty.empty` | empty | Разбирать нечего: правок агента без ответа, находок и серых зон нет | 120 | approved |
+| `karta.nakhodki-i-probely.open-element.action` | action | Открыть элемент | 30 | approved |
 | `karta.otvet-na-nakhodku.title.section-title` | section-title | Ответ на находку | 50 | approved |
 | `karta.otvet-na-nakhodku.error-not-answered.caption` | caption | Ошибку ответом не закрыть, её исправляют | 70 | approved |
 | `karta.otvet-na-nakhodku.answer-choice.label` | label | Ответ | 30 | approved |
@@ -284,6 +335,15 @@
 | `karta.otvet-na-nakhodku.answer.action` | action | Ответить | 20 | approved |
 | `karta.podrobnosti-elementa.findings.section-title` | section-title | Находки проверки: {count} | 50 | approved |
 | `karta.podrobnosti-elementa.to-findings.link` | link | К находкам | 40 | approved |
+| `karta.podrobnosti-elementa.properties.section-title` | section-title | Свойства | 50 | approved |
+| `karta.podrobnosti-elementa.row.label` | label | Ряд | 30 | approved |
+| `karta.podrobnosti-elementa.joint.label` | label | Ещё участвуют | 30 | approved |
+| `karta.podrobnosti-elementa.lines.section-title` | section-title | Линии: {count} | 50 | approved |
+| `karta.podrobnosti-elementa.lines-from.label` | label | Откуда | 30 | approved |
+| `karta.podrobnosti-elementa.lines-to.label` | label | Куда | 30 | approved |
+| `karta.podrobnosti-elementa.lines-contact.label` | label | Взаимодействия | 30 | approved |
+| `karta.podrobnosti-elementa.no-lines.empty` | empty | Линий пока нет. Добавить линию — «Соединить» в меню «Ещё» | 120 | approved |
+| `karta.podrobnosti-elementa.no-lines-read.empty` | empty | Линий нет | 120 | approved |
 | `karta.podrobnosti-elementa.nested-map.section-title` | section-title | Вложенная карта | 50 | approved |
 | `karta.podrobnosti-elementa.source.section-title` | section-title | Откуда факт | 50 | approved |
 | `karta.podrobnosti-elementa.passport-name.label` | label | Название процесса | 30 | approved |
@@ -302,7 +362,12 @@
 | `karta.podrobnosti-elementa.passport-pair.label` | label | Пара | 30 | approved |
 | `karta.podrobnosti-elementa.passport-legend.label` | label | Свои знаки | 30 | approved |
 | `karta.podrobnosti-elementa.passport-legend.hint` | hint | Свой знак и что он значит — строкой | 90 | approved |
-| `karta.podrobnosti-elementa.passport-done.action` | action | Закончить правку | 20 | approved |
+| `karta.podrobnosti-elementa.lane-points.section-title` | section-title | Точки: {count} | 50 | approved |
+| `karta.podrobnosti-elementa.open-lane.tooltip` | tooltip | Открыть дорожку | 40 | approved |
+| `karta.podrobnosti-elementa.not-filled.caption` | caption | Не заполнено | 20 | approved |
+| `karta.podrobnosti-elementa.fill.tooltip` | tooltip | Заполнить: {label} | 60 | approved |
+| `karta.podrobnosti-elementa.switch-on.tooltip` | tooltip | Включить: {label} | 60 | approved |
+| `karta.podrobnosti-elementa.properties-jump.tooltip` | tooltip | Свойства: {count} | 30 | approved |
 | `karta.pravka-karty.add.action` | action | Добавить | 20 | approved |
 | `karta.pravka-karty.add-lane.action` | action | Дорожка | 20 | approved |
 | `karta.pravka-karty.add-point.action` | action | Точка | 20 | approved |
@@ -316,9 +381,6 @@
 | `karta.pravka-karty.add-zone.action` | action | Серая зона | 20 | approved |
 | `karta.pravka-karty.add-corridor.action` | action | Коридор | 20 | approved |
 | `karta.pravka-karty.need-event.tooltip` | tooltip | Сначала выберите событие | 60 | approved |
-| `karta.pravka-karty.connect.tooltip` | tooltip | Соединить | 40 | approved |
-| `karta.pravka-karty.move.tooltip` | tooltip | Перенести | 40 | approved |
-| `karta.pravka-karty.remove.tooltip` | tooltip | Удалить | 40 | approved |
 | `karta.pravka-karty.undo.tooltip` | tooltip | Отменить | 40 | approved |
 | `karta.pravka-karty.mode-connect.status` | status | Выберите второй узел: нажатием или стрелками и Enter | 90 | approved |
 | `karta.pravka-karty.mode-move.status` | status | Выберите дорожку и столбец: нажатием или стрелками и Enter | 90 | approved |
@@ -346,8 +408,6 @@
 | `karta.pravka-karty.stage-name.error` | error | Укажите имя этапа | 70 | approved |
 | `karta.pravka-karty.corridor-event.label` | label | Событие внутри коридора | 30 | approved |
 | `karta.pravka-karty.corridor-event.error` | error | Выберите событие этой карты | 70 | approved |
-| `karta.pravka-karty.properties.tooltip` | tooltip | Свойства элемента | 40 | approved |
-| `karta.pravka-karty.point-properties.section-title` | section-title | Свойства точки | 50 | approved |
 | `karta.pravka-karty.point-lane.label` | label | Дорожка | 30 | approved |
 | `karta.pravka-karty.point-basis.label` | label | Основание | 30 | approved |
 | `karta.pravka-karty.point-control.label` | label | Вне контроля | 30 | approved |
@@ -357,23 +417,18 @@
 | `karta.pravka-karty.point-wip.label` | label | В разработке | 30 | approved |
 | `karta.pravka-karty.point-edge.label` | label | Граница | 30 | approved |
 | `karta.pravka-karty.point-note.label` | label | Уточнение | 30 | approved |
-| `karta.pravka-karty.lane-properties.section-title` | section-title | Свойства дорожки | 50 | approved |
 | `karta.pravka-karty.lane-form.label` | label | Человек или машина | 30 | approved |
 | `karta.pravka-karty.lane-external.label` | label | Внешний участник | 30 | approved |
 | `karta.pravka-karty.lane-rows.label` | label | Ряды | 30 | approved |
 | `karta.pravka-karty.lane-rows.hint` | hint | Подпись ряда — строкой | 90 | approved |
-| `karta.pravka-karty.lane-note.label` | label | Уточнение | 30 | approved |
-| `karta.pravka-karty.trigger-properties.section-title` | section-title | Свойства триггера | 50 | approved |
 | `karta.pravka-karty.trigger-lane.label` | label | Дорожка | 30 | approved |
 | `karta.pravka-karty.trigger-note.label` | label | Уточнение | 30 | approved |
-| `karta.pravka-karty.event-properties.section-title` | section-title | Свойства события | 50 | approved |
 | `karta.pravka-karty.event-role.label` | label | Назначение | 30 | approved |
 | `karta.pravka-karty.event-lane.label` | label | Дорожка | 30 | approved |
 | `karta.pravka-karty.event-attach.label` | label | Точка вехи | 30 | approved |
 | `karta.pravka-karty.event-source.label` | label | Система-источник | 30 | approved |
 | `karta.pravka-karty.event-code.label` | label | Код сигнала | 30 | approved |
 | `karta.pravka-karty.event-note.label` | label | Уточнение | 30 | approved |
-| `karta.pravka-karty.link-properties.section-title` | section-title | Свойства линии | 50 | approved |
 | `karta.pravka-karty.link-type.label` | label | Вид линии | 30 | approved |
 | `karta.pravka-karty.link-type.error` | error | Взаимодействие бывает только между точками разных дорожек | 70 | approved |
 | `karta.pravka-karty.link-label.label` | label | Подпись линии | 30 | approved |
@@ -384,19 +439,12 @@
 | `karta.pravka-karty.link-channel.label` | label | Канал | 30 | approved |
 | `karta.pravka-karty.link-delay-time.label` | label | Задержка — сколько | 30 | approved |
 | `karta.pravka-karty.link-delay-reason.label` | label | Задержка — почему | 30 | approved |
-| `karta.pravka-karty.zone-properties.section-title` | section-title | Свойства серой зоны | 50 | approved |
-| `karta.pravka-karty.zone-kind.label` | label | Вид | 30 | approved |
-| `karta.pravka-karty.zone-lanes.label` | label | Дорожки | 30 | approved |
-| `karta.pravka-karty.stage-properties.section-title` | section-title | Свойства этапа | 50 | approved |
-| `karta.pravka-karty.stage-from.label` | label | С какого узла начинается | 30 | approved |
 | `karta.pravka-karty.stage-from.error` | error | Выберите точку, триггер или событие этой карты | 70 | approved |
-| `karta.pravka-karty.corridor-properties.section-title` | section-title | Свойства коридора | 50 | approved |
 | `karta.pravka-karty.corridor-from.label` | label | Начало — событие | 30 | approved |
 | `karta.pravka-karty.corridor-from.error` | error | Выберите событие, с которого коридор начинается | 70 | approved |
 | `karta.pravka-karty.corridor-to.label` | label | Конец — событие | 30 | approved |
 | `karta.pravka-karty.corridor-note.label` | label | Уточнение | 30 | approved |
 | `karta.pravka-karty.sign-menu.tooltip` | tooltip | Ещё | 40 | approved |
-| `karta.pravka-karty.sign-edit.action` | action | Изменить | 20 | approved |
 | `karta.pravka-karty.sign-connect.action` | action | Соединить | 20 | approved |
 | `karta.pravka-karty.sign-move.action` | action | Перенести | 20 | approved |
 | `karta.pravka-karty.lane-up.action` | action | Перенести выше | 20 | approved |
@@ -405,6 +453,10 @@
 | `karta.pravka-karty.sign-remove.action` | action | Удалить | 20 | approved |
 | `karta.pravka-karty.point-lane.error` | error | Выберите дорожку этой карты | 70 | approved |
 | `karta.pravka-karty.limit.error` | error | Сократите до {max} знаков | 70 | approved |
+| `karta.pravka-karty.not-set.label` | label | Не указано | 20 | approved |
+| `karta.pravka-karty.lane-note.placeholder` | placeholder | Кто это — одной строкой | 40 | approved |
+| `karta.pravka-karty.corridor-event.empty` | empty | Других событий на карте нет — сначала добавьте событие | 120 | approved |
+| `karta.pravka-karty.corridor-to.hint` | hint | Без конца коридор открыт | 90 | approved |
 | `karta.stolknovenie-pravok.title.section-title` | section-title | Две правки в одном месте | 50 | approved |
 | `karta.stolknovenie-pravok.choose.hint` | hint | Подтвердите одну правку: останется она | 90 | approved |
 | `karta.stolknovenie-pravok.before.label` | label | Было | 20 | approved |
@@ -431,15 +483,12 @@
 | `karta.svyazi-s-metodami.why.hint` | hint | Пояснение можно дописать позже, но сделать карту устойчивой без него нельзя | 90 | approved |
 | `karta.svyazi-s-metodami.relate.action` | action | Связать | 20 | approved |
 | `karta.vygruzki-karty.title.section-title` | section-title | Выгрузки | 50 | approved |
-| `karta.vygruzki-karty.kind.label` | label | Что выгрузить | 30 | approved |
-| `karta.vygruzki-karty.kind-pdf.label` | label | PDF | 20 | approved |
-| `karta.vygruzki-karty.kind-image.label` | label | Картинка | 20 | approved |
-| `karta.vygruzki-karty.kind.hint` | hint | Легенда и подписи знаков словами уходят вместе с картой | 90 | approved |
 | `karta.vygruzki-karty.kind.error` | error | Выберите, что выгрузить | 70 | approved |
-| `karta.vygruzki-karty.export.action` | action | Выгрузить карту | 20 | approved |
-| `karta.vygruzki-karty.last-export.label` | label | Последняя выгрузка | 30 | approved |
+| `karta.opisanie-karty.version.label` | label | Версия | 20 | approved |
+| `karta.opisanie-karty.version-current.caption` | caption | Текущая — {status} | 40 | approved |
+| `karta.opisanie-karty.versions.action` | action | Другие версии | 30 | approved |
+| `karta.poisk-po-karte.open.tooltip` | tooltip | Поиск по карте (/) | 40 | approved |
 | `pravki.spisok-pravok.loading.title` | title | Неразобранные правки | 50 | approved |
-| `pravki.spisok-pravok.crumb.nav` | nav | Правки | 20 | approved |
 | `pravki.spisok-pravok.loading-initial.status` | status | Правки открываются | 40 | approved |
 | `pravki.spisok-pravok.loading-refresh.status` | status | Список обновляется | 40 | approved |
 | `pravki.spisok-pravok.error-load.inline-message` | inline-message | Кабинет не открыл список правок: {reason}. Карта на месте | 100 | approved |
@@ -480,12 +529,8 @@
 | `pravki.pravki-agenta.confirm-edit.action` | action | Подтвердить и изменить | 30 | approved |
 | `pravki.pravki-agenta.confirm.action` | action | Подтвердить | 20 | approved |
 | `pravki.pravki-agenta.to-record.link` | link | Открыть запись | 30 | approved |
-| `fajly.fajly-karty.crumb.nav` | nav | Файлы | 20 | approved |
 | `fajly.fajly-karty.title.title` | title | Файлы карты «{map}» | 80 | approved |
-| `fajly.fajly-karty.files.section-title` | section-title | Файлы карты в стратегии | 50 | approved |
 | `fajly.fajly-karty.files-written.status` | status | Записано в {time} | 40 | approved |
-| `fajly.fajly-karty.files-written.caption` | caption | Карта и её текст для чтения: кабинет записывает их в стратегию после каждой правки | 100 | approved |
-| `fajly.fajly-karty.version.link` | link | Версия карты | 30 | approved |
 | `fajly.fajly-karty.loading-initial.status` | status | Файлы открываются | 40 | approved |
 | `fajly.fajly-karty.loading-refresh.status` | status | Лист обновляется | 40 | approved |
 | `fajly.fajly-karty.error-load.inline-message` | inline-message | Кабинет не открыл файлы карты: {reason}. Карта на месте | 100 | approved |
@@ -494,21 +539,35 @@
 | `fajly.fajly-karty.not-found.body` | body | Возможно, в адресе опечатка или карты нет в этом проекте | 100 | approved |
 | `fajly.fajly-karty.not-found-to-maps.link` | link | К картам проекта | 40 | approved |
 | `fajly.fajly-karty.no-prep.empty` | empty | Здесь появятся подготовки к встречам по этой карте. Их собирает агент — попросите его подготовить встречу | 120 | approved |
-| `fajly.fajly-karty.export-failed.inline-message` | inline-message | Кабинет не собрал выгрузку «{export}»: {reason}. Карта осталась как была | 120 | approved |
-| `fajly.fajly-karty.export-retry.action` | action | Повторить | 20 | approved |
 | `fajly.fajly-karty.files-changed.inline-message` | inline-message | Файлы в стратегии изменили в обход кабинета. Перенести изменения или перезаписать файлы можно на листе версии | 120 | approved |
 | `fajly.fajly-karty.files-changed-version.link` | link | Открыть версию | 30 | approved |
-| `fajly.fajly-karty.read-only.inline-message` | inline-message | Проект в архиве, его можно только читать. Вернуть из архива можно в списке проектов | 120 | approved |
-| `fajly.fajly-karty.export-done.toast` | toast | Выгрузка готова: {export} | 60 | approved |
-| `fajly.fajly-karty.export-done.link` | link | Открыть файл | 30 | approved |
-| `fajly.fajly-karty.prep-removed.toast` | toast | Подготовка «{meeting}» удалена | 60 | approved |
-| `fajly.fajly-karty.prep-removed-undo.action` | action | Отменить | 20 | approved |
 | `fajly.podgotovki-karty.preps.section-title` | section-title | Подготовка к встрече | 50 | approved |
-| `fajly.podgotovki-karty.questions.section-title` | section-title | Вопросы к встрече | 50 | approved |
-| `fajly.podgotovki-karty.questions.caption` | caption | Вопросы — раздел подготовки: строка открывает его на листе подготовки | 100 | approved |
-| `fajly.podgotovki-karty.questions-count.caption` | caption | {count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}} | 30 | approved |
+| `fajly.podgotovki-karty.after-meeting.link` | link | Как отдать агенту расшифровку | 50 | approved |
+| `fajly.provodnik-karty.tree.aria` | aria | Файлы карты | 20 | approved |
+| `fajly.provodnik-karty.folder-map.label` | label | Карта | 30 | approved |
+| `fajly.provodnik-karty.folder-toggle.tooltip` | tooltip | {state, select, open {Свернуть} other {Раскрыть}} | 40 | approved |
+| `fajly.provodnik-karty.written.label` | label | Записан | 20 | approved |
+| `fajly.provodnik-karty.place.label` | label | Где лежит | 20 | approved |
+| `fajly.provodnik-karty.written-by.label` | label | Кто записывает | 30 | approved |
+| `fajly.provodnik-karty.preview.aria` | aria | Просмотр файла | 30 | approved |
+| `fajly.provodnik-karty.preview-empty.empty` | empty | Нажмите на файл, и он откроется здесь | 120 | approved |
+| `fajly.provodnik-karty.file-loading.status` | status | Файл открывается | 40 | approved |
+| `fajly.provodnik-karty.file-error.inline-message` | inline-message | Кабинет не открыл файл: {reason}. Сам файл на месте | 100 | approved |
+| `fajly.provodnik-karty.file-retry.action` | action | Повторить | 20 | approved |
+| `fajly.provodnik-karty.folder-empty.empty` | empty | Здесь пока нет файлов | 120 | approved |
+| `fajly.provodnik-karty.no-exports.empty` | empty | PDF и картинки карты и подготовки делает агент. Попросите его — он сделает и светлые для печати | 120 | approved |
+| `fajly.provodnik-karty.zoom.tooltip` | tooltip | {state, select, full {Показать целиком} other {Показать крупно}} | 40 | approved |
+| `fajly.provodnik-karty.view.aria` | aria | Как показать файл | 30 | approved |
+| `fajly.provodnik-karty.view-look.tab` | tab | {file, select, prep {Подготовка} other {Карта}} | 20 | approved |
+| `fajly.provodnik-karty.view-file.tab` | tab | {file, select, text {Текст} other {Файл}} | 20 | approved |
+| `fajly.provodnik-karty.map-picture.aria` | aria | Карта «{map}» | 100 | approved |
+| `fajly.provodnik-karty.big.tooltip` | tooltip | Открыть крупно | 40 | approved |
+| `fajly.provodnik-karty.big-close.tooltip` | tooltip | Закрыть | 40 | approved |
+| `fajly.provodnik-karty.big-map.hint` | hint | Масштаб — колёсико или щипок, двойное нажатие — вся карта | 90 | approved |
+| `fajly.provodnik-karty.copy-path.tooltip` | tooltip | Скопировать полный путь | 40 | approved |
+| `fajly.provodnik-karty.copy-path.status` | status | Скопировано | 40 | approved |
+| `fajly.provodnik-karty.copy-path.inline-message` | inline-message | Браузер не дал скопировать. Выделите полный путь и скопируйте сами | 100 | approved |
 | `obuchenie.obuchenie-i-baza.loading.title` | title | База знаний | 50 | approved |
-| `obuchenie.obuchenie-i-baza.crumb.nav` | nav | База знаний | 30 | approved |
 | `obuchenie.obuchenie-i-baza.loading-initial.status` | status | Статьи открываются | 40 | approved |
 | `obuchenie.obuchenie-i-baza.loading-refresh.status` | status | Статьи обновляются | 40 | approved |
 | `obuchenie.obuchenie-i-baza.error-load.inline-message` | inline-message | Кабинет не открыл базу знаний: {reason} | 100 | approved |

@@ -1652,6 +1652,20 @@ ins.xp-mark { text-decoration: none; }
    канала — «Вход», «Выход» или оба тушью; канала нет в строке — временная плашка тем же видом в конце строки */
 .xp-kan--lit { background: var(--color-map-press); border-color: var(--color-map-control); }
 .xp-kan--lit > svg { stroke: var(--color-map-ink); }
+/* 5в (К1): без подробностей у каналов входа и выхода вместо значка канала — тихий знак направления: .xp-kan--quiet с data-io —
+   цвета покоя, меняется только значок. Без подробностей имя и ряд — колонкой 4,8 d (xp-n--tight) */
+.xp-n--tight .xp-n__name { max-width: calc(4.8 * var(--xp-d)); }
+.xp-n--tight .xp-n__kan { max-width: calc(4.8 * var(--xp-d)); }
+/* 5г (К2): в блоке «Подробностей» канал пункта «Входа» и «Выхода» — плашкой со знаком направления (у входа слева, у выхода
+   справа), имя канала в «Действиях» — плашкой без знака. Облик горящей плашки; размеры — em от кегля блока: плашка не выше
+   строки текста, блок не растёт */
+.xp-blk__kan {
+  display: inline-flex; align-items: center; gap: 0.25em; box-sizing: border-box; padding: 0 0.3em; vertical-align: baseline;
+  border: var(--border-width-default) solid var(--color-map-control); border-radius: 0.25em; background: var(--color-map-press);
+  color: var(--color-map-ink); font-weight: var(--map-weight-stage); line-height: 1.2; white-space: nowrap; text-indent: 0;
+}
+.xp-blk__kan > svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xp-blk__kan--act { margin: 0 0.1em; }
 /* карточка точки на общем виде (MapScale, 4е): поверх карты, как Popover; разделы — заголовок type-overline-sm янтарём,
    от заголовка до текста 6; со второго раздела — тихая линия и 12 сверху */
 .xp-pcard {
@@ -1672,6 +1686,15 @@ ins.xp-mark { text-decoration: none; }
   border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-sm);
 }
 .xp-kan-ui .xp-icon { width: calc(var(--space-sm) + var(--space-3xs)); height: calc(var(--space-sm) + var(--space-3xs)); color: var(--color-text-secondary); }
+/* 5г: в пунктах карточки — те же плашки, что в блоке, цветами интерфейса; кегль — пункта, строка 16; подсказок нет */
+.xp-pcard__kan {
+  display: inline-flex; align-items: center; gap: var(--space-2xs); box-sizing: border-box; padding: 0 calc(var(--space-2xs) + var(--space-3xs));
+  vertical-align: baseline; border: var(--border-width-default) solid var(--color-border-strong); border-radius: var(--radius-sm);
+  background: var(--color-bg-component-hover); color: var(--color-text-primary); font-weight: var(--map-weight-stage);
+  line-height: var(--space-md); white-space: nowrap;
+}
+.xp-pcard__kan .xp-icon { flex: none; width: calc(var(--space-sm) + var(--space-3xs)); height: calc(var(--space-sm) + var(--space-3xs)); color: var(--color-text-secondary); }
+.xp-pcard__kan--act { margin: 0 var(--space-3xs); }
 .xp-n__note, .xp-n__src {
   font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text);
   font-weight: var(--map-weight-text); color: var(--color-map-note);

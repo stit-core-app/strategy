@@ -1,0 +1,317 @@
+# ready.yaml — готовность поверхности web к сборке для репозитория кода.
+# Производный файл: собирает `scripts/project/ready.py build app web` из файлов стратегии; руками не правится.
+# Форма — docs/projects/_template/design/_template/ready.yaml.
+
+skill_version: 2.0.0
+surface: web
+type: web
+web_kind: app
+consumer: <org>/frontend
+status: not-ready
+
+sources:
+  - {path: design/DESIGN.md, status: proposed, sha256: 1f3a99dc88627cf3b36d8486807a8636f4d4004dc2a4041266962b7467ce902b}
+  - {path: design/_assets/manifest.yaml, status: —, sha256: 1b5d15e5cfb5a10853b2ce29c36968b205bb9ea2d3971248af646c93fa7d3e1d}
+  - {path: design/app-brief.yaml, status: proposed, sha256: 8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef}
+  - {path: design/brand.yaml, status: draft, sha256: 6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20}
+  - {path: design/system.tokens.css, status: proposed, sha256: 6fd1878c93268e1b2ab19cbbc9616b3a6e13b35d36e91f5d7dd2cc9f771df4fc}
+  - {path: design/system.tokens.json, status: proposed, sha256: f720e034f4ceb3a7e4a67baac6981ce13fa296bfe844a77affb7025b56461183}
+  - {path: design/system.yaml, status: proposed, sha256: e1c62ecd21da9b09517a36768eee96a70b8411bfdde079963c37b2cc51f3c4c0}
+  - {path: design/web/canvas/html/Element-1280-dark.html, status: —, sha256: b71cb627dcedc1f6bd5eb3d485c84947c8c6995ceffec22402708d65bbe27ec4}
+  - {path: design/web/canvas/html/Element-1440-dark.html, status: —, sha256: 54e4fd1bdd94689b699b836475c7cf255569a2e40c9d3075ea570cf73c50b05e}
+  - {path: design/web/canvas/html/Element-1920-dark.html, status: —, sha256: 06b768168c4cb9c0b832f30606619f01e96f58e5b6361ba996c5889ce8e1c500}
+  - {path: design/web/canvas/html/Element-2560-dark.html, status: —, sha256: 911ea19a56f70cd9ab8f893d75188293ebcda120f651c3181e6b50a8f1c715ac}
+  - {path: design/web/canvas/html/Element-scrolled-1440.html, status: —, sha256: b150286b0c48d8601d51b9bfd02918a397fd6a5012bf1b4c18740c93f0638a41}
+  - {path: design/web/canvas/html/Element-states-a.html, status: —, sha256: 7fe51ec96ff8d9d08a6be7c435d119b83750d09306313b91c810deadd30d35c9}
+  - {path: design/web/canvas/html/Element-states-b.html, status: —, sha256: 9029e1aed26d074153580d09390331c57fb19dfaab7ea9c1619e7ef28e16184b}
+  - {path: design/web/canvas/html/Fajly-1440-dark.html, status: —, sha256: d507b82c4aef25e55a59959ddea2910d0110e3baaf076dc367f4dc23e95c0ab9}
+  - {path: design/web/canvas/html/Fajly-1920-dark.html, status: —, sha256: 84db74f71f88209270a6df0fb88e902d954633af05437bb147bbfecedb515260}
+  - {path: design/web/canvas/html/Fajly.html, status: —, sha256: cf0ef641d7be6c4ae1b04f2817d966ad236540edd990b57be90dd86879288817}
+  - {path: design/web/canvas/html/Holst-1280-dark.html, status: —, sha256: 4d55591d4ec11a5539f3e6a6aad8628b42f8a6fbac3dbeed30a7128a3c2ae9ad}
+  - {path: design/web/canvas/html/Holst-1440-dark.html, status: —, sha256: def1d420a1f62106eeb57486066d6c02cc7b86e8892a7c8cb0b29e2c28b4dd57}
+  - {path: design/web/canvas/html/Holst-1440-maps.html, status: —, sha256: 7231840ec0289473b1513bd2b566c5a7e7c06dc40ef3a72385dd435aa416b7d8}
+  - {path: design/web/canvas/html/Holst-1440-methods-dark.html, status: —, sha256: ab55e40c44bbd319c2655ef43f3a32973e7378d67435bcdd320fb9b1a29e7a2d}
+  - {path: design/web/canvas/html/Holst-1920-dark.html, status: —, sha256: bc9c0340aeb5b5825a5e106fefc484574a49ced72f39c9bd2a4328d2061f878c}
+  - {path: design/web/canvas/html/Holst-2560-dark.html, status: —, sha256: 2f54d351bd8bc476901104b9914641448b8c69e5e62eb7114d7c470867d43a6d}
+  - {path: design/web/canvas/html/Holst-findings-1440.html, status: —, sha256: 72c0503b78f0a0c41b5aa7925d25aa199c22923e6227d3dd2c158effa146e60a}
+  - {path: design/web/canvas/html/Holst-overview-1440.html, status: —, sha256: 2cc5b382e4d1b30689ea7e6e118da924e196a74142e2e496acea2a0982571103}
+  - {path: design/web/canvas/html/Holst-states-a.html, status: —, sha256: 9a94b8b1c5716191c4a5819f1cd665ea8cd5d8fdc447b6dd24f75ecf402dac02}
+  - {path: design/web/canvas/html/Holst-states-b.html, status: —, sha256: bf77370f962b62b92e4bebd5a994a578a2fde64a3314ad96f7893b6044c38704}
+  - {path: design/web/canvas/html/Karty-1440-dark.html, status: —, sha256: 79f96d484d3939fc66b1e7b01f95c59e4f149b89c9294f8b094e80510ead809d}
+  - {path: design/web/canvas/html/Karty-1440-empty-dark.html, status: —, sha256: 3938951c8cb009244f5d2093d4d8e3f13eb45ec835e0a95e4a51a56724e8a4be}
+  - {path: design/web/canvas/html/Karty-1920-dark.html, status: —, sha256: a3cf42509e36b78e42f3c44d0aceaaa50c79b08080a455ce3a475afa6a0350cb}
+  - {path: design/web/canvas/html/Karty.html, status: —, sha256: ef7c3ffd66121d611f64ade83433f7301d7708be94cc42b789b3d1419235f44c}
+  - {path: design/web/canvas/html/LevayaPanel.html, status: —, sha256: cfba7348c19f63515a4053cb15422e83d12eea87d74402365552fc16782e9e79}
+  - {path: design/web/canvas/html/Polotno.html, status: —, sha256: 8c9025cc94345bdcd0190ed3fc489bce33308e4d785a21be1cefd4e5f720c8a4}
+  - {path: design/web/canvas/html/Pravki-1440-dark.html, status: —, sha256: c8dbee896e081345fb04695644f8eba46442a3a802ee931e333a052ee2b69a43}
+  - {path: design/web/canvas/html/Pravki-1920-dark.html, status: —, sha256: 2ac3bfb2b0ba293621ed221da6362b310813eb70fa65a1733d5beb3ea56d7920}
+  - {path: design/web/canvas/html/Pravki.html, status: —, sha256: a468a104e3b973169d7a086ed6d106254db943ad3c1c4c30ad0266044394232c}
+  - {path: design/web/canvas/html/Primer-1440-dark.html, status: —, sha256: 5982e3676d81184ee71a6215d576c26797f3443180ff26937c65fe8282930cef}
+  - {path: design/web/canvas/html/PrimerDozvon-1440-dark.html, status: —, sha256: 154815395db6d1cfd0cb167dfba188fa6e3eeeaf1a92a25475394c5d93d4d2e4}
+  - {path: design/web/canvas/html/PrimerDozvonPolotno.html, status: —, sha256: 5756aecf87799c420b87e28edda1bb5942db91c37f69f21abe0f1b011108279c}
+  - {path: design/web/canvas/html/PrimerPolotno.html, status: —, sha256: d696b91fcf885796b1d133daba36dcf7b44d779a030319fc6f79e09c0ba4b22e}
+  - {path: design/web/canvas/html/PrimerZabor-1440-dark.html, status: —, sha256: add7162a9d990bfa0548c676e42780fff34a8114b6190b46df80748f0c2ababb}
+  - {path: design/web/canvas/html/PrimerZaborPolotno.html, status: —, sha256: 62405b1613570801458c463b496bcc65de904f215bfa930d1cee95adae5a56e0}
+  - {path: design/web/canvas/html/Shapka.html, status: —, sha256: 1a02eaf87b537ebe844fc082d4604b6a164c45490134a10e7c4e37dd5ea75398}
+  - {path: design/web/canvas/html/Znaniya-1440-dark.html, status: —, sha256: faa7dac5af73a237abbd7576f7251dc00beb52c5ec617781471eded73e03ee9c}
+  - {path: design/web/canvas/html/Znaniya-1920-dark.html, status: —, sha256: a32d25806a1fd666b0d193b9a292c3857ee4ae04e2d30958e5e6dbacfd443bd6}
+  - {path: design/web/canvas/html/Znaniya.html, status: —, sha256: d6ad3a27dc9fe88ae25ead79670fe209a21f3102268331531b2582d633edaaca}
+  - {path: design/web/canvas/project/Element-1280-dark.dc.html, status: —, sha256: 27a0a1a6cf8b9b461c414ac17f203a77137104fa5d994e0719e911611c4bd509}
+  - {path: design/web/canvas/project/Element-1440-dark.dc.html, status: —, sha256: f8b29d29059f28d129c44505525ddb11c2669337d446c10b8e663cc314c53ca0}
+  - {path: design/web/canvas/project/Element-1920-dark.dc.html, status: —, sha256: 9e6d647ceee4856a73ee1c3c9ff0255a6a29292471b0517d8dfa45196a6767e8}
+  - {path: design/web/canvas/project/Element-2560-dark.dc.html, status: —, sha256: e67c77d59ab0109135114fb38831a77e4ef22b9b864fd65679bbf9fc0cd537d5}
+  - {path: design/web/canvas/project/Element-scrolled-1440.dc.html, status: —, sha256: 61ec2fe2cf3af99dee0fd5931d266972906bb2d291ea0292929dd4d44463f1e2}
+  - {path: design/web/canvas/project/Element-states-a.dc.html, status: —, sha256: 125d358d744f8b0abf0a00f7448acefe02d015a6726d84baddfd25ba9f877a31}
+  - {path: design/web/canvas/project/Element-states-b.dc.html, status: —, sha256: fc5d76bff77f63937abe1179b2445f6e16b7227bd263e594b9e319c3422127ee}
+  - {path: design/web/canvas/project/Fajly-1440-dark.dc.html, status: —, sha256: dc99e0de3691e8165256b37d2fafe36cb36e9e7f1cf653cec8f58082c8f732da}
+  - {path: design/web/canvas/project/Fajly-1920-dark.dc.html, status: —, sha256: 7ace453fd78790420f709b31bec5544c0f57eea29b535545a1b9840398e14b96}
+  - {path: design/web/canvas/project/Fajly.dc.html, status: —, sha256: b3610d4dd4765c3334477ee644d4eb8df2ba940edd97c76464514592a0843efe}
+  - {path: design/web/canvas/project/Holst-1280-dark.dc.html, status: —, sha256: e58aac7dae1db22199d430aa8cd7e389aeb833d2e7ad40d20083a982a10ba404}
+  - {path: design/web/canvas/project/Holst-1440-dark.dc.html, status: —, sha256: 96a1be0324635df0b077818c7ac238436d197f8d4d8f4620a8ea74c7881916ed}
+  - {path: design/web/canvas/project/Holst-1440-maps.dc.html, status: —, sha256: 18300a3834ebd2598b069e4cd11d02fd93c88f2d41e89b492e4cd6e30a1e8c75}
+  - {path: design/web/canvas/project/Holst-1440-methods-dark.dc.html, status: —, sha256: 5b3c3e835524de96b964e3bc0b6b7390f2dc848e51adf8165b19f075a5b55055}
+  - {path: design/web/canvas/project/Holst-1920-dark.dc.html, status: —, sha256: 8a7f5b46ca1d078fcf9074126bc98e0d4a336c0039f1ab7db28289029931b4bc}
+  - {path: design/web/canvas/project/Holst-2560-dark.dc.html, status: —, sha256: 79315dc9a400c0482875b0bf709fe0ef067c2eb040c3afe2c855e3179b142b70}
+  - {path: design/web/canvas/project/Holst-findings-1440.dc.html, status: —, sha256: ad65f1253a2d652439f28d80bd85a99d4c720d826ec7eae6c861385165419ccf}
+  - {path: design/web/canvas/project/Holst-overview-1440.dc.html, status: —, sha256: d6f85ce7a2c08a42012b2c347ae1787ad5b7c02e5e5f7e8bf8c354d9356b4d57}
+  - {path: design/web/canvas/project/Holst-states-a.dc.html, status: —, sha256: 7e7305ff0471bbca6756bfedf0e4a9e7931a6cc8095a7dcb681e247507a9793f}
+  - {path: design/web/canvas/project/Holst-states-b.dc.html, status: —, sha256: 4eead759f5b53eed81b500ad77edd8ed57b81cd332f3fdf9e807ad469d5604b4}
+  - {path: design/web/canvas/project/Karty-1440-dark.dc.html, status: —, sha256: 4bb424f4635448952b127baf7ff60809f7eac6446256f46c4f547d1108096c73}
+  - {path: design/web/canvas/project/Karty-1440-empty-dark.dc.html, status: —, sha256: 8a284653a079955820e03e2d26b8342111a92728e7a7b5f7bab61682e79738f5}
+  - {path: design/web/canvas/project/Karty-1920-dark.dc.html, status: —, sha256: c562675233934daa97909db3494605cd25c45fde2c95c6c0ab9c4fa35826b119}
+  - {path: design/web/canvas/project/Karty.dc.html, status: —, sha256: ce9b7a8b2027f6126ac339a9b9be999ace2553a7c2d98ded319cb1ea0178fc67}
+  - {path: design/web/canvas/project/LevayaPanel.dc.html, status: —, sha256: 00d1d93bfc4a96bf7c23f0e699faba194aa1313b7987c40c954cc969c98a1855}
+  - {path: design/web/canvas/project/Polotno.dc.html, status: —, sha256: 008e4d515225a11a8a04422217afc5e8cbf9a490c5476e817e1b668f7fca2a3d}
+  - {path: design/web/canvas/project/Pravki-1440-dark.dc.html, status: —, sha256: c2c34bc37aea44caab807c0a94345315b827d5f9d8ead25817b8c3dcbc8b2172}
+  - {path: design/web/canvas/project/Pravki-1920-dark.dc.html, status: —, sha256: e3e76510662e18b6c1935837e7e5fd470bd21df3969f792fc0a776bb25990780}
+  - {path: design/web/canvas/project/Pravki.dc.html, status: —, sha256: 9f84cb1d64fc25d11dda2c1cd17b75e075d4a81c143ab679716d236453d269da}
+  - {path: design/web/canvas/project/Primer-1440-dark.dc.html, status: —, sha256: 0cc51391da4432490299b231cf4d7036d2ca2d20031a3020e5bb92daa4d9bf0e}
+  - {path: design/web/canvas/project/PrimerDozvon-1440-dark.dc.html, status: —, sha256: fc2d93bc38b8e9f8e2d7d293a5fb8da62bbc4effd95a347cede104b54036fcaf}
+  - {path: design/web/canvas/project/PrimerDozvonPolotno.dc.html, status: —, sha256: a3ed4d207c2ee49369c7721bb8cf087adb150a48805a4fbd8e964904006a815c}
+  - {path: design/web/canvas/project/PrimerPolotno.dc.html, status: —, sha256: 8694d8d324116c815f908738fc1e5a88f0d3bbc89270d67878b20192ca8eab31}
+  - {path: design/web/canvas/project/PrimerZabor-1440-dark.dc.html, status: —, sha256: 846607b8a895b9857831b9027cb630c4fbd7a47f3cfca95cb1427095042f711a}
+  - {path: design/web/canvas/project/PrimerZaborPolotno.dc.html, status: —, sha256: 3e102cabebcdbdb0ba30100d7df0914aef1100b58783187e93206c6c442e61e5}
+  - {path: design/web/canvas/project/Shapka.dc.html, status: —, sha256: 324a2ab5d7099411fe1b57d278d72cdd34377b94dfd1b0b915b8668363c4cc6c}
+  - {path: design/web/canvas/project/Znaniya-1440-dark.dc.html, status: —, sha256: a319344acca7d87840f684958c91689f5c5ac20fcfe2146965a1e096f280fb67}
+  - {path: design/web/canvas/project/Znaniya-1920-dark.dc.html, status: —, sha256: 85bec40307816203fb53b23533e8bf4627360e139b75734449ec4e0bac0a36c7}
+  - {path: design/web/canvas/project/Znaniya.dc.html, status: —, sha256: 9e2d1c7b124d6c36abf23246dee4c71e0f9560727fa041ff0ab726cb40a93d3f}
+  - {path: design/web/review/REVIEW.md, status: —, sha256: 88611c91f4800d86ff074be96fb39e75079c085735297c30ac109a8a6c370399}
+  - {path: fsd/web/app.md, status: draft, sha256: 5e954424cfba5ebc6a7b4cf4eebf82c29985c580b8efa1de8468f9e787640212}
+  - {path: fsd/web/entities.md, status: draft, sha256: 0bb4ceab7b130c598441212c078efb96f8051f0d99995ad5dbb2bee1e8149fae}
+  - {path: fsd/web/features.md, status: draft, sha256: 28abf2ddcf43e5909b74d44e725534982f1995aec96eb3642abb92daf3fcb1b2}
+  - {path: fsd/web/pages.md, status: draft, sha256: cad89dab941d264ffcd98ea3d53416fbc426edf9755b0d7f4d40e2b8c482943d}
+  - {path: fsd/web/shared-api.md, status: draft, sha256: 958e963c40c272d37b883c3a92f97e70aabf3354937c551576e5be6e3debaefa}
+  - {path: fsd/web/shared-lib.md, status: draft, sha256: 61e7c3d27ad76c429513540602b28aadad8250b77eb08cb716bd2026641bdc5f}
+  - {path: fsd/web/shared-ui.md, status: draft, sha256: 9996ad5d824c29eb03c8fd49d235b5d59f1d7ba8b3b0b79b2e8855a62e1a02b7}
+  - {path: fsd/web/widgets.md, status: draft, sha256: 9618e693d7d97b2a5eff791b80c20591a80ac2a5d3014693b59785588eb43801}
+  - {path: screens/web/blocks/arkhiv-proekta/index.md, status: draft, sha256: e2ad416623db81534e5c6068288e2feb8d84592c9e386039981bbcad82f0182c}
+  - {path: screens/web/blocks/blok-pod-tochkoj/index.md, status: draft, sha256: b23df6791e0c521d356f0fc9f77847fc20199e7b832ac1b1c056b26caa32b7c9}
+  - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 7e8519863d2f3633736316418d6e4dc258565d784975258a742aaa14ae1208ad}
+  - {path: screens/web/blocks/fajly-v-strategii/index.md, status: draft, sha256: 739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774}
+  - {path: screens/web/blocks/istoriya-pravok/index.md, status: draft, sha256: c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3}
+  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 8d0b77ad0feabb7255186cff964622496334a10fec85072f423bef1e503312a2}
+  - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: c2b1b612196b90fa747c71bd69bedc4f19dd824a0d7a851ba3bd44c1a81e49d1}
+  - {path: screens/web/blocks/kommentarii-elementa/index.md, status: draft, sha256: e40b010cf8094d44c262de456e73edc8c0c5ea120804fc735ba3ae939873e264}
+  - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}
+  - {path: screens/web/blocks/metody/index.md, status: draft, sha256: 87323f95a30651a643026de63aaa8334746cd5e0eaa8c6cda2c159de04eed50f}
+  - {path: screens/web/blocks/nakhodki-i-probely/index.md, status: draft, sha256: 231b77e127cce09f0893822cbb0fc085c1dd71f8a4768aec13e49aee30ea0d2f}
+  - {path: screens/web/blocks/obuchenie-metodu/index.md, status: draft, sha256: 2bf4a347146ca86b61f03985076bfb64d27d6a13e9e094e632ea9a735a3a26c2}
+  - {path: screens/web/blocks/otvet-na-nakhodku/index.md, status: draft, sha256: add1eacd6d0992890475d298c66c897209369c3707e17372c32916e044d8da55}
+  - {path: screens/web/blocks/podgotovka-vstrechi/index.md, status: draft, sha256: 90c893c28c55f776763c55f27143881d789726e1f60ea401cea3c378db1143bd}
+  - {path: screens/web/blocks/podgotovki-karty/index.md, status: draft, sha256: 9104ce3c55b06055cb4c21342f1c3af3006f4ca88541370c7045bdc9f462b368}
+  - {path: screens/web/blocks/podpis-zapisej/index.md, status: draft, sha256: b58f9d4953bd8372db50a584b7213d64327abae159698deddf9b5f1ba9820f8e}
+  - {path: screens/web/blocks/podrobnosti-elementa/index.md, status: draft, sha256: 09eb8c52f049af9c96fb56b9f0e828a22aadf82f2868e83e9b1838a412e977f0}
+  - {path: screens/web/blocks/polnota-karty/index.md, status: draft, sha256: 3e83d0a338b954830e54ea5fe6dd33e1b5bdc579d87e08103447aee68c45e759}
+  - {path: screens/web/blocks/pravka-karty/index.md, status: draft, sha256: 3865bfd2d1d1a81660c6c226c0b69335b596dd5623b3dd1b981385e1ca76cce8}
+  - {path: screens/web/blocks/pravki-agenta/index.md, status: draft, sha256: 5bb6a0229134e14c031c1df38cc146a81dbb48631116e91e992861165e685d14}
+  - {path: screens/web/blocks/proekty-zakazchikov/index.md, status: draft, sha256: 76d5c93dd655b88f63597875b39c3f52fa340fbfffde18a1eaf5e7a671692a21}
+  - {path: screens/web/blocks/stolknovenie-pravok/index.md, status: draft, sha256: 3e36b206c710ef158527f5365fbcda18c39a6761a3de097e1b250a50982077ff}
+  - {path: screens/web/blocks/svyazi-s-metodami/index.md, status: draft, sha256: 620016eefbc53d5e1a0bf16fe60205490d34812619c10adb4a8c3bc22132ab5b}
+  - {path: screens/web/blocks/versiya-karty/index.md, status: draft, sha256: a19e6615c17ad762b382793b39d669707ef4c51e8d56abf500f46f4d96d5817e}
+  - {path: screens/web/blocks/vygruzki-karty/index.md, status: draft, sha256: 575c1888787106975a96100cbcb19515ad820daccd0d899d8594a0f8395f13d1}
+  - {path: screens/web/blocks/vygruzki-podgotovki/index.md, status: draft, sha256: 1198e6f7e6f08bbe308693ce0429a6fec3350734eb694516392245fce7fe4178}
+  - {path: screens/web/map.md, status: draft, sha256: 7d7c4eb3cba27948db93b36aa6d02a4b61ffaf905a4d12793d3784338b22ba53}
+  - {path: screens/web/screens/element/index.md, status: draft, sha256: 355e7ec30821cbebaaa3e5b61e34d7e05f36df8fb39450404233cbae50712b44}
+  - {path: screens/web/screens/fajly-karty/index.md, status: draft, sha256: bcdcaa44298b270d89186b6398a9893f2dbcef557a132aefdfe8de5419f52e52}
+  - {path: screens/web/screens/holst/index.md, status: draft, sha256: 186fae877f56ccfbc2b2f61c875ba7ff93454ce4d06bd94c8dbdcfd8a603c727}
+  - {path: screens/web/screens/karty-v-proekte/index.md, status: draft, sha256: cb4a37dd976213a206b2972fb6ab56742c953f26b99fd8a19f5e01a4ca8ce42b}
+  - {path: screens/web/screens/ne-najdeno/index.md, status: draft, sha256: 11f8af7746d41147822796302d2d00f7a54d7e507914e658762c2aca6de9232e}
+  - {path: screens/web/screens/obuchenie-i-baza/index.md, status: draft, sha256: b389b26dd576d4b1431fd62d3dffcad5407a3ef521b4a0ea4c12c9b0aff0634f}
+  - {path: screens/web/screens/podgotovka-k-vstreche/index.md, status: draft, sha256: abb3295f71f6eaa59fa2ac98e3e64073a4271137b492f67239d3b7fb04292074}
+  - {path: screens/web/screens/spisok-pravok/index.md, status: draft, sha256: 3ed83da7864470a229a18ee7a26a9ad92d29c4f6fc1719c6ed41ab9083ced1fe}
+  - {path: screens/web/screens/versiya-i-vygruzka/index.md, status: draft, sha256: e7d197b594d679b32d094037eddfad31d3522015b509723d532ed4a7fb48e3e1}
+  - {path: screens/web/screens/vse-proekty/index.md, status: draft, sha256: 41c21ce7692a86fbdb028b9f53b39dcdf0a6982842d2eb7ebaa61fe258427802}
+  - {path: screens/web/shells/osnovnoj/index.md, status: draft, sha256: 9c2c220bab5e264b0ae28c50ef2d368963d3a31de2bfbedc72aff4f4f95aba6a}
+  - {path: screens/web/shells/polotno/index.md, status: draft, sha256: 93304c58f492c59adf99ed7f421acee396d79fd628138920373b1ea85e7863ac}
+  - {path: screens/web/texts.md, status: approved, sha256: 4d8e7228941efbb2cf5e5ce47e8e137cf7301ca2e7c40d8fd2c44615a4bc4f90}
+  - {path: voice.product.yaml, status: draft, sha256: 4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9}
+
+units:
+  - id: element
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/blok-pod-tochkoj/index.md draft', 'решение заказчика: screens/web/blocks/dvizhenie-po-karte/index.md draft', 'решение заказчика: screens/web/blocks/istoriya-pravok/index.md draft', 'решение заказчика: screens/web/blocks/karta-processa/index.md draft', 'решение заказчика: screens/web/blocks/kommentarii-elementa/index.md draft', 'решение заказчика: screens/web/blocks/metki/index.md draft', 'решение заказчика: screens/web/blocks/podrobnosti-elementa/index.md draft', 'решение заказчика: screens/web/blocks/pravka-karty/index.md draft', 'решение заказчика: screens/web/blocks/stolknovenie-pravok/index.md draft', 'решение заказчика: screens/web/blocks/svyazi-s-metodami/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/polotno/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: fajly-karty
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/fajly-v-strategii/index.md draft', 'решение заказчика: screens/web/blocks/podgotovki-karty/index.md draft', 'решение заказчика: screens/web/blocks/vygruzki-karty/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: holst
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/dvizhenie-po-karte/index.md draft', 'решение заказчика: screens/web/blocks/karta-processa/index.md draft', 'решение заказчика: screens/web/blocks/nakhodki-i-probely/index.md draft', 'решение заказчика: screens/web/blocks/otvet-na-nakhodku/index.md draft', 'решение заказчика: screens/web/blocks/pravka-karty/index.md draft', 'решение заказчика: screens/web/blocks/stolknovenie-pravok/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/polotno/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: karty-v-proekte
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/karty-proekta/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: ne-najdeno
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: none
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: obuchenie-i-baza
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/obuchenie-metodu/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: podgotovka-k-vstreche
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: none
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/podgotovka-vstrechi/index.md draft', 'решение заказчика: screens/web/blocks/vygruzki-podgotovki/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: spisok-pravok
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: accepted_with_notes
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/pravki-agenta/index.md draft', 'решение заказчика: screens/web/blocks/stolknovenie-pravok/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: versiya-i-vygruzka
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: none
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/polnota-karty/index.md draft', 'решение заказчика: screens/web/blocks/versiya-karty/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+  - id: vse-proekty
+    ready: false
+    publishable: false
+    composition: draft
+    texts: approved
+    mockup: none
+    budget_profile: —
+    gate_exceptions: []
+    after_build:
+      - {id: D5, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --json, field: 'findings[id=J5].verdict', pass: {all: OK}}}
+      - {id: F2, severity: S, check: code}
+      - {id: ST-DYN, severity: S, check: code}
+      - {id: V1, severity: S, check: {tool: ui/ui_audit.py URL --acceptance --scheme both --json, field: 'findings[verdict=FAIL].severity', pass: {none: блокер}}}
+      - {id: V3, severity: S, check: code}
+    open: ['решение заказчика: FSD-карта draft', 'решение заказчика: design/app-brief.yaml proposed', 'решение заказчика: design/brand.yaml draft', 'решение заказчика: screens/web/blocks/arkhiv-proekta/index.md draft', 'решение заказчика: screens/web/blocks/proekty-zakazchikov/index.md draft', 'решение заказчика: screens/web/map.md draft', 'решение заказчика: screens/web/shells/osnovnoj/index.md draft', 'решение заказчика: voice.product.yaml draft', 'решение заказчика: ДС не утверждена (system.yaml proposed)', 'решение заказчика: строка web в surface.md draft']
+
+perf: {field: p75, rum: true, lab: [AC-PRF-04, AC-PRF-05, AC-PRF-06]}
+frontend_design: {surface: app, ambition: —, motion_cap: —, app_screens: 'ui/CONTRADICTIONS.md §[C25]: фон сплошной, градиент только в названных местах, без оркестрованной загрузки, гарнитура с проверенной кириллицей'}
+blockers:
+  - 'element: экран draft'
+  - 'fajly-karty: экран draft'
+  - 'holst: экран draft'
+  - 'karty-v-proekte: экран draft'
+  - 'ne-najdeno: экран draft'
+  - 'ne-najdeno: макета нет: строки в REVIEW.md и решения «макет пропущен» нет'
+  - 'obuchenie-i-baza: экран draft'
+  - 'podgotovka-k-vstreche: экран draft'
+  - 'podgotovka-k-vstreche: макета нет: строки в REVIEW.md и решения «макет пропущен» нет'
+  - 'spisok-pravok: экран draft'
+  - 'versiya-i-vygruzka: экран draft'
+  - 'versiya-i-vygruzka: макета нет: строки в REVIEW.md и решения «макет пропущен» нет'
+  - 'vse-proekty: экран draft'
+  - 'vse-proekty: макета нет: строки в REVIEW.md и решения «макет пропущен» нет'

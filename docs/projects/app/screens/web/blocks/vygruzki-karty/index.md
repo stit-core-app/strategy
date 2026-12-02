@@ -1,7 +1,7 @@
 ---
 slug: vygruzki-karty
 name: 'Выгрузка карты'
-description: 'Выгрузки карты для тех, кто в кабинет не входит: PDF или картинка, по запросу'
+description: 'Папка «Выгрузки» в дереве файлов карты: PDF и картинки карты для тех, кто в кабинет не входит'
 ui-group: vygruzki-karty
 ui-blocks:
   - vid-vygruzki-vybor
@@ -24,41 +24,25 @@ status: draft
 
 # vygruzki-karty
 
-Раздел «Выгрузки» файлов карты: карта в том виде, в каком её прочтёт получатель без кабинета (история `РИ-17`), — PDF
-или картинка, по запросу (форма `РИ-17.Р3`), с легендой и подписями словами, без кодов (форма `РИ-26.Р2`). PDF и
-картинки в git не идут — их собирают заново (форма `РИ-17.Р2`). Выгрузка — только файлы для людей: файлы карты в
-стратегии кабинет пишет сам после каждой правки, вместе с её читаемым текстом, а версией их делает фиксация (канон
-общего контекста, «Выгрузка»); о них — строка вверху листа файлов.
+Папка «Выгрузки» внутри папки «Карта» в дереве файлов (доски `Fajly-*`): карта в том виде, в каком её прочтёт
+получатель без кабинета (история `РИ-17`), — PDF и картинки, с легендой и подписями словами, без кодов (форма
+`РИ-26.Р2`). PDF и картинки в git не идут — их собирают заново (форма `РИ-17.Р2`). Выгрузки — строки дерева папки
+(файлы карты в папке «выгрузки», блок `fajly-v-strategii`): вид — PDF или картинка — и файл. Открывают их как обычный
+файл: просмотр справа показывает PDF или картинку, «Открыть крупно» — в окне.
 
-Собранную выгрузку отдаёт уведомление со ссылкой на неё, а постоянное место у неё — строка «Последняя выгрузка» под
-кнопкой: вид и ссылка на файл, пока не собрали следующую (реестр противоречий ux, № 11: важное из уведомления
-дублируется на месте).
+Кнопки выгрузки на листе нет: выгрузку делает агент по просьбе, и она ложится в эту папку (слово владельца 30.11,
+22:52: «наверное, даже кнопка не нужна, можно же файлы просто найти»). Выгрузок нет — папка говорит, что их делает
+агент. Вернуть ли кнопку с выбором PDF или картинки и где взять светлую версию для печати — открытые вопросы владельцу
+в заметке экранов; поле вида выгрузки (`form`) — контракт на этот случай.
 
 ```yaml
 tree:
   block-header:
+    - icon:folder
     - text:karta.vygruzki-karty.title.section-title
   block-body:
-    - ui:Field:
-        - ui:Field.Label:
-            - text:karta.vygruzki-karty.kind.label
-        - ui:RadioGroup value=data:vygruzka-karty.kind:
-            - ui:RadioGroup.Item:
-                - text:karta.vygruzki-karty.kind-pdf.label
-            - ui:RadioGroup.Item:
-                - text:karta.vygruzki-karty.kind-image.label
-        - ui:Field.Hint:
-            - text:karta.vygruzki-karty.kind.hint
-        - ui:Field.Error:
-            - text:karta.vygruzki-karty.kind.error
-  block-footer:
-    - layout:stack gap=xs:
-        - ui:Button level=secondary action=export:
-            - icon:file-export
-            - text:karta.vygruzki-karty.export.action
-        - layout:row align=center gap=xs:
-            - text:karta.vygruzki-karty.last-export.label
-            - data:vygruzka-karty.kind
-            - ui:Link:
-                - data:vygruzka-karty.file
+    - data:vygruzka-karty.kind
+    - data:vygruzka-karty.file
+    - ui:EmptyState:
+        - text:fajly.provodnik-karty.no-exports.empty
 ```

@@ -120,6 +120,7 @@
 | ST-fajly-karty-S12 | Экран fajly-karty: состояние success (S12) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-fajly-karty-S13 | Экран fajly-karty: состояние error-load (S13) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-fajly-karty-S14 | Экран fajly-karty: состояние error-action (S14) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
+| ST-fajly-karty-S15 | Экран fajly-karty: состояние partial-failure (S15) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-fajly-karty-S22 | Экран fajly-karty: состояние read-only (S22) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | D | глаза | макет | mockup | contract.md § Экран; states |
 | ST-fajly-karty-S23 | Экран fajly-karty: состояние not-found (S23) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |
 | ST-holst-S01 | Экран holst: состояние empty-first-run (S01) — что показать и что предложить (ux 06/01 §2) видны на артборде состояния | S | глаза | макет | mockup | contract.md § Экран; states |

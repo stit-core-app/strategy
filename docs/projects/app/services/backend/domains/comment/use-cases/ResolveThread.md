@@ -1,0 +1,85 @@
+---
+id: comment.ResolveThread
+kind: use-case
+context: comment
+name: ResolveThread
+status: draft
+relations: [comment.Thread]
+emits: [comment.ThreadChanged]
+consumes: []
+---
+
+# ResolveThread
+
+> Человек или агент решает ветку — поправка внесена или вопрос снят — или открывает решённую снова. Выпуск 0.1.
+
+## Actor
+
+- **Role:** admin
+- **Channel:** HTTP API (`POST /api/projects/{id}/maps/{map}/comments/{n}/state`)
+
+## Inputs
+
+| field | type | required | description |
+|---|---|---|---|
+| `ProjectID` | string | yes | проект |
+| `Map` | ElementRef | yes | карта |
+| `ThreadID` | int | yes | номер ветки |
+| `State` | enum | yes | `решён` · `открыт` |
+| `Author` | enum | yes | `человек` · `агент` — метка сессии (`auth.Session`), в теле запроса её нет |
+| `SeenLoadStamp` | LoadStamp | yes | отметка загрузки |
+
+## Outputs
+
+- **On success:** `ThreadDTO`
+- **On failure:** см. Errors
+
+## Dependencies
+
+| port | purpose | adapter | integration | functions |
+|---|---|---|---|---|
+| `Transactor` | ворота и запись — в одной транзакции | `pgkit` | `—` | `—` |
+| `ThreadRepository` | хранение веток | postgres | `—` | `—` |
+| `MapFolderGate` | ворота записи | адаптер поверх `project.Trusted` | `—` | `—` |
+| `SignatureReader` | подпись человека | адаптер поверх `project.Trusted` | `—` | `—` |
+| `Clock` | время | `golibinfra/clockkit` | `—` | `—` |
+
+## Steps
+
+1. **Validate inputs.**
+2. **Sign:** у человека — `SignatureReader.Get` → `ErrSignatureMissing`, у агента — `агент`; время — `Clock`.
+3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check` — под замком папки.
+4. **Load:** `ThreadRepository.Get` → `ErrNotFound`.
+5. **Apply:** `Thread.Resolve` или `Thread.Reopen`.
+6. **Persist:** `ThreadRepository.Update` с проверкой версии, outbox.
+7. **Emit:** `comment.ThreadChanged`.
+8. **Return DTO.**
+
+## Called aggregate methods
+
+- [`Thread.Resolve`](../Thread.md)
+- [`Thread.Reopen`](../Thread.md)
+
+## Events emitted
+
+- [`comment.ThreadChanged`](../events/ThreadChanged.md)
+
+## Errors
+
+| sentinel | when | HTTP status |
+|---|---|---|
+| `ErrNotFound` | нет ветки | 404 |
+| `ErrAlreadyResolved` | ветка уже решена | 409 |
+| `ErrNotResolved` | ветка открыта — открывать нечего | 409 |
+| `ErrSignatureMissing` | нет подписи | 409 |
+| `ErrProjectArchived` · `ErrReadOnlyMap` · `ErrStaleView` · `ErrFilesChanged` · `ErrFilesMissing` · `ErrFormatVersionMismatch` | ворота записи | 409 |
+
+## Idempotency
+
+- **Strategy:** natural — то же состояние
+- **Duplicate outcome:** `ErrAlreadyResolved` или `ErrNotResolved`, ветка не меняется
+
+## Side effects beyond the aggregate
+
+- Двигает счётчик записей папки (`project.MapFolder`) в той же транзакции: он неотделим от записи, иначе отставание
+  файлов не увидеть. Файлы карты пишет воркер `map-files-writer`.

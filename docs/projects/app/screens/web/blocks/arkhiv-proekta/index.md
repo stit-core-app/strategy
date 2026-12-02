@@ -5,6 +5,7 @@ description: 'Меню проекта в строке списка: архиви
 ui-group: arkhiv-proekta
 ui-blocks:
   - arkhiv-proekta-komanda
+  - vernut-proekt-komanda
 data:
   project: data:proekt
 source: screen

@@ -75,33 +75,37 @@ docs/projects/infrastructure/
 
 ```mermaid
 flowchart TB
-  subgraph srv1["server: srv-prod-1 (hetzner · 8 vCPU/16 GB)"]
-    subgraph k8s["runtime: main-cluster (kubernetes · prod)"]
-      orders["service: crm/orders"]
-      bot["service: crm/tg-bot"]
-      nats{{"shared-platform: nats"}}
-      pgback["job: pg-backup"]
+  subgraph srv_analyst["server: analyst-computer (машина аналитика · у каждого своя)"]
+    subgraph rt_local["runtime: local (compose · prod)"]
+      l_entry{{"platform: app/entry"}}
+      l_cabinet{{"platform: app/cabinet"}}
+      l_backend["service: app/backend"]
+      l_broker{{"platform: app/events-broker"}}
     end
   end
 
-  subgraph srv2["server: srv-prod-2 (hetzner · 8 vCPU/16 GB)"]
-    k8s2["runtime: main-cluster (вторая нода)"]
-  end
-
-  subgraph srv3["server: srv-dev-1 (timeweb · 4 vCPU/8 GB)"]
-    subgraph dev["runtime: dev-box (compose · dev)"]
-      orders_dev["service: crm/orders (dev)"]
-      aigw_dev["service: crm/ai-gateway (dev)"]
+  subgraph srv_app["server: app-server (не выбран · облако в России, сервер студии или заказчика)"]
+    subgraph rt_server["runtime: on-server (compose · prod)"]
+      s_entry{{"platform: app/entry"}}
+      s_cabinet{{"platform: app/cabinet"}}
+      s_backend["service: app/backend"]
+      s_broker{{"platform: app/events-broker"}}
     end
   end
 
-  k8s -.-> k8s2
+  subgraph srv_copies["server: copies-server (не выбран · не там, где сервер приложения)"]
+    subgraph rt_copies["runtime: copies (compose · prod)"]
+      db_copy["job: db-copy"]
+      restore_check["job: restore-check"]
+    end
+  end
+
+  db_copy -. "забирает копию базы" .-> s_backend
 ```
 
-> Шаблонная диаграмма — пример нотации (k8s-кластер на двух серверах,
-> dev-compose на третьем); заменяется на реальную и растёт вместе с
-> `placement.md`. Внутренние связи сервисов (кто кого зовёт, топики) сюда
-> не рисуются — это `services/architecture.md § Topology` каждого проекта.
+> Диаграмма растёт вместе с `placement.md`. Внутренние связи сервисов (кто
+> кого зовёт, топики) сюда не рисуются — это
+> `services/architecture.md § Topology` каждого проекта.
 
 ## Сводимость в C4
 

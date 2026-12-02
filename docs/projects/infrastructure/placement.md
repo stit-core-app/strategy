@@ -49,6 +49,16 @@
 
 | unit | runtime | note | status |
 |---|---|---|---|
+| `` `service:app/backend` `` | `` `local` `` | у каждого аналитика своя установка: база собирается из файлов его стратегий | `draft` |
+| `` `platform:app/entry` `` | `` `local` `` | — | `draft` |
+| `` `platform:app/cabinet` `` | `` `local` `` | — | `draft` |
+| `` `platform:app/events-broker` `` | `` `local` `` | — | `draft` |
+| `` `service:app/backend` `` | `` `on-server` `` | работа вне компьютера аналитика, пользователь один: главная версия карт — в базе сервера, файлы стратегии носит агент | `draft` |
+| `` `platform:app/entry` `` | `` `on-server` `` | — | `draft` |
+| `` `platform:app/cabinet` `` | `` `on-server` `` | — | `draft` |
+| `` `platform:app/events-broker` `` | `` `on-server` `` | — | `draft` |
+| `` `job:db-copy` `` | `` `copies` `` | копию забирает сервер копий: сервер приложения на него зайти не может | `draft` |
+| `` `job:restore-check` `` | `` `copies` `` | восстанавливает копию во временную базу рядом с копиями: рабочая база не меняется | `draft` |
 
 > Заполняется под бизнес. Примеры: `` `service:crm/orders` `` ·
 > `` `main-cluster` `` · `—` · `draft`; `` `service:crm/ai-gateway` `` ·
