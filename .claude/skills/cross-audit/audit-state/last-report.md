@@ -1,21 +1,21 @@
 ---
 ran-on: 2026-11-29T15:48:23Z
-projects: [xpm-app]
+projects: [app]
 surfaces:
-  xpm-app: [web, agent-api]
+  app: [web, agent-api]
 top-level-lenses-run: 0
 pair-lens-runs: 0
 triple-lens-runs: 7
 dataitems-runs: 0
 per-project-layers:
-  xpm-app: { project: yes, interface: yes, domain: no, screen: no, botflow: no, mobile: no, site: no, design: yes }
+  app: { project: yes, interface: yes, domain: no, screen: no, botflow: no, mobile: no, site: no, design: yes }
 findings: { error: 1, warning: 5, hint: 9 }
 verdicts: { accepted: 2, needs-fix: 13, false-positive: 0, deferred: 0 }
 ---
 
 # Reasoning trace
 
-Прогон перед тегом `app-v0.1.0` стратегии XPM-app на шаблоне 0.11.0. Верхние слои стратегии — бизнес,
+Прогон перед тегом `app-v0.1.0` стратегии stit-core-app на шаблоне 0.11.0. Верхние слои стратегии — бизнес,
 AJTBD, SWOT, Карта гипотез, Карта процесса-опыта — пусты по решению владельца (`vision.addresses-problem`
 — `[]`), у продукта нет экранов, сервисов, слоя страницы, фактов и записей рынка. Поэтому работали 7 троек
 по двум поверхностям, остальные углы пропущены (раздел «Пропущено»). Дефектов проверки нет: каждая находка
@@ -24,7 +24,7 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
 Решения владельца — ответами на четыре вопроса прогона; находки, которые закрывают постоянные слова
 владельца или канон, — `needs-fix` с этой причиной.
 
-## Проект: xpm-app · поверхность web (тройки)
+## Проект: app · поверхность web (тройки)
 
 ### Lens: surface-capability
 - agent: surface-capability · web
@@ -92,7 +92,7 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
     РИ-4.Р3), а ограничения о персональных данных нет → verdict: accepted — слово владельца: имена людей
     заказчика хранить и передавать можно, запись — в vision `Constraints`
 
-## Проект: xpm-app · поверхность agent-api (тройки)
+## Проект: app · поверхность agent-api (тройки)
 
 ### Lens: surface-capability
 - agent: surface-capability · agent-api
@@ -113,7 +113,7 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
 
 - **Общие слои — все 20 углов.** SWOT, Карт гипотез и карт процесса нет; реестры бизнеса и AJTBD пусты;
   связей с материалами нет; карта проектов пуста, проект один; сервисов и ИТ-периметра нет.
-- **Пары xpm-app — все 9.** Нет Карт гипотез (`goal-vision`, `subject-user`); AJTBD пуст (`segment-user`,
+- **Пары app — все 9.** Нет Карт гипотез (`goal-vision`, `subject-user`); AJTBD пуст (`segment-user`,
   `job-vision`, `segmentproblem-vision`); стыков с соседними проектами нет (`integration-crossproject`);
   нет сервисов (`service-capability`), фактов (`facts-business`) и слоя страницы (`promise-product`).
 - **Тройки web.** Пусты верхние слои: `mechanic-capability`, `bet-capability`, `capability-hypothesis`,
@@ -126,13 +126,13 @@ AJTBD, SWOT, Карта гипотез, Карта процесса-опыта �
 
 ## Дальше
 
-1. `/project-deep-dive xpm-app`:
+1. `/project-deep-dive app`:
    - пользователи — проектировщик продукта адресатом без входа; у участника шаг до встречи в контексте и
      работах;
    - возможности web — «Зафиксировать версию», «Сделать карту устойчивой», «Удалить карту» с паспортами
      (удалению — ответ владельца, когда карту удаляют); участник — в `export-map` и `prepare-meeting`;
      `live-sync` — карта и подготовка; `method-links` — связывание руками;
-2. `/interface-deep-dive xpm-app web`:
+2. `/interface-deep-dive app web`:
    - носитель `proektirovshchik` — связь «соответствует» с новым пользователем;
    - сценарий `otkryt-kartu` — до показа (РИ-5, РИ-7), РИ-8 — в сценарий правки карты;
    - РИ-15, РИ-16, РИ-23 — связи с новыми возможностями; у разбора правок агента — свои исходы, у фиксации —

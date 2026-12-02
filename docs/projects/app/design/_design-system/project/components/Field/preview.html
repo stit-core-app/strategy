@@ -1,0 +1,15 @@
+<!-- @dsCard group="Ввод и выбор" height=260 subtitle="Подпись, подсказка и ошибка вокруг поля: покой, ошибка, недоступно" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Поле формы — stit-core-app</title>
+</head>
+<body>
+<div class="xp-stage body">
+  <div class="xp-sheet">
+    <div class="xp-row"><div class="xp-field" data-state="rest"><label class="xp-field__label caption" for="f1">Название процесса</label><input class="xp-input body" id="f1" value="Запись к врачу"><span class="xp-field__hint caption">До 80 знаков</span><span class="xp-field__error caption"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>Укажите название процесса</span></div><div class="xp-field" data-state="invalid"><label class="xp-field__label caption" for="f2">Название процесса</label><input class="xp-input body" id="f2" value="" aria-invalid="true" aria-describedby="e2"><span class="xp-field__hint caption">До 80 знаков</span><span class="xp-field__error caption" id="e2"><svg class="xp-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>Укажите название процесса</span></div><div class="xp-field" data-state="disabled"><label class="xp-field__label caption" for="f3">Проект</label><input class="xp-input body" id="f3" value="Клиника" disabled><span class="xp-field__hint caption">Проект карты меняют при переносе</span></div></div>
+  </div>
+</div>
+</body>
+</html>

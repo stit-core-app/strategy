@@ -1,0 +1,27 @@
+<!-- @dsCard group="Навигация" height=160 subtitle="Выбранная — вес 600 и полоса тушью: покой, наведение, фокус, выбрано" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вкладки — stit-core-app</title>
+</head>
+<body>
+<div class="xp-stage body">
+  <div class="xp-sheet">
+    <div class="xp-tabs" role="tablist" aria-label="Карта"><button class="xp-tab body-strong" role="tab" type="button" aria-selected="true" data-state="selected">Карта</button><button class="xp-tab body" role="tab" type="button" aria-selected="false" data-state="hover">Подготовка</button><button class="xp-tab body" role="tab" type="button" aria-selected="false" data-state="focus-visible">Комментарии</button><button class="xp-tab body" role="tab" type="button" aria-selected="false" data-state="rest">Правки</button></div>
+    <span class="caption xp-cap">выбрано, наведение, фокус, покой</span>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.xp-tab').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelectorAll('.xp-tab').forEach(function (o) {
+      var on = o === t;
+      o.setAttribute('aria-selected', on ? 'true' : 'false');
+      o.classList.toggle('body-strong', on); o.classList.toggle('body', !on);
+    });
+  });
+});
+</script>
+</body>
+</html>
