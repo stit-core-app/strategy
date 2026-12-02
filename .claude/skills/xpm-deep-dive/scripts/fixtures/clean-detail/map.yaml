@@ -14,8 +14,8 @@ map:
 lanes:
   - {id: buyer, name: Покупатель, kind: актор}
 nodes:
-  - {id: "1", type: point, lane: buyer, name: Выбор заказа, edge: начало, in: [список заказов покупателя],
-     out: [заказ для возврата]}
-  - {id: "2", type: point, lane: buyer, name: Причина возврата, out: [заявка]}
+  - {id: "1", type: point, lane: buyer, name: Выбор заказа, edge: начало, basis: решение,
+     in: [список заказов покупателя], out: [заказ для возврата]}
+  - {id: "2", type: point, lane: buyer, name: Причина возврата, basis: решение, out: [заявка]}
 links:
   - {from: "1", to: "2", type: ток}
