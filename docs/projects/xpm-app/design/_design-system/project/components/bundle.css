@@ -940,6 +940,32 @@ textarea.xp-input { height: auto; min-height: calc(var(--size-control-md) * 2); 
 .xp-legendview > dl + dl { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: var(--border-width-default) solid var(--color-border-subtle); }
 .xp-legendview dt { text-align: center; font-weight: var(--map-weight-stage); }
 .xp-legendview dt > svg { display: block; width: 100%; height: auto; }
+/* группа «Каналы» (4з) — сразу после узлов: образцы плашек MapChannel при 75 % — d = 24 px: слово 12, плашка 17, в строку
+   легенды 20; колонка — по ширине образцов, у временной — плашка строки и горящая в конце */
+.xp-legendview > dl.xp-legendview__kan {
+  --xp-zoom: 0.75; --xp-d: calc(var(--map-unit) * var(--xp-zoom)); grid-template-columns: max-content minmax(0, 1fr);
+}
+.xp-legendview__kan > dt {
+  display: flex; gap: calc(var(--map-ratio-channel-gap) * var(--xp-d)); text-align: start;
+  font-size: calc(var(--map-ratio-label-block) * var(--xp-d)); font-weight: var(--map-weight-text);
+  line-height: calc(var(--map-ratio-channel-height) * var(--xp-d) - 2 * var(--border-width-default));
+}
+/* раздел «Клавиши» (4з) — под листом легенды, цветов панели: заголовок — как у разделов панели (класс overline в разметке,
+   янтарь), пары «клавиши — что делают» списком определений; клавиша — kbd (класс caption в разметке), с рамкой — в строку
+   текста: строка kbd — строка родителя без двух рамок */
+.xp-keys {
+  display: flex; flex-direction: column; gap: var(--space-xs); color: var(--color-text-primary);
+  margin: 0 calc(var(--space-md) - var(--xp-gutter, 0px)) var(--space-md) var(--space-md);
+}
+.xp-keys__h { margin: 0; color: var(--color-counter-bg); text-transform: uppercase; }
+.xp-keys > dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-xs) var(--space-sm); align-items: baseline; margin: 0; }
+.xp-keys dt { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: 0; }
+.xp-keys dd { margin: 0; }
+.xp-keys kbd {
+  padding: 0 calc(var(--space-2xs) + var(--space-3xs)); border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm); background: var(--color-bg-component-hover); color: var(--color-text-primary);
+  font-family: inherit; white-space: nowrap; line-height: calc(1lh - 2 * var(--border-width-default));
+}
 
 /* ---------- MapSummary — описание карты в панели справа ----------
    Открывает иконка «Описание карты» на островке. Сверху название карты и статус словом, под ними — версия строкой под

@@ -128,13 +128,13 @@ extensions:                           # знаки нотации карты и 
     text_roles: {MapCorridor: [aria], MapCorridor.Note: [user-content]}
   - id: MapLegend
     name: Табличка и легенда
-    purpose: "Паспорт карты в левом нижнем углу под дорожками и легенда справа — для печати листа: стандартные знаки этой карты и свои знаки. В кабинете паспорт и легенда — виды панели справа."
+    purpose: "Паспорт карты в левом нижнем углу под дорожками и легенда справа — для печати листа: стандартные знаки этой карты и свои знаки. В кабинете паспорт и легенда — виды панели справа; легенда там — группами, с каналами точки, а под ней — раздел «Клавиши»: клавиши холста и что они делают."
     why_not: "DescriptionList — пары «подпись — значение» экрана объекта; табличка с легендой — часть полотна: растёт с картой от d, печатается с ней и рисует знаки нотации."
     behavior: "Нотация — xpm-deep-dive references/notation.md § Табличка карты и легенда; клавиатура — ux 08/02 §8.1, §8.9; список определений — ux 08/02 §8.8."
     states: {required: [rest, hover, selected, focus-visible]}
-    parts: [Plate, Field, Value, Group, Sign, Meaning]
-    keyboard: "Табличка с легендой — один знак полотна. aria-roledescription «табличка карты», имя — «<процесс>»; Enter — открыть паспорт карты в панели элемента; Esc — скрыть панель, ещё раз — снять выбор; кнопка справа помнит элемент. Табличка и легенда читаются списками определений: поле — значение, знак — смысл; у знака легенды — текстовая альтернатива его смысла."
-    text_roles: {MapLegend: [aria], MapLegend.Field: [label], MapLegend.Value: [user-content], MapLegend.Group: [section-title], MapLegend.Sign: [user-content], MapLegend.Meaning: [user-content]}
+    parts: [Plate, Field, Value, Group, Sign, Meaning, Channel, Keys, Key, KeyAction]
+    keyboard: "Табличка с легендой — один знак полотна. aria-roledescription «табличка карты», имя — «<процесс>»; Enter — открыть паспорт карты в панели элемента; Esc — скрыть панель, ещё раз — снять выбор; кнопка справа помнит элемент. Табличка и легенда читаются списками определений: поле — значение, знак — смысл; у знака легенды — текстовая альтернатива его смысла. В панели справа лист легенды — section «Легенда», группы — списки определений; «Клавиши» — section с заголовком h3 (aria-labelledby), пары — список определений: клавиши — dt, каждая своей kbd, что делают — dd; фокуса раздел не берёт."
+    text_roles: {MapLegend: [aria], MapLegend.Field: [label], MapLegend.Value: [user-content], MapLegend.Group: [section-title], MapLegend.Sign: [user-content], MapLegend.Meaning: [user-content], MapLegend.Channel: [label, tooltip], MapLegend.Keys: [section-title], MapLegend.Key: [label], MapLegend.KeyAction: [caption]}
   - id: MapBlock
     name: Блок под точкой
     purpose: "Подробности ключевой точки разделами стандарта карты — вход и выход, каналы, действия, барьеры со средствами снятия, средства с пометками, мысли, чувства, инсайты, идеи — под её подписью на полотне; барьер раздела «Барьеры» — знак MapBarrier."

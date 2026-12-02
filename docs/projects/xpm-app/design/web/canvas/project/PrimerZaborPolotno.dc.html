@@ -7568,6 +7568,7 @@ const Component = (() => {
   const TONE = ["#263428","#203438"];
   const AT = {};
   MAP.nodes.forEach((n, i) => { AT[n.id] = i; });
+  const KX = {};   // строки плашек (5б): номер узла → id, свои каналы, заготовки временных
   const MORPH = {"size":[1858.797,1290.12,1302.4,437.12],"bands":[[30.4,448.0,30.4,272.0],[478.4,811.72,302.4,134.72]],"nodes":[[0.0,0.0,168.0,72.0,[[0,0],[0,0],[-173,24],[0,24]]],[-72.0,0.0,134.0,48.0,[[0,0],[0,0],[-95,24]]],[-72.0,-176.0,133.0,48.0,[[0,0],[-101,24]]],[-262.8,0.0,108.0,48.0,[[0,0],[-63,24]]],[-358.8,0.0,114.0,48.0,[[0,0],[-63,24]]],[-460.397,0.0,89.0,48.0,[[0,0],[-89,24]]],[-358.8,-176.0,143.0,24.0,[[0,0],[0,0]]]],"texts":[[-262.8,0.0],[-262.8,0.0]],"lines":[{"a":[[7.45,4.4],[14.85,4.4]],"b":[[7.45,4.4],[12.6,4.4]],"arrow":1,"dash":0},{"a":[[16.35,4.4],[26.812,4.4]],"b":[[14.1,4.4],[18.6,4.4]],"arrow":1,"dash":0},{"a":[[29.013,4.4],[36.163,4.4]],"b":[[20.8,4.4],[24.95,4.4]],"arrow":1,"dash":0,"t":0,"w":1.062,"h":0.675,"x":29.013,"y":4.062,"la":[0.074301,0.0,0.0],"lb":[0.128012,0.0,0.0]},{"a":[[16.35,16.61],[36.163,16.61]],"b":[[14.1,11.11],[24.95,11.11]],"arrow":1,"dash":0},{"a":[[27.913,3.3],[27.913,1.75],[46.087,1.75],[46.087,6.9],[47.337,6.9]],"b":[[19.7,3.3],[19.7,1.75],[31.7,1.75],[31.7,6.9],[32.95,6.9]],"arrow":1,"dash":0,"t":1,"w":1.406,"h":0.675,"x":27.209,"y":2.625,"la":[0.217836,0.0,0.0],"lb":[0.217836,0.0,0.0]},{"a":[[15.6,5.15],[15.6,15.86]],"b":[[13.35,5.15],[13.35,10.36]],"arrow":0,"dash":0},{"a":[[36.913,5.15],[36.913,15.56]],"b":[[25.7,5.15],[25.7,10.06]],"arrow":0,"dash":0}],"legs":[],"zones":[],"corridors":[]};   // места в двух видах: с подробностями и без них
   const CORNER = 0.5, AL = 0.5, AB = 0.225, GAP = 0.25;
   NOTES['no-edit'] = "В макете эту карту только смотрят. Правки — на карте «Запись к врачу»";
@@ -7809,8 +7810,26 @@ const Component = (() => {
     }
 
     // значения доски и то, чего в них нет: слой карты, роль и пояснение дорожки, поля знака и место плашки у него
+    // 5б: подсветка каналов у выбранной точки и её соседей — kanMarks и kanRow полотна, как на основной карте. Строка примера стоит
+    // заранее (места плашек нужны сжатию), значения kanRow ложатся на её плашки по id канала; заготовка временной видна, только когда горит
+    kxVals(v) {
+      const marks = this.kanMarks ? this.kanMarks() : {}, kx = {};
+      const ink = (cid) => { const c = (PP_DATA.channels || []).find((x) => x.id === cid) || { id: cid, name: String(cid) };
+        return { io: '', tmp: 'true', bg: KAN.ink.bg, line: KAN.ink.line, ic: KAN.ink.icon, d: KAN.icons[kanIcon(c)], tip: kanSay(KAN.text.tip, { channel: c.name + (c.note ? ' — ' + c.note : '') }), vis: 'hidden' }; };
+      Object.keys(KX).forEach((s) => {
+        const [id, own, tmp] = KX[s], mark = marks[id], row = this.kanRow ? this.kanRow(id, mark) : { items: [], aria: '' };
+        const its = row.items || [], out = { aria: row.aria || '' };
+        const tl = mark ? [...new Set([...mark.in, ...mark.out])].filter((c) => !own.includes(c)) : [];
+        own.forEach((cid, j) => { out['c' + j] = Object.assign({ vis: 'visible' }, its[j] || ink(cid)); });
+        tmp.forEach((cid, k) => { const at = tl.indexOf(cid); out['c' + (own.length + k)] = at < 0 ? ink(cid) : Object.assign({ vis: 'visible' }, its[own.length + at]); });
+        kx['s' + s] = out;
+      });
+      v.kx = kx;
+    }
+
     renderVals() {
       const v = super.renderVals(), sg = {};
+      this.kxVals(v);
       v.nodes.forEach((n) => { sg['s' + AT[n.id]] = { open: n.open, css: n.frameCss, tip: n.tip }; });
       Object.assign(v, { pmMore: v.showMore ? 'on' : 'off', sg: sg });
       const talk = typeof COMMENTS === 'undefined' || COMMENTS;
