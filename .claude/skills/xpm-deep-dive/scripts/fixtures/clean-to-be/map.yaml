@@ -27,13 +27,14 @@ channels:
   - {id: web, name: Сайт}
   - {id: bank, name: Банк}
 nodes:
-  - {id: "1", type: point, lane: buyer, name: Хочу вернуть, edge: начало, basis: решение,
+  - {id: "1", type: point, lane: buyer, name: Хочу вернуть, edge: начало, basis: решение, channels: [web],
      in: ["товар, который не подошёл"], out: [заявка в один клик]}
   - id: "2"
     type: point
     lane: support
     name: Одобрение возврата
     basis: изменение
+    channels: [web]
     in: [заявка в один клик]
     out: [одобренная заявка]
     barriers:
@@ -51,6 +52,7 @@ nodes:
     lane: buyer
     name: Получение денег
     basis: изменение
+    channels: [bank]
     in: [возврат от магазина]
     out: [деньги на карте]
     refs:

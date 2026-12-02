@@ -135,6 +135,11 @@ channels:
   - id: mis
     name: МИС
     note: Расписание, карты пациентов, протоколы и направления
+  - id: lis
+    name: ЛИС лаборатории
+    note: Система лаборатории-партнёра, в ней результаты анализов
+  - id: inperson
+    name: Лично
 
 nodes:
   # --- Обращение
@@ -143,12 +148,16 @@ nodes:
     role: старт
     lane: patient
     name: Появились симптомы
+    channels: [inperson]
+    out:
+      - симптомы, которые не проходят
 
   - id: "1"
     type: point
     lane: patient
     name: Хочу к врачу!
     basis: решение
+    channels: [inperson]
     in:
       - симптомы, которые не проходят
     out:
@@ -164,6 +173,11 @@ nodes:
     lane: patient
     name: Запишусь на сайте?
     note: Решают привычка и время суток — колл-центр работает с 8 до 20
+    channels: [inperson]
+    in:
+      - решение записаться
+    out:
+      - запись на сайте или по телефону
 
   - id: "2"
     type: point
@@ -289,6 +303,12 @@ nodes:
     lane: admin
     name: Слот ещё свободен?
     note: Пока шёл разговор, окно могли занять с сайта
+    channels: [phone]
+    in:
+      - согласованные с пациентом врач и время
+      - {text: расписание врачей, nature: данные}
+    out:
+      - слот свободен или занят
 
   - id: "5"
     type: point
@@ -341,6 +361,9 @@ nodes:
     lane: patient
     name: Запись создана
     attach: "6"
+    channels: [site, sms]
+    out:
+      - запись в расписании врача
 
   # --- До визита
   - id: "7"
@@ -387,6 +410,11 @@ nodes:
     lane: admin
     name: Запись отменена
     note: Пациент отменяет звонком в колл-центр
+    channels: [phone]
+    in:
+      - запись в расписании врача
+    out:
+      - отмена от пациента
 
   - id: "8"
     type: point
@@ -395,6 +423,7 @@ nodes:
     note: Дальше окно забирают другие пациенты — за рамкой карты
     edge: продолжение
     basis: изменение
+    channels: [mis]
     in:
       - отмена от пациента
     out:
@@ -412,6 +441,9 @@ nodes:
     lane: patient
     name: Пациент пришёл
     attach: "9"
+    channels: [office]
+    out:
+      - пациент в клинике
 
   - id: "9"
     type: point
@@ -459,6 +491,7 @@ nodes:
     lane: doctor
     name: Осмотр и назначения
     basis: решение
+    channels: [inperson, mis]
     in:
       - карта пациента
       - жалоба пациента
@@ -493,6 +526,7 @@ nodes:
     lane: patient
     name: Получение назначений
     basis: контакт
+    channels: [inperson]
     in:
       - направлен в кабинет врача
       - жалоба своими словами
@@ -503,6 +537,9 @@ nodes:
     type: trigger
     lane: patient
     name: Нужны анализы?
+    channels: [inperson]
+    in:
+      - диагноз или гипотеза врача, назначения и направления на руках
     table:
       columns: [Анализы, Оплата]
       rows:
@@ -546,6 +583,7 @@ nodes:
     lane: patient
     name: Сдача анализов
     basis: контакт
+    channels: [inperson]
     in:
       - {text: направление на анализы, nature: данные}
     out:
@@ -556,6 +594,7 @@ nodes:
     lane: lab
     name: Забор биоматериала
     basis: контакт
+    channels: [inperson]
     in:
       - направление пациента
       - пациент в процедурной
@@ -585,6 +624,7 @@ nodes:
     control: вне контроля
     control_reason: Лаборатория — внешний партнёр, её процесс сеть не меняет
     basis: изменение
+    channels: [lis]
     in:
       - пробирки с направлением
     out:
@@ -597,6 +637,11 @@ nodes:
     name: Результат загружен
     source: ЛИС лаборатории
     code: READY
+    channels: [lis]
+    in:
+      - результат в системе лаборатории
+    out:
+      - уведомление лаборатории
 
   - id: "13.1"
     type: point
@@ -605,6 +650,7 @@ nodes:
     control: вне контроля
     control_reason: Рассылку ведёт лаборатория-партнёр, сеть её не меняет
     basis: контакт
+    channels: [email]
     in:
       - результат в системе лаборатории
     out:
@@ -616,14 +662,18 @@ nodes:
     name: Сверка результатов
     note: Кто и как сверяет — неясно
     basis: изменение
+    channels: [mis]
     in:
       - уведомление лаборатории
+    out:
+      - результат анализов в карте пациента
 
   - id: "15"
     type: point
     lane: doctor
     name: Разбор результатов
     basis: решение
+    channels: [mis]
     in:
       - результат анализов в карте пациента
     out:
@@ -647,6 +697,7 @@ nodes:
     lane: patient
     name: Рекомендации на руках
     basis: решение
+    channels: [inperson]
     in:
       - заключение врача — с приёма или после разбора результатов
     out:
@@ -661,6 +712,7 @@ nodes:
     name: Отзыв оставлен
     note: Отзывы пока не проектируем
     at: 18
+    channels: [site]
 
 links:
   - {from: С1, to: "1", type: ток}

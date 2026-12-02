@@ -74,16 +74,17 @@ channels:
   - {id: bank, name: Банк}
 
 nodes:
-  - {id: С1, type: event, role: старт, lane: buyer, name: Товар не подошёл}
+  - {id: С1, type: event, role: старт, lane: buyer, name: Товар не подошёл, channels: [delivery]}
   - id: "1"
     type: point
     lane: buyer
     name: Хочу вернуть
     edge: начало
     basis: решение
+    channels: [web]
     in: ["товар, который не подошёл"]
     out: [решение вернуть]
-  - {id: Т1, type: trigger, lane: buyer, name: "Через сайт?"}
+  - {id: Т1, type: trigger, lane: buyer, name: "Через сайт?", channels: [web]}
   - id: "2"
     type: point
     lane: buyer
@@ -137,12 +138,13 @@ nodes:
     type: trigger
     lane: support
     name: Заявка верна?
+    channels: [erp]
     table:
       columns: [Документы, Товар]
       rows:
         - {cells: [в порядке, цел], to: "4"}
         - {cells: [нет чека, —], to: "3"}
-  - {id: С2, type: event, role: веха, lane: buyer, name: Заявка одобрена, attach: "3"}
+  - {id: С2, type: event, role: веха, lane: buyer, name: Заявка одобрена, attach: "3", channels: [chat]}
   - id: "4"
     type: point
     lane: courier
@@ -150,6 +152,7 @@ nodes:
     control: вне контроля
     control_reason: Служба доставки внешняя — её процесс не меняем
     basis: изменение
+    channels: [delivery]
     in: [одобренная заявка]
     out: [накладная]
     barriers:
@@ -162,6 +165,7 @@ nodes:
     optional: true
     condition: если товар возвращают на склад, а не списывают у покупателя
     basis: изменение
+    channels: [erp]
     joint:
       - name: Контролёр качества
         refs:
@@ -179,6 +183,7 @@ nodes:
     lane: pay
     name: Возврат денег
     basis: изменение
+    channels: [bank]
     in: [подтверждение приёмки]
     barriers:
       - text: Наличные курьеру на карту не вернуть
@@ -194,6 +199,7 @@ nodes:
     lane: buyer
     name: Получение денег
     basis: изменение
+    channels: [bank]
     in: [перевод от магазина]
     out: [деньги на карте]
 

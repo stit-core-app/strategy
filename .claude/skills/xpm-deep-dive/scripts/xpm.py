@@ -143,6 +143,7 @@ RULES = {code: Rule(*row) for code, row in {   # код: (тяжесть, что
     "XPM-C06": ("warning", "у барьера есть средства", ACT),
     "XPM-C07": ("info", "у точки вне контроля есть причина", ACT),
     "XPM-C08": ("warning", "мыслительная позиция не совпадает с актором"),
+    "XPM-C21": ("warning", "у каждого узла — точки, триггера, события — есть канал (channels); одна находка на карту", ACT),
     "XPM-F01": ("warning", "триггер: вопрос в имени, от двух веток, ветки подписаны или есть таблица решений; строка "
                            "таблицы триггера ведёт в узел (to), строка таблицы точки даёт вердикт (verdict)", ACT),
     "XPM-F02": ("warning", "событие без вопроса; у старта есть исходящая линия, у вехи — attach", ACT),
@@ -989,9 +990,9 @@ class Checker:
             return self.sorted_items()
         self.schema()
         for rule in (self.s01, self.s02, self.s03, self.s04, self.s06, self.s07_s08, self.s09, self.s13, self.s14,
-                     self.s15, self.c01, self.c02, self.c05, self.c06, self.c07, self.c08, self.f01, self.f02, self.f03,
-                     self.f04, self.f05, self.f06, self.f08, self.f09, self.f10, self.f11, self.f12, self.f13, self.f14,
-                     self.l01_l02, self.l03, self.l05):
+                     self.s15, self.c01, self.c02, self.c05, self.c06, self.c07, self.c08, self.c21, self.f01, self.f02,
+                     self.f03, self.f04, self.f05, self.f06, self.f08, self.f09, self.f10, self.f11, self.f12, self.f13,
+                     self.f14, self.l01_l02, self.l03, self.l05):
             rule()
         return self.sorted_items()
 
@@ -1401,6 +1402,19 @@ class Checker:
                                     "— составитель смотрит изнутри процесса и действует, а не наблюдает: запишите "
                                     "позицию со стороны — как кто смотрим (например, руководитель сервиса)",
                          field="position")
+
+    def c21(self):
+        """Канал у каждого узла — точки, триггера и события: под знаком видно, каким путём идёт шаг, приходит сигнал и
+        где решают развилку. Одна находка на карту — у всех узлов сразу, поэтому решением её не закрывают (ACT)."""
+        nodes = [n for n in self.m.nodes if n.get("type") in TYPE_WORD and sid(n.get("id")) is not None]
+        miss = [sid(n.get("id")) for n in nodes if not any(sid(c) is not None for c in as_list(n.get("channels")))]
+        if miss:
+            shown = ", ".join(miss[:8]) + (" …" if len(miss) > 8 else "")
+            self.add("XPM-C21", f"у {len(miss)} из {len(nodes)} {plural(len(nodes), 'узла', 'узлов', 'узлов')} нет "
+                                f"канала (channels) — {shown}: без подробностей под знаком не видно, каким путём идёт "
+                                "шаг, приходит сигнал и где решают развилку — запишите каждому узлу канал: у точки — "
+                                "где идёт шаг, у события — путь сигнала, у триггера — где решают вопрос; канал "
+                                "неизвестен — вопрос на сессию")
 
     # --- форма линий и узлов
 
@@ -2243,7 +2257,7 @@ def render_md(m: Model, slug: str, h: str) -> str:
             ids = ", ".join(sid(n.get("id")) or "?" for n in nodes)
             L.append(f"{k}. **{txt(s.get('name'))}** — с {m.who(fr, 'gen')}; узлы: {ids}")
         L.append("")
-    L += ["## Ход процесса", "", "Узлы — в порядке хода; под каждым — его линии и блок под точкой.", ""]
+    L += ["## Ход процесса", "", "Узлы — в порядке хода; под каждым — его линии и блок под знаком.", ""]
     k = 0
     for s, nodes in groups:
         level = "####"
