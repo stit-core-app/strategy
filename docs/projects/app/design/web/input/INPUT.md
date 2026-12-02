@@ -29,7 +29,7 @@ files:
   copy.md: sha256:17a45d869c02cf156b6ba4fef4dbffa6f3f56900c43fd3995f5bcba338b6cc3d
   demo-data.json: sha256:fbe582a6ba68563b461b33860b5384d687b5779a45e3cc4d7c2e8db5395a7434
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:294bb65483d4256499b140f7b8f7b54154c9add3b1237ae7326b74bf19a9a1fc
+manifest: sha256:8465633183bfbf6f56c428f01659aba71e8de7c02fe4733c111725f3b1ade579
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -87,9 +87,9 @@ manifest: sha256:294bb65483d4256499b140f7b8f7b54154c9add3b1237ae7326b74bf19a9a1f
 | screens | `docs/projects/app/screens/web/screens/spisok-pravok/index.md` | draft | `sha256:fedb43fc93f0d9e66c8df346492bfafb453959071bab93049192cf5e83ec45bf` |
 | screens | `docs/projects/app/screens/web/shells/osnovnoj/index.md` | draft | `sha256:7ae6731697b2026d51c0900ad2b5899f647bdb442a5794fad933e2e2d17f05af` |
 | screens | `docs/projects/app/screens/web/shells/polotno/index.md` | draft | `sha256:0fbfc6b013feca027448367cec36d568571650410811e7a2a14082cf4121c76a` |
-| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:73e1441c68aeded417c9ba0905ec451baf0a100c389293a52f4b337c679e0b4e` |
+| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:d0515855d17eda0516a83ba7eb2892fb98a0db3b560853a37a5b12a437f560ec` |
 | user | `docs/projects/app/user.md` | — | `sha256:05404b10917965f1125a720e8c11655e927cc69e9e8abd0ec5592f9296dcfc86` |
-| vision | `docs/projects/app/vision.md` | draft | `sha256:dfc592bf40300e075d4de9bf612eb0c58db5577b81c0138fad164f0dfc01292a` |
+| vision | `docs/projects/app/vision.md` | draft | `sha256:d9bbc3aa63f74bf8fe380babf297c4e4749790edb21bb947ff9cbed37100e486` |
 | voice-product | `docs/projects/app/voice.product.yaml` | draft | `sha256:4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9` |
 | acceptance-criteria | `kb/common/acceptance-criteria.yaml` | база | `sha256:a889792f43d90332f785af1511f323b6f32b99918173cf342717aac4162346fd` |
 | acceptance-widths | `kb/common/acceptance-widths.yaml` | база | `sha256:d4526b119a7da5391670c82cbd16e7458455c5fd7b84cf72c11bb0add78a2d7c` |
