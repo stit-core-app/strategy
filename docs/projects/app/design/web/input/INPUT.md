@@ -29,7 +29,7 @@ files:
   copy.md: sha256:38a749873f6e0c551e4d32e364cdf882394473f73355f857c8c5837a95ccdf08
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:018bf8a7dfd550a3aab3337fbbddc66896dc46022b89f229c20895cc71c12e3c
+manifest: sha256:7565d944510e84016452c8fc8d122341c144cb66705615d9b239cf0a281064df
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -47,7 +47,7 @@ manifest: sha256:018bf8a7dfd550a3aab3337fbbddc66896dc46022b89f229c20895cc71c12e3
 | capability | `docs/projects/app/capability/web.md` | — | `sha256:d045cf9f7988369925bc05a0ad586c125faf35dece79f321633a0cc92cd7be47` |
 | artifacts | `docs/projects/app/design/ARTIFACTS.md` | — | `sha256:92f189b90b17aa5936050b7e7a9ac0085518671e76844d96853c917f425aa65d` |
 | design-md | `docs/projects/app/design/DESIGN.md` | — | `sha256:3a3b614f28b5fc8ae0bbb583e7c682b5421f24a98f3929450e4bdd6474dbe6dd` |
-| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:bedabf1d61b17cee7cb88cbe67a6c412132ba1b185a5971e10eebed7e803b9bc` |
+| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:d33fe7f3e46159d780928076e93d4d1c5d8c53abbdc907cd89b6501e79ec4ef2` |
 | app-brief | `docs/projects/app/design/app-brief.yaml` | proposed | `sha256:8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef` |
 | brand | `docs/projects/app/design/brand.yaml` | draft | `sha256:6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20` |
 | tokens-css | `docs/projects/app/design/system.tokens.css` | — | `sha256:4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e` |
@@ -65,7 +65,7 @@ manifest: sha256:018bf8a7dfd550a3aab3337fbbddc66896dc46022b89f229c20895cc71c12e3
 | screens | `docs/projects/app/screens/web/blocks/kommentarii-elementa/index.md` | draft | `sha256:f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf` |
 | screens | `docs/projects/app/screens/web/blocks/metki/index.md` | draft | `sha256:1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35` |
 | screens | `docs/projects/app/screens/web/blocks/nakhodki-i-probely/index.md` | draft | `sha256:d30553402680ca73bec892d23ce591a7de4cb491b57511a91f6abf65cdee566b` |
-| screens | `docs/projects/app/screens/web/blocks/obuchenie-metodu/index.md` | draft | `sha256:33db9312d25d7551fb96e318f406f0dfdd2ccd6987f24d83ba66db3664845c30` |
+| screens | `docs/projects/app/screens/web/blocks/obuchenie-metodu/index.md` | draft | `sha256:78b83fd36263fcaf622168120f8fd2965932f3d8a71ef00061a769c3be73d4bc` |
 | screens | `docs/projects/app/screens/web/blocks/otvet-na-nakhodku/index.md` | draft | `sha256:6d387d7d6960ad1269f04cb63afd987bcb22b691685a998a802064a78bac378f` |
 | screens | `docs/projects/app/screens/web/blocks/podgotovka-vstrechi/index.md` | draft | `sha256:90c893c28c55f776763c55f27143881d789726e1f60ea401cea3c378db1143bd` |
 | screens | `docs/projects/app/screens/web/blocks/podgotovki-karty/index.md` | draft | `sha256:9104ce3c55b06055cb4c21342f1c3af3006f4ca88541370c7045bdc9f462b368` |

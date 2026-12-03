@@ -107,7 +107,7 @@ sources:
   - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}
   - {path: screens/web/blocks/metody/index.md, status: draft, sha256: c5b0a04ba031b9dc04d511792404a2d2f889b68373ef1b4fdeb24bdf47e80aa5}
   - {path: screens/web/blocks/nakhodki-i-probely/index.md, status: draft, sha256: d30553402680ca73bec892d23ce591a7de4cb491b57511a91f6abf65cdee566b}
-  - {path: screens/web/blocks/obuchenie-metodu/index.md, status: draft, sha256: 33db9312d25d7551fb96e318f406f0dfdd2ccd6987f24d83ba66db3664845c30}
+  - {path: screens/web/blocks/obuchenie-metodu/index.md, status: draft, sha256: 78b83fd36263fcaf622168120f8fd2965932f3d8a71ef00061a769c3be73d4bc}
   - {path: screens/web/blocks/otvet-na-nakhodku/index.md, status: draft, sha256: 6d387d7d6960ad1269f04cb63afd987bcb22b691685a998a802064a78bac378f}
   - {path: screens/web/blocks/podgotovka-vstrechi/index.md, status: draft, sha256: 90c893c28c55f776763c55f27143881d789726e1f60ea401cea3c378db1143bd}
   - {path: screens/web/blocks/podgotovki-karty/index.md, status: draft, sha256: 9104ce3c55b06055cb4c21342f1c3af3006f4ca88541370c7045bdc9f462b368}
