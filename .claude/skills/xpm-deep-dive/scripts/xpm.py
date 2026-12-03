@@ -3012,10 +3012,12 @@ def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
             if branch and label_at:
                 labels.append((label_at, x.label, id(x)))
         # подписи веток триггера — в начале своей ветки, сразу за ромбом (references/notation.md § Линии, «Место
-        # подписи линии»). Рамка подписи с запасом 0,12 d не задевает знаков, номеров, имён, других подписей и чужих
-        # линий и не пересекает рамок дорожек. Подсказки в PDF нет, поэтому без «…»: у ромба — над линией (у вертикали
+        # подписи линии»). Рамка подписи с запасом 0,12 d не задевает знаков, имён, других подписей и чужих линий и не
+        # пересекает рамок дорожек. Подсказки в PDF нет, поэтому без «…»: у ромба — над линией (у вертикали
         # — справа) одной строкой или в две по словам, потом с другой стороны линии, потом дальше по своей части
-        # ветки — там, где линий других веток того же ромба рядом нет; места нет нигде — где задевает меньше всего
+        # ветки — там, где линий других веток того же ромба рядом нет; места нет нигде — где задевает меньше всего.
+        # Ветка, которая делит ствол с другой веткой ромба и идёт дальше неё, подписана сразу за развилкой, на своей
+        # части: две подписи на одном стволе не говорят, какая ветка куда
         chars = max(6, int((col_w - 1.4) / 1.12))
         keep = 0.12 * D                               # запас рамки подписи
         size = 0.45 * D                               # кегль подписи ветки
@@ -3046,8 +3048,7 @@ def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
             n, r0 = m.node[i], rad(i)
             ring = R_WIP if n.get("wip") is True else r0
             top = y0 - max(ring, R_OPT_ARC if n.get("optional") is True else r0)
-            taken += [((x0 - ring, top, x0 + ring, y0 + ring), 10, None, keep),
-                      (tbox(x0 - r0 - 0.5, y0 - r0 - 0.6, str(i), 1.9, "end"), 5, None, keep)]
+            taken.append(((x0 - ring, top, x0 + ring, y0 + ring), 10, None, keep))
             att = sid(n.get("attach"))
             if n.get("role") == "веха" and att in pos and att != i:
                 segs.append((None, [(x0, y0 + R_EVENT + GAP), (pos[att][0], pos[att][1] - rad(att) - GAP)]))
@@ -3109,6 +3110,20 @@ def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
                         spots += [(px + 0.7, py, g, "start"), (px - 0.7, py, g, "end")]
             return spots
 
+        def run(pts, x, y, ux, uy) -> float:
+            """Сколько ломаная pts идёт от точки (x, y) по направлению (ux, uy), шагом 0,25."""
+            s = 0.0
+            while s < 400 and near(x + ux * s, y + uy * s, pts):
+                s += 0.25
+            return s
+
+        def ahead(own, src, x, y, ux, uy, length) -> bool:
+            """Ветка делит ствол с другой веткой ромба и идёт дальше неё: от середины подписи у начала (x, y) по ходу
+            линии другая ветка лежит под подписью и ещё на скругление дальше, а своя идёт по стволу дальше неё."""
+            far = run(paths[own], x, y, ux, uy)
+            return any(length / 2 + 0.5 * D <= run(paths[k], x, y, ux, uy) < far - 0.5
+                       for k in fan.get(src, set()) - {own})
+
         def split2(text: str):
             words = text.split()
             if len(words) < 2:
@@ -3146,18 +3161,25 @@ def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
                                                               t[0][6] if t[0][0] == "stack" else t[0][4])):
             text, src = txt(label).strip("«»\"' "), spec[1]
             at = pos[src][0] + rad(src) + keep + 0.2      # сразу за правой вершиной ромба
+            w = text_w(text, size, "italic")
             if spec[0] == "stack":                    # ветка сворачивает сразу за ромбом — у вертикали справа, слева
                 _, _, xm, y1, sy, r, _dy = spec
                 y0 = y1 + sy * (r + 1.8) + (0.6 if sy > 0 else 0)
                 spots = [(xm + 0.7, y0, sy, "start"), (xm - 0.7, y0, sy, "end")]
+                mid = (xm, y0 - 0.275 * size, 0, sy, 1.05 * size)
             elif spec[0] == "start":                  # ветка уходит по ряду — над линией правее подъёмов, под ней
                 _, _, _x0, y1, _x_end, _turn = spec
                 spots = [(max(at, up.get(src, 0.0) + 0.7), y1 - lift, -1, "start"),
                          (max(at, down.get(src, 0.0) + 0.7), y1 + drop, 1, "start")]
+                mid = (spots[0][0] + w / 2, y1, 1, 0, w)
             else:                                     # обход сверху — над верхом сразу за поворотом, под ним
                 _, _, x0, yt, _x_end = spec
                 spots = [(x0 + 0.6, yt - lift, -1, "start"), (x0 + 0.6, yt + drop, 1, "start")]
-            place(mine(own, src), text, spots + along(own, src), src)
+                mid = (x0 + 0.6 + w / 2, yt, 1, 0, w)
+            rest = along(own, src)
+            if rest and ahead(own, src, *mid):        # общий ствол, ветка идёт дальше — подпись за развилкой
+                spots = []
+            place(mine(own, src), text, spots + rest, src)
         for i, (x0, y0) in pos.items():               # ножки вех к точкам: точечные, без стрелки
             n = m.node[i]
             att = sid(n.get("attach"))
@@ -3182,8 +3204,7 @@ def sheet_svg(m: Model | None, prep: dict, gaps: dict | None = None) -> str:
                 r = rad(i)
                 out.append(f'<path class="sv-diamond" d="M{x0:.2f},{y0 - r:.2f} L{x0 + r:.2f},{y0:.2f} '
                            f'L{x0:.2f},{y0 + r:.2f} L{x0 - r:.2f},{y0:.2f} z"/>')
-            out.append(f'<text class="sv-id" x="{x0 - rad(i) - 0.5:.2f}" y="{y0 - rad(i) - 0.6:.2f}" font-size="1.9" '
-                       f'text-anchor="end">{esc(i)}</text>')
+            # номера точки и кода события и триггера на листе нет: узел называют по имени, id — в данных и адресах
             if n.get("edge") == "начало":               # граница: процесс входит в карту — стрелка 1,5 d слева
                 xe = x0 - rad(i) - GAP
                 out.append(f'<line class="sv-flow sv-edge" x1="{xe - 1.5 * D:.2f}" y1="{y0:.2f}" x2="{xe:.2f}" '
