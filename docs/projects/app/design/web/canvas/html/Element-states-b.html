@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Элемент: запись, связь, доступ</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Element-states-b.dc.html; перевод исходника, руками не правится · исходник sha256 bd66e34a2fae436bc914c2bd05ac082a82cab0598bc266594e229026e5e4b1f4 · рамка 1440×6876 · твики: — -->
+<!-- dc_to_html: статичная копия артборда Element-states-b.dc.html; перевод исходника, руками не правится · исходник sha256 9d95b94caea6b9bfab5484073fb5bddebeb8d8943bea3544309a2520ecb5a33c · рамка 1440×6876 · твики: — -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
@@ -515,7 +515,7 @@ main[data-mode]:not([data-mode=""]) [data-zone-btn]{cursor:inherit}
 [data-zone-btn]:focus-visible{outline:calc(2px / var(--map-z,1)) solid #E2DED5;outline-offset:calc(4px + 1px / var(--map-z,1))}
 /* серая зона под указателем — 1 px серым, как у коридора и этапа (ДС): тушью 2 px рисуется выбор. Линия — внутри края: у обводки
    2 px срезана наружная половина, иначе 1 px лёг бы на два ряда пикселей вполсилы. Зона выбрана (data-zone-on) — рамка выбора, второй линии нет.
-   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора (КПО 01.12) */
+   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора */
 [data-zone][data-zone-hot]:not([stroke],[data-zone-on]){stroke:#BEBAB2;stroke-width:calc(2px / (32 * var(--map-z,1)));clip-path:inset(0) fill-box}
 [data-part="spot-cap"] button:hover{background:#BEBAB2 !important}
 [data-part="spot-cap"] button::after{content:"";position:absolute;inset:-2px}

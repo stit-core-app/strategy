@@ -518,7 +518,7 @@ main[data-mode]:not([data-mode=""]) [data-zone-btn]{cursor:inherit}
 [data-zone-btn]:focus-visible{outline:calc(2px / var(--map-z,1)) solid #E2DED5;outline-offset:calc(4px + 1px / var(--map-z,1))}
 /* серая зона под указателем — 1 px серым, как у коридора и этапа (ДС): тушью 2 px рисуется выбор. Линия — внутри края: у обводки
    2 px срезана наружная половина, иначе 1 px лёг бы на два ряда пикселей вполсилы. Зона выбрана (data-zone-on) — рамка выбора, второй линии нет.
-   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора (КПО 01.12) */
+   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора */
 [data-zone][data-zone-hot]:not([stroke],[data-zone-on]){stroke:#BEBAB2;stroke-width:calc(2px / (32 * var(--map-z,1)));clip-path:inset(0) fill-box}
 [data-part="spot-cap"] button:hover{background:#BEBAB2 !important}
 [data-part="spot-cap"] button::after{content:"";position:absolute;inset:-2px}
@@ -1753,7 +1753,7 @@ const linesOf = (plain, nodes) => {
   out.arrow = Object.keys(heads).join('');
   return out;
 };
-// ---------- без подробностей карта сжимается (слово владельца, 30.11). Узлы и правки держат место с подробностями, в d.
+// ---------- без подробностей карта сжимается. Узлы и правки держат место с подробностями, в d.
 // Место на экране — одна функция: x и y с подробностями → x и y без них; доля k — от 0 (с ними) до 1 (без них). У столбца
 // и у ряда её масштаб — 1: отступы у знака те же, сжимается пустое между столбцами и под именами
 // ---------- каналы под именем точки (polotno_kanaly.py, выпуск 5а): плашки значка и слова, перенос рядами (облик — как в
@@ -1812,7 +1812,7 @@ const kanTight = (T) => {
   return Object.assign({}, T, { lanes: lanes });
 };
 const TIGHT = kanTight(MAP.tight ? Object.assign({ name: 4.8, top: 16 }, MAP.tight) : { cols: [8, 14.25, 22.75, 29, 35.25, 43, 49.25, 56.5], lanes: [[2, 5], [7, 6.5], [13.5, 5], [18.5, 5]], right: 5.7, name: 4.8, top: 16 });
-// без подробностей на экран помещается столько дорожек (слово владельца, 30.11, 22:20 и 22:23); меньше четырёх — никогда
+// без подробностей на экран помещается столько дорожек; меньше четырёх — никогда
 const LANES_FIT = 6;
 const TX = [[0, 0], [5.63, 5.63]], TY = [[0, 0], [0.45, 0.3], [1.85, 1.7]];
 COLS.forEach((c, i) => {
@@ -1961,7 +1961,7 @@ const nodesWord = (n) => {
 // ---------- «Что разобрать» (Х28). Пример «Запись к врачу»: правки — список демо (canvas-convention.md), находки проверки —
 // xpm.py check на примере (F06 — это те же зоны, они ниже), смысловые находки — образец, зоны и вопросы — map.yaml и prep.yaml.
 // Точек 2, 3, 4, 6 и 8 нет на показанном участке карты
-// ICU plural для строк реестра (ks п. 1): {x, plural, one {…} few {…} many {…} other {…}}, # — число; {x} — значение
+// ICU plural для строк реестра: {x, plural, one {…} few {…} many {…} other {…}}, # — число; {x} — значение
 const icuForm = (n) => { const d = n % 10, h = n % 100; return !Number.isInteger(n) ? 'other' : d === 1 && h !== 11 ? 'one'
   : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'few' : 'many'; };
 const icuSay = (s, o) => String(s).replace(/\{(\w+), plural, ((?:\w+ \{[^{}]*\} ?)+)\}/g, (m, k, body) => {
@@ -3878,7 +3878,7 @@ class Board extends DCLogic {
   // подсказка (Tooltip) у элемента с data-tip: по наведению — через 400 мс, по фокусу с клавиатуры — сразу; у
   // недоступной кнопки — ещё и по нажатию: причина, почему она недоступна. Стоит над элементом, у пункта меню
   // (data-tip-side="right") — справа от него; указатель не ловит, уходит по Esc, нажатию и уходу указателя
-  // ---------- подсказки у знаков карты (№ 65): текст обозначения по данным; когда не показывать; где поставить
+  // ---------- подсказки у знаков карты: текст обозначения по данным; когда не показывать; где поставить
   tipEl(id) { return id ? this.state.doc.els[id] || PP_DATA.els[id] || null : null; }
   // дорожка узла: на карте — по месту (его могли перенести), за участком — по записанному
   tipLane(id) {
@@ -4256,10 +4256,10 @@ class Board extends DCLogic {
         for (let i = Math.max(0, lane - real + 1); i <= Math.min(lane, all - real); i += 1) {
           const last = box[i + real - 1], a = box[i].top, b = last.top + last.height;
           const z0 = Math.min(most, (low - top) / (b - a + (count - real) * tall));
-          // опорный знак выше первой дорожки (веха) — вид с верха карты, иначе он за верхом окна (КПО 2.12, находка С7)
+          // опорный знак выше первой дорожки (веха) — вид с верха карты, иначе он за верхом окна
           const head = i === 0 && (b * z0 <= low - top || at[1] < box[0].top), from = head ? 0 : a;   // имя этапа — целиком, если помещается
           // полоса этапов (6а) видна — подпись этапа за верхним краем или мельче 10 px: дорожки ниже полосы, масштаб — чтобы
-          // они целиком встали между полосой и островком (КПО 2.12: иначе нижняя дорожка уходила под островок на 24 px)
+          // они целиком встали между полосой и островком (иначе нижняя дорожка уходила под островок на 24 px)
           let band = this.etapBand ? this.etapBand(head, z0) : 0;
           let zi = Math.min(z0, (low - top - band) / Math.max(1, b - from));
           if (!band && this.etapBand && this.etapBand(head, zi)) { band = this.etapBand(head, zi); zi = Math.min(zi, (low - top - band) / Math.max(1, b - from)); }
@@ -5327,8 +5327,8 @@ class Board extends DCLogic {
       this.srezMap = { hard: hard, doc: this.state.doc, z: z, els: els, t: now, firm: same };
     }
     const els = this.srezMap.els, seen = new Map(), e1 = 1 / z, nr = nb ? [nb.left, nb.top, nb.right, nb.bottom] : null;
-    // имена дорожек — ярлычки ролей у левого края окна (слой выше среза, едут с окном): рамки живые, не из кэша (КПО 2.12,
-    // находка «Примеров»: подписи у С6 и С9 в общем виде ложились на «Инженер»)
+    // имена дорожек — ярлычки ролей у левого края окна (слой выше среза, едут с окном): рамки живые, не из кэша:
+    // иначе подписи у С6 и С9 в общем виде ложились на «Инженер»
     const rl = this.el.roles && !this.el.roles.hidden ? Array.from(this.el.roles.querySelectorAll('[data-part="role"]'))
       .map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => [r.left, r.top, r.right, r.bottom]) : [];
     const shown = (p) => { if (!seen.has(p)) seen.set(p, !p.checkVisibility || p.checkVisibility({ opacityProperty: true, visibilityProperty: true })); return seen.get(p); };
@@ -5384,7 +5384,7 @@ class Board extends DCLogic {
     const view = { l: l, r: l + Math.min(win.clientWidth, this.room ? this.room() : win.clientWidth) };
     const lines = this.ppLines ? this.ppLines() : [];
     const info = (x) => this.ppGet(x), name = (x) => (this.ppGet(x) || {}).name || x;
-    // без подробностей у имён точек нет номеров (слово владельца 2.12): подписи у колец на номера не ссылаются
+    // без подробностей у имён точек нет номеров: подписи у колец на номера не ссылаются
     const brief = typeof this.k === 'number' ? this.k > 0.5 : this.state.level === 'overview';
     const cors = this.srezCors(q).map((c) => Object.assign(c, { bg: lines.filter((n) => n.type === 'линия тока' && !n.back && n.a === c.event).map((n) => n.b) }));
     const own = cors.find((c) => c.event === id || c.bg.indexOf(id) >= 0);   // выбрана фоновая точка или событие коридора
@@ -5462,7 +5462,7 @@ class Board extends DCLogic {
       mark(n, 'kind', g.kind);
     });
     // ярлык окна и подписи у колец не закрывают текст листа, знаки, кнопки у знака и друг друга (srezBusy); места нет — их нет:
-    // окно видно по краям, связь — по кольцу (слово владельца 2.12, 18:45: карту не перегружаем; подпись не закрывает другую
+    // окно видно по краям, связь — по кольцу (карту не перегружаем; подпись не закрывает другую
     // подпись или имя)
     const busy = tag || (!small && notes.length) ? this.srezBusy(q, layer, nb) : () => [], put = [];
     const over = (a) => busy(a).concat(put.filter((b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1));
@@ -5546,7 +5546,7 @@ class Board extends DCLogic {
     if (lost) selId = null;
     const elementOpen = s.selSet ? s.sel !== null && !lost : isEl;
 
-    // переключатель «Подробности» (слово владельца, 30.11): включён — подписи и блоки под точками, выключен —
+    // переключатель «Подробности»: включён — подписи и блоки под точками, выключен —
     // дорожки, точки и линии; масштаб его не меняет
     const level = s.level || (p.level === 'overview' ? 'overview' : 'details');
     this.foldWant = level === 'overview' ? 1 : 0;
@@ -6184,7 +6184,7 @@ const PP_PROPS = {
     { f: 'external', label: 'Внешний участник', icon: 'outside', as: 'switch', slot: 'lane-external' },
     { f: 'rows', label: 'Ряды', icon: 'list', as: 'rows', slot: 'lane-rows' },
   ],
-  // коридор (КПО 01.12, 00:20): событие внутри — первым, в нём курсор у нового; req — обязательное, пустым остаётся на виду
+  // коридор: событие внутри — первым, в нём курсор у нового; req — обязательное, пустым остаётся на виду
   corridor: [
     { f: 'event', label: 'Событие внутри коридора', sign: { k: 'event' }, as: 'event', req: 'Выберите событие этой карты', slot: 'corridor-event' },
     { f: 'from', label: 'Начало — событие', icon: 'in', as: 'event', req: 'Выберите событие, с которого коридор начинается', slot: 'corridor-from' },
@@ -6251,10 +6251,10 @@ const ppMethods = {
   // на карте нет комментариев («Как работать со stit-core»): карта-пример переопределяет — нет ни раздела, ни «К комментариям»
   ppNoNotes() { return false; },
   // знак не с участка виден на карте, только когда он внутри коридора. Он остаётся только для чтения, как всё за участком:
-  // в панели, у знака, в меню и по Delete (КПО 01.12, 01:58)
+  // в панели, у знака, в меню и по Delete
   ppFarSign(id) { return !!(this.ppRec(id) || {}).off; },
   ppSignEdit(id) { return this.canEdit && !this.ppFarSign(id); },
-  // меню знака на карте: правка — где знак правят, «К комментариям» — где есть комментарии; пустого меню нет (КПО 01.12, 00:12)
+  // меню знака на карте: правка — где знак правят, «К комментариям» — где есть комментарии; пустого меню нет
   ppSignMenu(id) { return this.ppSignEdit(id) || !this.ppNoNotes(); },
   // «К комментариям» в меню знака (опись, решение 16): знак выбран, панель — у поля комментария, как у отметки комментариев
   ppSignNotes(e) {
@@ -6322,7 +6322,7 @@ const ppMethods = {
     };
     const item = (t, icon, slot, run, off) => ({ t: t, i: ppI(icon), slot: 'karta.pravka-karty.' + slot + '.action', off: off ? 'true' : undefined, tip: off || '', sep: icon === 'trash' && !line && e.k !== 'corridor',
       pick: (ev) => { if (off) return; const byKey = ev.detail === 0; this.ppShut(byKey); run(byKey); } });
-    // на карте, которую только читают, правку не предлагаем: пунктов нет, пустое меню — нет и кнопки «Ещё» (КПО 01.12, 00:11)
+    // на карте, которую только читают, правку не предлагаем: пунктов нет, пустое меню — нет и кнопки «Ещё»
     const rows = !this.canEdit ? [] : e.k === 'corridor' ? [item('Удалить', 'trash', 'sign-remove', (byKey) => this.ppCorridorDrop(e.id, byKey), why)] : (lane
       ? [item('Перенести выше', 'move', 'lane-up', none, why), item('Перенести ниже', 'move', 'lane-down', none, why)]
       : line ? [] : [item('Соединить', 'line', 'sign-connect', mode('connect'), this.ppRead() ? why : ''), item('Перенести', 'move', 'sign-move', mode('move'), why)])
@@ -6647,7 +6647,7 @@ const ppMethods = {
     document.addEventListener('pointerdown', this.ppDownDoc, true);
     ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, this.ppUpDoc, true));
     window.addEventListener('resize', this.ppSize);
-    // адрес: #el=<id> — любой элемент (как было), #point=N — точка на карте (ks п. 5); сменили адрес на открытой карте — тоже
+    // адрес: #el=<id> — любой элемент (как было), #point=N — точка на карте; сменили адрес на открытой карте — тоже
     this.ppHash = () => {
       const at = /^#(el|point)=(.+)$/.exec(window.location.hash || '');
       if (!at) return;
@@ -6877,7 +6877,7 @@ const ppMethods = {
       : { t: 'Заполнить: ' + r.label, slot: 'karta.podrobnosti-elementa.fill.tooltip' }, click: () => this.ppOpenProp(r) }));
     out.hasPropEmpties = out.propEmpties.length > 0;
     // переход к разделу из шапки: линии, свойства и связи — значок и число справа в строке дорожки; нажатие открывает раздел под шапкой.
-    // Число у всех трёх, и ноль (КПО 01.12, 00:27): линий, заполненных свойств, связей
+    // Число у всех трёх, и ноль: линий, заполненных свойств, связей
     out.jumps = [['lines', 'line', lines.n], ['props', 'props', out.props.length], ['links', 'link', links.length]].filter((j) => out.sec[j[0]] && out.sec[j[0]].on)
       .map((j) => ({ title: j[0] === 'props' ? 'Свойства: ' + j[2] : out.sec[j[0]].title, slot: j[0] === 'props' ? 'karta.podrobnosti-elementa.properties-jump.tooltip' : out.sec[j[0]].slot,
         i: ppI(j[1], 14), n: String(j[2]), go: () => this.ppJump(j[0], true) }));
@@ -8355,7 +8355,7 @@ Object.keys(nomerMethods).forEach((name) => { Board.prototype[name] = nomerMetho
   };
   Object.keys(over).forEach((name) => { own[name] = Board.prototype[name]; Board.prototype[name] = over[name]; });
 })();
-// ---------- места подписей линий (polotno_mesta.py; слово владельца 2.12, 20:52; правило — sborka/podpisi-linij/RAZBOR.md, §2).
+// ---------- места подписей линий (polotno_mesta.py).
 // Полотно само ставит подписи линий в каждом виде, по размерам знаков, имён, плашек и блоков; места из данных не берёт.
 // Здесь — чистая функция «сцена вида → места», без страницы: её же проверяет node-проба. Всё в d (32 px при 100 %), от левого
 // верхнего угла карты в координатах вида. Сцена: { w, h — размер карты; nodes: { id: { k } } — вид знака; boxes: [[x0, y0, x1, y1,
@@ -8364,10 +8364,10 @@ Object.keys(nomerMethods).forEach((name) => { Board.prototype[name] = nomerMetho
 // [[y0, y1]] — дорожки по порядку (фон подписи — дорожка + 1); paper: [[x0, y0, x1, y1]] — места с фоном бумаги (фон 0) }.
 // kinds: { 'от>до': 'solid' | 'dash' | 'dot' } — штрих линии. Подписи: [{ key, line, ch, t }] по порядку данных; measure(t) — ширина
 // текста в d (шрифт подписи); want — набор подписей вида: виды vetka (линия из триггера или события), razryv (штриховая линия),
-// obychnaya, kanal; не задан — все (КПО 2.12, 21:4x: в обоих видах все подписи, набор — параметром)
+// obychnaya, kanal; не задан — все (в обоих видах все подписи, набор — параметром)
 const MESTA = (() => {
   // zapas — свой запас у вида препятствия вместо keep: блок под точкой и таблица решений — 0,5 d (кегль текста блока), подпись не
-  // читается строкой блока (КПО 2.12, 23:0x: «Регистратура» вплотную под блоком 11 читалась его последней строкой)
+  // читается строкой блока («Регистратура» вплотную под блоком 11 читалась его последней строкой)
   const C = { h: 0.75, pad: 0.25, step: 0.25, gap: 0.25, keep: 0.12, near: 0.25, trunk: 0.05, branch: 1, head: 0.5, min: 6,
     zapas: { 'блок': 0.5, 'таблица': 0.5 }, piece: 0.3, w: { 'знак': 10, 'имя': 5, 'подпись': 5, 'плашки': 3, 'блок': 3, 'таблица': 3, 'зона': 5, 'этап': 5, 'вопрос': 5,
       'задержка': 5, 'коридор': 5, 'метка': 5, 'участники': 5, 'ряд': 3, 'линия': 1, 'край': 3 } };
@@ -8470,7 +8470,7 @@ const MESTA = (() => {
     });
     return out;
   };
-  // виды подписей: у линий — ветка, разрыв, обычная, канал; у зон — подпись зоны и «?», у линии — задержка (КПО 2.12, 23:1x)
+  // виды подписей: у линий — ветка, разрыв, обычная, канал; у зон — подпись зоны и «?», у линии — задержка
   const KATS = ['vetka', 'razryv', 'obychnaya', 'kanal', 'zona', 'vopros', 'zader'];
   const place = (scene, labels, measure, want) => {
     const W = scene.w, H = scene.h, nodes = scene.nodes || {}, L = {};
@@ -8480,7 +8480,7 @@ const MESTA = (() => {
       && q[1] < Z[3] + 0.05 || Math.min(Math.abs(q[1] - Z[1]), Math.abs(q[1] - Z[3])) < 0.05 && q[0] > Z[0] - 0.05 && q[0] < Z[2] + 0.05));
     const other = (scene.other || []).filter((P) => !onEdge(P)).map(segsOf), heads = (scene.heads || []).map((T) => segsOf(T.concat([T[0]])));
     const fixed = (scene.boxes || []).map((b) => ({ r: b.slice(0, 4), kind: b[4] || 'знак' }));
-    // рамки серых зон и белых пятен (КПО 2.12, 23:2x): край — препятствие п. 2 с запасом keep, подпись целиком внутри зоны или снаружи
+    // рамки серых зон и белых пятен: край — препятствие с запасом keep, подпись целиком внутри зоны или снаружи
     const zones = (scene.zones || []).map((z) => z.slice(0, 4));
     const inside = (e, Z) => e[0] >= Z[0] - 1e-9 && e[1] >= Z[1] - 1e-9 && e[2] <= Z[2] + 1e-9 && e[3] <= Z[3] + 1e-9;
     const edgeOk = (r) => { const e = grow(r, C.keep); return zones.every((Z) => !hits(e, Z) || inside(e, Z)); };
@@ -8494,7 +8494,7 @@ const MESTA = (() => {
       start[id] = s;
       return s;
     };
-    // п. 3: сначала ветки — по знаку-источнику (в порядке данных) и по порядку его веток, потом остальные: меньше кусков — раньше,
+    // сначала ветки — по знаку-источнику (в порядке данных) и по порядку его веток, потом остальные: меньше кусков — раньше,
     // при равенстве — по id; у линии сначала текст, потом канал
     const kat = (l) => (l.z === 'zona' || l.z === 'vopros' || l.z === 'zader' ? l.z
       : l.ch ? 'kanal' : branch(l.line) ? 'vetka' : (scene.kinds || {})[l.line] === 'dash' ? 'razryv' : 'obychnaya');
@@ -8517,7 +8517,7 @@ const MESTA = (() => {
       const g = L[id] ? L[id].g : [], end = g.length ? g[g.length - 1].b : null, mine = (h) => !!end && dPG(end, h) < 0.05;
       return { far: Object.keys(L).filter((j) => j !== id).map((j) => L[j].g).concat(other, heads.filter((h) => !mine(h))), near: heads.filter(mine) };
     };
-    // п. 6: рамка в карте, с запасом keep (у блока и таблицы — zapas) не задевает препятствий, чужие линии не ближе need
+    // рамка в карте, с запасом keep (у блока и таблицы — zapas) не задевает препятствий, чужие линии не ближе need
     const fits = (r, mode, lines) => {
       if (r[0] < -1e-9 || r[1] < -1e-9 || r[2] > W + 1e-9 || r[3] > H + 1e-9) return false;
       const e = grow(r, C.keep);
@@ -8525,7 +8525,7 @@ const MESTA = (() => {
       const m = need(mode) - 1e-9;
       return !lines.far.some((g) => dRG(r, g) < m) && !lines.near.some((g) => dRG(r, g) < C.near - 1e-9);
     };
-    // п. 8 (3): наименьшее перекрытие — доля рамки под препятствием, с весом вида; чужая линия ближе need — вес линии
+    // наименьшее перекрытие — доля рамки под препятствием, с весом вида; чужая линия ближе need — вес линии
     const cost = (r, mode, lines) => {
       let v = 0;
       fixed.concat(placed).forEach((o) => {
@@ -8539,7 +8539,7 @@ const MESTA = (() => {
       if (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H) v += 1000;
       return v;
     };
-    // подпись зоны и «?» (КПО 2.12, 23:1x): у своей зоны — внутри, не на знаках, именах, блоках и подписях, не на краю чужой зоны,
+    // подпись зоны и «?»: у своей зоны — внутри, не на знаках, именах, блоках и подписях, не на краю чужой зоны,
     // линии не ближе near. Места — сеткой step с полем pad: подпись — от левого верхнего угла зоны по строкам, «?» — от середины
     // зоны; нет — над зоной у верхнего края; нет — наименьшее перекрытие внутри
     const every = Object.keys(L).map((j) => L[j].g).concat(other, heads), anyLine = { far: every, near: [] };
@@ -8598,7 +8598,7 @@ const MESTA = (() => {
       const ch = !!l.ch, wOf = (t) => (ch ? measure(t) : measure(t) + 2 * C.pad), h = C.h;
       const first = (list, mode) => list.find((q) => fits(q.r, mode, lines));
       if (x.z === 'zader') {
-        // задержка (КПО 2.12, 23:1x) — у своей линии: блок рядом с ней, с обеих сторон, от начала своей части; нет — наименьшее перекрытие
+        // задержка — у своей линии: блок рядом с ней, с обеих сторон, от начала своей части; нет — наименьшее перекрытие
         const zw = +l.w || 0, zh = +l.h || 0;
         if (!(zw > 0) || !(zh > 0)) { out[key] = null; return; }
         const all = cands(line.g, s0, s1, zw, zh, 'side', [0, 1]);
@@ -8620,7 +8620,7 @@ const MESTA = (() => {
         return;
       }
       let t = String(l.t), w = wOf(t), mesto = '', got = null;
-      // ветка триггера или события (КПО 2.12, 22:0x; нотация 2.4.0 — «подпись ветки в начале ветки, сразу за ромбом»): ответ виден у
+      // ветка триггера или события (нотация 2.4.0 — «подпись ветки в начале ветки, сразу за ромбом»): ответ виден у
       // вопроса — (1) в разрыве своей линии, (2) иначе над линией (у вертикали — справа), как канал; оба — началом рамки не дальше
       // branch от начала своей части (от знака или разветвления, по прямой до рамки); (3) только потом — дальше по своей части, по п. 7
       const from = pointAt(line.g, s0), close = (list) => list.filter((q) => dPR(from, q.r) <= C.branch + 1e-9);
@@ -8633,7 +8633,7 @@ const MESTA = (() => {
         got = first(cands(line.g, s0, s1, w, h, 'on', [0]), 'on');
         if (!got) { got = first(cands(line.g, s0, s1, w, h, 'side', [0, 1]), 'side'); if (got) mesto = 'ryadom'; }
         if (!got) {
-          // п. 8 (2): сокращаем по словам до самого длинного свободного места, не короче min знаков, с «…»
+          // сокращаем по словам до самого длинного свободного места, не короче min знаков, с «…»
           const words = t.split(/\s+/).filter(Boolean);
           for (let n = words.length - 1; n >= 1 && !got; n -= 1) {
             const s = words.slice(0, n).join(' ').replace(/[\s,;:—–-]+$/, '') + '…';
@@ -8729,7 +8729,7 @@ const MESTA = (() => {
 // решений — только с подробностями, пути — ppHits() по линиям и linesAt() целиком, с остриями. Места обоих видов готовы до сжатия:
 // в покое с подробностями — оба вида, без подробностей — свой, второй — в начале движения (блоки уже на доске). Кадр движения ведёт
 // подпись прямо из места в место (data-at из шести чисел). Карта-пример отдаёт сцену константой PM_SCENE ({ a, b })
-const MESTA_SET = [null, null];   // набор подписей на вид (с подробностями, без): null — все (КПО 2.12, 21:4x — в обоих видах все)
+const MESTA_SET = [null, null];   // набор подписей на вид (с подробностями, без): null — все (в обоих видах все)
 const mestaMethods = {
   // подписи линий из данных — текст и канал у каждой показанной линии, по порядку данных (PP_DATA.lines, потом новые линии правок)
   mestaList() {
@@ -8809,7 +8809,7 @@ const mestaMethods = {
   // что это за текст с data-at на карте (вид препятствия), '' — не препятствие (кнопки у знака, предупреждения, режимы правки)
   mestaKind(el) {
     if (el.hasAttribute('data-node') || el.hasAttribute('data-line-label') || el.closest('[data-node]')) return '';
-    // [data-joint] — строки участников совместной точки над знаком (правимые примеры, «Сборка» 3.12): свой data-at, препятствие
+    // [data-joint] — строки участников совместной точки над знаком (правимые примеры): свой data-at, препятствие
     return el.hasAttribute('data-joint') ? 'участники' : el.hasAttribute('data-etap-label') ? 'этап' : el.hasAttribute('data-for') ? 'метка'
       : el.querySelector('[data-zone-btn]') ? 'зона'
       : el.getAttribute('data-fold') === 'fade' ? 'коридор' : /задержк/i.test(el.getAttribute('data-tip') || '') ? 'задержка'
@@ -8873,7 +8873,7 @@ const mestaMethods = {
       list.forEach((e) => this.foldLoose(e, now));
       if (this.nameFit) this.nameFit();
     }
-    // подписи зон, «?» и задержки (КПО 2.12, 23:1x) — не препятствия, а свои места: размер вида k со страницы, место ставит модуль.
+    // подписи зон, «?» и задержки — не препятствия, а свои места: размер вида k со страницы, место ставит модуль.
     // Подпись зоны: с подробностями — имя и вопрос (кнопка), без них — имя; задержка: время и (с подробностями) причина
     S.items = [];
     const ids = this.mestaDelayIds(), dl = [], taken = new Set(), wh = (r) => [r.width / z / 32, r.height / z / 32];
@@ -8891,7 +8891,7 @@ const mestaMethods = {
         if (s) { taken.add(el); S.items.push({ key: 'zona:' + n, z: 'zona', zone: n, w: s[0], h: s[1], t: name ? name.textContent : '' }); }
       } else if (kind === 'вопрос') {
         // «?» — по порядку MAP.qs (или один MAP.q); его белое пятно — то, где лежит точка из данных (с подробностями): место от точки
-        // не зависит, от неё — только пятно (правимые примеры: «?» несколько, «Сборка» 3.12)
+        // не зависит, от неё — только пятно (правимые примеры: «?» несколько)
         const j = qn++, s = wh(el.getBoundingClientRect());
         taken.add(el);
         S.items.push({ key: 'vopros:' + j, z: 'vopros', zone: this.mestaQZone(j), w: s[0], h: s[1], t: '?' });
@@ -8938,7 +8938,7 @@ const mestaMethods = {
     ['solid', 'dash', 'dot'].forEach((kind) => MESTA.flat(legs[kind] || '').forEach((P) => S.other.push(P)));
     (this.dobCorRects ? this.dobCorRects(k) || [] : []).forEach((c) => { if (c && c.w > 0 && c.h > 0) S.boxes.push([c.x, c.y, c.x + c.w, c.y + c.h, 'коридор']); });
     MAP.lanes.forEach((l, i) => { const b = laneBox(i, k), t = topAt(k); S.lanes.push([(b.top - t) / 32, (b.top - t + b.height) / 32]); });
-    // рамки зон — край препятствие (КПО 2.12, 23:2x), подпись зоны — внутри своей; вид — по MAP.zones[i].k (у правимых примеров зон
+    // рамки зон — край препятствие, подпись зоны — внутри своей; вид — по MAP.zones[i].k (у правимых примеров зон
     // несколько, в любом порядке), бумага под подписью — все белые пятна; добавленные правкой — серые
     S.zones = zoneRects(k).map((r, i) => [r.x, r.y, r.x + r.width, r.y + r.height, this.mestaZoneKind(i)])
       .concat((this.dobRects ? this.dobRects(k) : []).map((r) => [r.x, r.y, r.x + r.width, r.y + r.height, 'серая']));
@@ -9008,7 +9008,7 @@ const mestaMethods = {
     const v = own.renderVals.apply(this, arguments);
     this.mestaDet = (this.k || 0) < 1 || !this.foldWant;   // блоки под знаками на доске (showDetail)
     if (v && Array.isArray(v.lineLabels) && this.plan) safe(this, () => { v.lineLabels = this.mestaLabels(); });
-    if (v && this.plan) safe(this, () => this.mestaBoxes(v));   // подписи зон, «?» и задержки (КПО 2.12, 23:1x)
+    if (v && this.plan) safe(this, () => this.mestaBoxes(v));   // подписи зон, «?» и задержки
     return v;
   };
   over.fold = function () {
@@ -9405,7 +9405,7 @@ const dannyeMethods = {
   Object.keys(over).forEach((name) => { own[name] = Board.prototype[name]; Board.prototype[name] = over[name]; });
 })();
 
-// ---------- uchastok: «Участок» серой зоны и «Изменить участок» (КПО 3.12) ----------
+// ---------- uchastok: «Участок» серой зоны и «Изменить участок» ----------
 // строка «Участок»: «от «{from}» до «{to}»» по именам точек (реестр karta.pravka-karty.zone-span.caption)
 const UCH_SPAN = (a, b) => 'от «' + a + '» до «' + b + '»';
 const uchMethods = {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Холст карты — находка раскрыта, ответ на находку</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда Holst-findings-1440.dc.html; перевод исходника, руками не правится · исходник sha256 a558ce30c14f60ec604ebefa00ce91530d419413d40de1d9fd8b1371cd16a9df · рамка 1440×900 · твики: — -->
+<!-- dc_to_html: статичная копия артборда Holst-findings-1440.dc.html; перевод исходника, руками не правится · исходник sha256 e8e01f29669760977a3032a032337c06fc69c7352ce747cb2a4250271a3e250a · рамка 1440×900 · твики: — -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
@@ -515,7 +515,7 @@ main[data-mode]:not([data-mode=""]) [data-zone-btn]{cursor:inherit}
 [data-zone-btn]:focus-visible{outline:calc(2px / var(--map-z,1)) solid #E2DED5;outline-offset:calc(4px + 1px / var(--map-z,1))}
 /* серая зона под указателем — 1 px серым, как у коридора и этапа (ДС): тушью 2 px рисуется выбор. Линия — внутри края: у обводки
    2 px срезана наружная половина, иначе 1 px лёг бы на два ряда пикселей вполсилы. Зона выбрана (data-zone-on) — рамка выбора, второй линии нет.
-   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора (КПО 01.12) */
+   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора */
 [data-zone][data-zone-hot]:not([stroke],[data-zone-on]){stroke:#BEBAB2;stroke-width:calc(2px / (32 * var(--map-z,1)));clip-path:inset(0) fill-box}
 [data-part="spot-cap"] button:hover{background:#BEBAB2 !important}
 [data-part="spot-cap"] button::after{content:"";position:absolute;inset:-2px}

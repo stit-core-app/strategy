@@ -25,11 +25,11 @@ files:
   ACCEPTANCE.md: sha256:cabcdb0f286a7fb5fe4fc703f56faec7e86d35b8a725fe36baaf851f923973ad
   assets.md: sha256:aac935bc8922ba05cce43feed2659c6bee2f79aa8ac936612a7a2cae30833eaa
   brief.yaml: sha256:64162533e1b966efea9e91d0d3240ad8b6c6d1d138b95685e2eade718ae5e742
-  contract.md: sha256:8a9730049da6b24ad0e83f86c72cbea6db7a76a27616fb1969842802e9080a22
+  contract.md: sha256:44e1c2e216c67c015dab53cefcb811c6841f740c206c71dec7e6a6a36a9f2f72
   copy.md: sha256:38a749873f6e0c551e4d32e364cdf882394473f73355f857c8c5837a95ccdf08
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:e532340cb9f215b184204365a697e9db53de80edef1c6315b84d1bfecce79d66
+manifest: sha256:36f8f80f53c16aaa53cdd5b5f85cdaf2bab9415c2b721b883914f3fa2cbc9180
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -57,11 +57,11 @@ manifest: sha256:e532340cb9f215b184204365a697e9db53de80edef1c6315b84d1bfecce79d6
 | story-map | `docs/projects/app/interface/web/story-map.yaml` | draft | `sha256:8d0760788c9b483cec8477b0a816c3459cb7ed0e7e2e20144dee41e5bfb62a2a` |
 | object | `docs/projects/app/object.md` | — | `sha256:b328d1c7aad429922a5ed760b0e127ce9fd2b536b662ffb3c4b2d68c3f1f7168` |
 | screens | `docs/projects/app/screens/web/blocks/blok-pod-tochkoj/index.md` | draft | `sha256:0775f5b27e085ed1111a8dac57ac942ce35813292a2a34fa3315d2bc0046e126` |
-| screens | `docs/projects/app/screens/web/blocks/dvizhenie-po-karte/index.md` | draft | `sha256:c81632cace7390d9cec19f0811ed49011e8602c31ad3db023a3134bf727d527e` |
+| screens | `docs/projects/app/screens/web/blocks/dvizhenie-po-karte/index.md` | draft | `sha256:09b1f3f804dded148b350be71f7b5f2f2fd3a4fb24f32b6609f2d16579646d44` |
 | screens | `docs/projects/app/screens/web/blocks/fajly-v-strategii/index.md` | draft | `sha256:739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774` |
 | screens | `docs/projects/app/screens/web/blocks/istoriya-pravok/index.md` | draft | `sha256:c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3` |
-| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:c1539349c21809266a4c28a938be187cfe8d26b4fa9f601c150ddc27e33db257` |
-| screens | `docs/projects/app/screens/web/blocks/karty-proekta/index.md` | draft | `sha256:5ec104289f6345d4b01885c25b23e4661c918e53f492ff91855b68ed83937b6b` |
+| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:3aeb472a4b64a6821b1cfdb94daee65b7a5d4e2a258f65f0a590ee8157ccb550` |
+| screens | `docs/projects/app/screens/web/blocks/karty-proekta/index.md` | draft | `sha256:36f7ad7df03e9a5b4ab07c3cf08e0dc265f702d302360ae808c3920af12d532d` |
 | screens | `docs/projects/app/screens/web/blocks/kommentarii-elementa/index.md` | draft | `sha256:f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf` |
 | screens | `docs/projects/app/screens/web/blocks/metki/index.md` | draft | `sha256:1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35` |
 | screens | `docs/projects/app/screens/web/blocks/nakhodki-i-probely/index.md` | draft | `sha256:d30553402680ca73bec892d23ce591a7de4cb491b57511a91f6abf65cdee566b` |
@@ -71,24 +71,24 @@ manifest: sha256:e532340cb9f215b184204365a697e9db53de80edef1c6315b84d1bfecce79d6
 | screens | `docs/projects/app/screens/web/blocks/podgotovki-karty/index.md` | draft | `sha256:9104ce3c55b06055cb4c21342f1c3af3006f4ca88541370c7045bdc9f462b368` |
 | screens | `docs/projects/app/screens/web/blocks/podrobnosti-elementa/index.md` | draft | `sha256:7910f35310b202fdf2ff267b24cd08097399de601ba0b951c9522b834716a9e6` |
 | screens | `docs/projects/app/screens/web/blocks/polnota-karty/index.md` | draft | `sha256:3e83d0a338b954830e54ea5fe6dd33e1b5bdc579d87e08103447aee68c45e759` |
-| screens | `docs/projects/app/screens/web/blocks/pravka-karty/index.md` | draft | `sha256:6af89a1d1eb4dc1d14e633ebde66bf3e924fb83ed9fd1f42bb19922e88f71f7d` |
+| screens | `docs/projects/app/screens/web/blocks/pravka-karty/index.md` | draft | `sha256:490decd315d7ff924f59cbbc41d352897b645c29a251170e43f631ee5847bdd7` |
 | screens | `docs/projects/app/screens/web/blocks/pravki-agenta/index.md` | draft | `sha256:5bb6a0229134e14c031c1df38cc146a81dbb48631116e91e992861165e685d14` |
 | screens | `docs/projects/app/screens/web/blocks/proekty-zakazchikov/index.md` | draft | `sha256:aedb0cb240d590d397a2fb6e9dcec987be27630a5523b4eb6f31273afb2733a5` |
 | screens | `docs/projects/app/screens/web/blocks/stolknovenie-pravok/index.md` | draft | `sha256:3e36b206c710ef158527f5365fbcda18c39a6761a3de097e1b250a50982077ff` |
 | screens | `docs/projects/app/screens/web/blocks/svyazi-s-metodami/index.md` | draft | `sha256:620016eefbc53d5e1a0bf16fe60205490d34812619c10adb4a8c3bc22132ab5b` |
 | screens | `docs/projects/app/screens/web/blocks/versiya-karty/index.md` | draft | `sha256:645c6c9ca0143020080df53750d8f5bf7da399ee65c68031eed0d510c87dbf96` |
-| screens | `docs/projects/app/screens/web/blocks/vygruzki-karty/index.md` | draft | `sha256:575c1888787106975a96100cbcb19515ad820daccd0d899d8594a0f8395f13d1` |
-| screens | `docs/projects/app/screens/web/map.md` | draft | `sha256:8a65e831ad7f81c38d91b82bbfa47ca45b9e45379da50eed0cb3250a3be7df79` |
-| screens | `docs/projects/app/screens/web/screens` | — | `sha256:3b2146e6558451e775eaf67936bffd6c28162b3d0f0e49aa3e88f180238f173f` |
+| screens | `docs/projects/app/screens/web/blocks/vygruzki-karty/index.md` | draft | `sha256:8c31f83bded81f75e158c0932c0080f0bba02e2b808c447b62ab4d14026b0bf6` |
+| screens | `docs/projects/app/screens/web/map.md` | draft | `sha256:5d3669f2369bc91af1b56403b71dc65a7e9ea8d282c48438119555b7f4d5e30b` |
+| screens | `docs/projects/app/screens/web/screens` | — | `sha256:4aaeee1b7214de4bb2e3010ee44ed4e62c78856fe72f360761c459850b72f13b` |
 | screens | `docs/projects/app/screens/web/screens/element/index.md` | draft | `sha256:e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3` |
 | screens | `docs/projects/app/screens/web/screens/fajly-karty/index.md` | draft | `sha256:f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393` |
 | screens | `docs/projects/app/screens/web/screens/holst/index.md` | draft | `sha256:a6961cd0310a24238d9e5eea73f76a1ed6e347c7da6d482c1f5ba9475f481953` |
 | screens | `docs/projects/app/screens/web/screens/karty-v-proekte/index.md` | draft | `sha256:c98bfb4a676f05d7d018b8e4ce0612047af2f6bfbf790d2b4b7746218c8353c5` |
-| screens | `docs/projects/app/screens/web/screens/obuchenie-i-baza/index.md` | draft | `sha256:b86e8387ad2298f36e56e6b623aa445c56ae3c449d728241314f3b3767d340ff` |
-| screens | `docs/projects/app/screens/web/screens/spisok-pravok/index.md` | draft | `sha256:8b1091951756c44bf13386c4a8aa5efb65e2663cb6bc36e0ba795b0051b32953` |
-| screens | `docs/projects/app/screens/web/shells/osnovnoj/index.md` | draft | `sha256:e737be0b54c2c818d7fd5e2b07c73a9a48592dfa466aab28f78d353b96b66b21` |
+| screens | `docs/projects/app/screens/web/screens/obuchenie-i-baza/index.md` | draft | `sha256:2169a9360b47d89eccaed3357ba4c18c1a09349e69669e62ebba93313b3a530b` |
+| screens | `docs/projects/app/screens/web/screens/spisok-pravok/index.md` | draft | `sha256:5ce2df3c2c0d3f4266e994e5d7f283ae9d8659a3d4f30b2b91366cbb2f6af3d8` |
+| screens | `docs/projects/app/screens/web/shells/osnovnoj/index.md` | draft | `sha256:84e703d104446aac1aebc6c20a40c6f6715c276fcdf9ba8c70839cba07e0facd` |
 | screens | `docs/projects/app/screens/web/shells/polotno/index.md` | draft | `sha256:27da9ebbc810fc20cbf68ea2e8cca715668f1440843ffe41cf4f9a726ecf52a3` |
-| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:c98b6a1971f35744caebfb203e8a2bd18e3cc38f5b4dcbfb80f8ff5148b9d7a1` |
+| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:f49d0e05990658f4f76d3b8ceaf3390bda2b72e951b1fe17066979ecbcbe336f` |
 | user | `docs/projects/app/user.md` | — | `sha256:76df65da5f67246a5d13f436868b74dfcb4f2bbd4e8dc0e53726fce0d0141aa7` |
 | vision | `docs/projects/app/vision.md` | draft | `sha256:70a83ba0608db7163a40bd73779d8616e4d4f4eae5be3cc509d4e0b70ac2c3ca` |
 | voice-product | `docs/projects/app/voice.product.yaml` | draft | `sha256:4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9` |

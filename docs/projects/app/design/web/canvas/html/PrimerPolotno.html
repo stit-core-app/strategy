@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Полотно карты «Как работать со stit-core»</title>
 <meta name="viewport" content="width=1440">
-<!-- dc_to_html: статичная копия артборда PrimerPolotno.dc.html; перевод исходника, руками не правится · исходник sha256 84831f79d0bc85cad53c9983c9eec37e220b128b4a598c13808317456b5ff96c · рамка 1440×900 · твики: findings=closed, fit=false, h=900, level=details, links=closed, mapsopen=false, methodsopen=false, pscroll=0, screen=holst, scrollx=0, state=default, summary=, sx=, sy=, theme=light, wide=false, zoom=0.75 -->
+<!-- dc_to_html: статичная копия артборда PrimerPolotno.dc.html; перевод исходника, руками не правится · исходник sha256 ae516eadd05483085bae7e23deb87cdd4a0baefd332cf6f616ddb34e74af74e7 · рамка 1440×900 · твики: findings=closed, fit=false, h=900, level=details, links=closed, mapsopen=false, methodsopen=false, pscroll=0, screen=holst, scrollx=0, state=default, summary=, sx=, sy=, theme=light, wide=false, zoom=0.75 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>body{margin:0}
 [data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
@@ -515,7 +515,7 @@ main[data-mode]:not([data-mode=""]) [data-zone-btn]{cursor:inherit}
 [data-zone-btn]:focus-visible{outline:calc(2px / var(--map-z,1)) solid #E2DED5;outline-offset:calc(4px + 1px / var(--map-z,1))}
 /* серая зона под указателем — 1 px серым, как у коридора и этапа (ДС): тушью 2 px рисуется выбор. Линия — внутри края: у обводки
    2 px срезана наружная половина, иначе 1 px лёг бы на два ряда пикселей вполсилы. Зона выбрана (data-zone-on) — рамка выбора, второй линии нет.
-   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора (КПО 01.12) */
+   Штрих белого пятна наведение не трогает: отклик — у подписи и курсора */
 [data-zone][data-zone-hot]:not([stroke],[data-zone-on]){stroke:#BEBAB2;stroke-width:calc(2px / (32 * var(--map-z,1)));clip-path:inset(0) fill-box}
 [data-part="spot-cap"] button:hover{background:#BEBAB2 !important}
 [data-part="spot-cap"] button::after{content:"";position:absolute;inset:-2px}
