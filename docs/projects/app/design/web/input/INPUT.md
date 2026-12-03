@@ -29,7 +29,7 @@ files:
   copy.md: sha256:38a749873f6e0c551e4d32e364cdf882394473f73355f857c8c5837a95ccdf08
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:949b75d9254065adac2243fc033808826bb5e831ad53167bfd14e497ccaf47dc
+manifest: sha256:6b73cc6451dfcfb4a7828e879475f5609f16cc756bc9540726b92060e4c48d49
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -78,7 +78,7 @@ manifest: sha256:949b75d9254065adac2243fc033808826bb5e831ad53167bfd14e497ccaf47d
 | screens | `docs/projects/app/screens/web/blocks/svyazi-s-metodami/index.md` | draft | `sha256:620016eefbc53d5e1a0bf16fe60205490d34812619c10adb4a8c3bc22132ab5b` |
 | screens | `docs/projects/app/screens/web/blocks/versiya-karty/index.md` | draft | `sha256:645c6c9ca0143020080df53750d8f5bf7da399ee65c68031eed0d510c87dbf96` |
 | screens | `docs/projects/app/screens/web/blocks/vygruzki-karty/index.md` | draft | `sha256:8c31f83bded81f75e158c0932c0080f0bba02e2b808c447b62ab4d14026b0bf6` |
-| screens | `docs/projects/app/screens/web/map.md` | draft | `sha256:7927b254fd8789fdecbe4effcc0e833cf3f055dbc00ce1324fc7052f4dcae34c` |
+| screens | `docs/projects/app/screens/web/map.md` | draft | `sha256:e19949f54b4616d99a2b5adfce148ba6b484162688344e9f457e621226d4cafc` |
 | screens | `docs/projects/app/screens/web/screens` | — | `sha256:4aaeee1b7214de4bb2e3010ee44ed4e62c78856fe72f360761c459850b72f13b` |
 | screens | `docs/projects/app/screens/web/screens/element/index.md` | draft | `sha256:e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3` |
 | screens | `docs/projects/app/screens/web/screens/fajly-karty/index.md` | draft | `sha256:f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393` |

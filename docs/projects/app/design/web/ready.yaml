@@ -122,7 +122,7 @@ sources:
   - {path: screens/web/blocks/versiya-karty/index.md, status: draft, sha256: 645c6c9ca0143020080df53750d8f5bf7da399ee65c68031eed0d510c87dbf96}
   - {path: screens/web/blocks/vygruzki-karty/index.md, status: draft, sha256: 8c31f83bded81f75e158c0932c0080f0bba02e2b808c447b62ab4d14026b0bf6}
   - {path: screens/web/blocks/vygruzki-podgotovki/index.md, status: draft, sha256: 1198e6f7e6f08bbe308693ce0429a6fec3350734eb694516392245fce7fe4178}
-  - {path: screens/web/map.md, status: draft, sha256: 7927b254fd8789fdecbe4effcc0e833cf3f055dbc00ce1324fc7052f4dcae34c}
+  - {path: screens/web/map.md, status: draft, sha256: e19949f54b4616d99a2b5adfce148ba6b484162688344e9f457e621226d4cafc}
   - {path: screens/web/screens/element/index.md, status: draft, sha256: e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3}
   - {path: screens/web/screens/fajly-karty/index.md, status: draft, sha256: f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393}
   - {path: screens/web/screens/holst/index.md, status: draft, sha256: a6961cd0310a24238d9e5eea73f76a1ed6e347c7da6d482c1f5ba9475f481953}
