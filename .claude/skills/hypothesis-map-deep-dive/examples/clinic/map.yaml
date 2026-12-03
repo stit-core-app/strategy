@@ -427,7 +427,7 @@ hypotheses:
     resource: кандидат
     verification: не спроектирована
     refs:
-      - ref: xpm:point:clinic/4
+      - ref: xpm:point:zapis-k-vrachu/4
         rel: источник
         why: >-
           Барьер администратора в точке «Подбор врача и слота» карты процесса — пока он ищет окно, на линии

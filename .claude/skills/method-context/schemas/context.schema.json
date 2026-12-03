@@ -60,7 +60,7 @@
     "mapAddress": {
       "type": "string",
       "pattern": "^[a-z]+:map:\\S+$",
-      "description": "Адрес карты или разбора, к которым относятся записи файла: <код>:map:<карта> (xpm:map:clinic, sim:map:clinic.web)."
+      "description": "Адрес карты или разбора, к которым относятся записи файла: <код>:map:<карта> (xpm:map:zapis-k-vrachu, sim:map:clinic.web)."
     },
     "field": {
       "type": "string",

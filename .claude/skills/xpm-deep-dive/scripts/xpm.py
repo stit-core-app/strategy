@@ -28,7 +28,7 @@
   rules [--json]                          реестр машинных правил вместе с правилами CTX-… общей проверки: тяжесть и
                                           какие находки решением не закрывают
   selftest                                check, build и index на фикстурах scripts/fixtures/, файлах общего контекста
-                                          и примере examples/clinic/
+                                          и картах набора примеров examples/clinic/
 
 MAP — slug папки docs/xpm/<slug>/, путь к папке карты или к map.yaml; у prep-pdf — slug папки
 state/xpm/<slug>/ оркестратора, путь к prep.yaml или к его папке. Корень репозитория — --repo, иначе репозиторий,
@@ -74,7 +74,8 @@ REPO = SKILL.parents[2]
 SCHEMAS = SKILL / "schemas"
 PREP_ASSETS = HERE / "prep"
 FIXTURES = HERE / "fixtures"
-EXAMPLES = SKILL / "examples"
+EXAMPLES = SKILL / "examples"                       # набор примеров — папка, в ней папка на карту: <набор>/<карта>/
+PREP_EXAMPLE = EXAMPLES / "clinic" / "zapis-k-vrachu"   # пример с подготовкой: её prep.yaml — образец самопроверки
 DOCS_XPM = Path("docs") / "xpm"
 MATERIALS = Path("docs") / "business" / "material.md"
 STATE_XPM = Path(".claude") / "skills" / "entrypoint" / "state" / "xpm"
@@ -3846,8 +3847,8 @@ def selftest() -> int:
         shutil.copytree(fx / "clean", cc)
         prep = root / STATE_XPM / "ctx-clean" / "prep.yaml"
         prep.parent.mkdir(parents=True)
-        prep.write_text((EXAMPLES / "clinic" / "prep.yaml").read_text(encoding="utf-8")
-                        .replace("map: clinic\n", "map: ctx-clean\n"), encoding="utf-8")
+        prep.write_text((PREP_EXAMPLE / "prep.yaml").read_text(encoding="utf-8")
+                        .replace(f"map: {PREP_EXAMPLE.name}\n", "map: ctx-clean\n"), encoding="utf-8")
         idx = Checker(cc / "map.yaml", root).index()
         els = as_dict(idx.get("elements"))
         for ref in ("xpm:map:ctx-clean", "xpm:lane:ctx-clean/buyer", "xpm:stage:ctx-clean/s2",
@@ -4061,7 +4062,7 @@ def selftest() -> int:
         # подготовка не прочитана — prep-pdf отказывает; не прочитана карта — заготовка без узлов с предупреждением
         pr = root / "prep-read" / "prep.yaml"
         pr.parent.mkdir()
-        ready = (EXAMPLES / "clinic" / "prep.yaml").read_text(encoding="utf-8")
+        ready = (PREP_EXAMPLE / "prep.yaml").read_text(encoding="utf-8")
         pr.write_text(ready + "\ntitle: Другой заголовок\n", encoding="utf-8")
         rc, out = quiet(cmd_prep_pdf, str(pr), str(pr.with_suffix(".pdf")), False, root)
         if rc != EXIT_FINDINGS or "PDF не собран" not in out or "ключ «title» повторяется" not in out or \
@@ -4129,7 +4130,8 @@ def selftest() -> int:
                                 f"а вышло {[(f.field, f.message) for f in items]}")
 
         # ошибка подготовки карте не мешает, ошибка карты — подготовке: каждая одна
-        ps.write_text(ready.replace("map: clinic\n", "map: prep-status\n") + "\ntitle: Другой\n", encoding="utf-8")
+        ps.write_text(ready.replace(f"map: {PREP_EXAMPLE.name}\n", "map: prep-status\n") + "\ntitle: Другой\n",
+                      encoding="utf-8")
         whole = Counter(f.code for f in check_map(cs / "map.yaml", root))
         if whole != Counter({**as_dict(as_dict(expected.get("check")).get("clean")), "PREP-SCHEMA": 1}):
             problems.append(f"подготовка с повтором ключа: находки {dict(whole)} — ждём её PREP-SCHEMA и находки чистой "

@@ -74,8 +74,8 @@ import context as ctx  # noqa: E402
 
 **Индекс слоя** — по одной карте или разбору на вызов: `{map, status, elements, links}`.
 
-- `map` — адрес карты (`xpm:map:clinic`, вторая карта КРИ — `sim:map:clinic.web/<имя>`); `status` — статус карты целиком
-  (`draft`, `stable`).
+- `map` — адрес карты (`xpm:map:zapis-k-vrachu`, вторая карта КРИ — `sim:map:clinic.web/<имя>`); `status` — статус
+  карты целиком (`draft`, `stable`).
 - `elements` — `{адрес: {fields, status, owner}}`: сущности карты, подготовка (`<код>:prep:<карта>`) и записи дополнения
   слоя (`ia:<вид>:<карта>/<id>`) — у основной карты; сама карта добавляется, если её нет. `fields` — поля первого уровня
   по схеме слоя; `status` — статус закрытия у записи, у которой он есть; `owner` — адрес записи, закрытию которой
@@ -95,10 +95,10 @@ import context as ctx  # noqa: E402
   POSIX. Корень — `--repo`, если его задали, иначе репозиторий, где лежит модуль (папка над `.claude`, как `REPO` у
   утилит). У папки вне корня ключ — её абсолютный путь. Ближайший `.git` не ищем, текущую папку не берём, хвост пути и
   голое имя — отказ.** В функциях корень — параметр `repo`. Например, `docs/xpm/<карта>`,
-  `docs/projects/<проект>/interface/<поверхность>`, `.claude/skills/xpm-deep-dive/examples/clinic`. Имя папки и хвост
-  её пути модуль отвергает и называет нужный ключ: такой ключ подошёл бы и чужой папке с тем же концом пути, а копии
-  карты глубже в репозитории — тоже. У копии после `git archive` корень — сама копия, `.git` ей не нужен; утилиту и
-  модуль из разных репозиториев зовут с одним и тем же `--repo`.
+  `docs/projects/<проект>/interface/<поверхность>`, `.claude/skills/xpm-deep-dive/examples/clinic/zapis-k-vrachu`. Имя
+  папки и хвост её пути модуль отвергает и называет нужный ключ: такой ключ подошёл бы и чужой папке с тем же концом
+  пути, а копии карты глубже в репозитории — тоже. У копии после `git archive` корень — сама копия, `.git` ей не нужен;
+  утилиту и модуль из разных репозиториев зовут с одним и тем же `--repo`.
 
 Из файла (`--index`) индекс берётся только по папкам: папку карты называет только он. Индекс по файлам и одной карты её
 не называет, а у одноимённой копии карты адрес и файл слоя те же — по такому индексу слияние убрало бы решения в чужой
@@ -117,7 +117,7 @@ import context as ctx  # noqa: E402
 
 ```python
 found_ctx = ctx.check_folder(folder, index)              # все карты папки и файлы не на своём месте
-found_ctx = ctx.check(folder / "map.yaml", {"map": "xpm:map:clinic", "status": "draft", "elements": {...}})
+found_ctx = ctx.check(folder / "map.yaml", {"map": "xpm:map:zapis-k-vrachu", "status": "draft", "elements": {...}})
 for f in found_ctx:                                      # Finding(code, severity, file, message, item)
     add(f.code, f.file, f.message, f.item)               # в форму находок утилиты; error — код выхода 1
 for code, r in ctx.RULES.items():                        # строки реестра для своего rules: r.severity, r.act,
@@ -152,10 +152,10 @@ found += ctx.check_folder(folder, index, reported=unread)      # unread — им
   слой.
 - **Одна причина — одна ошибка.** О файле из `reported` `CTX-F04` нет, но записи об элементах карты, её связи и статус
   так же не сверяются, а слияние отказывает. Индексом такой карты передают `None` или только её адрес
-  (`{"map.yaml": {"map": "xpm:map:clinic"}}`): пустой дал бы `CTX-M02` — вторую ошибку о том же. Файл, ошибку которого
-  утилита не показала, в `reported` не кладут. Имена — файлов этой папки, для каждой папки свой набор; путь с папкой
-  сравнивается целиком, и одноимённый файл другой папки ошибку не снимает. В самопроверке утилиты есть случай: карта с
-  повтором ключа и файлами общего контекста рядом — ровно одна ошибка. У `context.py check` параметра нет: он
+  (`{"map.yaml": {"map": "xpm:map:zapis-k-vrachu"}}`): пустой дал бы `CTX-M02` — вторую ошибку о том же. Файл, ошибку
+  которого утилита не показала, в `reported` не кладут. Имена — файлов этой папки, для каждой папки свой набор; путь с
+  папкой сравнивается целиком, и одноимённый файл другой папки ошибку не снимает. В самопроверке утилиты есть случай:
+  карта с повтором ключа и файлами общего контекста рядом — ровно одна ошибка. У `context.py check` параметра нет: он
   показывает `CTX-F04` всегда.
 
 **Решения человека по машинным находкам.** Предупреждения и подсказки утилиты, решённые `принята` или `ложная` в файле
@@ -317,10 +317,10 @@ Python окружения любой утилиты метода и всегда
 PY=~/.cache/xpm-deep-dive/venv/bin/python
 CTX=.claude/skills/method-context/scripts/context.py
 
-$PY -I $CTX check docs/xpm/clinic                          # папка, файл слоя или файл общего контекста; --json
+$PY -I $CTX check docs/xpm/zapis-k-vrachu                  # папка, файл слоя или файл общего контекста; --json
 $PY -I $CTX check docs/projects/clinic/interface --index idx.json   # индекс: sim.py index --json clinic
-$PY -I $CTX check docs/xpm/clinic --index idx.json --repo .    # корень для ключей индекса по папкам — как у утилиты
-$PY -I $CTX merge docs/xpm/clinic/map.findings.yaml --run run.json      # новый YAML в stdout; --write — в файл
+$PY -I $CTX check docs/xpm/zapis-k-vrachu --index idx.json --repo .   # корень для ключей индекса по папкам — как у утилиты
+$PY -I $CTX merge docs/xpm/zapis-k-vrachu/map.findings.yaml --run run.json   # новый YAML в stdout; --write — в файл
 $PY -I $CTX rules                                          # реестр правил; --json
 $PY -I $CTX selftest
 ```

@@ -36,12 +36,12 @@ schemas/prep.schema.json; у примера и у папки вне docs/project
 examples/. ПОДГОТОВКА — «<проект>/<поверхность>» или «<проект>.<поверхность>» (prep.yaml в ветке state), путь к
 prep.yaml или к его папке, имя примера. Корень репозитория — --repo, иначе репозиторий, в котором лежит скилл.
 
-Связи в Карту процесса-опыта утилита сверяет с docs/xpm/<карта>/map.yaml (у примеров — с примерами скилла
-xpm-deep-dive); связи в продукт, AJTBD и бизнес — с user.md, object.md и capability/<поверхность>.md проекта,
-docs/ajtbd/job.md, docs/business/material.md и competitor.md, когда эти файлы есть; связь в историю карты крупнее — с
-другими картами своей папки поверхности; адрес стейкхолдера в claim.by и у участников подготовки — с
-docs/business/stakeholder.md, когда он есть; связи в Карту гипотез — /cross-audit. Форма связи, адреса и статус
-формулировки — канон слоёв методов .claude/rules/method-layers.md.
+Связи в Карту процесса-опыта утилита сверяет с docs/xpm/<карта>/map.yaml (у примера — с картами одноимённого набора
+примеров скилла xpm-deep-dive, examples/<набор>/<карта>/map.yaml); связи в продукт, AJTBD и бизнес — с user.md,
+object.md и capability/<поверхность>.md проекта, docs/ajtbd/job.md, docs/business/material.md и competitor.md, когда
+эти файлы есть; связь в историю карты крупнее — с другими картами своей папки поверхности; адрес стейкхолдера в
+claim.by и у участников подготовки — с docs/business/stakeholder.md, когда он есть; связи в Карту гипотез —
+/cross-audit. Форма связи, адреса и статус формулировки — канон слоёв методов .claude/rules/method-layers.md.
 
 Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, файл не читается или не
 проходит схему, в подготовке нет участников или вопросов для PDF, самопроверка нашла расхождения; 2 — ошибка вызова
@@ -1120,9 +1120,10 @@ class Checker:
         return self.ordered(kept), hidden
 
     def xpm_map(self, map_slug: str):
-        """Узлы, этапы и дорожки карты КПО: {вид: {id: имя}}; карты нет — None."""
+        """Узлы, этапы и дорожки карты КПО: {вид: {id: имя}}; карты нет — None. У примера карты КПО — в одноимённом
+        наборе примеров скилла xpm-deep-dive: examples/<набор>/<карта>/map.yaml."""
         if map_slug not in self._xpm:
-            base = XPM_EXAMPLES if self.f.example else self.f.repo / DOCS_XPM
+            base = XPM_EXAMPLES / self.f.path.name if self.f.example else self.f.repo / DOCS_XPM
             p = base / map_slug / "map.yaml"
             data, err = load_yaml(p) if p.is_file() else (None, "нет файла")
             if err or not isinstance(data, dict):
@@ -1607,7 +1608,7 @@ class Checker:
     def check_xpm(self, f, word, i, kind, rest):
         map_slug, _, node = rest.partition("/")
         k = self.xpm_map(map_slug)
-        where = "примерах скилла xpm-deep-dive" if self.f.example else "docs/xpm/"
+        where = f"наборе примеров «{self.f.path.name}» скилла xpm-deep-dive" if self.f.example else "docs/xpm/"
         if k is None:
             self.add("SIM-L04", f, f"{word}: карты КПО «{map_slug}» нет в {where} — измените адрес или добавьте карту",
                      item=i)
