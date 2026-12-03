@@ -75,7 +75,7 @@ docs/projects/infrastructure/
 
 ```mermaid
 flowchart TB
-  subgraph srv_analyst["server: analyst-computer (машина аналитика · у каждого своя)"]
+  subgraph srv_analyst["server: analyst-computer (машина аналитика · по умолчанию · у каждого своя)"]
     subgraph rt_local["runtime: local (compose · prod)"]
       l_entry{{"platform: app/entry"}}
       l_cabinet{{"platform: app/cabinet"}}
@@ -84,7 +84,7 @@ flowchart TB
     end
   end
 
-  subgraph srv_app["server: app-server (не выбран · облако в России, сервер студии или заказчика)"]
+  subgraph srv_app["server: app-server (свой сервер · по желанию пользователя и позже)"]
     subgraph rt_server["runtime: on-server (compose · prod)"]
       s_entry{{"platform: app/entry"}}
       s_cabinet{{"platform: app/cabinet"}}
@@ -93,7 +93,7 @@ flowchart TB
     end
   end
 
-  subgraph srv_copies["server: copies-server (не выбран · не там, где сервер приложения)"]
+  subgraph srv_copies["server: copies-server (копии своего сервера · не там, где он)"]
     subgraph rt_copies["runtime: copies (compose · prod)"]
       db_copy["job: db-copy"]
       restore_check["job: restore-check"]

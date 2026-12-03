@@ -5,7 +5,7 @@ context: finding
 name: Finding
 status: draft
 relations: []
-emits: [finding.FindingsChanged]
+emits: []
 consumes: []
 ---
 
@@ -36,11 +36,13 @@ consumes: []
 | `At` | timestamp | yes | прогон, который дал находку |
 | `State` | enum | yes | `открыта` · `править` · `принята` · `ложная` |
 | `Decided` | Decision | no | кто, когда и почему решил |
+| `InFile` | bool | yes | запись идёт в `map.findings.yaml`; нет — метка «Нужна правка» у машинной находки, только в базе |
 | `Version` | int | yes | версия записи |
 
 ### `State`
 
-- **Constraints:** у машинной находки — только решения `править`, `принята`, `ложная`
+- **Constraints:** у машинной находки — только решения `править`, `принята`, `ложная`; её `править` — метка только в
+  базе (`InFile` нет)
 - **Default:** `открыта`
 - **Source:** input
 - **Description:** ответ на находку
@@ -67,7 +69,7 @@ consumes: []
 - **returns:** `*Finding` или `ErrInvalidFinding`
 - **preconditions:** поля заполнены
 - **postconditions:** `State = открыта`
-- **events emitted:** `finding.FindingsChanged`
+- **events emitted:** _нет_
 
 ### `Refresh(title, risk, suggestion, evidence, at) error`
 
@@ -75,15 +77,16 @@ consumes: []
 - **returns:** —
 - **preconditions:** `State = открыта` или `править`
 - **postconditions:** тексты и время прогона новые
-- **events emitted:** `finding.FindingsChanged`
+- **events emitted:** _нет_
 
 ### `Answer(state, by, at, why) error`
 
 - **params:** ответ, подпись, время, причина
 - **returns:** `ErrAnswerNotAllowed`, `ErrWhyRequired`
 - **preconditions:** правило `AnswerRule` разрешает ответ
-- **postconditions:** `State` и `Decided` новые
-- **events emitted:** `finding.FindingsChanged`
+- **postconditions:** `State` и `Decided` новые; `открыта` — «Отменить» — снимает решение из любого ответа, а у
+  машинной находки убирает запись или метку
+- **events emitted:** _нет_
 
 ### `LoadFinding(record) (*Finding, error)`
 
@@ -103,17 +106,22 @@ consumes: []
    `AnswerRule`.
 5. **У `принята` и `ложная` есть причина.** Гарантируется `Answer`.
 6. **Находки в журнал правок не идут и версию не двигают.** Гарантируется границей контекста.
+7. **«Нужна правка» у машинной находки — метка только в базе.** В файл она не идёт: утилита показывает находку снова,
+   пока карту не поправят, но из открытых находка уходит; метка уходит вместе с находкой, когда её нет в
+   итоге проверки. Гарантируется `AnswerFinding` (`InFile` нет).
 
 ## Lifecycle
 
 | from | event/method | to | guard | side effects |
 |---|---|---|---|---|
-| ∅ | `NewFinding` | `открыта` | прогон аудита | `FindingsChanged` |
-| `открыта` · `править` | `Refresh` | без изменений | прогон нашёл снова | `FindingsChanged` |
-| `открыта` | `Answer` | `править` · `принята` · `ложная` | `AnswerRule` | `FindingsChanged` |
-| `править` | `Answer` | `принята` · `ложная` · `открыта` | `AnswerRule` | `FindingsChanged` |
-| `открыта` · `править` | `SyncAuditFindings` — прогон её не нашёл | ∅ | — | `FindingsChanged` |
-| `принята` · `ложная` | элемент удалён | ∅ | `SyncAuditFindings` | `FindingsChanged` |
+| ∅ | `NewFinding` | `открыта` | прогон аудита | файл переписан |
+| `открыта` · `править` | `Refresh` | без изменений | прогон нашёл снова | файл переписан |
+| `открыта` | `Answer` | `править` · `принята` · `ложная` | `AnswerRule` | файл переписан; у машинной `править` — без файла |
+| `править` | `Answer` | `принята` · `ложная` | `AnswerRule` | файл переписан |
+| `править` · `принята` · `ложная` | `Answer` — «Отменить» | `открыта`; у машинной находки запись или метка уходит | `AnswerRule` | файл переписан |
+| `править` — метка у машинной | находки нет в итоге проверки | ∅ | — | — |
+| `открыта` · `править` | `SyncAuditFindings` — прогон её не нашёл | ∅ | — | файл переписан |
+| `принята` · `ложная` | элемент удалён | ∅ | `SyncAuditFindings` | файл переписан |
 
 ## Boundary
 
@@ -142,7 +150,7 @@ consumes: []
 
 ### Emits
 
-- [`finding.FindingsChanged`](events/FindingsChanged.md) — после прогона и ответа
+- _нет_ — `map.findings.yaml` пишет тот же шаг сразу после прогона и ответа, без outbox
 
 ### Consumes
 

@@ -33,13 +33,13 @@ status: draft
 Тот же холст, а справа — панель открытого элемента на всю высоту под шапкой (история `РИ-11`). Панель лежит над
 полотном и его не сжимает: карта под ней рабочая, выбрали другой знак — в панели его содержимое. Прячет панель к
 правому краю кнопка «Скрыть панель» справа вверху (каркас `polotno`); спрятанная панель не теряет ни выбора, ни
-набранного, а на той же кнопке — знак и номер выбранного. Строка записи — справа в шапке, слотом `status`, как на
+набранного, а на той же кнопке — знак и имя выбранного. Строка записи — справа в шапке, слотом `status`, как на
 холсте; островок кнопок — тот же. Участок и масштаб карты — в адресе (`view`), поэтому ссылку на элемент можно
 переслать и открыть снова.
 
 **Шапка панели** стоит на экране, а не в блоке: её действия зависят от состояния экрана. Сверху — вид элемента, справа
 от него иконками «К комментариям» с числом открытых и «Ещё». Ниже — знак, как на карте, имя, которое правится на
-месте, и номер. Под именем — плитка и имя роли: нажатие открывает панель дорожки; справа в той же строке — переходы к
+месте. Под именем — плитка и имя роли: нажатие открывает панель дорожки; справа в той же строке — переходы к
 разделам «Линии», «Свойства» и «Связи с методами» значком и числом, у всех трёх и при нуле. Открыт элемент из вида
 панели справа — комментариев, «Что разобрать» или поиска — над шапкой «←»: назад к списку того же вида.
 
@@ -68,19 +68,19 @@ status: draft
 
 | вид | шапка | разделы | «Ещё» |
 |---|---|---|---|
-| ключевая точка | знак, имя (`karta.pravka-karty.point-name.label`), номер, роль, переходы | «Блок под точкой» (блок `blok-pod-tochkoj`), «Линии», «Свойства» (`point-*`), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | «Соединить», «Перенести», «Удалить» |
-| триггер | знак, вопрос (`karta.pravka-karty.trigger-question.label`), номер, роль, переходы | «Линии», «Свойства» (`trigger-*`, ряд, таблица решений, свои разделы файла), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | как у точки |
-| событие | знак, «Что произошло» (`karta.pravka-karty.event-name.label`), номер, роль, переходы | «Линии», «Свойства» (`event-*`, ряд, свои разделы файла), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | как у точки |
+| ключевая точка | знак, имя (`karta.pravka-karty.point-name.label`), роль, переходы | «Блок под точкой» (блок `blok-pod-tochkoj`), «Линии», «Свойства» (`point-*`), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | «Соединить», «Перенести», «Удалить» |
+| триггер | знак, вопрос (`karta.pravka-karty.trigger-question.label`), роль, переходы | «Линии», «Свойства» (`trigger-*`, ряд, таблица решений, свои разделы файла), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | как у точки |
+| событие | знак, «Что произошло» (`karta.pravka-karty.event-name.label`), роль, переходы | «Линии», «Свойства» (`event-*`, ряд, свои разделы файла), «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | как у точки |
 | линия | знак начала, образец линии, знак конца; нажатие на знак открывает его | «Свойства» (`karta.podrobnosti-elementa.lines-from.label`, `lines-to.label`, `link-*`), «Комментарии», «История правок» | «Удалить» |
 | дорожка | цвет полосы и значок человека или машины, роль (`karta.pravka-karty.lane-name.label`), «Кто это — одной строкой» (`karta.pravka-karty.lane-note.placeholder`) | «Свойства» (`lane-*` с подсказкой `karta.pravka-karty.lane-kind.hint`), «Точки» по этапам и «Взаимодействия», «Связи с методами», «Метки», «Находки», «Комментарии», «История правок» | «Перенести выше», «Перенести ниже», «Удалить» |
 | коридор | вид «Коридор» | «Свойства» (`corridor-*` с подсказкой `karta.pravka-karty.corridor-to.hint`), «История правок» | «Удалить» |
 
 Свойства — подписи `karta.pravka-karty.<поле>.label`, ряд и «Ещё участвуют» — `karta.podrobnosti-elementa.row.label` и
 `joint.label`; состав и зависимые поля — блок `podrobnosti-elementa`. «Линии» точки, триггера и события — группами
-«Откуда», «Куда» и «Взаимодействия»: в строке образец линии, знак на другом конце с именем и номером, подпись, канал и
+«Откуда», «Куда» и «Взаимодействия»: в строке образец линии, знак на другом конце с именем, подпись, канал и
 задержка; наведение выделяет линию на карте, нажатие на знак открывает его, нажатие на образец — свойства линии. Линий
 нет — «Линий пока нет…» с советом «Соединить», а на карте только для чтения — «Линий нет». «Точки» дорожки — по этапам
-слева направо: имя, номер, число барьеров, находка и число открытых комментариев; ниже — «Взаимодействия» дорожки.
+слева направо: имя, число барьеров, находка и число открытых комментариев; ниже — «Взаимодействия» дорожки.
 
 Барьер, серая зона и этап своей панели не имеют. Барьер правят в панели его точки: «Барьер» на островке открывает
 точку на «Блоке под точкой» с пустой строкой «Что мешает»; там же основа, средства снятия с пометками и «Удалить
@@ -109,8 +109,10 @@ status: draft
 - **`read-only`.** На устойчивой карте элемент читают и комментируют, отвечают на его находки и снимают метку: в журнал
   правок это не идёт и версию не двигает (канон общего контекста). Поля — текстом, «Ещё» нет. В архивном проекте
   элемент только читают — нет и «К комментариям».
-- **`error-action` — две ошибки, как на холсте.** Правка у знака — сообщение у знака, правка в панели — вверху панели,
-  фокус — на её поле. Введённое остаётся в поле.
+- **`error-action` — ошибка там, где писали.** Правка у знака — сообщение у знака, правка в панели — вверху панели,
+  фокус — на её поле, как на холсте; комментарий — над полем комментария с «Повторить» (блок `kommentarii-elementa`).
+  Введённое остаётся в поле. Удалённый комментарий не вернуть, когда после удаления карту перенесли из файлов: вместо
+  возврата — уведомление об этом.
 - **Связи и комментарии пусты отдельно.** Каждое `empty-first-run` стоит у своего раздела, форма раздела остаётся на
   месте. Записи по адресу связи нет — это видно у самой связи (блок `svyazi-s-metodami`).
 - **`success`** — уведомления об удалении элемента, связи и комментария и об оставленной правке держат «Отменить» и
@@ -193,7 +195,7 @@ slot-fills:
         - layout:stack gap=2xs:
             - ui:Button level=tertiary action=navigate:
                 - data:nakhodka.severity
-                - data:nakhodka.message
+                - data:nakhodka.title
             - ui:Button level=tertiary action=navigate:
                 - data:metka.kind
                 - data:metka.why
@@ -213,7 +215,7 @@ slot-fills:
                                     - data:nakhodka.severity
                                     - data:nakhodka.audit
                                     - ui:Badge value=data:nakhodka.state
-                                - data:nakhodka.message
+                                - data:nakhodka.title
                                 - data:nakhodka.risk
                                 - data:nakhodka.suggestion
                                 - data:nakhodka.evidence
@@ -312,7 +314,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -336,7 +338,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -407,7 +409,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -427,7 +429,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -493,7 +495,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -515,7 +517,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -586,7 +588,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -608,7 +610,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -708,7 +710,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -733,7 +735,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -742,7 +744,10 @@ states:
                                   - text:karta.podrobnosti-elementa.to-findings.link
                               - ui:EmptyState:
                                   - text:karta.nakhodki-i-probely.empty-first-run.empty
-                  - block:kommentarii-elementa
+                  - layout:stack gap=xs:
+                      - ui:Alert:
+                          - text:karta.element.comment-restore-failed.inline-message
+                      - block:kommentarii-elementa
                   - block:istoriya-pravok
   locked:
     canvas:
@@ -823,7 +828,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -847,7 +852,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence
@@ -921,7 +926,7 @@ states:
           - layout:stack gap=2xs:
               - ui:Button level=tertiary action=navigate:
                   - data:nakhodka.severity
-                  - data:nakhodka.message
+                  - data:nakhodka.title
               - ui:Button level=tertiary action=navigate:
                   - data:metka.kind
                   - data:metka.why
@@ -941,7 +946,7 @@ states:
                                       - data:nakhodka.severity
                                       - data:nakhodka.audit
                                       - ui:Badge value=data:nakhodka.state
-                                  - data:nakhodka.message
+                                  - data:nakhodka.title
                                   - data:nakhodka.risk
                                   - data:nakhodka.suggestion
                                   - data:nakhodka.evidence

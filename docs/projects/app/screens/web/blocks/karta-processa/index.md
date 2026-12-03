@@ -58,8 +58,32 @@ status: draft
 Строка плашек скрыта от экранного чтеца: каналы называет описание знака точки — «Каналы: …», а пока точка выбрана или
 соседствует с выбранной, ещё «Вход по каналам: …» и «Выход по каналам: …».
 
+**Фильтр по каналам** (слово владельца) — вид, а не правка: узлы с выбранными каналами ярко, остальные бледнее, но не
+прячутся; карта не меняется, в журнал правок выбор не идёт. Плашка «Каналы» — значок воронки и слово — стоит справа
+сверху в видимой части окна карты, в ряду полосы этапов, а при открытой правой панели — у её левого края; при выборе
+рядом со словом — число выбранных. Плашку показываем, только когда у карты два канала или больше: с одним каналом
+фильтровать нечего. Плашка открывает окно «Каналы карты»:
+
+- каналы нарисованных узлов — теми же плашками, что под именами, в порядке списка каналов карты; у канала — «вход»,
+  «выход» и «любое», а направление, у которого узлов нет, недоступно — причина в подсказке;
+- выбранное — плашками с крестиком вверху окна, «Сбросить» снимает весь выбор; выбора нет — на месте плашек подсказка,
+  как выбрать;
+- внизу — строка состояния для глаз и экранного чтеца: сколько узлов прошло из скольких или что ни один не подходит.
+
+Узел проходит, если у него есть выбранный канал в выбранном направлении: вход — во «Входе», выход — в «Выходе», любое —
+там или среди каналов узла; выбрано несколько — хватит одного. Не прошедшее бледнеет — узел, его отметки и подписи
+линий; линии с прошедшим концом остаются в полную силу. Выбранный знак ярок всегда, в режимах правки фильтр не
+действует. Выбор у каждой карты свой и живёт, пока открыта вкладка браузера: подробности, масштаб и перезагрузка его не
+сбрасывают. Печать и выгрузка — без фильтра. Плашка — кнопка: Enter и пробел открывают окно, фокус — на первую
+доступную кнопку; Esc закрывает окно и возвращает фокус на плашку, выбор знака остаётся; клик мимо и уход фокуса тоже
+закрывают окно.
+
+Номеров точек и кодов событий и триггеров на карте нет: точку обсуждают по имени (слово владельца). Номер и код —
+устойчивый id в данных, в адресе элемента (`#point=N`) и у агента. Имя знака для экранного чтеца —
+`karta.karta-processa.node.aria`: вид и имя; знак в коде находят по data-атрибуту его адреса.
+
 **Общий вид** — карта без подробностей: кнопка «Подробности» на островке отжата, или Ctrl+Q и Alt+Q (блок
-`dvizhenie-po-karte`). Остаются имена и номера знаков, плашки каналов, дорожки, этапы, названия зон, подписи линий и
+`dvizhenie-po-karte`). Остаются имена знаков, плашки каналов, дорожки, этапы, названия зон, подписи линий и
 отметки у знаков; уходят уточнения, блоки под точками и тексты зон. Знаки, шрифты и их размеры те же, меняются
 расстояния — высота дорожек и рядов и шаг столбцов; порядок дорожек и точек прежний, а точки, стоявшие на одной
 вертикали, на ней и остаются. Карта сжимается одним плавным движением за 280 мс, при сокращённом движении — сразу:
@@ -71,7 +95,7 @@ status: draft
 - после сжатия в видимой части помещаются шесть дорожек, а у карты, где их меньше, — по высоте самой высокой (слово
   владельца, 30.11, 22:21); масштаб уменьшается ровно для этого, но имена не мельче 10 px — тогда видно не меньше
   четырёх дорожек. Вернули подробности — вернулись прежние масштаб и сдвиг;
-- наведение или фокус на знаке показывают рядом карточку: заголовок — имя и номер, ниже то, что было под знаком, теми
+- наведение или фокус на знаке показывают рядом карточку: заголовок — имя, ниже то, что было под знаком, теми
   же разделами — «Вход», «Действия», «Выход» и другими, — а каналы в ней плашками полными именами, без раздела
   «Каналы». Esc закрывает карточку, нажатие на знак открывает панель элемента.
 
@@ -79,9 +103,10 @@ status: draft
 каждый открывает своя кнопка на островке, закрывают та же кнопка, «Скрыть панель» и Esc, на экране — один вид за раз
 (слово владельца, 30.11, 23:27: всё, что открывается с островка, — справа, без окон и поповеров над картой):
 
-- **описание карты** — краткая сводка паспорта (форма `РИ-5.Р6`): строка версии — текущая и её статус, «Другие версии»
-  и ссылка «Версия карты», — ниже цель картирования, модальность и граница. Полный паспорт остаётся табличкой на
-  карте, нотацией автора. Пусто в поле паспорта — «Не указано» (конвенция `map.md`);
+- **описание карты** — краткая сводка паспорта (форма `РИ-5.Р6`): строка версии — «Текущая — черновик» или «Текущая —
+  устойчивая», «Другие версии» и ссылка «Версия карты», — ниже цель картирования, модальность и граница. Рядом с именем
+  карты статуса нет. Полный паспорт остаётся табличкой на карте, нотацией автора. Пусто в поле паспорта — «Не указано»
+  (конвенция `map.md`);
 - **открытые комментарии карты**, свои и вопросы агента (форма `РИ-21.Р4`): разделы «Открытые» и «Решённые», список
   прокручивается в панели, по строке открывается элемент. Коллекция блока — эти комментарии, порядок — по элементам
   карты;
@@ -115,6 +140,7 @@ tree:
         - ui:MapStage
         - ui:MapLane
         - ui:MapPoint:
+            - text:karta.karta-processa.node.aria
             - ui:MapChannel:
                 - text:karta.karta-processa.node-channels.aria
                 - text:karta.karta-processa.node-channels-in.aria
@@ -129,8 +155,10 @@ tree:
                     - text:karta.karta-processa.node-channel-in.tooltip
                     - text:karta.karta-processa.node-channel-out.tooltip
                 - ui:MapChannel.Temp
-        - ui:MapTrigger
-        - ui:MapEvent
+        - ui:MapTrigger:
+            - text:karta.karta-processa.node.aria
+        - ui:MapEvent:
+            - text:karta.karta-processa.node.aria
         - ui:MapLink
         - ui:MapZone
         - ui:MapCorridor
@@ -145,6 +173,65 @@ tree:
         - ui:MapCanvas.FindingMark value=data:nakhodka
         - ui:MapCanvas.PendingMark:
             - text:karta.karta-processa.pending-mark.badge
+    - ui:Popover:
+        - ui:Popover.Trigger:
+            - ui:Tooltip:
+                - ui:Tooltip.Trigger:
+                    - ui:Button level=secondary:
+                        - icon:filter
+                        - text:karta.karta-processa.channel-filter.action
+                    - text:karta.karta-processa.channel-filter.aria
+                    - text:karta.karta-processa.channel-filter-on.aria
+                - ui:Tooltip.Content:
+                    - text:karta.karta-processa.channel-filter.tooltip
+        - ui:Popover.Content:
+            - layout:stack gap=sm:
+                - layout:row justify=between align=center gap=sm:
+                    - text:karta.karta-processa.channel-filter.section-title
+                    - ui:Button level=tertiary:
+                        - text:karta.karta-processa.channel-filter-reset.action
+                - layout:row wrap=true align=center gap=xs:
+                    - text:karta.karta-processa.channel-filter-chosen.aria
+                    - ui:MapChannel:
+                        - ui:MapChannel.Chip:
+                            - ui:MapChannel.Io
+                            - ui:MapChannel.Word value=data:kanal.name
+                            - ui:IconButton:
+                                - icon:x
+                                - text:karta.karta-processa.channel-filter-remove.aria
+                - text:karta.karta-processa.channel-filter-empty.hint
+                - ui:List items=data:kanal:
+                    - ui:List.Item:
+                        - ui:MapChannel:
+                            - ui:MapChannel.Chip:
+                                - ui:MapChannel.Icon
+                                - ui:MapChannel.Word value=data:kanal.name
+                        - layout:row gap=xs:
+                            - ui:Tooltip:
+                                - ui:Tooltip.Trigger:
+                                    - ui:Chip:
+                                        - text:karta.karta-processa.channel-filter-in.label
+                                    - text:karta.karta-processa.channel-filter-in.aria
+                                - ui:Tooltip.Content:
+                                    - text:karta.karta-processa.channel-filter-in.tooltip
+                                    - text:karta.karta-processa.channel-filter-dir-off.tooltip
+                            - ui:Tooltip:
+                                - ui:Tooltip.Trigger:
+                                    - ui:Chip:
+                                        - text:karta.karta-processa.channel-filter-out.label
+                                    - text:karta.karta-processa.channel-filter-out.aria
+                                - ui:Tooltip.Content:
+                                    - text:karta.karta-processa.channel-filter-out.tooltip
+                                    - text:karta.karta-processa.channel-filter-dir-off.tooltip
+                            - ui:Tooltip:
+                                - ui:Tooltip.Trigger:
+                                    - ui:Chip:
+                                        - text:karta.karta-processa.channel-filter-any.label
+                                    - text:karta.karta-processa.channel-filter-any.aria
+                                - ui:Tooltip.Content:
+                                    - text:karta.karta-processa.channel-filter-any.tooltip
+                - text:karta.karta-processa.channel-filter-shown.status
+                - text:karta.karta-processa.channel-filter-none.status
   block-aside:
     - layout:stack gap=md:
         - layout:row align=center gap=sm:

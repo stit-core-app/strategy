@@ -5,18 +5,19 @@ context: comment
 name: ResolveThread
 status: draft
 relations: [comment.Thread]
-emits: [comment.ThreadChanged]
+emits: []
 consumes: []
 ---
 
 # ResolveThread
 
-> Человек или агент решает ветку — поправка внесена или вопрос снят — или открывает решённую снова. Выпуск 0.1.
+> Человек или агент решает ветку — поправка внесена или вопрос снят — или открывает решённую снова. Операцию ведёт
+> `exchange`: ворота — как у правки карты (`editMap`), `map.comments.yaml` — сразу после записи. Выпуск 0.1.
 
 ## Actor
 
 - **Role:** admin
-- **Channel:** HTTP API (`POST /api/projects/{id}/maps/{map}/comments/{n}/state`)
+- **Channel:** HTTP API (`POST /api/projects/{id}/maps/{map}/comments/{n}/state`) — ручка `exchange`
 
 ## Inputs
 
@@ -40,19 +41,20 @@ consumes: []
 |---|---|---|---|---|
 | `Transactor` | ворота и запись — в одной транзакции | `pgkit` | `—` | `—` |
 | `ThreadRepository` | хранение веток | postgres | `—` | `—` |
-| `MapFolderGate` | ворота записи | адаптер поверх `project.Trusted` | `—` | `—` |
-| `SignatureReader` | подпись человека | адаптер поверх `project.Trusted` | `—` | `—` |
+| `MapFolderGate` | ворота записи, как у `editMap` | адаптер `exchange` поверх `project.Trusted` | `—` | `—` |
+| `SignatureReader` | подпись человека | адаптер `exchange` поверх `project.Trusted` | `—` | `—` |
+| `MapFilesWriter` | `map.comments.yaml` сразу после записи | `exchange.WriteMapFiles` | `—` | `—` |
 | `Clock` | время | `golibinfra/clockkit` | `—` | `—` |
 
 ## Steps
 
 1. **Validate inputs.**
 2. **Sign:** у человека — `SignatureReader.Get` → `ErrSignatureMissing`, у агента — `агент`; время — `Clock`.
-3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check` — под замком папки.
+3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check` — под замком папки, как у `editMap`.
 4. **Load:** `ThreadRepository.Get` → `ErrNotFound`.
 5. **Apply:** `Thread.Resolve` или `Thread.Reopen`.
-6. **Persist:** `ThreadRepository.Update` с проверкой версии, outbox.
-7. **Emit:** `comment.ThreadChanged`.
+6. **Persist:** `ThreadRepository.Update` с проверкой версии.
+7. **Write files:** после транзакции `MapFilesWriter` сразу пишет `map.comments.yaml`.
 8. **Return DTO.**
 
 ## Called aggregate methods
@@ -62,7 +64,7 @@ consumes: []
 
 ## Events emitted
 
-- [`comment.ThreadChanged`](../events/ThreadChanged.md)
+- _нет_ — `map.comments.yaml` пишет `exchange` сразу после записи
 
 ## Errors
 
@@ -82,4 +84,4 @@ consumes: []
 ## Side effects beyond the aggregate
 
 - Двигает счётчик записей папки (`project.MapFolder`) в той же транзакции: он неотделим от записи, иначе отставание
-  файлов не увидеть. Файлы карты пишет воркер `map-files-writer`.
+  файлов не увидеть. Не записался файл сразу — его допишет воркер `map-files-writer` при старте или по расписанию.

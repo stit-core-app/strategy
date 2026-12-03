@@ -47,9 +47,10 @@ consumes: []
 1. **Load:** `ProjectRepository.GetByID` → `ErrNotFound`; `MapFolderRepository.Get`, при `ForWrite` —
    `MapFolderRepository.GetForUpdate` в транзакции вызывающего.
 2. **Read disk:** `StrategyFork.fingerprint-map-folder(paths)`; форк обновили, и версия формата уже не та, —
-   `ErrFormatVersionMismatch` у записи, отметка в ответе у показа. Смотреть карту можно. Папка недоступна: у записи
-   сверки сейчас нет — запись в базу проходит, а диск сверит `exchange.WriteMapFiles` перед записью файлов;
-   у показа — `ErrStrategyUnavailable`.
+   `ErrFormatVersionMismatch` у записи, отметка в ответе у показа. Смотреть карту можно. Форк не читается —
+   `ErrStrategyUnavailable` и у записи, и у показа: введённое остаётся у человека, запись он повторяет. Папка закрыта
+   для записи — форк читается, а писать нельзя: сверка проходит, правка ложится в базу, а файлы отстают, пока запись
+   не откроют, — доступ папки от этого не меняется.
 3. **Apply:** при `ForWrite` — `MapFolder.GateWrite(project.CanWrite(), seen, actual)`; для показа — `MapFolder.Compare`
    и `MapFolder.NoteDisk`.
 4. **Persist:** `MapFolderRepository.Update`, если запись изменилась; при отказе ворот менять нечего.
@@ -72,12 +73,12 @@ consumes: []
 |---|---|---|
 | `ErrNotFound` | нет проекта или карты | 404 |
 | `ErrProjectArchived` | проект в архиве — только чтение | 409 |
-| `ErrReadOnlyMap` | карта только для чтения — причина словами | 409 |
+| `ErrReadOnlyMap` | карта только для чтения — причина словами в `read_only_reason`; код `EXCHANGE_MAP_READ_ONLY` | 409 |
 | `ErrStaleView` | вид устарел — карту загрузили после того, как её открыли | 409 |
-| `ErrFilesChanged` | файлы карты изменены мимо приложения — загрузить или перезаписать | 409 |
-| `ErrFilesMissing` | файлов карты нет на диске | 409 |
+| `ErrFilesChanged` | файлы карты изменены мимо приложения — загрузить или перезаписать; код `EXCHANGE_MAP_FILES_CHANGED` | 409 |
+| `ErrFilesMissing` | папки или файлов карты нет на диске — загрузить или перезаписать; код `EXCHANGE_MAP_FILES_CHANGED` | 409 |
 | `ErrFormatVersionMismatch` | форк обновили: версия формата карты или общего контекста не та | 409 |
-| `ErrStrategyUnavailable` | папка недоступна — только у показа, записи она не мешает | 503 |
+| `ErrStrategyUnavailable` | форк не читается — введённое остаётся у человека, запись он повторяет; код `EXCHANGE_STRATEGY_UNAVAILABLE` | 503 |
 
 ## Idempotency
 

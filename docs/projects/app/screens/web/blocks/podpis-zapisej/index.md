@@ -17,7 +17,7 @@ form:
     error: text:podpis.podpis-zapisej.name.error
     default: 'подпись, заданная раньше; её нет — поле пустое'
     autocomplete: 'нет: подпись — строка настроек кабинета, а не данные учётной записи'
-used-by-screens: []
+used-by-screens: —
 status: draft
 ---
 

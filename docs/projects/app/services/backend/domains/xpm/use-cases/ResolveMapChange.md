@@ -29,6 +29,7 @@ consumes: []
 | `N` | int | yes | номер неразобранной правки |
 | `Decision` | enum | yes | `confirm` · `reject` |
 | `SeenLoadStamp` | LoadStamp | yes | отметка загрузки |
+| `RequestID` | UUID | yes | ключ запроса от клиента: повтор несёт тот же ключ и получает тот же разбор |
 | `Author` | enum | yes | `человек` · `агент` — метка сессии (`auth.Session`), в теле запроса её нет |
 
 ## Outputs
@@ -49,7 +50,8 @@ consumes: []
 
 ## Steps
 
-1. **Validate inputs:** автор — человек, иначе `ErrAgentCannotDecide`.
+1. **Validate inputs:** автор — человек, иначе `ErrAgentCannotDecide`. Затем `MapJournal.FindRequest(RequestID)`: разбор
+   уже записан — вернуть его.
 2. **Sign:** `SignatureReader.Get` → `ErrSignatureMissing`.
 3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check`.
 4. **Load:** `MapJournal.Lock`, `MapRepository.Get` — порядок.
@@ -82,8 +84,9 @@ consumes: []
 
 ## Idempotency
 
-- **Strategy:** natural — разобранную правку второй раз не разбирают
-- **Duplicate outcome:** `ErrAlreadyDecided`
+- **Strategy:** key-based — `RequestID`: повтор после таймаута получает тот же разбор, а не отказ
+- **Duplicate outcome:** тот же ключ — та же правка разбора, версия и счётчик папки не растут; другой ключ —
+  `ErrAlreadyDecided`
 
 ## Side effects beyond the aggregate
 

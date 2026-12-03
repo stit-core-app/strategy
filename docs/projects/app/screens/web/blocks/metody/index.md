@@ -5,7 +5,7 @@ description: 'Значок метода в шапке: код открытого
 ui-group: metody
 ui-blocks:
   - metod-vybor
-used-by-screens: []
+used-by-screens: —
 status: draft
 ---
 

@@ -5,7 +5,7 @@ context: comment
 name: Thread
 status: draft
 relations: []
-emits: [comment.ThreadChanged]
+emits: []
 consumes: []
 ---
 
@@ -44,7 +44,8 @@ consumes: []
 
 ### `Element`
 
-- **Constraints:** адрес той же карты, её подготовки или записи другого слоя, на которую карта ссылается
+- **Constraints:** адрес элемента той же карты, карты целиком или её подготовки. У новой ветки элемент есть в карте
+  или он под неразобранным удалением агента; поле — только поле первого уровня схемы этого вида
 - **Default:** —
 - **Source:** input
 - **Description:** к чему комментарий
@@ -102,7 +103,7 @@ consumes: []
 - **returns:** `*Thread` или `ErrInvalidPost`
 - **preconditions:** текст по ограничениям
 - **postconditions:** `State = открыт`, одна запись
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `Reply(post) error`
 
@@ -110,7 +111,7 @@ consumes: []
 - **returns:** `ErrInvalidPost`
 - **preconditions:** текст по ограничениям
 - **postconditions:** запись в конце; её время не раньше прошлой: часы отстали — берётся время прошлой записи
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `Resolve(by, at) error`
 
@@ -118,7 +119,7 @@ consumes: []
 - **returns:** `ErrAlreadyResolved`
 - **preconditions:** `State = открыт`
 - **postconditions:** `State = решён`, `Resolved = {by, at}`
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `Reopen() error`
 
@@ -126,7 +127,7 @@ consumes: []
 - **returns:** `ErrNotResolved`
 - **preconditions:** `State = решён`
 - **postconditions:** `State = открыт`, `Resolved` пусто
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `Delete(by, at) error`
 
@@ -134,7 +135,7 @@ consumes: []
 - **returns:** `ErrThreadDeleted`
 - **preconditions:** ветка не удалена
 - **postconditions:** `Deleted = {by, at}`, остальное не меняется; ветка уходит из файла
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `Restore() error`
 
@@ -142,7 +143,7 @@ consumes: []
 - **returns:** `ErrNotDeleted`
 - **preconditions:** ветка удалена
 - **postconditions:** `Deleted` пусто; номер, состояние и записи — прежние
-- **events emitted:** `comment.ThreadChanged`
+- **events emitted:** _нет_
 
 ### `LoadThread(record) (*Thread, error)`
 
@@ -161,18 +162,21 @@ consumes: []
    раньше прошлой.
 4. **Ветка удалённого элемента остаётся со своим адресом, пока её не решат.** Гарантируется отсутствием каскада.
 5. **Комментарий в журнал правок не идёт и версию карты не двигает.** Гарантируется границей контекста.
+6. **Новую ветку начинают только у того, что есть в карте.** Элемент карты, карта целиком или подготовка; элемент,
+   которого в карте нет, — только под неразобранным удалением агента. Гарантируется `exchange`: до `NewThread` он
+   сверяет адрес с картой.
 
 ## Lifecycle
 
 | from | event/method | to | guard | side effects |
 |---|---|---|---|---|
-| ∅ | `NewThread` | `открыт` | запись в карту разрешена | `ThreadChanged` |
-| `открыт` | `Reply` | `открыт` | — | `ThreadChanged` |
-| `решён` | `Reply` | `решён` | — | `ThreadChanged` |
-| `открыт` | `Resolve` | `решён` | — | `ThreadChanged` |
-| `решён` | `Reopen` | `открыт` | — | `ThreadChanged` |
-| `открыт` · `решён` | `Delete` | удалена | запись в карту разрешена | `ThreadChanged`; ветка уходит из файла |
-| удалена | `Restore` | прежнее состояние | загрузки этой карты после удаления не было | `ThreadChanged`; ветка снова в файле |
+| ∅ | `NewThread` | `открыт` | запись в карту разрешена; элемент есть в карте | ветка в файле |
+| `открыт` | `Reply` | `открыт` | — | файл переписан |
+| `решён` | `Reply` | `решён` | — | файл переписан |
+| `открыт` | `Resolve` | `решён` | — | файл переписан |
+| `решён` | `Reopen` | `открыт` | — | файл переписан |
+| `открыт` · `решён` | `Delete` | удалена | запись в карту разрешена | ветка уходит из файла |
+| удалена | `Restore` | прежнее состояние | загрузки этой карты после удаления не было | ветка снова в файле |
 | удалена | загрузка карты из файлов | ∅ | в файлах её нет | — |
 
 ## Boundary
@@ -209,7 +213,7 @@ consumes: []
 
 ### Emits
 
-- [`comment.ThreadChanged`](events/ThreadChanged.md) — после каждой записи ветки
+- _нет_ — файл комментариев `map.comments.yaml` пишет `exchange` сразу после каждой записи ветки
 
 ### Consumes
 

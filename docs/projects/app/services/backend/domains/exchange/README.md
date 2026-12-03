@@ -69,9 +69,7 @@ Use-case'ы чтения (`Get<Name>`, `List<Name>s`) получают файл,
 | event | source | reaction |
 |---|---|---|
 | [`journal.ChangeRecorded`](../journal/events/ChangeRecorded.md) | `journal` | записать файлы карты (воркер `map-files-writer`) |
-| [`comment.ThreadChanged`](../comment/events/ThreadChanged.md) | `comment` | записать файл комментариев |
 | [`mark.MarkChanged`](../mark/events/MarkChanged.md) | `mark` | записать файл меток |
-| [`finding.FindingsChanged`](../finding/events/FindingsChanged.md) | `finding` | записать файл находок |
 | [`project.ProjectConnected`](../project/events/ProjectConnected.md) | `project` | собрать базу из файлов проекта (воркер `project-loader`) |
 
 ## Cross-context dependencies
@@ -82,6 +80,7 @@ Use-case'ы чтения (`Get<Name>`, `List<Name>s`) получают файл,
 | outbound | `project` | порт `MapFolderSync` — папки под замком, счётчики, отметки, отпечатки; проект и путь; `SignatureReader` — подпись для отметки загрузки |
 | outbound | `xpm` | порты `MapCodec` — разбор `map.yaml`, `prep.yaml`, `transcripts.yaml`; `MapRestorer` — порядок списков, подготовка и сборка после загрузки; `MapProjection` — байты `map.yaml` по версии |
 | outbound | `journal` | порты `JournalRestorer` и `JournalReader` — восстановить журнал, читать для `map.changes.yaml` |
+| outbound | `comment` | `comment.Trusted` — операции с ветками: ручки, ворота записи, сверка адреса с картой и `map.comments.yaml` сразу после шага — здесь, как у правки карты |
 | outbound | `comment` · `mark` · `finding` | порты чтения для файлов и восстановления при загрузке; `CheckResultWriter` — итог проверки слоя |
 | inbound | — | контекст ниже всех по потоку: его никто не зовёт, кроме входов и воркеров |
 
@@ -105,9 +104,11 @@ Use-case'ы чтения (`Get<Name>`, `List<Name>s`) получают файл,
 ## Architecture notes
 
 - Контекст ниже всех по потоку: он собирает файлы из всех контекстов, а пишущие контексты узнают о файлах через
-  сверку `project.CheckMapFolder`. Файлы пишутся сразу после записи в базу — отдельным шагом, с короткой задержкой;
-  папка недоступна — правка всё равно сохранена, а файлы допишут следующая запись, старт приложения или проверка по
-  расписанию. Этот шаг — воркер по событиям: так граф контекстов ацикличен, а сбой записи повторяется.
+  сверку `project.CheckMapFolder`. Файлы пишутся сразу после записи в базу — отдельным шагом, с короткой задержкой.
+  Папка закрыта для записи — правка в базе, а файлы допишут следующая запись, старт приложения или проверка по
+  расписанию; папки или файлов нет либо их изменили мимо кабинета — 409 `EXCHANGE_MAP_FILES_CHANGED`; форк не
+  читается — 503 `EXCHANGE_STRATEGY_UNAVAILABLE`. Этот шаг — воркер по событиям: так граф контекстов ацикличен, а
+  сбой записи повторяется.
 - Загрузка пишет во все контексты одной транзакцией: папка — целиком или никак.
 - Файлы одной карты пишет один прогон за раз; начало и конец записи отмечены у папки, поэтому сбой между ними не
   выглядит чужим изменением, а отставание видно по счётчикам.

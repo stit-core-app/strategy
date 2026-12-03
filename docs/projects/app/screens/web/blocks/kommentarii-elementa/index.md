@@ -55,6 +55,9 @@ status: draft
 показывает только комментарии (экран `element`, состояние `not-found`), в них отвечают и их решают, а новый к
 удалённому элементу не начинают.
 
+Кабинет не записал комментарий, ответ, решение или удаление — над полем комментария сообщение с «Повторить»,
+введённое остаётся в поле.
+
 На устойчивой карте комментарии пишут и решают как обычно: в журнал правок они не идут и версию не двигают (канон общего
 контекста). В архивном проекте и без связи (`read-only`, `offline`) их только читают.
 
@@ -84,6 +87,10 @@ tree:
                     - text:karta.kommentarii-elementa.remove.tooltip
   block-footer:
     - layout:stack gap=sm:
+        - ui:Alert:
+            - text:karta.kommentarii-elementa.error-action.inline-message
+            - ui:Button level=secondary:
+                - text:karta.kommentarii-elementa.retry.action
         - text:karta.kommentarii-elementa.reply-to.caption
         - text:karta.kommentarii-elementa.at-point.caption
         - ui:Field:

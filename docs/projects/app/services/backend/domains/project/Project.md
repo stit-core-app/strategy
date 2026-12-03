@@ -11,14 +11,16 @@ consumes: []
 
 # Project
 
-> Проект заказчика — его стратегия целиком, подключённая на этом устройстве: по ней приложение находит карты
-> методов. Встроенный проект приносит приложение: первый запуск кладёт учебные карты в папку данных приложения, и
-> дальше он загружается и пишется как обычный. В нём же — карта «Как работать со stit-core». На сервере у проекта своя
-> папка в папке данных приложения: файлы карт в неё приносит агент из клона стратегии.
+> Проект заказчика — его стратегия целиком, подключённая на этом устройстве: по ней приложение находит карты методов.
+> Два встроенных проекта приносит приложение: «stit-core» с картой «Как работать со stit-core» и «Сеть клиник» с одной
+> большой картой «Визит к врачу». Первый запуск кладёт их карты в папку данных приложения, дальше они загружаются и
+> пишутся как обычные. На сервере у проекта своя папка в папке данных приложения: файлы карт в неё приносит агент из
+> клона стратегии.
 
 ## Identity
 
-- **ID type:** natural key — организация форка (`<org>`); у встроенного проекта — постоянный ключ приложения
+- **ID type:** natural key — организация форка (`<org>`); у встроенных проектов — постоянные ключи приложения
+  `stit-core` и `clinic`
 - **Mutable:** yes
 - **Visibility:** published
 - **Concurrency:** optimistic-lock (version)
@@ -29,7 +31,8 @@ consumes: []
 |---|---|---|---|
 | `ID` | ProjectID | yes | организация форка — по ней проект узнают на любом устройстве |
 | `Name` | string | yes | имя заказчика |
-| `Strategy` | StrategyPath | yes | путь на этом устройстве: к форку; у встроенного проекта и на сервере — к папке в папке данных приложения |
+| `Description` | string | no | описание одной строкой для списка проектов |
+| `Strategy` | StrategyPath | yes | путь на этом устройстве: к форку; у встроенного проекта и на сервере — к его папке в папке данных приложения |
 | `State` | enum | yes | `в работе` · `в архиве` |
 | `Origin` | enum | yes | `подключён` · `встроенный` · `на сервере` |
 | `Version` | int | yes | версия записи для оптимистической блокировки |
@@ -38,24 +41,31 @@ consumes: []
 
 - **Constraints:** kebab-case
 - **Default:** —
-- **Source:** input — называет тот, кто подключает
+- **Source:** input — называет тот, кто подключает; у встроенного проекта — system
 - **Description:** организация форка, ключ проекта на любом устройстве
 
 ### `Name`
 
 - **Constraints:** не пусто, без NUL
 - **Default:** —
-- **Source:** input
-- **Description:** имя заказчика, как его видит аналитик
+- **Source:** input; у встроенного проекта — system
+- **Description:** имя заказчика, как его видит аналитик; у встроенных проектов — «stit-core» и «Сеть клиник»
+
+### `Description`
+
+- **Constraints:** без NUL; нет — пусто
+- **Default:** пусто
+- **Source:** input — то, что агент передал при подключении; у встроенного проекта — system, из описи образа
+- **Description:** что за проект — строка под именем в списке проектов; пусто — строки нет
 
 ### `Strategy`
 
 - **Constraints:** абсолютный путь на этом устройстве; по нему лежит форк стратегии, у встроенного проекта — папка
-  с учебными картами, на сервере — папка проекта; обе — в папке данных приложения
+  его карт, на сервере — папка проекта; обе — в папке данных приложения
 - **Default:** —
 - **Source:** input; у встроенного проекта и на сервере — system
-- **Description:** где на этом устройстве лежат файлы проекта. Учебных карт в git нет: пропала папка — пропали и
-  правки
+- **Description:** где на этом устройстве лежат файлы проекта. Папки встроенных проектов не в git: пропала папка —
+  пропали и правки
 
 ### `State`
 
@@ -90,9 +100,9 @@ consumes: []
 | `Disconnect` | отключить проект на этом устройстве |
 | `CanWrite` | можно ли писать в карты проекта |
 
-### `NewProject(id, name, strategy, origin) (*Project, error)`
+### `NewProject(id, name, description, strategy, origin) (*Project, error)`
 
-- **params:** `id`, `name`, `strategy`, `origin`
+- **params:** `id`, `name`, `description` (может быть пустым), `strategy`, `origin`
 - **returns:** `*Project` или `ErrInvalidProject`
 - **preconditions:** поля проходят ограничения
 - **postconditions:** `State = в работе`, `Version = 1`
@@ -212,7 +222,7 @@ consumes: []
 - [`ConnectProject`](use-cases/ConnectProject.md)
 - [`ChangeProjectState`](use-cases/ChangeProjectState.md)
 - [`DisconnectProject`](use-cases/DisconnectProject.md)
-- [`EnsureBuiltinProject`](use-cases/EnsureBuiltinProject.md)
+- [`EnsureBuiltinProjects`](use-cases/EnsureBuiltinProjects.md)
 - [`CheckMapFolder`](use-cases/CheckMapFolder.md)
 - [`ListMaterials`](use-cases/ListMaterials.md)
 - [`ReadLayerRecord`](use-cases/ReadLayerRecord.md)

@@ -353,13 +353,13 @@ form:
     default: 'нет: что мешает, говорит участник процесса'
     autocomplete: 'нет: свободный текст'
   - field: data:seraya-zona.span
-    control: TextInput
+    control: Button
     required: true
-    format: 'номер первой и последней точки участка через «–»'
-    validation: 'обе точки есть на карте, первая не правее второй; проверка при уходе из поля'
-    error: text:karta.pravka-karty.zone-span.error
+    format: 'от первой до последней точки участка — по именам точек'
+    validation: 'первую и последнюю точку выбирают на карте; последнюю левее первой кабинет ставит местами сам'
+    error: —
     default: 'выделенный на полотне участок'
-    autocomplete: 'нет: номера точек карты'
+    autocomplete: 'нет: участок выбирают на карте'
   - field: data:seraya-zona.note
     control: Textarea
     required: —
@@ -409,6 +409,12 @@ status: draft
 события, что мешает у барьера, участок и что неясно у серой зоны, имя этапа, событие коридора. Правку у знака
 заканчивают Enter или уходом из поля — она записывается. Esc возвращает записанное значение, а новый элемент без имени
 убирает (порядок Esc — конвенция `map.md`).
+
+**Участок серой зоны** выбирают на карте. Поле «Участок» показывает его по именам точек — «от «…» до «…»», а «Изменить
+участок» включает выбор на карте тем же режимом, что при создании зоны: первая точка, потом последняя. Последнюю точку
+выбрали левее первой — кабинет сам ставит их местами. Поля серой зоны правят под заголовком «Свойства серой зоны» в
+порядке демо — «Вид», «Участок», «Что неясно», «Дорожки»; в макете это разбор зоны в «Что разобрать» (блок
+`nakhodki-i-probely`).
 
 **Свойства** — раздел «Свойства» панели элемента (блок `podrobnosti-elementa`): поля правятся на месте, Enter или уход
 из поля записывают, Esc возвращает прежнее. Ряд и столбец узла, участников совместной точки и таблицу решений правит
@@ -525,18 +531,27 @@ tree:
                 - ui:Textarea value=data:barer.text
                 - ui:Field.Error:
                     - text:karta.pravka-karty.barrier-text.error
-            - ui:Field:
-                - ui:Field.Label:
-                    - text:karta.pravka-karty.zone-span.label
-                - ui:TextInput value=data:seraya-zona.span
-                - ui:Field.Hint:
-                    - text:karta.pravka-karty.zone-span.hint
-                - ui:Field.Error:
-                    - text:karta.pravka-karty.zone-span.error
-            - ui:Field:
-                - ui:Field.Label:
-                    - text:karta.pravka-karty.zone-note.label
-                - ui:Textarea value=data:seraya-zona.note
+            - layout:stack gap=xs:
+                - text:karta.pravka-karty.zone-properties.section-title
+                - ui:Field:
+                    - ui:Field.Label:
+                        - text:karta.pravka-karty.zone-kind.label
+                    - ui:RadioGroup value=data:seraya-zona.kind
+                - ui:Field:
+                    - ui:Field.Label:
+                        - text:karta.pravka-karty.zone-span.label
+                    - layout:row align=center gap=sm:
+                        - text:karta.pravka-karty.zone-span.caption
+                        - ui:Button level=tertiary:
+                            - text:karta.pravka-karty.zone-span-change.action
+                - ui:Field:
+                    - ui:Field.Label:
+                        - text:karta.pravka-karty.zone-note.label
+                    - ui:Textarea value=data:seraya-zona.note
+                - ui:Field:
+                    - ui:Field.Label:
+                        - text:karta.pravka-karty.zone-lanes.label
+                    - ui:Listbox value=data:seraya-zona.lanes
             - ui:Field:
                 - ui:Field.Label:
                     - text:karta.pravka-karty.stage-name.label

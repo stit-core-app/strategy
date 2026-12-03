@@ -5,14 +5,14 @@ context: finding
 name: AnswerFinding
 status: draft
 relations: [finding.Finding]
-emits: [finding.FindingsChanged]
+emits: []
 consumes: []
 ---
 
 # AnswerFinding
 
-> Человек отвечает на находку — «нужна правка», «так задумано» или «находка ложная», у двух последних с причиной; агент
-> записывает ответ с его слов. Выпуск 0.3.
+> Человек отвечает на находку — «нужна правка», «так задумано» или «находка ложная», у двух последних с причиной;
+> «Отменить» снимает любой ответ. Агент записывает ответ с его слов. Выпуск 0.3.
 
 ## Actor
 
@@ -26,7 +26,7 @@ consumes: []
 | `ProjectID` | string | yes | проект |
 | `Map` | string | yes | адрес карты |
 | `Key` | FindingKey | yes | код, элемент и поле |
-| `Answer` | enum | yes | `править` · `принята` · `ложная` · `открыта` |
+| `Answer` | enum | yes | `править` · `принята` · `ложная` · `открыта` — «Отменить»: снять любой ответ |
 | `Why` | string | no | причина — обязательна у `принята` и `ложная` |
 | `Author` | enum | yes | `человек` · `агент` — метка сессии (`auth.Session`), в теле запроса её нет |
 | `SeenLoadStamp` | LoadStamp | yes | отметка загрузки |
@@ -55,9 +55,11 @@ consumes: []
 3. **Load:** `FindingRepository.Get(key)`; у машинной находки без записи — `CheckResultRepository.Get` и
    `Finding.NewFinding` с `audit: xpm.py`, `lens: check`.
 4. **Validate:** правило `AnswerRule`.
-5. **Apply:** `Finding.Answer`.
-6. **Persist:** `FindingRepository.Upsert`, outbox.
-7. **Emit:** `finding.FindingsChanged`.
+5. **Apply:** `Finding.Answer`. У машинной находки `править` — метка только в базе (`InFile` нет), `принята` и
+   `ложная` — запись в файле; `открыта` убирает запись или метку.
+6. **Persist:** `FindingRepository.Upsert` в той же транзакции.
+7. **Write files:** после транзакции тот же шаг сразу пишет `map.findings.yaml`, как после правки; у метки «Нужна
+   правка» писать нечего.
 8. **Return DTO.**
 
 ## Called aggregate methods
@@ -67,7 +69,7 @@ consumes: []
 
 ## Events emitted
 
-- [`finding.FindingsChanged`](../events/FindingsChanged.md)
+- _нет_ — `map.findings.yaml` пишет тот же шаг сразу после записи, без outbox
 
 ## Errors
 
@@ -87,4 +89,5 @@ consumes: []
 ## Side effects beyond the aggregate
 
 - Двигает счётчик записей папки (`project.MapFolder`) в той же транзакции: он неотделим от записи, иначе отставание
-  файлов не увидеть. Файлы карты пишет воркер `map-files-writer`.
+  файлов не увидеть. Не записался файл сразу — его допишет воркер `map-files-writer` при старте или по расписанию.
+- Метка «Нужна правка» у машинной находки файлов не меняет: счётчик записей папки она не двигает.

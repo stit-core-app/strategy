@@ -63,7 +63,7 @@ consumes: []
 | sentinel | when | HTTP status |
 |---|---|---|
 | `ErrNotFound` | проекта нет на устройстве | 404 |
-| `ErrBuiltInProject` | встроенный проект с учебными картами не отключают | 409 |
+| `ErrBuiltInProject` | встроенный проект — «stit-core» или «Сеть клиник» — не отключают; код `PROJECT_BUILTIN` | 409 |
 | `ErrFilesBehind` | файлы карт отстают от базы или их запись идёт — дописать файлы и повторить | 409 |
 
 ## Idempotency

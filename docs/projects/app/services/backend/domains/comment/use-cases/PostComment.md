@@ -5,18 +5,20 @@ context: comment
 name: PostComment
 status: draft
 relations: [comment.Thread]
-emits: [comment.ThreadChanged]
+emits: []
 consumes: []
 ---
 
 # PostComment
 
-> Человек или агент начинает ветку у элемента карты или отвечает в ней. Выпуск 0.1.
+> Человек или агент начинает ветку у элемента карты или отвечает в ней. Операцию ведёт `exchange`: ворота — как у
+> правки карты (`editMap`), `map.comments.yaml` — сразу после записи. Выпуск 0.1.
 
 ## Actor
 
 - **Role:** admin — человек в кабинете или агент
-- **Channel:** HTTP API (`POST /api/projects/{id}/maps/{map}/comments`, `POST …/comments/{n}/posts`)
+- **Channel:** HTTP API (`POST /api/projects/{id}/maps/{map}/comments`, `POST …/comments/{n}/posts`) — ручки
+  `exchange`
 
 ## Inputs
 
@@ -25,7 +27,7 @@ consumes: []
 | `ProjectID` | string | yes | проект |
 | `Map` | ElementRef | yes | карта |
 | `ThreadID` | int | no | номер ветки — у ответа |
-| `Element` | ElementRef | no | элемент и поле — у новой ветки |
+| `Element` | ElementRef | no | элемент и поле — у новой ветки; поле — только первого уровня схемы этого вида |
 | `Text` | string | yes | текст записи |
 | `Author` | enum | yes | `человек` · `агент` — метка сессии (`auth.Session`), в теле запроса её нет |
 | `SeenLoadStamp` | LoadStamp | yes | отметка загрузки, с которой видели карту |
@@ -42,23 +44,27 @@ consumes: []
 |---|---|---|---|---|
 | `Transactor` | ворота и запись — в одной транзакции | `pgkit` | `—` | `—` |
 | `ThreadRepository` | хранение веток | postgres | `—` | `—` |
-| `MapFolderGate` | сверка файлов и ворота записи | адаптер в `module/adapters.go` поверх `project.Trusted` | `—` | `—` |
-| `SignatureReader` | подпись человека | адаптер в `module/adapters.go` поверх `project.Trusted` | `—` | `—` |
+| `MapFolderGate` | ворота записи, как у `editMap`: замок папки, сверка с диском, отметка загрузки | адаптер `exchange` поверх `project.Trusted` | `—` | `—` |
+| `MapProjection` | есть ли элемент новой ветки в карте, считая неразобранные удаления агента | адаптер `exchange` поверх `xpm.Trusted` | `—` | `—` |
+| `SignatureReader` | подпись человека | адаптер `exchange` поверх `project.Trusted` | `—` | `—` |
+| `MapFilesWriter` | `map.comments.yaml` сразу после записи | `exchange.WriteMapFiles` | `—` | `—` |
 | `Clock` | время записи | `golibinfra/clockkit` | `—` | `—` |
 
 ## Steps
 
-1. **Validate inputs:** у новой ветки есть элемент, у ответа — номер. `ThreadRepository.FindRequest(RequestID)`:
-   запрос уже записан — вернуть ту же ветку.
+1. **Validate inputs:** у новой ветки есть элемент, у ответа — номер; поле — первого уровня схемы вида элемента →
+   иначе `ErrInvalidPost`. `ThreadRepository.FindRequest(RequestID)`: запрос уже записан — вернуть ту же ветку.
 2. **Sign:** автор `агент` — подпись `агент`; человек — `SignatureReader.Get` → `ErrSignatureMissing`.
-3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check(project, map, seen, forWrite)` — под замком папки:
-   архив, только чтение, вид устарел, файлы изменены.
-4. **Load / Construct:** ответ — `ThreadRepository.Get` → `ErrNotFound`, `Thread.Reply`; новая ветка — номер
+3. **Gate:** `Transactor` начинает транзакцию; `MapFolderGate.Check(project, map, seen, forWrite)` — под замком папки,
+   как у `editMap`: архив, только чтение, вид устарел, файлы изменены.
+4. **Element:** у новой ветки — `MapProjection`: элемента нет в карте → `ErrInvalidPost`. Карта целиком, подготовка и
+   элемент под неразобранным удалением агента проходят.
+5. **Load / Construct:** ответ — `ThreadRepository.Get` → `ErrNotFound`, `Thread.Reply`; новая ветка — номер
    `ThreadRepository.NextID(map)`, `Thread.NewThread`; время — `Clock`, но не раньше прошлой записи ветки.
-5. **Persist:** `ThreadRepository.Upsert` с ключом запроса — в одной транзакции с outbox; ключ уже занят — вернуть
-   записанную ветку.
-6. **Emit:** `comment.ThreadChanged`.
-7. **Return DTO.**
+6. **Persist:** `ThreadRepository.Upsert` с ключом запроса — в той же транзакции; ключ уже занят — вернуть записанную
+   ветку.
+7. **Write files:** после транзакции `MapFilesWriter` сразу пишет `map.comments.yaml`.
+8. **Return DTO.**
 
 ## Called aggregate methods
 
@@ -67,13 +73,13 @@ consumes: []
 
 ## Events emitted
 
-- [`comment.ThreadChanged`](../events/ThreadChanged.md)
+- _нет_ — `map.comments.yaml` пишет `exchange` сразу после записи
 
 ## Errors
 
 | sentinel | when | HTTP status |
 |---|---|---|
-| `ErrInvalidPost` | текст пустой | 422 |
+| `ErrInvalidPost` | текст пустой, поле не первого уровня или элемента нет в карте | 422 |
 | `ErrNotFound` | нет ветки, карты или проекта | 404 |
 | `ErrSignatureMissing` | у человека нет подписи — кабинет просит её | 409 |
 | `ErrProjectArchived` | проект в архиве | 409 |
@@ -90,4 +96,4 @@ consumes: []
 ## Side effects beyond the aggregate
 
 - Двигает счётчик записей папки (`project.MapFolder`) в той же транзакции: он неотделим от записи, иначе отставание
-  файлов не увидеть. Файлы карты пишет воркер `map-files-writer`.
+  файлов не увидеть. Не записался файл сразу — его допишет воркер `map-files-writer` при старте или по расписанию.
