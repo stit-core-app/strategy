@@ -5763,7 +5763,7 @@ class Board extends DCLogic {
       staleSlot: isEl ? 'karta.element.stale.banner' : 'karta.holst.stale.banner',
       showMap: showMap,
       nodesCount: nodesWord(ALL.length),
-      mapDesc: icuSay(MAP_DESC, { lanes: (MAP.lanes || []).length, nodes: ALL.length, level: overview ? 'общий вид' : 'подробности' }),   // ks п. 1
+      mapDesc: icuSay(MAP_DESC, { lanes: (MAP.lanes || []).length, nodes: ALL.length, level: overview ? 'общий вид' : 'подробности' }),
       levelName: overview ? 'общий вид' : 'подробности',
       stageW: px(mapW + pad),
       stageH: px(mapH + padTop),
@@ -8696,7 +8696,7 @@ const MESTA = (() => {
       let t = String(l.t), w = wOf(t), mesto = '', got = null;
       // ветка триггера или события (нотация 2.4.0 — «подпись ветки в начале ветки, сразу за ромбом»): ответ виден у
       // вопроса — (1) в разрыве своей линии, (2) иначе над линией (у вертикали — справа), как канал; оба — началом рамки не дальше
-      // branch от начала своей части (от знака или разветвления, по прямой до рамки); (3) только потом — дальше по своей части, по п. 7
+      // branch от начала своей части (от знака или разветвления, по прямой до рамки); (3) только потом — дальше по своей части
       const from = pointAt(line.g, s0), close = (list) => list.filter((q) => dPR(from, q.r) <= C.branch + 1e-9);
       if (!ch && x.br) got = first(close(cands(line.g, s0, s1, w, h, 'on', [0])), 'on') || first(close(cands(line.g, s0, s1, w, h, 'side', [0])), 'side');
       if (got) mesto = '';
