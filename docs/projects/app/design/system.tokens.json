@@ -496,6 +496,12 @@
           "unit": "ms"
         }
       },
+      "130": {
+        "$value": {
+          "value": 130,
+          "unit": "ms"
+        }
+      },
       "150": {
         "$value": {
           "value": 150,
@@ -2873,6 +2879,26 @@
               "duration"
             ],
             "rules": "Use for expanding and collapsing sections via grid-template-rows 0fr → 1fr."
+          }
+        }
+      },
+      "fade": {
+        "$value": {
+          "duration": "{primitive.duration.130}",
+          "delay": {
+            "value": 0,
+            "unit": "ms"
+          },
+          "timingFunction": "{motion.easing.linear}"
+        },
+        "$description": "Появление и угасание на месте, без переезда, за 130 мс линейно: подписи левой панели, ярлычки дорожек, полосы этапов; тем же временем сдвигается чип фильтра. При сокращённом движении прозрачность меняется так же — это не движение, а сдвиг чипа компонент делает сразу.",
+        "$extensions": {
+          "org.design-deep-dive.llm": {
+            "usage": [
+              "fade",
+              "duration"
+            ],
+            "rules": "Use for opacity in place, with no travel: left panel labels, lane labels, stage bands; the filter chip shift uses the same time. Keep it under reduced motion for opacity; components drop the chip shift there."
           }
         }
       },

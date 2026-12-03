@@ -217,6 +217,7 @@ x-tokens:
   motion-transition-toastEnter: "200ms cubic-bezier(0.4, 0, 0.2, 1)"
   motion-transition-toastExit: "150ms cubic-bezier(0.4, 0, 0.2, 1)"
   motion-transition-expand: "200ms cubic-bezier(0.4, 0, 0.2, 1)"
+  motion-transition-fade: "130ms cubic-bezier(0, 0, 1, 1)"
   motion-transition-mapView: "200ms cubic-bezier(0.4, 0, 0.2, 1)"
   motion-transition-screenEnter: "280ms cubic-bezier(0.37, 0, 0.63, 1)"
   motion-transition-screenExit: "240ms cubic-bezier(0.37, 0, 0.63, 1)"
