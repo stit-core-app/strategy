@@ -1131,14 +1131,14 @@
       },
       "note": {
         "$value": "{primitive.color.night.300}",
-        "$description": "Пояснения карты: уточнение под именем, номер узла, заголовки разделов блока, подписи рядов и каналов, «внешний», пометка основы барьера, контур и «?» белого пятна — к тонам 6,74–6,88:1, в серой зоне от 5,71:1.",
+        "$description": "Пояснения карты: уточнение под именем, номер узла, номера пунктов «Действий», подписи рядов и каналов, «внешний», пометка основы барьера, контур и «?» белого пятна — к тонам 6,74–6,88:1, в серой зоне от 5,71:1.",
         "$extensions": {
           "org.design-deep-dive.llm": {
             "usage": [
               "chart",
               "label"
             ],
-            "rules": "Use for notes, node numbers, block section titles, row and channel captions, the external mark, barrier basis and the white-spot outline and mark. Do NOT use for sign names: names are color.map.ink."
+            "rules": "Use for notes, node numbers, action item numbers, row and channel captions, the external mark, barrier basis and the white-spot outline and mark. Do NOT use for sign names: names are color.map.ink."
           }
         }
       },

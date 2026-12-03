@@ -1792,7 +1792,7 @@ button.xp-zl:focus-visible, button.xp-zl[data-state~="focus-visible"] {
    разделы — 0,5 d (строка кегля блока); средства снятия вложены под барьер, перенос строки — после стрелки */
 .xp-blk { display: flex; flex-direction: column; gap: calc(var(--map-ratio-block-section) * var(--xp-d)); margin-top: calc(var(--map-ratio-gap) * var(--xp-d)); width: min-content; min-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); font-size: calc(var(--xp-d) * var(--map-ratio-label-block)); line-height: var(--map-leading-text); color: var(--color-map-ink); }
 .xp-blk__sec { display: flex; flex-direction: column; gap: calc(var(--map-ratio-block-item) * var(--xp-d)); margin: 0; padding: 0; list-style: none; }
-.xp-blk__t { font-weight: var(--map-weight-stage); color: var(--color-map-note); }
+.xp-blk__t { font-weight: var(--map-weight-stage); color: var(--color-counter-bg); }
 .xp-blk__i { padding-left: 0.5em; text-indent: -0.5em; }
 /* таблица решений бывает шире блока, а строки текста — нет */
 .xp-blk__t, .xp-blk__i { max-width: calc((var(--map-ratio-column) - 1) * var(--xp-d)); }

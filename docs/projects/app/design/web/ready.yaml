@@ -10,12 +10,12 @@ consumer: <org>/frontend
 status: not-ready
 
 sources:
-  - {path: design/DESIGN.md, status: proposed, sha256: c7028f6eb9c2b43c9c41bb9f7eb9f67c7541742a1f13d6fba8bdef35114ca5cb}
+  - {path: design/DESIGN.md, status: proposed, sha256: 3a3b614f28b5fc8ae0bbb583e7c682b5421f24a98f3929450e4bdd6474dbe6dd}
   - {path: design/_assets/manifest.yaml, status: —, sha256: 1b5d15e5cfb5a10853b2ce29c36968b205bb9ea2d3971248af646c93fa7d3e1d}
   - {path: design/app-brief.yaml, status: proposed, sha256: 8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef}
   - {path: design/brand.yaml, status: draft, sha256: 6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20}
   - {path: design/system.tokens.css, status: proposed, sha256: 4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e}
-  - {path: design/system.tokens.json, status: proposed, sha256: b9c5080f2e8246b96c9a9e7663f7885e20cca3546715d9110f9cc99e5e914356}
+  - {path: design/system.tokens.json, status: proposed, sha256: cb18e1fb79d66885e5ac1c54e95da061c03dffe95760bc6810883d9d15e540b2}
   - {path: design/system.yaml, status: proposed, sha256: e1c62ecd21da9b09517a36768eee96a70b8411bfdde079963c37b2cc51f3c4c0}
   - {path: design/web/canvas/html/Element-1280-dark.html, status: —, sha256: 161e45236e51c282d507c31b22a6c72fbc119efc9c48241e4cf5d9a10124af4b}
   - {path: design/web/canvas/html/Element-1440-dark.html, status: —, sha256: 526ccfb37bdef36390088144d9efd11d32c2f1d41e4345c0def2909696de5a4a}
@@ -101,7 +101,7 @@ sources:
   - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 7d32634d4cfd39615f5082b43372294860f845d75ff89dbd011eee9ad7959bf3}
   - {path: screens/web/blocks/fajly-v-strategii/index.md, status: draft, sha256: 739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774}
   - {path: screens/web/blocks/istoriya-pravok/index.md, status: draft, sha256: c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3}
-  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 3aeb472a4b64a6821b1cfdb94daee65b7a5d4e2a258f65f0a590ee8157ccb550}
+  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 5113e84e8f83a320141bee487cdaed5f59b929cc381bbf07f3dce60e01b55d64}
   - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: 36f7ad7df03e9a5b4ab07c3cf08e0dc265f702d302360ae808c3920af12d532d}
   - {path: screens/web/blocks/kommentarii-elementa/index.md, status: draft, sha256: f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf}
   - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}

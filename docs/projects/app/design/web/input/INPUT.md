@@ -29,7 +29,7 @@ files:
   copy.md: sha256:38a749873f6e0c551e4d32e364cdf882394473f73355f857c8c5837a95ccdf08
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:8e7e1728056d00763785028ac47c75e6725c6e83fcb91cf75df4b310daf774b8
+manifest: sha256:018bf8a7dfd550a3aab3337fbbddc66896dc46022b89f229c20895cc71c12e3c
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -46,12 +46,12 @@ manifest: sha256:8e7e1728056d00763785028ac47c75e6725c6e83fcb91cf75df4b310daf774b
 | action | `docs/projects/app/action.md` | — | `sha256:4b0058587d79db0afb91a7dcdf39c8c0c77f44b74a9d9e231647d526d7586cf6` |
 | capability | `docs/projects/app/capability/web.md` | — | `sha256:d045cf9f7988369925bc05a0ad586c125faf35dece79f321633a0cc92cd7be47` |
 | artifacts | `docs/projects/app/design/ARTIFACTS.md` | — | `sha256:92f189b90b17aa5936050b7e7a9ac0085518671e76844d96853c917f425aa65d` |
-| design-md | `docs/projects/app/design/DESIGN.md` | — | `sha256:c7028f6eb9c2b43c9c41bb9f7eb9f67c7541742a1f13d6fba8bdef35114ca5cb` |
-| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:b64cfdb06e525b0b1c9618eada1224e6b07618ab124da03ea508cf76d99205e2` |
+| design-md | `docs/projects/app/design/DESIGN.md` | — | `sha256:3a3b614f28b5fc8ae0bbb583e7c682b5421f24a98f3929450e4bdd6474dbe6dd` |
+| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:bedabf1d61b17cee7cb88cbe67a6c412132ba1b185a5971e10eebed7e803b9bc` |
 | app-brief | `docs/projects/app/design/app-brief.yaml` | proposed | `sha256:8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef` |
 | brand | `docs/projects/app/design/brand.yaml` | draft | `sha256:6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20` |
 | tokens-css | `docs/projects/app/design/system.tokens.css` | — | `sha256:4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e` |
-| tokens | `docs/projects/app/design/system.tokens.json` | — | `sha256:b9c5080f2e8246b96c9a9e7663f7885e20cca3546715d9110f9cc99e5e914356` |
+| tokens | `docs/projects/app/design/system.tokens.json` | — | `sha256:cb18e1fb79d66885e5ac1c54e95da061c03dffe95760bc6810883d9d15e540b2` |
 | system | `docs/projects/app/design/system.yaml` | proposed | `sha256:e1c62ecd21da9b09517a36768eee96a70b8411bfdde079963c37b2cc51f3c4c0` |
 | ia | `docs/projects/app/interface/web/ia.yaml` | draft | `sha256:d9f225d26895559c16db3e8b0236144d837a112a62aa37c0dd54f1ff71ce9107` |
 | story-map | `docs/projects/app/interface/web/story-map.yaml` | draft | `sha256:8d0760788c9b483cec8477b0a816c3459cb7ed0e7e2e20144dee41e5bfb62a2a` |
@@ -60,7 +60,7 @@ manifest: sha256:8e7e1728056d00763785028ac47c75e6725c6e83fcb91cf75df4b310daf774b
 | screens | `docs/projects/app/screens/web/blocks/dvizhenie-po-karte/index.md` | draft | `sha256:7d32634d4cfd39615f5082b43372294860f845d75ff89dbd011eee9ad7959bf3` |
 | screens | `docs/projects/app/screens/web/blocks/fajly-v-strategii/index.md` | draft | `sha256:739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774` |
 | screens | `docs/projects/app/screens/web/blocks/istoriya-pravok/index.md` | draft | `sha256:c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3` |
-| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:3aeb472a4b64a6821b1cfdb94daee65b7a5d4e2a258f65f0a590ee8157ccb550` |
+| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:5113e84e8f83a320141bee487cdaed5f59b929cc381bbf07f3dce60e01b55d64` |
 | screens | `docs/projects/app/screens/web/blocks/karty-proekta/index.md` | draft | `sha256:36f7ad7df03e9a5b4ab07c3cf08e0dc265f702d302360ae808c3920af12d532d` |
 | screens | `docs/projects/app/screens/web/blocks/kommentarii-elementa/index.md` | draft | `sha256:f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf` |
 | screens | `docs/projects/app/screens/web/blocks/metki/index.md` | draft | `sha256:1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35` |
