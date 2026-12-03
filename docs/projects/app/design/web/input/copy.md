@@ -542,6 +542,8 @@
 | `pravki.spisok-pravok.rejected-undo.action` | action | Отменить | 20 | approved |
 | `pravki.spisok-pravok.collision-kept.toast` | toast | Оставлена действующая, пришедшая отклонена | 60 | approved |
 | `pravki.spisok-pravok.collision-kept-undo.action` | action | Отменить | 20 | approved |
+| `pravki.spisok-pravok.undo-unavailable.toast` | toast | Ответ уже не отменить: отменить можно только последнюю свою правку | 90 | approved |
+| `pravki.spisok-pravok.undo-element-changed.toast` | toast | Ответ уже не отменить: после него элементы правки изменили | 90 | approved |
 | `pravki.spisok-pravok.stale.banner` | banner | Кабинет не получает новые правки с {time}: данные могли устареть | 110 | approved |
 | `pravki.spisok-pravok.stale-retry.action` | action | Повторить | 20 | approved |
 | `pravki.spisok-pravok.offline.inline-message` | inline-message | Без связи правки агента только читают: ответ по правке кабинет не запишет | 100 | approved |

@@ -249,6 +249,10 @@ states:
     status:
       - text:karta.holst.not-written.status
     canvas:
+      - ui:Alert:
+          - text:proekty.karty-proekta.relation-failed.inline-message
+          - ui:Button level=secondary:
+              - text:proekty.karty-proekta.relation-retry.action
       - block:karta-processa
       - layout:layer:
           - layout:layer:
@@ -259,10 +263,6 @@ states:
                           - text:karta.holst.write-retry.action
                       - ui:Button level=tertiary action=undo:
                           - text:karta.holst.write-undo.action
-              - ui:Alert:
-                  - text:proekty.karty-proekta.relation-failed.inline-message
-                  - ui:Button level=secondary:
-                      - text:proekty.karty-proekta.relation-retry.action
               - block:stolknovenie-pravok
           - layout:row justify=center align=center gap=sm:
               - block:pravka-karty

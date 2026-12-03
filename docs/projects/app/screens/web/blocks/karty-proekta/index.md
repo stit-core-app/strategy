@@ -31,7 +31,7 @@ form:
     control: Textarea
     required: —
     format: —
-    validation: 'не длиннее предела атрибута; проверка при вводе — счётчик знаков'
+    validation: 'не длиннее предела атрибута; проверка при вводе — счётчик знаков `app.shell.field-counter.caption` от 80 % предела'
     error: text:proekty.karty-proekta.purpose.error
     default: 'нет: цель картирования называет аналитик'
     autocomplete: 'нет: свободный текст'

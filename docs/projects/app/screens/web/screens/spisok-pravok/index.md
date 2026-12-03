@@ -50,6 +50,8 @@ status: draft
 - **`success`** — «Правка отклонена» и «Оставлена действующая, пришедшая отклонена» держат «Отменить» и живут до
   закрытия; то же отменяет «Отменить последний ответ» над списком и Ctrl+Z. Подтверждение говорит о себе сразу:
   правка ушла из списка, отметка — с карты.
+- **Отмену ответа не приняли** — уведомление называет причину и гаснет само: ответ — не последняя своя правка или его
+  уже отменили; элементы правки изменили после ответа. Ответ остаётся.
 
 ```yaml
 slot-fills:
@@ -127,6 +129,11 @@ states:
           - ui:Button level=secondary:
               - text:pravki.spisok-pravok.answer-retry.action
       - block:pravki-agenta
+      - layout:layer:
+          - ui:Toast:
+              - text:pravki.spisok-pravok.undo-unavailable.toast
+          - ui:Toast:
+              - text:pravki.spisok-pravok.undo-element-changed.toast
   success:
     main:
       - block:pravki-agenta
