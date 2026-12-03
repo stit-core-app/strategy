@@ -19,7 +19,7 @@ consumes: [project.ProjectConnected]
 
 - **Role:** admin — человек в кабинете или агент; system — воркер `project-loader`
 - **Channel:** HTTP API (`POST /api/projects/{id}/load` — показ и подтверждение); NATS subscriber
-  (`project.events.project_connected`); scheduled job — старт приложения
+  (`project.events.project_connected`); scheduled job — старт приложения, у карт встроенных проектов — и таймер
 
 ## Inputs
 

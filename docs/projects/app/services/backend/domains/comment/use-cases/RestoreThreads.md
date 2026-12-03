@@ -26,7 +26,7 @@ consumes: []
 | `ProjectID` | string | yes | проект |
 | `Map` | ElementRef | yes | адрес карты |
 | `Threads` | []ThreadRecord | yes | ветки из `map.comments.yaml`; пусто — файла нет |
-| `Remove` | bool | no | карту убирают из базы — решение человека |
+| `Remove` | bool | no | карту убирают из базы — решение человека или уход нетронутой карты встроенного проекта (`exchange.RetireBuiltinMaps`) |
 
 ## Outputs
 

@@ -130,6 +130,7 @@ consumes: []
 | `RecordLoaded` | запомнить загруженные файлы |
 | `AllowOverwrite` | принять решение человека перезаписать файлы |
 | `SetPlace` | отметить папку карты в архиве или вернуть — по месту архива из шаблона стратегии |
+| `Pristine` | нетронута ли карта после загрузки — по нему новый образ встроенного проекта берёт карту заново или убирает лишнюю |
 
 ### `NewMapFolder(project, map, paths, access, reason) (*MapFolder, error)`
 
@@ -207,6 +208,16 @@ consumes: []
 - **postconditions:** `Paths` — переданные, `Files` — отпечатки файлов на этом месте; доступ папки не меняется
 - **events emitted:** _нет_
 
+### `Pristine(loader string, disk []FileFingerprint) bool`
+
+- **params:** `loader` — чья загрузка оставляет карту нетронутой: у карт встроенных проектов — `приложение`, загрузчик
+  встроенных при старте и по таймеру; `disk` — отпечатки файлов карты на диске
+- **returns:** `true` — карту не трогали после загрузки: последняя загрузка — этого загрузчика, записей в карту не было
+  (`Revision = 0`), приложение в файлы папки не писало, файл слоя на месте, а файлы на диске — те, что загружены
+- **preconditions:** —
+- **postconditions:** папка не меняется
+- **events emitted:** _нет_
+
 ## Invariants
 
 1. **Запись в карту — только когда диск совпадает с записанным или загруженным последним.** Иначе запись ждёт, а
@@ -240,6 +251,7 @@ consumes: []
 | `файлы изменены` | `RecordLoaded` | `в порядке` | загружено | новая отметка загрузки |
 | `файлы изменены` · `нет файлов` | `AllowOverwrite` | `файлы отстают` | решение человека перезаписать | файлы пишутся снова |
 | `нет файлов` | `exchange.LoadMapFolder` — убрать карту из базы | ∅ | решение человека | записи карты уходят из базы |
+| `в порядке` | `RetireBuiltinMap` (`exchange.RetireBuiltinMaps`) — уход нетронутой карты встроенного проекта | ∅ | `Pristine`, а карты нет в описи образа или её файлы в образе другие; проверено снова под замком папки | записи карты уходят из базы, файлы — с диска; карта описи ложится из образа заново |
 
 ## Boundary
 
@@ -274,7 +286,7 @@ consumes: []
 ### `LoadStamp`
 
 - **Properties:** `by: string`, `at: timestamp`
-- **Invariants:** `by` — подпись или `агент`
+- **Invariants:** `by` — подпись, `агент` или `приложение` — загрузчик карт встроенных проектов
 - **Equality:** by value
 - **Constructor:** `NewLoadStamp(by string, at time.Time) (LoadStamp, error)`
 
@@ -298,4 +310,6 @@ consumes: []
 
 - [`CheckMapFolder`](use-cases/CheckMapFolder.md)
 - [`RecordMapFolderSync`](use-cases/RecordMapFolderSync.md)
+- [`EnsureBuiltinProjects`](use-cases/EnsureBuiltinProjects.md)
+- [`RetireBuiltinMap`](use-cases/RetireBuiltinMap.md)
 - `xpm.CreateMap` и `xpm.ArchiveMap` — через порт `MapFolders` контекста `project`

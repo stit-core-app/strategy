@@ -27,7 +27,7 @@ consumes: []
 | `Map` | ElementRef | yes | адрес карты |
 | `Document` | MapDocument | yes | разобранный `map.yaml` — из него порядок списков |
 | `Transcripts` | TranscriptLog | no | учёт записей встреч; пусто — файла нет |
-| `Remove` | bool | no | карту убирают из базы — решение человека |
+| `Remove` | bool | no | карту убирают из базы — решение человека или уход нетронутой карты встроенного проекта (`exchange.RetireBuiltinMaps`) |
 
 ## Outputs
 

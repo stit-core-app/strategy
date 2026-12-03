@@ -27,7 +27,7 @@ consumes: []
 | `Map` | ElementRef | yes | адрес карты |
 | `Changes` | []Change | yes | журнал из `map.changes.yaml`, пустой — файла нет |
 | `Deferred` | DeferredTransfer | no | перенос, посчитанный загрузкой |
-| `Remove` | bool | no | карту убирают из базы — решение человека |
+| `Remove` | bool | no | карту убирают из базы — решение человека или уход нетронутой карты встроенного проекта (`exchange.RetireBuiltinMaps`) |
 
 ## Outputs
 
