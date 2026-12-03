@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проекты</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
+</helmet>
+<div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSheetHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSheet}}; --xp-control-hover: {{t.bgSheetHover}}; --xp-press: {{t.bgSheetActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; --shell-selection: {{t.selectionBg}}; --shell-selection-text: {{t.textPrimary}};">
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="" map="" screen="" hint-size="100%,48px"></dc-import>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <dc-import name="LevayaPanel" theme="{{theme}}" section="none" wide="{{wide}}" count="5" h="{{navh}}" hint-size="48px,100%"></dc-import>
+    <main aria-label="Проекты" onMouseMove="{{tipMove}}" onMouseLeave="{{tipLeave}}" onFocus="{{tipFocus}}" onBlur="{{tipBlur}}" onKeyDown="{{tipKey}}" onMouseDown="{{tipDown}}" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSheet}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; position: relative;">
+      <div style="padding: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+            <h1 id="xp-maps-title" data-slot="proekty.proekty-zakazchikov.title.title" style="min-width: 0; margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Проекты</h1>
+            
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}"><div role="tablist" aria-labelledby="xp-maps-title" onKeyDown="{{tabsKey}}" style="display: flex; gap: 16px; border-bottom: 1px solid {{t.borderSheet}};">
+                <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="2">
+                  <button type="button" role="tab" id="{{tab.id}}" aria-selected="{{tab.on}}" aria-controls="xp-maps-panel" tabIndex="{{tab.stop}}" ref="{{tab.keep}}" data-xp="tab inset" data-tip="{{tab.tip}}" data-slot="{{tab.slot}}" onClick="{{tab.pick}}" style="position: relative; height: 40px; margin: 0; padding: 0 4px; border: 0; background: transparent; color: {{tab.color}}; font: inherit; font-weight: {{tab.weight}}; white-space: nowrap; cursor: pointer;">{{tab.label}}<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: calc(0px - 1px); height: 2px; background: {{tab.bar}};"></span></button>
+                </sc-for>
+              </div></sc-if>
+              <div id="xp-maps-panel" role="tabpanel" aria-labelledby="{{panelTab}}">
+                <sc-if value="{{hasCards}}" hint-placeholder-val="{{ true }}">
+                  <ul role="list" aria-labelledby="xp-maps-title" style="display: flex; flex-direction: column; gap: 4px; max-width: 960px; margin: 0; padding: 0; list-style: none;">
+                    <sc-for list="{{cards}}" as="m" hint-placeholder-count="2">
+                      <li data-xp="row" data-part="project-row" style="position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 8px; background: transparent;">
+                        <div style="display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0;">
+                          <h2 style="margin: 0; min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.08px;"><a href="{{m.href}}" data-xp="name" onClick="{{m.openMap}}" style="display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: {{t.textPrimary}}; text-decoration: none;"><span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 8px;"></span>{{m.name}}</a></h2>
+                          <p data-part="project-desc" data-tip="{{m.descTip}}" style="min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 22px; color: {{t.textPrimary}};">{{m.desc}}</p>
+                          <p data-part="project-meta" style="margin: 0; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;"><span data-slot="{{m.mapsSlot}}">{{m.mapsText}}</span> · <span data-slot="proekty.proekty-zakazchikov.last-change.caption">Последняя правка: {{m.date}}</span><sc-if value="{{m.hasChanges}}" hint-placeholder-val="{{ true }}"> · <span data-slot="proekty.proekty-zakazchikov.changes.caption">Неразобранные правки: {{m.changes}}</span></sc-if></p>
+                        </div>
+                        <sc-if value="{{m.client}}" hint-placeholder-val="{{ false }}">
+                          <div style="position: relative; z-index: 1; flex: none; position: relative; z-index: 10; flex: none; margin: calc(0px - 2px) 0;" onKeyDown="{{m.menuKey}}">
+                            <button type="button" ref="{{m.keepMore}}" aria-label="Действия с проектом «{{m.name}}»" data-tip="{{m.moreTip}}" aria-haspopup="menu" aria-expanded="{{m.menuOn}}" data-xp="quiet" data-slot="proekty.arkhiv-proekta.more.tooltip" onClick="{{m.toggleMenu}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: {{m.menuBg}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button>
+                            <sc-if value="{{m.menuOpen}}" hint-placeholder-val="{{ false }}">
+                              <div role="menu" aria-label="Действия с проектом «{{m.name}}»" data-xp="pop" style="position: absolute; right: 0; top: calc(100% + 4px); min-width: 180px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
+                                <sc-if value="{{m.canRemove}}" hint-placeholder-val="{{ true }}"><button type="button" role="menuitem" tabIndex="-1" ref="{{m.keepItem}}" data-xp="quiet inset" data-slot="proekty.arkhiv-proekta.archive.action" onClick="{{m.remove}}" style="height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; white-space: nowrap; cursor: pointer;">Архивировать</button></sc-if><sc-if value="{{m.canRestore}}" hint-placeholder-val="{{ false }}"><button type="button" role="menuitem" tabIndex="-1" ref="{{m.keepItem}}" data-xp="quiet inset" data-slot="proekty.arkhiv-proekta.unarchive.action" onClick="{{m.restore}}" style="height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: {{t.textPrimary}}; font: inherit; text-align: left; white-space: nowrap; cursor: pointer;">Вернуть из архива</button></sc-if>
+                              </div>
+                            </sc-if>
+                          </div>
+                        </sc-if>
+                      </li>
+                    </sc-for>
+                  </ul>
+                </sc-if>
+                <sc-if value="{{firstRun}}" hint-placeholder-val="{{ false }}">
+                  <div role="status" data-part="first-run" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 960px; margin-top: 16px; padding: 16px; box-sizing: border-box; border: 1px dashed {{t.borderStrong}}; border-radius: 8px; color: {{t.textSecondary}}; font-size: 14px; line-height: 22px;">
+                    <p data-slot="proekty.vse-proekty.empty-first-run.empty" style="margin: 0;">Здесь появятся проекты заказчиков. Проект подключает агент — попросите его подключить стратегию заказчика</p>
+                    <a href="Znaniya-1440-dark.dc.html" data-xp="link" data-slot="proekty.vse-proekty.to-learning.link" style="color: {{t.accentText}};">База знаний и тестовая карта</a>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{menuLayer}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" onMouseDown="{{closeMenu}}" style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 9;"></div></sc-if>
+      <div onMouseEnter="{{toastsHold}}" onMouseLeave="{{toastsGo}}" onFocus="{{toastsHold}}" onBlur="{{toastsGo}}" style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: 360px; max-width: 100%; pointer-events: none;">
+      <sc-if value="{{archivedToast.on}}" hint-placeholder-val="{{ false }}">
+        <div role="status" data-xp="toast" data-turn="{{archivedToast.turn}}" style="order: {{archivedToast.order}}; visibility: {{archivedToast.vis}}; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; pointer-events: auto;"><span data-slot="proekty.vse-proekty.archived.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Проект «{{toastName}}» в архиве</span><button type="button" data-xp="quiet" data-slot="proekty.vse-proekty.archived-return.action" onClick="{{toastRestore}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid {{t.borderStrong}}; background: {{t.bgSheet}}; color: {{t.textPrimary}};">Вернуть из архива</button><button type="button" aria-label="Закрыть" data-tip="close" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{archivedToast.close}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+      </sc-if>
+      <sc-if value="{{unarchivedToast.on}}" hint-placeholder-val="{{ false }}">
+        <div role="status" data-xp="toast" data-turn="{{unarchivedToast.turn}}" style="order: {{unarchivedToast.order}}; visibility: {{unarchivedToast.vis}}; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; pointer-events: auto;"><span data-slot="proekty.vse-proekty.unarchived.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">Проект «{{toastName2}}» вернули из архива</span><button type="button" aria-label="Закрыть" data-tip="close" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{unarchivedToast.close}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+      </sc-if>
+      <sc-if value="{{demo.on}}" hint-placeholder-val="{{ false }}"><div role="status" data-xp="toast" data-turn="{{demo.turn}}" style="order: {{demo.order}}; visibility: {{demo.vis}}; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px 8px 16px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; pointer-events: auto;"><span data-slot="app.demo.not-ready.toast" style="flex: 1 1 auto; min-width: 0; margin-right: 8px;">В макете этого экрана пока нет</span><button type="button" aria-label="Закрыть" data-tip="close" data-xp="quiet" data-slot="app.shell.toast-close.tooltip" onClick="{{demo.close}}" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: {{t.iconDefault}}; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div></sc-if>
+      </div>
+      <sc-if value="{{tipOn}}" hint-placeholder-val="{{ false }}"><div role="tooltip" data-xp="tip" data-slot="{{tip.slot}}" style="position: absolute; left: {{tip.left}}px; top: {{tip.top}}px; z-index: 1500; max-width: 280px; padding: 4px 12px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderStrong}}; border-radius: 4px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; color: {{t.textPrimary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; white-space: nowrap; transform: translateX(-50%); pointer-events: none;">{{tip.text}}</div></sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"wide":{"editor":"boolean","default":false},"h":{"editor":null,"default":900},"fit":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["","empty-map"],"default":""},"$preview":{"width":1440,"height":900}}'>
+const THEMES = {
+  light: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#2d364c',
+    bgSelectedHover: '#364057',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#434f6d',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+    bgSheet: '#23211e',
+    bgSheetHover: '#2e2c28',
+    bgSheetActive: '#383631',
+    borderSheet: '#56544f',
+  },
+  dark: {
+    bgCanvas: '#110e0a',
+    bgSurface: '#191713',
+    bgSurfaceRaised: '#201e1a',
+    bgSurfaceHover: '#262420',
+    bgSubtle: '#15120f',
+    bgComponent: '#191713',
+    bgComponentHover: '#262420',
+    bgComponentActive: '#2f2c28',
+    bgSelected: '#2d364c',
+    bgSelectedHover: '#364057',
+    borderSubtle: '#383531',
+    borderStrong: '#7d7a74',
+    borderStrongHover: '#a29e98',
+    borderEmphasis: '#e2ded5',
+    textPrimary: '#e2ded5',
+    textSecondary: '#bebab2',
+    textDisabled: '#7d7a74',
+    textOnAccent: '#191713',
+    iconDefault: '#e2ded5',
+    iconSubtle: '#bebab2',
+    accentSolid: '#e2ded5',
+    accentSolidHover: '#f1eee7',
+    accentSolidActive: '#d4d0c8',
+    accentText: '#e2ded5',
+    accentTextHover: '#f1eee7',
+    focusRing: '#e2ded5',
+    selectionBg: '#434f6d',
+    highlightBg: '#453719',
+    counterBg: '#e9b588',
+    counterText: '#191713',
+    overlayScrim: 'rgb(0 0 0 / 0.6)',
+    shadowHard: 'rgb(0 0 0 / 0.5)',
+    bgSheet: '#23211e',
+    bgSheetHover: '#2e2c28',
+    bgSheetActive: '#383631',
+    borderSheet: '#56544f',
+  },
+};
+// Подсказка ДС: у элемента data-tip — имя подсказки из TIPS экрана. По наведению и по фокусу с клавиатуры, с задержкой;
+// под элементом, у нижнего края — над ним: не перекрывает его и не ловит мышь. Esc, нажатие и уход убирают.
+const TIP_DELAY = 400;
+const tipEl = (el, root) => {
+  while (el && el !== root && el.getAttribute) { if (el.getAttribute('data-tip')) return el; el = el.parentNode; }
+  return null;
+};
+// Элемент с подсказкой под указателем. У карточки-ссылки слой ссылки лежит поверх её строк — ищем под ним.
+const tipAt = (e) => {
+  const root = e.currentTarget;
+  let el = tipEl(e.target, root);
+  if (!el && e.target.closest && e.target.closest('[data-xp~="name"]') && document.elementsFromPoint) {
+    const under = document.elementsFromPoint(e.clientX, e.clientY);
+    for (let i = 0; i < under.length && !el; i += 1) {
+      if (under[i] === root) break;
+      el = tipEl(under[i], root);
+    }
+  }
+  return el;
+};
+const tipVals = (cmp, tips) => {
+  const st = cmp.state.tip;
+  const hide = () => {
+    clearTimeout(cmp.tipTimer);
+    cmp.tipPending = null;
+    if (cmp.state.tip) cmp.setState({ tip: null });
+  };
+  const show = (el, root) => {
+    const id = el.getAttribute('data-tip');
+    if (!tips[id] || cmp.tipPending === el) return;
+    hide();
+    cmp.tipPending = el;
+    cmp.tipTimer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      const m = root.getBoundingClientRect();
+      const k = root.offsetWidth ? m.width / root.offsetWidth : 1;
+      // ширина — по длине строки, только чтобы прижать подсказку к краю листа; одна строка — 30 по высоте
+      const w = Math.min(280, tips[id].label.length * 7 + 26);
+      const cx = (r.left + r.width / 2 - m.left) / k;
+      const below = (r.bottom - m.top) / k + 4;
+      const top = below + 30 > root.clientHeight - 8 ? (r.top - m.top) / k - 4 - 30 : below;
+      cmp.setState({ tip: { id: id, left: Math.round(Math.max(8 + w / 2, Math.min(cx, root.clientWidth - 8 - w / 2))), top: Math.round(top) } });
+    }, TIP_DELAY);
+  };
+  return {
+    tipOn: !!st,
+    tip: st ? { text: tips[st.id].label, slot: tips[st.id].slot, left: st.left, top: st.top } : { text: '', slot: '', left: 0, top: 0 },
+    // после нажатия подсказка того же элемента молчит, пока указатель его не покинет
+    tipMove: (e) => {
+      const el = tipAt(e);
+      if (el && el === cmp.tipMute) return;
+      cmp.tipMute = null;
+      if (el) show(el, e.currentTarget); else hide();
+    },
+    tipLeave: hide,
+    tipFocus: (e) => {
+      const el = tipEl(e.target, e.currentTarget);
+      if (el && e.target.matches && e.target.matches(':focus-visible')) show(el, e.currentTarget);
+    },
+    tipBlur: hide,
+    tipKey: (e) => { if (e.key === 'Escape') hide(); },
+    tipDown: (e) => { cmp.tipMute = tipAt(e); hide(); },
+    tipHide: hide,
+  };
+};
+// Уведомления листа — стопкой снизу вверх: новое встаёт над прежним и не двигает его, поэтому второй клик тем же местом
+// попадает в ту же кнопку. Ушедшее нижнее держит своё место, пока видно верхнее: «Закрыть» соседа не окажется под указателем.
+// Без действия — 6 с, с действием — до закрытия (map.md); пока указатель или фокус в стопке, все ждут.
+const TOAST_MS = 6000;
+const toastsOf = (cmp) => cmp.state.toasts || [];
+const toastSeen = (cmp, id) => toastsOf(cmp).some((x) => x.id === id && !x.gone);
+const toastTimer = (cmp, id, ms) => {
+  cmp.toastTimers = cmp.toastTimers || {};
+  clearTimeout(cmp.toastTimers[id]);
+  if (ms) cmp.toastTimers[id] = setTimeout(() => toastHide(cmp, id), ms);
+};
+// done — после перерисовки: до неё узлы списка ещё старые, и фокус с них терялся бы
+const toastHide = (cmp, id, patch, done) => {
+  toastTimer(cmp, id, 0);
+  const list = toastsOf(cmp).map((x) => (x.id === id ? Object.assign({}, x, { gone: true }) : x));
+  while (list.length && list[list.length - 1].gone) list.pop();
+  cmp.setState(Object.assign({ toasts: list }, patch), done);
+};
+// ms — сколько живёт: 0 — до закрытия
+const toastShow = (cmp, id, ms, patch, done) => {
+  const old = toastsOf(cmp);
+  const has = old.some((x) => x.id === id);
+  const list = has
+    ? old.map((x) => (x.id === id ? Object.assign({}, x, { gone: false, ms: ms, turn: x.turn + 1 }) : x))
+    : old.concat([{ id: id, ms: ms, turn: 0, gone: false }]);
+  cmp.setState(Object.assign({ toasts: list }, patch), done);
+  toastTimer(cmp, id, ms);
+};
+const toastVals = (cmp, id, close) => {
+  const list = toastsOf(cmp);
+  const at = list.map((x) => x.id).indexOf(id);
+  const x = list[at];
+  return { on: !!x, vis: x && x.gone ? 'hidden' : 'visible', order: String(-at), turn: String(x ? x.turn % 2 : 0), close: close };
+};
+const toastsVals = (cmp) => ({
+  toastsHold: () => toastsOf(cmp).forEach((x) => toastTimer(cmp, x.id, 0)),
+  toastsGo: () => toastsOf(cmp).forEach((x) => { if (!x.gone) toastTimer(cmp, x.id, x.ms); }),
+});
+const toastsEnd = (cmp) => Object.keys(cmp.toastTimers || {}).forEach((id) => clearTimeout(cmp.toastTimers[id]));
+// Уведомление макета: у клика нет доски в показе. Второй клик тем же местом его убирает, клик по другому — показывает заново.
+const demoVals = (cmp) => Object.assign(toastsVals(cmp), {
+  // «Закрыть» возвращает фокус туда, откуда уведомление открыли
+  demo: toastVals(cmp, 'demo', () => { const from = cmp.demoFrom; toastHide(cmp, 'demo'); if (from && from.focus) from.focus(); }),
+});
+const demoClick = (cmp, id) => (e) => {
+  if (e && e.preventDefault) e.preventDefault();
+  if (toastSeen(cmp, 'demo') && cmp.demoId === id) { toastHide(cmp, 'demo'); return; }
+  cmp.demoId = id;
+  cmp.demoFrom = e && e.currentTarget ? e.currentTarget : null;
+  toastShow(cmp, 'demo', TOAST_MS);
+};
+// Высота экрана. fit — во всё окно, как у карты: страница не прокручивается, левая панель видна целиком; иначе — h доски.
+const screenHeight = (p) => {
+  if (p.fit === true || p.fit === 'true') return { hpx: '100vh', navh: 'fill' };
+  const h = Number(p.h || 900);
+  return { hpx: h + 'px', navh: h - 48 };
+};
+// Демо: «Визит к врачу» — большая карта вымышленной сети клиник (№ 402; stit-core-app/strategy, docs/xpm/zapis-k-vrachu),
+// доска Holst-1440; статусы и даты вымышлены. Порядок — по названию, как в контракте блока.
+// Проект «Сеть клиник» — один из двух встроенных (слово владельца 2.12, 23:20 и 23:4x), все карты — правимые черновики
+// Проекты экрана vse-proekty: первыми — встроенные «stit-core» и «Сеть клиник», за ними — проекты заказчиков (доска с
+// state="clients"; заказчики вымышленные). Организацию в строке не показываем. archived — в архиве с начала показа
+const MAPS = [
+  {name: 'stit-core', builtin: true, desc: 'Путь проекта: от материалов заказчика до выкатки', maps: 1, date: '2 декабря', changes: 0, board: 'KartyStit-1440'},
+  {name: 'Сеть клиник', builtin: true, desc: 'Пример: визит к врачу — от записи до заключения', maps: 1, date: '3 декабря', changes: 5, board: 'Karty-1440'},
+  {name: 'Сеть пекарен', desc: 'Заказ торта к празднику: от звонка до выдачи', maps: 2, date: '1 декабря', changes: 3},
+  {name: 'Мастерская мебели', desc: 'Ремонт мебели на заказ: заявка, замер, изготовление и доставка', maps: 1, date: '20 ноября', changes: 0, archived: true},
+];
+// «N карт» — proekty.proekty-zakazchikov.maps.caption (plural); карт нет — no-maps.caption
+const MAPS_ONE = '# карта', MAPS_FEW = '# карты', MAPS_MANY = '# карт';
+const mapsWord = (n) => (n % 10 === 1 && n % 100 !== 11 ? MAPS_ONE : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? MAPS_FEW : MAPS_MANY).replace('#', String(n));
+// Превью карты — снимок самой карты, как по кнопке «Вся карта»: целиком, без оболочки и рабочих отметок. Снимки вставляет
+// сборка из общего с «Файлами» снимка (local/xpm/tmp/prevyu/snimok.py) и не собирает «Карты», если он снят не с нынешней
+// карты. Ключ — snap карты, внутри — ratio (ширина к высоте) и src — копии по ширине. Снимка нет — сборка останавливается.
+const SNAP = {};
+// Какая копия нужна, карточка решает по тому, как широко снимок в ней нарисован, и плотности экрана: берёт первую не меньше
+// 1,4 этой ширины. Браузер уменьшает её в 1,4–2,1 раза — так края чётче всего (почти 1:1 он размывает, в 3–5 раз — тоже).
+// srcset с data:URI не годится: Chrome берёт самую большую копию. Адрес ставит скрипт, а не дырка в src: исходник экрана,
+// открытый как доска, браузер разбирает до сборки шаблона, и src="{{…}}" ушёл бы запросом по этому адресу.
+const snapPick = (el, set) => {
+  const ws = Object.keys(set.src).map(Number).sort((a, b) => a - b);
+  const need = 1.4 * Math.min(el.clientWidth, el.clientHeight * set.ratio) * (window.devicePixelRatio || 1);
+  const src = set.src[ws.find((w) => w >= need) || ws[ws.length - 1]];
+  if (el.getAttribute('src') !== src) el.setAttribute('src', src);
+};
+// Доска «пустая карта» (state="empty-map"): у этой карты ещё нет ни одного знака — вместо снимка спокойная надпись.
+const EMPTY_DEMO = 'Визит к врачу';
+// Подсказки экрана (Tooltip ДС): имя → строка реестра; статус и модальность — по значению.
+const TIPS = {
+  close: { label: 'Закрыть', slot: 'app.shell.toast-close.tooltip' },
+  asis: { label: 'Реальное положение дел и опыт', slot: 'proekty.karty-proekta.modality.tooltip' },
+  tobe: { label: 'Целевая конфигурация процесса', slot: 'proekty.karty-proekta.modality.tooltip' },
+  hybrid: { label: 'Из «как есть» собирают «как будет»', slot: 'proekty.karty-proekta.modality.tooltip' },
+};
+// подсказка и имя кнопки меню — одна строка реестра с именем карты
+const moreName = (name) => 'Действия с картой «' + name + '»';
+// Сколько правок этой карты ещё без ответа: число записывает карта в показе (панель «Что разобрать»). Записи нет, она
+// испорчена или это не целое от нуля — число из данных.
+// 5ж (п. 4 заказчика): ответы «Что разобрать» у каждой карты свои — ключ 'xpm.demo.razbor.<доска>', у основной — polotno.
+// Прежний общий ключ — запасной: им пишет карта до 5ж
+const RAZBOR_KEYS = ['xpm.demo.razbor.polotno', 'xpm.demo.razbor'];
+const savedChanges = () => {
+  for (const key of RAZBOR_KEYS) {
+    try {
+      const n = JSON.parse(sessionStorage.getItem(key)).changes;
+      if (Number.isInteger(n) && n >= 0) return n;
+    } catch (e) { /* хранилища или записи нет */ }
+  }
+  return null;
+};
+const STATUS_TIP = { 'черновик': 'draft', 'устойчивая': 'stable' };
+const MODALITY_TIP = { 'как есть': 'asis', 'как будет': 'tobe', 'гибрид': 'hybrid' };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // archived — удалённые карты (вкладка «В архиве»); confirm — карта в окне удаления; toast — удалённая карта в уведомлении
+    // left — сколько правок без ответа у открытой карты (savedChanges)
+    this.state = { choice: null, tab: 'active', prevTab: '', query: '', menu: '', archived: props.state === 'clients' ? MAPS.filter((m) => m.archived).map((m) => m.name) : [], toast2: '', confirm: '', toast: '', tip: null, toasts: [], left: savedChanges() };
+    // снимки карточек: элемент → его копии. Карточка сменила размер (окно, левая панель, число карт на вкладке) или
+    // плотность экрана стала другой — ей нужна другая копия
+    this.snaps = new Map();
+    this.onResize = () => this.snaps.forEach((set, el) => snapPick(el, set));
+    this.snapWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(this.onResize);
+    this.keepSnap = {};
+    MAPS.forEach((m) => {
+      let was = null;
+      this.keepSnap[m.name] = (el) => {
+        if (was) { if (this.snapWatch) this.snapWatch.unobserve(was); this.snaps.delete(was); }
+        was = el;
+        if (!el || !SNAP[m.snap]) return;
+        this.snaps.set(el, SNAP[m.snap]);
+        snapPick(el, SNAP[m.snap]);
+        if (this.snapWatch) this.snapWatch.observe(el);
+      };
+    });
+    // страница вернулась из истории — карту за это время могли разобрать
+    this.onShow = () => { const left = savedChanges(); if (left !== this.state.left) this.setState({ left: left }); };
+    // кнопки меню карточек: Esc и «Отмена» в окне возвращают фокус на кнопку, которая его открыла
+    this.more = {};
+    this.keepMore = {};
+    MAPS.forEach((m) => { this.keepMore[m.name] = (el) => { this.more[m.name] = el; }; });
+    // пункт открытого меню и вкладки: стрелки переносят фокус
+    this.item = null;
+    this.keepItem = (el) => { this.item = el; };
+    this.tabEl = {};
+    this.keepTab = { active: (el) => { this.tabEl.active = el; }, archived: (el) => { this.tabEl.archived = el; } };
+    // закрылось окно, сбросили поиск или сменили вкладку кнопкой в середине листа — под указателем оказалась карточка:
+    // второе нажатие того же двойного клика её не открывает
+    this.guard = 0;
+    this.calm = (patch) => { this.guard = Date.now() + 500; this.setState(patch); };
+    this.cancelBtn = null;
+    this.submitBtn = null;
+    this.keepCancel = (el) => { this.cancelBtn = el; };
+    this.keepSubmit = (el) => { this.submitBtn = el; };
+  }
+
+  focusMore(name) { if (this.more[name]) this.more[name].focus(); }
+
+  focusTab(key) { if (this.tabEl[key]) this.tabEl[key].focus(); }
+
+  // карта ушла со вкладки: фокус — на меню карты, которая встала на её место, или последней, а без карт — на вкладку
+  focusNear(names, at) {
+    const name = names[Math.min(at, names.length - 1)];
+    if (name) this.focusMore(name); else this.focusTab(this.state.tab);
+  }
+
+  componentDidMount() {
+    if (typeof window !== 'undefined') { window.addEventListener('pageshow', this.onShow); window.addEventListener('resize', this.onResize); }
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.tipTimer);
+    toastsEnd(this);
+    if (this.snapWatch) this.snapWatch.disconnect();
+    if (typeof window !== 'undefined') { window.removeEventListener('pageshow', this.onShow); window.removeEventListener('resize', this.onResize); }
+  }
+
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const choice = s.choice || (p.theme === 'dark' ? 'dark' : 'light');
+    const sysDark = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = choice === 'system' ? (sysDark ? 'dark' : 'light') : choice;
+    const t = THEMES[theme];
+    const high = screenHeight(p);
+    const sfx = theme === 'dark' ? '-dark' : '';
+    // вкладки — только когда в архиве что-то есть; архив опустел — снова «В работе»
+    const tabsOn = s.archived.length > 0;
+    const active = s.tab === 'active' || !tabsOn;
+    const query = s.query.trim().toLowerCase();
+    const inArchive = (m) => s.archived.indexOf(m.name) !== -1;
+    // встроенные — всегда, проекты заказчиков — на доске state="clients"
+    const ROWS = p.state === 'clients' ? MAPS : MAPS.filter((m) => m.builtin);
+    const found = ROWS.filter((m) => inArchive(m) !== active && m.name.toLowerCase().indexOf(query) !== -1);
+    const tips = Object.assign({}, TIPS);
+    // вкладки: второй клик по открытой возвращает прежнюю
+    const pickTab = (key) => (s.tab === key
+      ? (s.prevTab ? { tab: s.prevTab, prevTab: key, menu: '' } : {})
+      : { tab: key, prevTab: s.tab, menu: '' });
+    const tab = (key, label, slot) => {
+      const on = s.tab === key;
+      return {
+        stop: on ? '0' : '-1',
+        keep: this.keepTab[key],
+        id: 'xp-maps-' + key,
+        label: label,
+        slot: slot,
+        tip: '',
+        on: on ? 'true' : 'false',
+        color: on ? t.textPrimary : t.textSecondary,
+        weight: on ? 600 : 400,
+        bar: on ? t.borderEmphasis : 'transparent',
+        pick: () => this.setState(pickTab(key)),
+      };
+    };
+    const closeConfirm = () => {
+      const name = s.confirm;
+      this.guard = Date.now() + 500;
+      this.setState({ confirm: '' }, () => this.focusMore(name));
+    };
+    const names = found.map((m) => m.name);
+    // Карточки делят всю ширину окна: в ряду столько, сколько карт на вкладке. Карточка не у́же 360, а три стоят в ряд и на
+    // узком окне (не у́же 216). Число — по вкладке, а не по найденному: при поиске карточки не меняют размер. Лишний 1 px —
+    // запас на округление долей: без него последняя карточка могла бы уйти в следующий ряд.
+    const n = Math.max(1, MAPS.filter((m) => inArchive(m) !== active).length);
+    const cols = 'repeat(auto-fill, minmax(min(100%, max(216px, min(360px, calc((100% - 49px) / 3)), calc((100% - '
+      + ((n - 1) * 24 + 1) + 'px) / ' + n + '))), 1fr))';
+    // возврат из архива: карта снова на вкладке «В работе», уведомление о её удалении уходит
+    const restore = (name, done) => {
+      const patch = { menu: '', archived: s.archived.filter((x) => x !== name) };
+      // возврат говорит о себе уведомлением без действия, 6 с
+      patch.toast2 = name;
+      if (s.toast === name) toastHide(this, 'archived', patch, () => toastShow(this, 'unarchived', 6000, {}, done));
+      else toastShow(this, 'unarchived', 6000, patch, done);
+    };
+    const vals = {
+      t: t,
+      theme: theme,
+      choice: choice,
+      setTheme: (v) => this.setState({ choice: v }),
+      hpx: high.hpx,
+      navh: high.navh,
+      wide: p.wide === true || p.wide === 'true',
+      query: s.query,
+      typeQuery: (e) => this.setState({ query: e.target.value, menu: '' }),
+      resetQuery: () => this.calm({ query: '' }),
+      // Esc в поиске очищает поле
+      queryKey: (e) => { if (e.key === 'Escape' && s.query) { e.preventDefault(); e.stopPropagation(); this.setState({ query: '' }); } },
+      tabs: [
+        tab('active', 'В работе', 'proekty.proekty-zakazchikov.active.tab'),
+        tab('archived', 'В архиве', 'proekty.proekty-zakazchikov.archived.tab'),
+      ],
+      // стрелки, Home и End переключают вкладку и переносят на неё фокус (Tabs ДС)
+      tabsKey: (e) => {
+        const order = ['active', 'archived'];
+        const from = order.indexOf(s.tab);
+        const to = { ArrowRight: from + 1, ArrowLeft: from - 1 + order.length, Home: 0, End: order.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const key = order[to % order.length];
+        this.setState(key === s.tab ? {} : pickTab(key), () => this.focusTab(key));
+      },
+      panelTab: 'xp-maps-' + s.tab,
+      // открыто меню карточки — под ним слой на весь экран: нажатие мимо только закрывает меню, карту не открывает
+      menuLayer: !!s.menu,
+      closeMenu: () => this.setState({ menu: '' }),
+      // правки разбирают на карте: ссылка открывает её с панелью «Что разобрать»
+      changesHref: 'Holst-1440-dark.dc.html#razbor',   // при любой теме — тёмная доска: светлых в макете нет
+      cols: cols,
+      hasCards: found.length > 0,
+      tabsOn: tabsOn,
+      // пока проектов заказчиков нет — пустое состояние под встроенными
+      firstRun: !ROWS.some((m) => !m.builtin),
+      nothingFound: found.length === 0 && (active ? MAPS.some((m) => !inArchive(m)) : s.archived.length > 0),
+      noArchived: !active && s.archived.length === 0,
+      noActive: active && MAPS.every(inArchive),
+      showArchived: () => this.calm({ tab: 'archived', prevTab: s.tab }),
+      showActive: () => this.calm({ tab: 'active', prevTab: s.tab }),
+      // «Добавить карту»: окно — в следующем выпуске, пока — уведомление макета
+      addMap: demoClick(this, 'add'),
+      cards: found.map((m, i) => {
+        const open = s.menu === m.name;
+        const empty = p.state === 'empty-map' && m.name === EMPTY_DEMO;
+        const changes = m.opened && s.left !== null ? s.left : m.changes;
+        tips['more' + i] = { label: 'Действия с проектом «' + m.name + '»', slot: 'proekty.arkhiv-proekta.more.tooltip' };
+        tips['desc' + i] = { label: m.desc, slot: '' };
+        return {
+          name: m.name,
+          status: m.status,
+          modality: m.modality,
+          statusTip: STATUS_TIP[m.status],
+          modalityTip: MODALITY_TIP[m.modality],
+          desc: m.desc,
+          descTip: 'desc' + i,
+          mapsText: m.maps ? mapsWord(m.maps) : 'Карт пока нет',
+          mapsSlot: m.maps ? 'proekty.proekty-zakazchikov.maps.caption' : 'proekty.proekty-zakazchikov.no-maps.caption',
+          client: !m.builtin,
+          moreTip: 'more' + i,
+          date: m.date,
+          changes: changes,
+          // правок без ответа нет — и ссылки нет (контракт карточки)
+          hasChanges: changes > 0 && !inArchive(m),
+          snap: !empty && !!SNAP[m.snap],
+          keepSnap: this.keepSnap[m.name],
+          empty: empty,
+          // карта открывается, если у неё есть доска (board); у остальных — уведомление макета
+          href: m.board ? m.board + '-dark.dc.html' : '#',   // при любой теме — тёмная доска: светлых в макете нет
+          openMap: (e) => {
+            if (Date.now() < this.guard) { if (e && e.preventDefault) e.preventDefault(); return; }
+            if (!m.board) demoClick(this, 'map:' + m.name)(e);
+          },
+          current: m.opened && !inArchive(m) ? 'true' : 'false',
+          bg: t.bgSheet,
+          edge: m.opened && !inArchive(m) ? '2px solid ' + t.borderEmphasis : '1px solid ' + t.borderSheet,
+          menuOpen: open,
+          menuOn: open ? 'true' : 'false',
+          menuBg: open ? t.bgSheetActive : 'transparent',
+          keepMore: this.keepMore[m.name],
+          toggleMenu: () => this.setState({ menu: open ? '' : m.name }),
+          // Enter и стрелка вниз открывают меню, стрелка ведёт на пункт, Esc закрывает и возвращает фокус на кнопку, Tab — закрывает
+          menuKey: (e) => {
+            if (e.key === 'Escape') { if (!open) return; e.stopPropagation(); this.setState({ menu: '' }, () => this.focusMore(m.name)); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ menu: m.name }, () => { if (this.item) this.item.focus(); }); }
+            else if (e.key === 'ArrowUp' && open) { e.preventDefault(); this.focusMore(m.name); }
+            else if (e.key === 'Tab' && open) this.setState({ menu: '' });
+          },
+          keepItem: this.keepItem,
+          canRemove: !inArchive(m),
+          canRestore: inArchive(m),
+          // «Удалить карту» — через окно подтверждения; «Вернуть из архива» — сразу
+          // «Архивировать»: проект — в архив без окна подтверждения, уведомление держит «Вернуть из архива» до закрытия
+          remove: () => {
+            this.guard = Date.now() + 500;
+            toastShow(this, 'archived', 0, { archived: s.archived.concat([m.name]), toast: m.name, menu: '', tab: 'active' },
+              () => this.focusNear(names.filter((x) => x !== m.name), i));
+          },
+          restore: () => restore(m.name, () => this.focusNear(names.filter((x) => x !== m.name), i)),
+        };
+      }),
+      confirmOn: !!s.confirm,
+      confirmName: s.confirm,
+      keepCancel: this.keepCancel,
+      keepSubmit: this.keepSubmit,
+      confirmCancel: closeConfirm,
+      // нажатие по подложке закрывает окно — второй клик тем же местом возвращает как было
+      confirmScrim: (e) => { if (e.target === e.currentTarget) closeConfirm(); },
+      confirmSubmit: () => {
+        this.guard = Date.now() + 500;
+        const at = names.indexOf(s.confirm);
+        toastShow(this, 'archived', 0, { archived: s.archived.concat([s.confirm]), confirm: '', toast: s.confirm, menu: '' },
+          () => this.focusNear(names.filter((x) => x !== s.confirm), at));
+      },
+      // Esc закрывает окно; Tab не выходит из окна
+      confirmKey: (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeConfirm(); return; }
+        if (e.key !== 'Tab') return;
+        const first = this.cancelBtn;
+        const last = this.submitBtn;
+        if (e.shiftKey && document.activeElement === first && last) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last && first) { e.preventDefault(); first.focus(); }
+      },
+      archivedToast: toastVals(this, 'archived', () => toastHide(this, 'archived', {}, () => this.focusTab(this.state.tab))),
+      toastName: s.toast,
+      toastName2: s.toast2,
+      unarchivedToast: toastVals(this, 'unarchived', () => toastHide(this, 'unarchived', {}, () => this.focusTab(this.state.tab))),
+      // «Вернуть из архива» в уведомлении: карта снова на вкладке, фокус — на её меню или на вкладку, если открыт архив
+      toastRestore: () => {
+        const name = s.toast;
+        restore(name, () => { if (this.more[name]) this.focusMore(name); else this.focusTab(this.state.tab); });
+      },
+    };
+    return Object.assign(vals, tipVals(this, tips), demoVals(this));
+  }
+}
+</script>
+</body>
+</html>

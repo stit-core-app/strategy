@@ -83,6 +83,9 @@
 | `proekty.karty-proekta.context.error` | error | Сократите контекст до {max} знаков | 70 | approved |
 | `proekty.karty-proekta.relation.label` | label | Пара или точка | 30 | approved |
 | `proekty.karty-proekta.relation.hint` | hint | Карта другой модальности — пара, или точка, которую раскроет эта карта | 90 | approved |
+| `proekty.karty-proekta.relation.error` | error | Пара — карта другой модальности | 60 | approved |
+| `proekty.karty-proekta.relation-point.caption` | caption | Точка карты «{map}» | 80 | approved |
+| `proekty.karty-proekta.relation-none.empty` | empty | Карт и точек с таким названием нет | 60 | approved |
 | `proekty.karty-proekta.cancel.action` | action | Отмена | 20 | approved |
 | `proekty.karty-proekta.add-submit.action` | action | Добавить | 20 | approved |
 | `proekty.karty-proekta.map-empty.empty` | empty | Карта пока пустая | 40 | approved |

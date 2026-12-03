@@ -38,7 +38,8 @@
 @media (prefers-reduced-motion:reduce){[data-part="head-toast"]{animation:none}}
 [data-part="foot"] button[data-shell="nav"][aria-expanded="true"]{background:var(--shell-control-on) !important}</style>
 </helmet>
-<nav aria-label="Разделы" data-slot="app.shell.nav.aria" style="--shell-focus: {{t.focusRing}}; --shell-text: {{t.textPrimary}}; --shell-control: {{t.bgComponentHover}}; --shell-control-on: {{t.bgComponentActive}}; --shell-sheet: {{t.bgSurface}}; --shell-row: {{t.bgSurfaceHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; --shell-selection: {{t.selectionBg}}; --shell-selection-text: {{t.textPrimary}}; position: relative; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: {{width}}px; height: {{hpx}}; padding: 8px 4px; box-sizing: border-box; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+<nav aria-label="Разделы" data-slot="app.shell.nav.aria" data-nav-anim="{{anim}}" style="--shell-focus: {{t.focusRing}}; --shell-text: {{t.textPrimary}}; --shell-control: {{t.bgComponentHover}}; --shell-control-on: {{t.bgComponentActive}}; --shell-sheet: {{t.bgSurface}}; --shell-row: {{t.bgSurfaceHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; --shell-selection: {{t.selectionBg}}; --shell-selection-text: {{t.textPrimary}}; position: relative; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: {{width}}px; height: {{hpx}}; padding: 8px 4px; box-sizing: border-box; background: transparent; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <span aria-hidden="true" data-part="nav-sheet" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: -1; width: 240px; background: {{t.bgCanvas}}; transform-origin: 0 0; transform: scaleX({{sheetX}}); transition: {{sheetT}};"></span>
   <button type="button" data-shell="tool" aria-label="{{toggleWord}}" data-hint="{{toggleWord}}" data-hint-side="right" data-hint-gap="12" data-hint-always="" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="{{wideExpanded}}" aria-controls="xp-sections" onClick="{{toggle}}" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{t.iconDefault}}; cursor: pointer;"><sc-if value="{{wide}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M15 10l-2 2l2 2"></path></svg></sc-if><sc-if value="{{narrow}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></sc-if></button>
   <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
     <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
@@ -46,7 +47,7 @@
         <a href="{{it.href}}" onClick="{{it.go}}" data-shell="nav" aria-current="{{it.current}}" aria-label="{{it.aria}}" data-hint="{{it.tip}}" data-hint-side="right" data-slot="{{it.slot}}" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: {{it.bg}}; color: {{t.textPrimary}}; font-weight: {{it.weight}}; text-decoration: none; white-space: nowrap;">
           <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: {{it.bar}};"></span>
           <sc-if value="{{it.is.map}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg></sc-if><sc-if value="{{it.is.files}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.iconDefault}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg></sc-if>
-          <sc-if value="{{wide}}" hint-placeholder-val="{{ false }}"><span style="flex: 1 1 auto; min-width: 0;">{{it.label}}</span></sc-if>
+          <sc-if value="{{labels}}" hint-placeholder-val="{{ false }}"><span data-part="nav-label" style="flex: 1 1 auto; min-width: 0; opacity: {{labelO}}; transition: {{labelT}};">{{it.label}}</span></sc-if>
         </a>
       </li>
     </sc-for>
@@ -318,8 +319,6 @@ const SECTIONS = [
 const LAST = {
   'Holst-1440': { map: 'Holst-1440', files: 'Fajly-1440' },
   'Primer-1440': { map: 'Primer-1440', files: '' },
-  'PrimerDozvon-1440': { map: 'PrimerDozvon-1440', files: '' },
-  'PrimerZabor-1440': { map: 'PrimerZabor-1440', files: '' },
 };
 const isTrue = (v) => v === true || v === 'true';
 class Component extends DCLogic {
@@ -328,7 +327,7 @@ class Component extends DCLogic {
     // Раскрыта ли панель, помнит вкладка: следующая страница сразу рисует её такой. Записи нет — решает вход wide.
     // map — доска открытой карты, её называет шапка событием xp-map
     const nav = recall('xp-nav');
-    this.state = { wide: nav === 'wide' ? true : nav === 'narrow' ? false : null, map: '' };
+    this.state = { wide: nav === 'wide' ? true : nav === 'narrow' ? false : null, map: '', anim: '', go: false };
     this.onMap = (e) => this.setState({ map: (e && e.detail) || recall('xp-map') || '' });
     this.foot = new Foot(this);
   }
@@ -366,6 +365,13 @@ class Component extends DCLogic {
       t: t,
       wide: wide,
       width: wide ? 240 : 48,
+      // анимация: open — раскрываем, close — сворачиваем; go — второй кадр, с него идут переходы. Раскладка (width) — по концу
+      anim: this.state.anim,
+      sheetX: (this.state.anim ? (this.state.anim === 'open') === this.state.go : wide) ? 1 : 0.2,
+      sheetT: this.state.anim ? 'transform 200ms cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
+      labels: wide || this.state.anim === 'open',
+      labelO: this.state.anim ? ((this.state.anim === 'open') === this.state.go ? 1 : 0) : 1,
+      labelT: this.state.anim ? 'opacity 130ms linear' : 'none',
       hpx: p.h === 'fill' ? '100%' : Number(p.h || 852) + 'px',   // fill — по высоте ряда: доска во всё окно
       items: SECTIONS.map((x) => {
         return {
@@ -382,7 +388,19 @@ class Component extends DCLogic {
       wideExpanded: wide ? 'true' : 'false',
       toggleWord: wide ? 'Свернуть панель разделов' : 'Развернуть панель разделов',
       narrow: !wide,
-      toggle: () => { this.foot.hints.hide(); remember('xp-nav', wide ? 'narrow' : 'wide'); this.setState({ wide: !wide }); },
+      toggle: () => {
+        this.foot.hints.hide();
+        const next = this.state.anim ? this.state.anim !== 'open' : !wide;
+        remember('xp-nav', next ? 'wide' : 'narrow');
+        clearTimeout(this.animT);
+        const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        // при сокращённом движении и повторном нажатии в движении — сразу
+        if (calm || this.state.anim) { this.setState({ wide: next, anim: '', go: false }); return; }
+        this.setState({ anim: next ? 'open' : 'close', go: false }, () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state.anim) this.setState({ go: true }); }));
+          this.animT = setTimeout(() => this.setState({ wide: next, anim: '', go: false }), 200);
+        });
+      },
     };
   }
 }

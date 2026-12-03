@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Проекты, 1440, тёмная — прототип</title><script src="./support.js"></script></head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
+<style>html[data-nav="wide"] [data-sc-name="LevayaPanel"]>.sc-placeholder{width:240px !important}</style>
+<script>try{if(sessionStorage.getItem('xp-nav')==='wide')document.documentElement.dataset.nav='wide'}catch(e){}</script>
+</helmet>
+<div style="width: 100%; min-width: 0; background: #110e0a; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; color: #e2ded5;">
+<dc-import name="Proekty" theme="dark" wide="false" h="900" fit="true" hint-size="100%,900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

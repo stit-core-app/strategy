@@ -78,7 +78,7 @@ input::placeholder{color:var(--xp-muted);opacity:1}
 ::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
 </helmet>
 <div style="width: 100%; height: {{hpx}}; display: flex; flex-direction: column; overflow: hidden; background: {{t.bgCanvas}}; color: {{t.textPrimary}}; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: {{t.focusRing}}; --xp-muted: {{t.textSecondary}}; --xp-hover: {{t.bgSheetHover}}; --xp-solid-hover: {{t.accentSolidHover}}; --xp-edge-hover: {{t.borderStrongHover}}; --xp-text: {{t.textPrimary}}; --xp-line: {{t.borderSheet}}; --xp-control-hover: {{t.bgSheetHover}}; --xp-press: {{t.bgSheetActive}}; --xp-solid-press: {{t.accentSolidActive}}; --xp-link-hover: {{t.accentTextHover}}; --shell-thumb: {{t.borderStrong}}; --shell-thumb-hover: {{t.borderStrongHover}}; --shell-selection: {{t.selectionBg}}; --shell-selection-text: {{t.textPrimary}};">
-  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Клиника" map="Запись к врачу" screen="Правки" hint-size="100%,48px"></dc-import>
+  <dc-import name="Shapka" theme="{{theme}}" choice="{{choice}}" settheme="{{setTheme}}" project="Сеть клиник" map="Визит к врачу" screen="Правки" hint-size="100%,48px"></dc-import>
   <div style="flex: 1 1 0; min-height: 0; display: flex;">
     <dc-import name="LevayaPanel" theme="{{theme}}" section="changes" wide="{{wide}}" count="{{count}}" h="{{navh}}" hint-size="48px,100%"></dc-import>
     <main aria-label="Неразобранные правки" onMouseMove="{{tipMove}}" onMouseLeave="{{tipLeave}}" onFocus="{{tipFocus}}" onBlur="{{tipBlur}}" onKeyDown="{{tipKey}}" onMouseDown="{{tipDown}}" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: {{t.bgSheet}}; border-top: 1px solid {{t.borderSubtle}}; border-left: 1px solid {{t.borderSubtle}}; border-top-left-radius: 8px; overscroll-behavior: contain; overflow: hidden; position: relative; display: flex;">
@@ -466,14 +466,14 @@ const screenHeight = (p) => {
   const h = Number(p.h || 900);
   return { hpx: h + 'px', navh: h - 48 };
 };
-// Демо: список правок — общий с превью ДС, из canvas-convention.md. Точки и значения — пример «Запись к врачу» шаблона
-// стратегии (вымышленная сеть клиник), номера, время и столкновение — образцы. Порядок — сначала давние.
+// Демо: список правок — общий с превью ДС, из canvas-convention.md. Точки и значения — карта «Визит к врачу» (№ 402;
+// вымышленная сеть клиник), номера, время и столкновение — образцы. Порядок — сначала давние.
 // Контекст правки — из примера карты (map.yaml): этап, точка, барьер или средство, поле и его значения до правки и после.
 // Место в записи встречи: [52:10] у точки 4 — из примера (источник zapis-sessii-kartirovaniya), остальные — образцы.
 // Правка 33 меняет значение: вход точки 6 «СМС с подтверждением» → выход точки 5 примера, «СМС с датой, временем и адресом приёма».
 const SIGNATURE = 'Аналитик проекта';
 const CLASH = 'столкновение';
-const MAP = 'Запись к врачу';
+const MAP = 'Визит к врачу';
 const TODAY = '30 ноября';
 // Поле правки — подписи блока под точкой из реестра; у пометки средства — своя строка разбора правки.
 const FIELDS = {
@@ -485,30 +485,30 @@ const FIELDS = {
 const CHANGES = [
   { n: 31, kind: 'допущение', at: '29 ноября в 17:50', day: '29 ноября', time: '17:50', by: 'агент',
     place: 'Выбор врача и времени, 2: барьер', stage: 'Запись', point: ['2', 'Выбор врача и времени'], field: 'barriers',
-    source: '18:25', before: '—', after: '«Не понимаю, к какому врачу идти с моей жалобой»',
+    source: '[18:25]', before: '—', after: '«Не понимаю, к какому врачу идти с моей жалобой»',
     // правка добавляет элемент: барьер целиком, со средствами снятия из примера
     added: { kind: 'Барьер', remedies: ['подсказка врача по жалобе', 'запись к терапевту по умолчанию'] } },
   { n: 32, kind: 'допущение', at: '29 ноября в 18:05', day: '29 ноября', time: '18:05', by: 'агент',
     place: 'Дозвон в клинику, 3: средство снятия', stage: 'Запись', point: ['3', 'Дозвон в клинику'],
-    barrier: 'Жду на линии по десять минут', field: 'remedies', source: '31:40', before: '—', after: 'обратный звонок',
+    barrier: 'Жду на линии по десять минут', field: 'remedies', source: '[31:40]', before: '—', after: 'обратный звонок',
     was: ['очередь с оценкой ожидания'], now: ['обратный звонок', 'очередь с оценкой ожидания'] },
   { n: 33, kind: 'допущение', at: '29 ноября в 18:12', day: '29 ноября', time: '18:12', by: 'агент',
     place: 'Подтверждение записи, 6: вход', stage: 'Запись', point: ['6', 'Подтверждение записи'], field: 'in',
-    source: '44:15', before: 'СМС с подтверждением', after: 'СМС с датой, временем и адресом приёма',
+    source: '[44:15]', before: 'СМС с подтверждением', after: 'СМС с датой, временем и адресом приёма',
     was: ['СМС с подтверждением'], now: ['СМС с датой, временем и адресом приёма'] },
   { n: 34, kind: CLASH, at: '29 ноября в 18:40', day: '29 ноября', time: '18:40', by: 'агент',
     place: 'Подтверждение записи, 6: пометка средства', stage: 'Запись', point: ['6', 'Подтверждение записи'],
-    means: 'памятка, как подготовиться к приёму', field: 'mark', source: '58:30', before: '—', after: 'строим',
+    means: 'памятка, как подготовиться к приёму', field: 'mark', source: '[58:30]', before: '—', after: 'строим',
     was: [], now: ['строим'], current: 'кандидат', currentBy: SIGNATURE, currentAt: '29 ноября в 18:20' },
   { n: 35, kind: 'допущение', at: '30 ноября в 10:12', day: '30 ноября', time: '10:12', by: 'агент',
     place: 'Подбор врача и слота, 4: средство снятия', stage: 'Запись', point: ['4', 'Подбор врача и слота'],
-    barrier: 'Пока ищу окно, на линии копятся звонки', field: 'remedies', source: '52:10', before: '—',
+    barrier: 'Пока ищу окно, на линии копятся звонки', field: 'remedies', source: '[52:10]', before: '—',
     after: 'второй администратор в часы пик', was: [], now: ['второй администратор в часы пик'] },
 ];
 // Когда: сегодня — словом, раньше — дата (строка реестра pravki.pravki-agenta.when.caption).
 const when = (c) => (c.day === TODAY ? 'сегодня, ' : c.day + ', ') + c.time;
 // Вид и имя элемента (pravki.pravki-agenta.element.caption) и путь к месту правки (pravki.pravki-agenta.path.caption).
-const pointName = (c) => 'Точка ' + c.point[0] + ' «' + c.point[1] + '»';
+const pointName = (c) => 'Точка «' + c.point[1] + '»';
 const path = (c) => [MAP, c.stage, pointName(c)]
   .concat(c.barrier ? ['Барьер «' + c.barrier + '»'] : c.means ? ['Средство «' + c.means + '»'] : []).join(' › ');
 // Было и стало по словам: удалённое — в «Было», добавленное — в «Стало». Пробелы — свои части, чтобы слова не слипались.
@@ -731,7 +731,7 @@ class Component extends DCLogic {
           when: when(cur),
           path: path(cur),
           field: FIELDS[cur.field].label,
-          source: 'Запись встречи [' + cur.source + ']',
+          source: 'Запись встречи ' + cur.source,
           isCard: !!cur.added,
           isDiff: !cur.added,
           card: cur.added ? {

@@ -58,11 +58,11 @@
             <div id="xp-maps" role="group" aria-labelledby="xp-maps-project" data-part="head-menu" style="position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; min-width: 240px; max-width: 360px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 8px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}};">
               <sc-if value="{{project}}" hint-placeholder-val="{{ true }}"><div id="xp-maps-project" style="padding: 4px 8px; color: {{t.textSecondary}}; font-weight: 600; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{project}}</div></sc-if>
               <sc-for list="{{maps}}" as="m" hint-placeholder-count="3">
-                <a href="{{m.href}}" data-shell="item" data-row="{{m.now}}" aria-current="{{m.current}}" onClick="{{m.pick}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap; background: {{m.bg}};"><span style="flex: none; display: inline-flex; width: 16px;"><sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span><span style="flex: 1 1 auto; padding-right: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{m.name}}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">, </span><span style="flex: none; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{m.status}}</span></a>
+                <a href="{{m.href}}" data-shell="item" data-row="{{m.now}}" aria-current="{{m.current}}" onClick="{{m.pick}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap; background: {{m.bg}};"><span style="flex: none; display: inline-flex; width: 16px;"><sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span><span style="flex: 1 1 auto; padding-right: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{m.name}}</span><sc-if value="{{m.status}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">, </span><span style="flex: none; color: {{t.textSecondary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">{{m.status}}</span></sc-if></a>
               </sc-for>
               <span aria-hidden="true" style="flex: none; height: 1px; margin: 4px 0; background: {{t.borderSubtle}};"></span>
               <a href="{{all.href}}" data-shell="item" data-row="{{all.now}}" aria-current="{{all.current}}" data-slot="app.shell.all-maps.action" onClick="{{all.pick}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap; background: {{all.bg}};"><span style="flex: none; display: inline-flex; width: 16px;"><sc-if value="{{all.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span>Все карты проекта</a>
-              <a href="#" data-shell="item" data-row="" data-slot="app.shell.projects.link" onClick="{{pickProjects}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap;"><span aria-hidden="true" style="flex: none; width: 16px;"></span>Проекты</a>
+              <a href="Proekty-1440-dark.dc.html" data-shell="item" data-row="" data-slot="app.shell.projects.link" onClick="{{pickProjects}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; color: {{t.textPrimary}}; text-decoration: none; white-space: nowrap;"><span aria-hidden="true" style="flex: none; width: 16px;"></span>Проекты</a>
             </div>
           </sc-if>
         </div>
@@ -78,7 +78,7 @@
   <sc-if value="{{hint}}" hint-placeholder-val="{{ false }}"><div ref="{{keepHint}}" aria-hidden="true" data-part="head-tip" style="position: absolute; left: 0; top: 0; z-index: 30; width: max-content; max-width: 280px; padding: 4px 12px; box-sizing: border-box; background: {{t.bgSurfaceRaised}}; border: 1px solid {{t.borderSubtle}}; border-radius: 4px; box-shadow: 0px 4px 0px 0px {{t.shadowHard}}; color: {{t.textPrimary}}; font-size: 12px; line-height: 20px; letter-spacing: 0.12px; text-wrap: balance; overflow-wrap: anywhere; pointer-events: none;">{{hint}}</div></sc-if>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"choice":{"editor":"enum","options":["light","dark","system"],"default":null},"method":{"editor":"enum","options":["kpo","kri","kg","swot"],"default":"kpo"},"methodsopen":{"editor":"boolean","default":false},"project":{"editor":null,"default":"Клиника"},"map":{"editor":null,"default":"Запись к врачу"},"screen":{"editor":null,"default":""},"mapsopen":{"editor":"boolean","default":false},"settheme":{"editor":null},"save":{"editor":"enum","options":["","written","saving","notwritten","idle"],"default":""},"savetext":{"editor":null,"default":""},"saveslot":{"editor":null,"default":""},"$preview":{"width":1440,"height":48}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"choice":{"editor":"enum","options":["light","dark","system"],"default":null},"method":{"editor":"enum","options":["kpo","kri","kg","swot"],"default":"kpo"},"methodsopen":{"editor":"boolean","default":false},"project":{"editor":null,"default":"stit-core"},"map":{"editor":null,"default":"Как работать со stit-core"},"screen":{"editor":null,"default":""},"stable":{"editor":null,"default":""},"mapsopen":{"editor":"boolean","default":false},"settheme":{"editor":null},"save":{"editor":"enum","options":["","written","saving","notwritten","idle"],"default":""},"savetext":{"editor":null,"default":""},"saveslot":{"editor":null,"default":""},"$preview":{"width":1440,"height":48}}'>
 const T = {
   bgCanvas: '#110e0a',
   bgSurface: '#191713',
@@ -207,21 +207,28 @@ const METHODS = [
 ];
 const SLOT = (key, part) => 'app.metody.' + key + '-' + part + '.action';
 // Демо: имена — из примера «Запись к врачу» шаблона стратегии (карта и две её точки как вложенные карты), статусы — образцы.
-// Имена, порядок и статусы «Клиники» — те же, что у карточек на листе «Карты проекта». Меню берёт карты по входу project.
-// Карта без board — без доски. MAIN стоит и в «stit-core»: страницы проектов в макете нет, это переход на основную карту.
-const MAIN = { name: 'Запись к врачу', status: 'черновик', board: 'Holst-1440' };
+// Имена, порядок и статусы — те же, что у карточек на листе «Карты проекта». Меню берёт карты по входу project.
+// Карта без board — без доски. Встроенных проектов два (слово владельца 2.12, 23:20 и 23:4x): «stit-core» — одна карта «Как работать
+// со stit-core», она открывается по умолчанию; «Сеть клиник» — три карты. Все карты — правимые макеты (черновики); имя проекта — из данных.
+const MAIN = { name: 'Визит к врачу', status: 'черновик', board: 'Holst-1440' };   // № 402: большая карта клиники
+const OLD_MAP = { 'Запись к врачу': 'Визит к врачу' };   // прежнее имя карты на доске, ещё не пересобранной
 const MAPS = {
-  'Клиника': [
-    { name: 'Дозвон в клинику', status: 'черновик', board: 'PrimerDozvon-1440' },
-    { name: 'Забор биоматериала', status: 'устойчивая', board: 'PrimerZabor-1440' },
-    MAIN,
-  ],
   'stit-core': [
-    { name: 'Как работать со stit-core', status: 'только чтение', board: 'Primer-1440' },
+    { name: 'Как работать со stit-core', status: 'черновик', board: 'Primer-1440' },
+  ],
+  'Сеть клиник': [
     MAIN,
   ],
 };
-const ALL = { 'Клиника': 'Karty-1440' };   // лист «Карты проекта»: у «stit-core» его в макете нет
+const ALL = { 'stit-core': 'KartyStit-1440', 'Сеть клиник': 'Karty-1440' };   // лист «Карты проекта» у каждого проекта
+// Проект доски — по её входу project; доска, ещё не пересобранная с новым именем, — проект, где есть её карта, иначе прежнее имя
+// («Учебный проект», «Клиника») — это «Сеть клиник»
+const OLD_PROJECT = { 'Учебный проект': 'Сеть клиник', 'Клиника': 'Сеть клиник' };
+const mapsOf = (project, map) => {
+  const has = Object.keys(MAPS).find((k) => MAPS[k].some((m) => m.name === map));
+  const own = MAPS[project] ? project : has || OLD_PROJECT[project] || project;
+  return { own: own, maps: MAPS[own] || [] };
+};
 const TOAST_MS = 6000;
 const isTrue = (v) => v === true || v === 'true';
 const asText = (v, or) => (v === undefined || v === null ? or : String(v));
@@ -333,7 +340,8 @@ class Component extends DCLogic {
   // Карту, открытую последней, помнит вкладка: на неё ведёт «Карта» левой панели. Панель узнаёт и на этой же странице
   visit() {
     const p = this.props;
-    const here = (MAPS[asText(p.project, 'Клиника')] || []).find((m) => m.name === asText(p.map, 'Запись к врачу'));
+    const named = OLD_MAP[asText(p.map, 'Как работать со stit-core')] || asText(p.map, 'Как работать со stit-core');
+    const here = mapsOf(asText(p.project, 'stit-core'), named).maps.find((m) => m.name === named);
     if (!here || !here.board || here.board === this.seen || !document.querySelector('main[data-mode]')) return;
     this.seen = here.board;
     remember('xp-map', here.board);
@@ -393,9 +401,10 @@ class Component extends DCLogic {
     const p = this.props;
     const s = this.state;
     const t = T;
-    const project = asText(p.project, 'Клиника');
-    const map = asText(p.map, 'Запись к врачу');
-    const maps = MAPS[project] || [];
+    const map = OLD_MAP[asText(p.map, 'Как работать со stit-core')] || asText(p.map, 'Как работать со stit-core');
+    const pick = mapsOf(asText(p.project, 'stit-core'), map);
+    const project = pick.own;   // проект меню: по входу project, прежние имена — алиасом (OLD_PROJECT)
+    const maps = pick.maps;   // карты проекта по названию
     const here = maps.find((m) => m.name === map);
     const open = this.open();
     const at = Math.max(0, METHODS.findIndex((m) => m.key === p.method));
@@ -439,14 +448,16 @@ class Component extends DCLogic {
       pickSlot: map ? 'app.shell.map-switch.aria' : 'app.shell.project-switch.aria',
       pickLabel: map ? 'Карта:' : 'Проект:',
       pickName: map || project,
-      pickStatus: here ? here.status : '',
+      // в шапке слово — только у карты только для чтения; у черновика и устойчивой слова нет (реестр eccb1546)
+      pickStatus: here && here.access === 'read-only' ? 'только для чтения' : '',
       mapsChev: open === 'maps' ? 'rotate(180deg)' : 'none',
       toggleMaps: () => this.toggle('maps'),
       mapsKey: (e) => this.menuKey('maps', e),
       project: project,
       maps: maps.map((m) => Object.assign(row(m === here), {
         name: m.name,
-        status: m.status,
+        status: m.status === 'устойчивая' || m.name === asText(p.stable, '') ? 'устойчивая'
+          : m.access === 'read-only' ? 'только для чтения' : '',
         href: m.board ? m.board + '-dark.dc.html' : '#',
         // На экране карты (его main с data-mode) открытая карта уже на месте: выбор лишь закрывает меню. По save это не
         // узнать: строку записи показывают и другие экраны
@@ -462,7 +473,8 @@ class Component extends DCLogic {
           else if (!map && plain(e)) { e.preventDefault(); this.close('maps'); }
         },
       }),
-      pickProjects: (e) => { e.preventDefault(); this.demo('projects', e.currentTarget); },
+      // «Проекты» — доска Proekty-1440 (экран vse-proekty, выпуск ekrany 1203-022703): ссылка ведёт сама, меню закрывается
+      pickProjects: () => this.close('maps'),
       // фокус ушёл из меню — оно закрывается; нажатие мимо закрывает onDown
       menuBlur: (e) => { if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) { this.hints.hide(); this.setState({ open: '' }); } },
       hint: this.hints.value(),

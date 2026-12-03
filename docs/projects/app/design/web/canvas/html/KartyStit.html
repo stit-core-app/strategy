@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карты проекта</title>
+<meta name="viewport" content="width=1440">
+<!-- dc_to_html: статичная копия артборда KartyStit.dc.html; перевод исходника, руками не правится · исходник sha256 829853c9669f8027aa8dd1f9d2262dd06f3156842285092a54661157f60ede31 · рамка 1440×900 · твики: fit=false, h=900, state=, theme=light, wide=false -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[role="option"]:focus-visible{outline:2px solid var(--xp-focus);outline-offset:2px}
+[data-xp~="inset"]:focus-visible{outline-width:calc(2px + 1px);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="scroll"]:focus-visible{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="cap"]::first-letter{text-transform:uppercase}
+[data-xp~="name"]:focus-visible{outline:none}
+[data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline:calc(2px + 1px) solid var(--xp-focus);outline-offset:calc(0px - 2px - 1px)}
+[data-xp~="card"] [data-xp~="name"]:focus-visible>span[aria-hidden="true"]{outline-offset:calc(0px - 2px - 1px - 1px)}
+[data-xp~="radio"]:focus-visible{outline:none}
+[data-xp~="radio"]:focus-visible>span[aria-hidden="true"]{outline:2px solid var(--xp-focus);outline-offset:2px}
+input::placeholder{color:var(--xp-muted);opacity:1}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):hover{background:var(--xp-hover) !important}
+[data-xp~="row"]:not([aria-selected="true"]):not([aria-current="page"]):active{background:var(--xp-press) !important}
+@keyframes xp-tip-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+[data-xp~="tip"]{animation:xp-tip-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes xp-toast-again{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="toast"]{animation:xp-toast-in 200ms cubic-bezier(0.4,0,0.2,1)}
+[data-xp~="toast"][data-turn="1"]{animation-name:xp-toast-again}
+@keyframes xp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[data-xp~="pop"]{animation:xp-pop-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-fade-in{from{opacity:0}to{opacity:1}}
+[data-xp~="scrim"]{animation:xp-fade-in 150ms cubic-bezier(0.4,0,0.2,1)}
+@keyframes xp-spin{to{transform:rotate(1turn)}}
+[data-xp~="spin"]{animation:xp-spin 1s linear infinite}
+@media (prefers-reduced-motion: reduce){[data-xp~="tip"],[data-xp~="toast"],[data-xp~="pop"],[data-xp~="scrim"],[data-xp~="spin"]{animation:none}}
+@media (max-width: 1439.98px){[data-xp~="intoc"]{display:none !important}[data-xp~="kbgrid"]{grid-template-columns:280px minmax(0, 672px) !important}}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):hover{background:var(--xp-hover) !important}
+[data-xp~="quiet"]:not([aria-expanded="true"]):not([aria-disabled="true"]):active{background:var(--xp-press) !important}
+[data-xp~="solid"]:hover{background:var(--xp-solid-hover) !important;border-color:var(--xp-solid-hover) !important}
+[data-xp~="solid"]:active{background:var(--xp-solid-press) !important;border-color:var(--xp-solid-press) !important}
+[data-xp~="link"]:hover{color:var(--xp-link-hover) !important;text-decoration-thickness:2px !important}
+[data-xp~="link"]:active{background:var(--xp-control-hover) !important}
+[data-xp~="tab"]:hover,[data-xp~="seg"]:hover{color:var(--xp-text) !important}
+[data-xp~="tab"][aria-selected="false"]:hover>span[aria-hidden="true"]{background:var(--xp-line) !important}
+[data-xp~="seg"][aria-pressed="false"]:hover{background:var(--xp-control-hover) !important}
+[data-xp~="seg"][aria-pressed="false"]:active{background:var(--xp-press) !important}
+[data-xp~="radio"][aria-checked="false"]:hover>span[aria-hidden="true"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="radio"][aria-checked="false"]:active>span[aria-hidden="true"]{background:var(--xp-press) !important}
+[data-xp~="field"]:hover,[data-xp~="card"]:not([aria-current="true"]):hover>[data-xp~="edge"]{border-color:var(--xp-edge-hover) !important}
+[data-xp~="card"]:not([aria-current="true"]):active{background:var(--xp-hover) !important}
+[data-xp~="card"]:hover [data-xp~="name"],[data-xp~="row"]:hover [data-xp~="name"]{text-decoration:underline !important}
+[data-xp~="row"]:hover [data-xp~="rowlink"]{text-decoration-thickness:2px !important}
+[data-xp~="fbox"]{container-type:inline-size}
+[data-xp~="fgrid"]{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@container (min-width: 760px){[data-xp~="fgrid"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}[data-xp~="fgrid"]>:first-child{grid-row:span 2}}
+@container (min-width: 1080px){[data-xp~="fgrid"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}[data-xp~="fgrid"]>:first-child{grid-row:auto}}
+[data-shell]:focus-visible{outline:2px solid var(--shell-focus);outline-offset:2px}
+[data-shell="item"]:focus-visible,[data-shell="nav"]:focus-visible{outline-width:3px;outline-offset:-3px}
+[data-shell="btn"]:hover,[data-shell="tool"]:hover{background:var(--shell-control) !important}
+[data-shell="btn"]:active,[data-shell="tool"]:active,[data-shell="btn"][aria-expanded="true"]{background:var(--shell-control-on) !important}
+[data-shell="crumb"]:hover{color:var(--shell-text) !important;text-decoration:underline !important;text-underline-offset:2px}
+[data-shell="pick"]:hover{color:var(--shell-text) !important;background:var(--shell-sheet) !important}
+[data-shell="pick"][aria-expanded="true"]{background:var(--shell-row) !important}
+[data-shell="seg"][aria-checked="false"]:hover{color:var(--shell-text) !important;background:var(--shell-control) !important}
+[data-shell="seg"][aria-checked="false"]:active{background:var(--shell-control-on) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):hover{background:var(--shell-row) !important}
+[data-shell="item"]:not([aria-checked="true"]):not([aria-current="true"]):active{background:var(--shell-control-on) !important}
+[data-shell="nav"]:not([aria-current="page"]):hover{background:var(--shell-sheet) !important}
+[data-shell="nav"]:not([aria-current="page"]):active{background:var(--shell-row) !important}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--shell-thumb,#83807a) transparent}*:hover{scrollbar-color:var(--shell-thumb-hover,#57554f) transparent}}
+@supports selector(::-webkit-scrollbar){[style*="scrollbar-color"]{scrollbar-color:auto !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:24px;min-height:24px;border:2px solid transparent;border-radius:9999px;background:var(--shell-thumb,#83807a) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--shell-thumb-hover,#57554f)}
+::selection{background:var(--shell-selection,Highlight);color:var(--shell-selection-text,HighlightText)}</style>
+</head>
+<body>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px; --xp-focus: #e2ded5; --xp-muted: #bebab2; --xp-hover: #2e2c28; --xp-solid-hover: #f1eee7; --xp-edge-hover: #a29e98; --xp-text: #e2ded5; --xp-line: #56544f; --xp-control-hover: #2e2c28; --xp-press: #383631; --xp-solid-press: #d4d0c8; --xp-link-hover: #f1eee7; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5;">
+  <header ref="" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1100; display: flex; align-items: center; gap: 24px; width: 100%; height: 48px; padding: 0 16px 0 4px; box-sizing: border-box; background: #110e0a; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <div style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0;">
+    <div ref="" style="position: relative; flex: none;">
+      <button type="button" data-shell="btn" data-hint="method:kpo" data-hint-side="right" ref="" aria-haspopup="menu" aria-expanded="false" style="position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 32px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 6px; color: #e2ded5; font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; white-space: nowrap; cursor: pointer; border: 1px solid #e2ded5; background: transparent;"><span data-slot="app.metody.label.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Метод: </span><span data-slot="app.metody.kpo-code.action">КПО</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;"> </span><span data-slot="app.metody.kpo-name.action" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Карта процесса-опыта</span></button>
+    </div>
+    <div ref="" style="flex: 1 1 0; min-width: 0; display: flex;">
+        <div ref="" style="position: relative; min-width: 0;">
+          <button type="button" data-shell="btn" data-hint="map" ref="" aria-expanded="false" aria-controls="xp-maps" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 6px; color: #e2ded5; font: inherit; white-space: nowrap; cursor: pointer; position: relative; max-width: 100%; background: transparent;"><span data-slot="app.shell.project-switch.aria" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre;">Проект: </span><span data-part="map-name" style="flex: 0 1 auto; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">stit-core</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: none;"><path d="M6 9l6 6l6 -6"></path></svg></button>
+        </div>
+      </div>
+  </div>
+  <div style="flex: none; display: flex; align-items: center;">
+  </div>
+</header>
+  <div style="flex: 1 1 0; min-height: 0; display: flex;">
+    <nav aria-label="Разделы" data-slot="app.shell.nav.aria" data-nav-anim="" style="--shell-focus: #e2ded5; --shell-text: #e2ded5; --shell-control: #262420; --shell-control-on: #2f2c28; --shell-sheet: #191713; --shell-row: #262420; --shell-thumb: #7d7a74; --shell-thumb-hover: #a29e98; --shell-selection: #434f6d; --shell-selection-text: #e2ded5; position: relative; z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: 48px; height: 852px; padding: 8px 4px; box-sizing: border-box; background: transparent; color: #e2ded5; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 20px;">
+  <span aria-hidden="true" data-part="nav-sheet" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: -1; width: 240px; background: #110e0a; transform-origin: 0 0; transform: scaleX(0.2); transition: none;"></span>
+  <button type="button" data-shell="tool" aria-label="Развернуть панель разделов" data-hint="Развернуть панель разделов" data-hint-side="right" data-hint-gap="12" data-hint-always="" data-slot="app.shell.nav-toggle.tooltip" aria-expanded="false" aria-controls="xp-sections" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM9 4v16M14 10l2 2l-2 2"></path></svg></button>
+  <ul id="xp-sections" style="display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;">
+    <li>
+        <a href="Holst-1440-dark.html" data-shell="nav" aria-current="page" aria-label="Карта" data-hint="Карта" data-hint-side="right" data-slot="app.shell.nav-map.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: #2d364c; color: #e2ded5; font-weight: 600; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: #e2ded5;"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13M9 4v13M15 7v13"></path></svg>
+        </a>
+      </li><li>
+        <a href="Fajly-1440-dark.html" data-shell="nav" aria-current="false" aria-label="Файлы" data-hint="Файлы" data-hint-side="right" data-slot="app.shell.nav-files.nav" style="position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: transparent; color: #e2ded5; font-weight: 400; text-decoration: none; white-space: nowrap;">
+          <span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e2ded5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"></path></svg>
+        </a>
+      </li>
+  </ul>
+  <div ref="" data-part="foot" style="position: relative; flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: auto;">
+    <a href="Znaniya-1440-dark.html" data-shell="nav" aria-current="false" data-hint="help" data-hint-side="right" aria-label="Помощь" data-slot="app.shell.help.tooltip" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; position: relative; font-weight: 400;"><span aria-hidden="true" style="position: absolute; left: -4px; top: 8px; bottom: 8px; width: 2px; border-radius: 9999px; background: transparent;"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M7.5 8a4.5 4.5 0 1 1 6.75 3.9c-1.4 .8 -2.25 1.7 -2.25 3.1"></path><path d="M12 20v.01"></path></svg></a>
+    <div ref="" style="position: relative;">
+      <button type="button" data-shell="nav" data-hint="account" data-hint-side="right" aria-label="Профиль" data-slot="app.shell.account.nav" aria-haspopup="menu" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: #e2ded5; font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></button>
+    </div>
+  </div>
+</nav>
+    <main aria-label="Карты проекта" style="flex: 1 1 auto; min-width: 0; overflow: auto; box-sizing: border-box; background: #23211e; border-top: 1px solid #383531; border-left: 1px solid #383531; border-top-left-radius: 8px; overscroll-behavior: contain; position: relative;">
+      <div style="padding: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+            <h1 id="xp-maps-title" data-slot="proekty.karty-proekta.title.title" style="min-width: 0; margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.36px;">Карты проекта «stit-core»</h1>
+            <button type="button" data-xp="solid" data-slot="proekty.karty-proekta.add.action" style="display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 32px; margin: 0; padding: 0 16px; box-sizing: border-box; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #e2ded5; background: #e2ded5; color: #191713;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Добавить карту</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <div id="xp-maps-panel" role="tabpanel" aria-labelledby="xp-maps-active">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(216px, min(360px, calc((100% - 49px) / 3)), calc((100% - 1px) / 1))), 1fr)); gap: 24px;">
+                    <article aria-current="false" data-xp="card" style="position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 8px; background: #23211e;">
+                        <div style="display: flex; align-items: flex-start; gap: 8px; padding: 20px 16px 16px 20px;">
+                          <h2 style="flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;"><a href="Primer-1440-dark.html" data-xp="name" style="color: #e2ded5; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 2px;"><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 8px;"></span>Как работать со stit-core</a></h2>
+                          <div style="position: relative; z-index: 10; flex: none; margin: calc(0px - 2px) 0;">
+                            <button type="button" ref="" aria-label="Действия с картой «Как работать со stit-core»" data-tip="more0" aria-haspopup="menu" aria-expanded="false" data-xp="quiet" data-slot="proekty.karty-proekta.more.tooltip" style="display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; color: #e2ded5; cursor: pointer; background: transparent;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button>
+                          </div>
+                        </div>
+                        <div data-xp="preview" style="width: calc(100% - 4px); aspect-ratio: 9 / 7; max-height: max(240px, calc(100vh - 436px)); padding: 0 2px; box-sizing: content-box; overflow: hidden; background: #23211e;">
+                          <img ref="" alt="" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: contain;">
+                        </div>
+                        <div style="display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 20px;">
+                          <div data-part="card-tags" style="display: flex; align-items: center; gap: 8px; max-width: 100%; overflow: hidden;"><span data-part="card-modality" data-tip="hybrid" data-slot="proekty.karty-proekta.modality.caption" style="display: inline-flex; flex: none; align-items: center; padding: 2px 8px; border: 1px solid transparent; border-radius: 4px; background: #262420; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12px; white-space: nowrap; color: #e2ded5;">Гибрид</span></div>
+                          <div style="display: flex; flex-direction: column; gap: 4px; align-self: stretch; min-width: 0;">
+                            <p data-part="card-purpose" data-tip="purpose0" style="min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 22px; color: #e2ded5;">Показать на примере, кто на каком этапе что делает, где заказчик и инженер встречаются и что в каждой точке делает stit-core, а что человек</p>
+                            <span data-slot="proekty.karty-proekta.last-change.caption" style="color: #bebab2; font-size: 12px; line-height: 20px; letter-spacing: 0.12px;">Последняя правка: 2 декабря</span>
+                          </div>
+                        </div>
+                        <span aria-hidden="true" data-xp="edge" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; border: 1px solid #56544f; border-radius: 8px; pointer-events: none;"></span>
+                      </article>
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position: absolute; left: 50%; bottom: 16px; z-index: 1400; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; width: 360px; max-width: 100%; pointer-events: none;">
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
