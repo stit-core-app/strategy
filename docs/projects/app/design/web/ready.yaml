@@ -10,7 +10,7 @@ consumer: <org>/frontend
 status: not-ready
 
 sources:
-  - {path: design/DESIGN.md, status: proposed, sha256: 3a3b614f28b5fc8ae0bbb583e7c682b5421f24a98f3929450e4bdd6474dbe6dd}
+  - {path: design/DESIGN.md, status: proposed, sha256: b94343f997ebc4349b295070de779211594e3b1d60f787572a3a4f8a2c4d863e}
   - {path: design/_assets/manifest.yaml, status: —, sha256: 1b5d15e5cfb5a10853b2ce29c36968b205bb9ea2d3971248af646c93fa7d3e1d}
   - {path: design/app-brief.yaml, status: proposed, sha256: 8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef}
   - {path: design/brand.yaml, status: draft, sha256: 6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20}
@@ -97,11 +97,11 @@ sources:
   - {path: fsd/web/shared-ui.md, status: draft, sha256: 9996ad5d824c29eb03c8fd49d235b5d59f1d7ba8b3b0b79b2e8855a62e1a02b7}
   - {path: fsd/web/widgets.md, status: draft, sha256: 9618e693d7d97b2a5eff791b80c20591a80ac2a5d3014693b59785588eb43801}
   - {path: screens/web/blocks/arkhiv-proekta/index.md, status: draft, sha256: 01630db34912d79822ab435fa3d6f4ff31329d1c1fd590c628a8eadc5ad2bd89}
-  - {path: screens/web/blocks/blok-pod-tochkoj/index.md, status: draft, sha256: 0775f5b27e085ed1111a8dac57ac942ce35813292a2a34fa3315d2bc0046e126}
+  - {path: screens/web/blocks/blok-pod-tochkoj/index.md, status: draft, sha256: 531965a89b1a11c78c6289a7fb239a8c05352872a89c8ee2eeacf3f95ebb3e09}
   - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 0caa84cc9ba5734abc61376bfa25d12258b3634094af45a7159d37c4b69350c8}
   - {path: screens/web/blocks/fajly-v-strategii/index.md, status: draft, sha256: 739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774}
   - {path: screens/web/blocks/istoriya-pravok/index.md, status: draft, sha256: c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3}
-  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: e07e2010fa5818352a8884f0f04639dbc5dcbf6871dc0fedd7f5093de6219b36}
+  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 377be2dfb9aace626a632d784753ff2d53f8f6bba524ee6a797901ae77e08f6c}
   - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: 8ec46c5a1151f2e883b0ae2d93f755945e8881cc66e369ba72371413bfe6ec9d}
   - {path: screens/web/blocks/kommentarii-elementa/index.md, status: draft, sha256: f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf}
   - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}
@@ -125,7 +125,7 @@ sources:
   - {path: screens/web/map.md, status: draft, sha256: 19a015a1fa3c5a42cb646f432d8aa2a79782c9eaf620f61d3410d24350951ac6}
   - {path: screens/web/screens/element/index.md, status: draft, sha256: e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3}
   - {path: screens/web/screens/fajly-karty/index.md, status: draft, sha256: f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393}
-  - {path: screens/web/screens/holst/index.md, status: draft, sha256: 387a927bcb956a5424403c63822d23ab83edaaf767b1569d87e85af3d98ddd8b}
+  - {path: screens/web/screens/holst/index.md, status: draft, sha256: 1ec4071f4f7b09a4f7c8bb84882c5ae4efb24d687f971c7a51a8da902386e4f7}
   - {path: screens/web/screens/karty-v-proekte/index.md, status: draft, sha256: c98bfb4a676f05d7d018b8e4ce0612047af2f6bfbf790d2b4b7746218c8353c5}
   - {path: screens/web/screens/ne-najdeno/index.md, status: draft, sha256: 11f8af7746d41147822796302d2d00f7a54d7e507914e658762c2aca6de9232e}
   - {path: screens/web/screens/obuchenie-i-baza/index.md, status: draft, sha256: 2169a9360b47d89eccaed3357ba4c18c1a09349e69669e62ebba93313b3a530b}
@@ -135,7 +135,7 @@ sources:
   - {path: screens/web/screens/vse-proekty/index.md, status: draft, sha256: 804c6a86c45d5c3ddd9f1e709277f778c87592dade20a00a0929c5cefd177cc2}
   - {path: screens/web/shells/osnovnoj/index.md, status: draft, sha256: 702b2f683177a6fb2fe48606ffe7179e1379f317e2228ec5f66d24b14717dea9}
   - {path: screens/web/shells/polotno/index.md, status: draft, sha256: 27da9ebbc810fc20cbf68ea2e8cca715668f1440843ffe41cf4f9a726ecf52a3}
-  - {path: screens/web/texts.md, status: approved, sha256: 22fd11b988060ce1116b91a7fdc1e0abd753d7b092dc778856235a30f69c2bc2}
+  - {path: screens/web/texts.md, status: approved, sha256: 9386989cf2b119a663b2af73e46222e5d1666ee69ab56fe8d5cba2413fd06eb9}
   - {path: voice.product.yaml, status: draft, sha256: 4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9}
 
 units:
