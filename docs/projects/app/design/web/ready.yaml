@@ -16,7 +16,7 @@ sources:
   - {path: design/brand.yaml, status: draft, sha256: 6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20}
   - {path: design/system.tokens.css, status: proposed, sha256: 4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e}
   - {path: design/system.tokens.json, status: proposed, sha256: cb18e1fb79d66885e5ac1c54e95da061c03dffe95760bc6810883d9d15e540b2}
-  - {path: design/system.yaml, status: proposed, sha256: e1c62ecd21da9b09517a36768eee96a70b8411bfdde079963c37b2cc51f3c4c0}
+  - {path: design/system.yaml, status: proposed, sha256: 076b65eb392da8a58e14cc841d57127024665cc6e4fe16cc228e1d6f4630b084}
   - {path: design/web/canvas/html/Element-1280-dark.html, status: —, sha256: 161e45236e51c282d507c31b22a6c72fbc119efc9c48241e4cf5d9a10124af4b}
   - {path: design/web/canvas/html/Element-1440-dark.html, status: —, sha256: 526ccfb37bdef36390088144d9efd11d32c2f1d41e4345c0def2909696de5a4a}
   - {path: design/web/canvas/html/Element-1920-dark.html, status: —, sha256: c4b7ab91ba8e7a85a763ba5d5998cc37bcddd5bc46cb25d5c71ebcaf51909d36}
@@ -40,7 +40,7 @@ sources:
   - {path: design/web/canvas/html/Karty-1440-dark.html, status: —, sha256: 69368d1070d9fc003525feb937e74a8683ea96e9fb0d9f63c5afe0886a33f805}
   - {path: design/web/canvas/html/Karty-1440-empty-dark.html, status: —, sha256: 1901849bffcba0b10be74a12b4db709b8eb4c98702adb12c9686ae1bca777a44}
   - {path: design/web/canvas/html/Karty-1920-dark.html, status: —, sha256: f782da808ab17ede17604c17fb9a67e15e232951f1d335b35cd6fb7a4c79ef9b}
-  - {path: design/web/canvas/html/Karty.html, status: —, sha256: 59d5a148be43d3e102695ad38faa65ae4a85f8d0d90178a7b65fedb8bbcd98ce}
+  - {path: design/web/canvas/html/Karty.html, status: —, sha256: cae9a5ca6f9a0ce8d2d1b1ad3010eac175cf54ba99e8d5af10001de5ec4dcc43}
   - {path: design/web/canvas/html/LevayaPanel.html, status: —, sha256: 892319618159bf554142d30567489f0d3f8b8044788d1af1acca7d0d69ff3158}
   - {path: design/web/canvas/html/Polotno.html, status: —, sha256: 9061854b247b1e0433294fbf69664569a98ef134e96468f8b52f17c10d13b26b}
   - {path: design/web/canvas/html/Pravki-1440-dark.html, status: —, sha256: a4d177772069b995bc1857a68c68e3c1ceac7fdec844622b8c2be4f433a329eb}
@@ -75,7 +75,7 @@ sources:
   - {path: design/web/canvas/project/Karty-1440-dark.dc.html, status: —, sha256: 4bb424f4635448952b127baf7ff60809f7eac6446256f46c4f547d1108096c73}
   - {path: design/web/canvas/project/Karty-1440-empty-dark.dc.html, status: —, sha256: 8a284653a079955820e03e2d26b8342111a92728e7a7b5f7bab61682e79738f5}
   - {path: design/web/canvas/project/Karty-1920-dark.dc.html, status: —, sha256: c562675233934daa97909db3494605cd25c45fde2c95c6c0ab9c4fa35826b119}
-  - {path: design/web/canvas/project/Karty.dc.html, status: —, sha256: 9af4ccc159d631d946ef19a34047ac49cb617fc60ca6a4a276469a02a997d980}
+  - {path: design/web/canvas/project/Karty.dc.html, status: —, sha256: 28e415c3b12bdf82fccc0b277a561850f0c8bd4e2eb68110ffa6702b9873f2c0}
   - {path: design/web/canvas/project/LevayaPanel.dc.html, status: —, sha256: fa5f669dbbce350580b45f7e8fd876be0b5af3809514e2a3714463912be92631}
   - {path: design/web/canvas/project/Polotno.dc.html, status: —, sha256: 95db7304d0fc74f8fb3231ec7c4dc7293689a59056829919513d47bf47ed76f1}
   - {path: design/web/canvas/project/Pravki-1440-dark.dc.html, status: —, sha256: c2c34bc37aea44caab807c0a94345315b827d5f9d8ead25817b8c3dcbc8b2172}
@@ -98,11 +98,11 @@ sources:
   - {path: fsd/web/widgets.md, status: draft, sha256: 9618e693d7d97b2a5eff791b80c20591a80ac2a5d3014693b59785588eb43801}
   - {path: screens/web/blocks/arkhiv-proekta/index.md, status: draft, sha256: 01630db34912d79822ab435fa3d6f4ff31329d1c1fd590c628a8eadc5ad2bd89}
   - {path: screens/web/blocks/blok-pod-tochkoj/index.md, status: draft, sha256: 0775f5b27e085ed1111a8dac57ac942ce35813292a2a34fa3315d2bc0046e126}
-  - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 7d32634d4cfd39615f5082b43372294860f845d75ff89dbd011eee9ad7959bf3}
+  - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 0caa84cc9ba5734abc61376bfa25d12258b3634094af45a7159d37c4b69350c8}
   - {path: screens/web/blocks/fajly-v-strategii/index.md, status: draft, sha256: 739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774}
   - {path: screens/web/blocks/istoriya-pravok/index.md, status: draft, sha256: c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3}
-  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 5113e84e8f83a320141bee487cdaed5f59b929cc381bbf07f3dce60e01b55d64}
-  - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: 36f7ad7df03e9a5b4ab07c3cf08e0dc265f702d302360ae808c3920af12d532d}
+  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: e07e2010fa5818352a8884f0f04639dbc5dcbf6871dc0fedd7f5093de6219b36}
+  - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: 8ec46c5a1151f2e883b0ae2d93f755945e8881cc66e369ba72371413bfe6ec9d}
   - {path: screens/web/blocks/kommentarii-elementa/index.md, status: draft, sha256: f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf}
   - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}
   - {path: screens/web/blocks/metody/index.md, status: draft, sha256: c5b0a04ba031b9dc04d511792404a2d2f889b68373ef1b4fdeb24bdf47e80aa5}
@@ -116,26 +116,26 @@ sources:
   - {path: screens/web/blocks/polnota-karty/index.md, status: draft, sha256: 3e83d0a338b954830e54ea5fe6dd33e1b5bdc579d87e08103447aee68c45e759}
   - {path: screens/web/blocks/pravka-karty/index.md, status: draft, sha256: 490decd315d7ff924f59cbbc41d352897b645c29a251170e43f631ee5847bdd7}
   - {path: screens/web/blocks/pravki-agenta/index.md, status: draft, sha256: 5bb6a0229134e14c031c1df38cc146a81dbb48631116e91e992861165e685d14}
-  - {path: screens/web/blocks/proekty-zakazchikov/index.md, status: draft, sha256: aedb0cb240d590d397a2fb6e9dcec987be27630a5523b4eb6f31273afb2733a5}
+  - {path: screens/web/blocks/proekty-zakazchikov/index.md, status: draft, sha256: 2fe780da4e1abb6eb5a3b1cb91c574c15ae242405fffbf1ff1cd58070c04e78e}
   - {path: screens/web/blocks/stolknovenie-pravok/index.md, status: draft, sha256: 3e36b206c710ef158527f5365fbcda18c39a6761a3de097e1b250a50982077ff}
   - {path: screens/web/blocks/svyazi-s-metodami/index.md, status: draft, sha256: 620016eefbc53d5e1a0bf16fe60205490d34812619c10adb4a8c3bc22132ab5b}
   - {path: screens/web/blocks/versiya-karty/index.md, status: draft, sha256: 645c6c9ca0143020080df53750d8f5bf7da399ee65c68031eed0d510c87dbf96}
   - {path: screens/web/blocks/vygruzki-karty/index.md, status: draft, sha256: 8c31f83bded81f75e158c0932c0080f0bba02e2b808c447b62ab4d14026b0bf6}
   - {path: screens/web/blocks/vygruzki-podgotovki/index.md, status: draft, sha256: 1198e6f7e6f08bbe308693ce0429a6fec3350734eb694516392245fce7fe4178}
-  - {path: screens/web/map.md, status: draft, sha256: 79ba3355ea07605ab357da3d4a84573f81a2281125264e91ee8abdb612063ab7}
+  - {path: screens/web/map.md, status: draft, sha256: 19a015a1fa3c5a42cb646f432d8aa2a79782c9eaf620f61d3410d24350951ac6}
   - {path: screens/web/screens/element/index.md, status: draft, sha256: e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3}
   - {path: screens/web/screens/fajly-karty/index.md, status: draft, sha256: f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393}
-  - {path: screens/web/screens/holst/index.md, status: draft, sha256: a6961cd0310a24238d9e5eea73f76a1ed6e347c7da6d482c1f5ba9475f481953}
+  - {path: screens/web/screens/holst/index.md, status: draft, sha256: 387a927bcb956a5424403c63822d23ab83edaaf767b1569d87e85af3d98ddd8b}
   - {path: screens/web/screens/karty-v-proekte/index.md, status: draft, sha256: c98bfb4a676f05d7d018b8e4ce0612047af2f6bfbf790d2b4b7746218c8353c5}
   - {path: screens/web/screens/ne-najdeno/index.md, status: draft, sha256: 11f8af7746d41147822796302d2d00f7a54d7e507914e658762c2aca6de9232e}
   - {path: screens/web/screens/obuchenie-i-baza/index.md, status: draft, sha256: 2169a9360b47d89eccaed3357ba4c18c1a09349e69669e62ebba93313b3a530b}
   - {path: screens/web/screens/podgotovka-k-vstreche/index.md, status: draft, sha256: abb3295f71f6eaa59fa2ac98e3e64073a4271137b492f67239d3b7fb04292074}
   - {path: screens/web/screens/spisok-pravok/index.md, status: draft, sha256: 5ce2df3c2c0d3f4266e994e5d7f283ae9d8659a3d4f30b2b91366cbb2f6af3d8}
   - {path: screens/web/screens/versiya-i-vygruzka/index.md, status: draft, sha256: f5b08f9de6b1d68f7f76863cf3fa10d280146770d3cba226ed619335aace61ad}
-  - {path: screens/web/screens/vse-proekty/index.md, status: draft, sha256: abd5a5349fd1709813be07f32802fe3175c9effafae05949bd60ce0efefc33aa}
+  - {path: screens/web/screens/vse-proekty/index.md, status: draft, sha256: 804c6a86c45d5c3ddd9f1e709277f778c87592dade20a00a0929c5cefd177cc2}
   - {path: screens/web/shells/osnovnoj/index.md, status: draft, sha256: 702b2f683177a6fb2fe48606ffe7179e1379f317e2228ec5f66d24b14717dea9}
   - {path: screens/web/shells/polotno/index.md, status: draft, sha256: 27da9ebbc810fc20cbf68ea2e8cca715668f1440843ffe41cf4f9a726ecf52a3}
-  - {path: screens/web/texts.md, status: approved, sha256: bb1fc5059b2c099712701fad2aa0386def41c448376b025d684320de66809c5a}
+  - {path: screens/web/texts.md, status: approved, sha256: 22fd11b988060ce1116b91a7fdc1e0abd753d7b092dc778856235a30f69c2bc2}
   - {path: voice.product.yaml, status: draft, sha256: 4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9}
 
 units:

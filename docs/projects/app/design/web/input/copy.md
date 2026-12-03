@@ -299,6 +299,10 @@
 | `karta.karta-processa.node-channel-out.tooltip` | tooltip | Выход по каналу: {channel} | 140 | approved |
 | `karta.karta-processa.node-channels-in.aria` | aria | Вход по каналам: {channels} | 200 | approved |
 | `karta.karta-processa.node-channels-out.aria` | aria | Выход по каналам: {channels} | 200 | approved |
+| `karta.karta-processa.start-hint-point.hint` | hint | Наведите на точку — появится карточка с тем, что под ней | 60 | approved |
+| `karta.karta-processa.start-hint-line.hint` | hint | Наведите на линию — подсветятся знаки на её концах | 60 | approved |
+| `karta.karta-processa.start-hint-key.hint` | hint | Ctrl+Q — подробности под всеми точками | 60 | approved |
+| `karta.karta-processa.start-hint-close.tooltip` | tooltip | Закрыть подсказку | 40 | approved |
 | `karta.kommentarii-elementa.title.section-title` | section-title | Комментарии: {count} | 50 | approved |
 | `karta.kommentarii-elementa.reply.action` | action | Ответить | 20 | approved |
 | `karta.kommentarii-elementa.resolve.action` | action | Решить комментарий | 30 | approved |

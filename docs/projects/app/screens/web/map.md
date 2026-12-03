@@ -11,7 +11,7 @@ status: draft
 |---|---|---|---|---|---|---|---|---|
 | `element` | `object` | — | `` [`analitik`, `uchastnik`] `` | `inspect-element` | `edit` | средняя | [навигация, `holst`, `spisok-pravok`] | `` [`istoriya-pravok`] `` |
 | `fajly-karty` | `object` | `map` | `` [`analitik`] `` | `export-map` | `export` | средняя | [навигация, `podgotovka-k-vstreche`] | — |
-| `holst` | `canvas` | `map` | `` [`analitik`, `uchastnik`] `` | `open-map` | `add` | средняя | [навигация, `element`, `karty-v-proekte`, `obuchenie-i-baza`, `podgotovka-k-vstreche`, `versiya-i-vygruzka`] | `` [`nakhodki-i-probely`] `` |
+| `holst` | `canvas` | `map` | `` [`analitik`, `uchastnik`] `` | `open-map` | `add` | средняя | [навигация, `element`, `karty-v-proekte`, `obuchenie-i-baza`, `podgotovka-k-vstreche`, `versiya-i-vygruzka`, `vse-proekty`] | `` [`nakhodki-i-probely`] `` |
 | `karty-v-proekte` | `list` | `map` | `` [`analitik`] `` | `new-map` | `add` | средняя | [навигация, `fajly-karty`, `holst`, `podgotovka-k-vstreche`, `spisok-pravok`, `versiya-i-vygruzka`, `vse-proekty`] | — |
 | `ne-najdeno` | `service` | — | `` [`analitik`] `` | — | — | средняя | [адрес вне реестра маршрутов] | — |
 | `obuchenie-i-baza` | `list` | `hint` | `` [`analitik`] `` | `learn-method` | `open` | средняя | [`vse-proekty`] | — |
