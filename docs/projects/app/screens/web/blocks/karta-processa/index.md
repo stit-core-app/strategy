@@ -64,8 +64,10 @@ status: draft
 или язычка спрятанной, с тем же просветом; при выборе рядом со словом — число выбранных. Плашку показываем, только
 когда у карты два канала или больше: с одним каналом фильтровать нечего. Плашка открывает окно «Каналы карты»:
 
-- каналы нарисованных узлов — теми же плашками, что под именами, в порядке списка каналов карты; у канала — «вход»,
-  «выход» и «любое», а направление, у которого узлов нет, недоступно — причина в подсказке;
+- каналы нарисованных узлов — строками с плашкой канала и числом узлов, в порядке списка каналов карты; нажатие на
+  строку выбирает канал по «любому» направлению или снимает выбор. У выбранного канала, если доступно больше одного
+  направления, под строкой открываются кнопки только доступных направлений — «вход», «выход», «любое»; недоступные
+  направления не показываем;
 - выбранное — плашками с крестиком вверху окна, «Сбросить» снимает весь выбор; выбора нет — на месте плашек подсказка,
   как выбрать;
 - внизу — строка состояния для глаз и экранного чтеца: сколько узлов прошло из скольких или что ни один не подходит.
@@ -88,7 +90,7 @@ status: draft
 `modality.label`, `boundary.label`, `version.link`). Справа от неё — легенда: заголовок
 `karta.karta-processa.legend.section-title` и стандартные знаки, которые есть на этой карте, со своими знаками карты,
 теми же строками, что вид «Легенда» панели справа, в четыре колонки «знак — смысл»: так табличка с легендой невысокая.
-Обе — часть листа (MapLegend): масштабируются с картой, кегль — как у имён дорожек, вдвое крупнее подписей блока; рамки
+Обе — часть листа (MapLegend): масштабируются с картой, кегль — печатный `0,9 d`, вдвое крупнее подписей блока; рамки
 нет, строки делит тихая линия. Ширина — по содержимому, но не шире трети карты. Видны в обоих видах: общий вид сжимает
 карту, а табличку и легенду оставляет под последней дорожкой. Нажатие на табличку открывает «Описание карты» видом
 панели справа, на легенду — вид «Легенда» с «Клавишами»; кнопки на островке остаются.
@@ -255,7 +257,6 @@ tree:
                                     - text:karta.karta-processa.channel-filter-in.aria
                                 - ui:Tooltip.Content:
                                     - text:karta.karta-processa.channel-filter-in.tooltip
-                                    - text:karta.karta-processa.channel-filter-dir-off.tooltip
                             - ui:Tooltip:
                                 - ui:Tooltip.Trigger:
                                     - ui:Chip:
@@ -263,7 +264,6 @@ tree:
                                     - text:karta.karta-processa.channel-filter-out.aria
                                 - ui:Tooltip.Content:
                                     - text:karta.karta-processa.channel-filter-out.tooltip
-                                    - text:karta.karta-processa.channel-filter-dir-off.tooltip
                             - ui:Tooltip:
                                 - ui:Tooltip.Trigger:
                                     - ui:Chip:
@@ -326,6 +326,9 @@ tree:
                 - ui:MapLegend.Channel:
                     - text:karta.karta-processa.legend-channel.label
                     - text:karta.karta-processa.legend-channel.tooltip
+                - ui:MapLegend.Channel:
+                    - text:karta.karta-processa.legend-channel-dir.label
+                    - text:karta.karta-processa.legend-channel-dir.tooltip
                 - ui:MapLegend.Channel:
                     - text:karta.karta-processa.legend-channel-in.label
                     - text:karta.karta-processa.legend-channel-lit.tooltip

@@ -101,7 +101,7 @@ sources:
   - {path: screens/web/blocks/dvizhenie-po-karte/index.md, status: draft, sha256: 0caa84cc9ba5734abc61376bfa25d12258b3634094af45a7159d37c4b69350c8}
   - {path: screens/web/blocks/fajly-v-strategii/index.md, status: draft, sha256: 739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774}
   - {path: screens/web/blocks/istoriya-pravok/index.md, status: draft, sha256: c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3}
-  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 6d9423d7a22c7eef25019625fa37323d4fc752889738baf29357056b004c97f6}
+  - {path: screens/web/blocks/karta-processa/index.md, status: draft, sha256: 76da9daad70a04596ce84915f5379a7e8109a69e0253bc2834535836f686d0f5}
   - {path: screens/web/blocks/karty-proekta/index.md, status: draft, sha256: 8ec46c5a1151f2e883b0ae2d93f755945e8881cc66e369ba72371413bfe6ec9d}
   - {path: screens/web/blocks/kommentarii-elementa/index.md, status: draft, sha256: f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf}
   - {path: screens/web/blocks/metki/index.md, status: draft, sha256: 1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35}

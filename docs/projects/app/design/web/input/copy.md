@@ -245,6 +245,8 @@
 | `karta.karta-processa.legend-channel-both.label` | label | вход и выход | 40 | approved |
 | `karta.karta-processa.legend-channel-tmp.label` | label | временная плашка | 40 | approved |
 | `karta.karta-processa.legend-channel-lit.tooltip` | tooltip | Плашка горит, пока знак выбран: у него — каналы входа и выхода, у соседей — каналы передачи. Временная — канала нет среди каналов знака | 140 | approved |
+| `karta.karta-processa.legend-channel-dir.label` | label | знак входа или выхода | 40 | approved |
+| `karta.karta-processa.legend-channel-dir.tooltip` | tooltip | Без подробностей у плашки канала входа или выхода — знак направления вместо значка. Выбрали точку, событие или триггер — плашки горят | 140 | approved |
 | `karta.karta-processa.legend-keys.section-title` | section-title | Клавиши | 30 | approved |
 | `karta.karta-processa.legend-key-arrows.label` | label | Стрелки | 20 | approved |
 | `karta.karta-processa.legend-key-arrows.caption` | caption | перейти к соседнему знаку: вправо и влево — по дорожке, вверх и вниз — на соседнюю | 120 | approved |
@@ -288,7 +290,6 @@
 | `karta.karta-processa.channel-filter-in.tooltip` | tooltip | Узлы, куда приходит по этому каналу | 100 | approved |
 | `karta.karta-processa.channel-filter-out.tooltip` | tooltip | Узлы, откуда уходит по этому каналу | 100 | approved |
 | `karta.karta-processa.channel-filter-any.tooltip` | tooltip | Узлы с этим каналом — на входе, на выходе или среди каналов | 100 | approved |
-| `karta.karta-processa.channel-filter-dir-off.tooltip` | tooltip | На карте нет узлов с этим каналом в этом направлении | 100 | approved |
 | `karta.karta-processa.channel-filter-in.aria` | aria | {channel} — на вход | 120 | approved |
 | `karta.karta-processa.channel-filter-out.aria` | aria | {channel} — на выход | 120 | approved |
 | `karta.karta-processa.channel-filter-any.aria` | aria | {channel} — любое направление | 120 | approved |
