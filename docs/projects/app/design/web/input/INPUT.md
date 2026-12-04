@@ -29,7 +29,7 @@ files:
   copy.md: sha256:82805c6e514ab78f05dafeffd5133736726fef9af8100e755ad6ec9dd96d8d39
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:cb22ab12e50276485a50145d148e87f598b2771445743904942ca0e3b06c7320
+manifest: sha256:bc782b6a66eda62ec303783dc0509ff0083a4cd3a0ebded6948835706476c227
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -60,7 +60,7 @@ manifest: sha256:cb22ab12e50276485a50145d148e87f598b2771445743904942ca0e3b06c732
 | screens | `docs/projects/app/screens/web/blocks/dvizhenie-po-karte/index.md` | draft | `sha256:0caa84cc9ba5734abc61376bfa25d12258b3634094af45a7159d37c4b69350c8` |
 | screens | `docs/projects/app/screens/web/blocks/fajly-v-strategii/index.md` | draft | `sha256:739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774` |
 | screens | `docs/projects/app/screens/web/blocks/istoriya-pravok/index.md` | draft | `sha256:c0e24c4a7f318ef98fcb630748d9d35d4dfb96ac01cfaa337e10f758a2ee60b3` |
-| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:377be2dfb9aace626a632d784753ff2d53f8f6bba524ee6a797901ae77e08f6c` |
+| screens | `docs/projects/app/screens/web/blocks/karta-processa/index.md` | draft | `sha256:6d9423d7a22c7eef25019625fa37323d4fc752889738baf29357056b004c97f6` |
 | screens | `docs/projects/app/screens/web/blocks/karty-proekta/index.md` | draft | `sha256:8ec46c5a1151f2e883b0ae2d93f755945e8881cc66e369ba72371413bfe6ec9d` |
 | screens | `docs/projects/app/screens/web/blocks/kommentarii-elementa/index.md` | draft | `sha256:f144106c053b01cc3cfce5ff6285022b94bb76653b89a9f6caefa49887bbc6bf` |
 | screens | `docs/projects/app/screens/web/blocks/metki/index.md` | draft | `sha256:1d3fb151a93a1e141143e6b348dd2faf298a6e33494ec8d4ea069bac6fc5aa35` |
