@@ -29,7 +29,7 @@ files:
   copy.md: sha256:82805c6e514ab78f05dafeffd5133736726fef9af8100e755ad6ec9dd96d8d39
   demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:bc782b6a66eda62ec303783dc0509ff0083a4cd3a0ebded6948835706476c227
+manifest: sha256:fc9328d25bdf8c36a1a17f95624737b6844cfebed8317a8be5c79edbf2bcc12e
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
@@ -47,7 +47,7 @@ manifest: sha256:bc782b6a66eda62ec303783dc0509ff0083a4cd3a0ebded6948835706476c22
 | capability | `docs/projects/app/capability/web.md` | — | `sha256:d045cf9f7988369925bc05a0ad586c125faf35dece79f321633a0cc92cd7be47` |
 | artifacts | `docs/projects/app/design/ARTIFACTS.md` | — | `sha256:92f189b90b17aa5936050b7e7a9ac0085518671e76844d96853c917f425aa65d` |
 | design-md | `docs/projects/app/design/DESIGN.md` | — | `sha256:b94343f997ebc4349b295070de779211594e3b1d60f787572a3a4f8a2c4d863e` |
-| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:a9f3e49025eb2b84d4595ca4b3e86a600e349d3d1e120bd34083e46f6ee27078` |
+| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:899847cdabdd174fd6248c9869c7532fdc6c9c8be3fa9e2e341f9a9ff4cff097` |
 | app-brief | `docs/projects/app/design/app-brief.yaml` | proposed | `sha256:8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef` |
 | brand | `docs/projects/app/design/brand.yaml` | draft | `sha256:6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20` |
 | tokens-css | `docs/projects/app/design/system.tokens.css` | — | `sha256:4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e` |
