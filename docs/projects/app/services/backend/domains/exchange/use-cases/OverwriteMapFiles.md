@@ -3,7 +3,7 @@ id: exchange.OverwriteMapFiles
 kind: use-case
 context: exchange
 name: OverwriteMapFiles
-status: draft
+status: stable
 relations: [exchange.LoadPlan]
 emits: []
 consumes: []

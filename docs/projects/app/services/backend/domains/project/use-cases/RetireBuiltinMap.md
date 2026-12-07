@@ -3,7 +3,7 @@ id: project.RetireBuiltinMap
 kind: use-case
 context: project
 name: RetireBuiltinMap
-status: draft
+status: stable
 relations: [project.MapFolder, project.Project]
 emits: []
 consumes: []

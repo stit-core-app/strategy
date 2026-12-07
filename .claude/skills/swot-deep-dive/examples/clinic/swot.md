@@ -1,4 +1,4 @@
-<!-- Производный файл: собирает swot.py build из swot.yaml — правится swot.yaml или приложение lswot-app, не этот файл. Хэш swot.yaml: sha256:4b1988b41cb75a9f6c04dd42e348a151ce66c40d73f6f8cce720bc90f6295bfe; связи снаружи: sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945 -->
+<!-- Производный файл: собирает swot.py build из swot.yaml — правится swot.yaml, не этот файл. Хэш swot.yaml: sha256:4b1988b41cb75a9f6c04dd42e348a151ce66c40d73f6f8cce720bc90f6295bfe; связи снаружи: sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945 -->
 
 # Запись и явка — за счёт чего сеть удержит пациентов до кабинета врача
 

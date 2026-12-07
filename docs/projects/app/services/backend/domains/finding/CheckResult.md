@@ -3,7 +3,7 @@ id: finding.CheckResult
 kind: aggregate
 context: finding
 name: CheckResult
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

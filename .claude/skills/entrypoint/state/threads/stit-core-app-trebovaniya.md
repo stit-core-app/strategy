@@ -1,6 +1,6 @@
 ---
 kind: thread
-slug: xpm-app-trebovaniya
+slug: stit-core-app-trebovaniya
 opened-from: голосовые сообщения владельца о приложении stit-core-app в сессии stit-core
 ---
 
@@ -38,11 +38,11 @@ opened-from: голосовые сообщения владельца о при�
   карту файлом или через API приложения; приложение — смотреть, править руками, подготовка к встрече
   и инструкция» → projects/app / integration (API для агента) + capability — ждёт
 - чанк «инструкция в приложении — та же, что в скилле: как подготовиться к встрече и как работать с
-  агентом (`references/guide.md` скилла `xpm-deep-dive`); подготовка к встрече видна в приложении»
+  агентом (`.claude/skills/xpm-deep-dive/references/guide.md` скилла `xpm-deep-dive`); подготовка к встрече видна в приложении»
   → projects/app / capability + interface — ждёт
 
 ## Открытые нити
-- данные приложения — формат карты слоя XPM: `../business-strategy-template/docs/xpm/README.md` и
+- данные приложения — формат карты слоя XPM: `.claude/rules/method-layers.md` и
   схема `.claude/skills/xpm-deep-dive/schemas/map.schema.json` шаблона стратегии; приложение формат
   не меняет, а следует ему
 - проверки карты — машинные правила `xpm.py check` скилла `xpm-deep-dive`: приложение показывает

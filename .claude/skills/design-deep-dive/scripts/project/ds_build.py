@@ -19,9 +19,10 @@
                                              пружин для кода `x-springs`, режимы `x-modes`, узкая ширина `x-narrow`;
                                              проза после меток не трогается
   design/_design-system/project/tokens.json  токены артефакта Design System списками по семействам (cd 05/01 §3.2):
-                                             color с темами, type (families → `--font-<ключ>`, groups со стилями),
-                                             spacing, radius, shadow и свои семейства по первому сегменту пути
-  design/_design-system/project/README.md    бренд-бук артефакта — проза DESIGN.md без передней части
+                                             color с темами, type (fonts — файлы шрифта по манифесту ассетов
+                                             продукта, families → `--font-<ключ>`, groups со стилями), spacing,
+                                             radius, shadow и свои семейства по первому сегменту пути
+  design/_design-system/project/README.md    брендбук артефакта — проза DESIGN.md без передней части
 
 Узкая ширина: ниже первой границы `breakpoint.*` основной текст `type.body` — не меньше 16 px в любом пресете
 (ux/09-mobile/03-mobile-content-tables-forms-dashboards.md §7.1, строка NU-15 `kb/common/canon.tsv`): сборка кладёт это
@@ -64,6 +65,15 @@ R-COV-010 (`theme_gaps()`): сайт в тёмной теме на токена�
 нужно. Начертания семейства — насыщенности `fontWeight` его типографических токенов во всех режимах, начертание —
 normal: `font_needs()` (`web_families()` — только имена). Файлы — строки манифеста ассетов продукта с полем `font` (их
 сверяет ready.py: начертание без принятого файла с лицензией — строка open «шрифт: …»).
+
+Шрифт в артефакте: строки `type.fonts[]` tokens.json — по принятым строкам манифеста ассетов продукта
+`design/_assets/manifest.yaml` с полем `font`, по порядку манифеста (`artifact_fonts()`): `family`, `file` —
+`fonts/<имя файла>`, `weight` строкой (`"400"`, `"400 900"`), `style`, а `unicodeRange` — поле `unicode_range` строки,
+когда оно есть (форма типа Design System: по строке страница артефакта собирает `@font-face`). Строка, чьё поле `font`
+не по схеме манифеста, в артефакт не идёт. Файлы шрифта сборка не копирует: публикация ДС берёт их из
+`design/_assets/fonts/`. Манифест — источник tokens.json наравне с токенами: его правка без сборки — R-FRESH-001;
+манифест, который не читается, — `build` отказывает, а `check` не сверяет только строки `type.fonts[]` (R-FRESH-001
+hint): остальное в tokens.json сверяется как обычно.
 
 Гарнитура в CSS: стек такого семейства — у токена fontFamily и у части `-family` типографического токена — идёт
 ссылкой на переменную семейства со стеком в запасе, `var(--font-<ключ>, <стек>)`. Ключ — имя семейства строчными,
@@ -133,8 +143,9 @@ projects/<slug>/design/_design-system/project/`: ссылка `src`, `href`, `po
   R-COV-010     тема брифа сайта или кабинета есть у токенов (тема значений `modes.base` или режим)           warning
   R-FRESH-001   system.tokens.css, передняя часть DESIGN.md, tokens.json и README артефакта равны сборке байт в байт
                 (README сверяется по началу файла: хвост, который дописывает страница артефакта, — не расхождение)
-                error; нет прозы — warning. Пересборка, которая меняет system.tokens.css, снимает одобрения принятых
-                макетов: файл — источник отпечатка одобрения единицы (ready.py); подсказка находки это называет
+                error; нет прозы — warning; манифест ассетов продукта не читается — hint, без сверки остаются только
+                строки type.fonts[]. Пересборка, которая меняет system.tokens.css, снимает одобрения принятых макетов:
+                файл — источник отпечатка одобрения единицы (ready.py); подсказка находки это называет
   R-REF-008     команда artifact: у файла ассета, на который ссылается исходник артефакта, или у записи индекса нет
                 id в ответе загрузки                                                                          warning
 Код выхода: 0 — нет error, 1 — есть error, 2 — ошибка вызова или окружения.
@@ -207,6 +218,8 @@ FONT_WEIGHTS = {"thin": 100, "hairline": 100, "extra-light": 200, "ultra-light":
                 "regular": 400, "book": 400, "medium": 500, "semi-bold": 600, "demi-bold": 600, "bold": 700,
                 "extra-bold": 800, "ultra-bold": 800, "black": 900, "heavy": 900, "extra-black": 950,
                 "ultra-black": 950}
+FONT_STYLES = ("normal", "italic", "oblique")               # `font.style` строки манифеста ассетов
+FONT_WEIGHT = re.compile(r"[1-9][0-9]{0,3}(?: [1-9][0-9]{0,3})?")    # `font.weight`: 400 или диапазон «100 900»
 ALIAS = re.compile(r"^\{([^{}]+)\}$")
 NAME = re.compile(r"^[^$.{}][^.{}]*$")
 FM = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
@@ -1480,8 +1493,9 @@ def font_key(t):
     return p[-1]
 
 
-def artifact_tokens(toks, name, example=False):
-    """tokens.json артефакта: имя, версия, источник, семейства по порядку первого появления."""
+def artifact_tokens(toks, name, example=False, fonts=()):
+    """tokens.json артефакта: имя, версия, источник, семейства по порядку первого появления; fonts — строки
+    `type.fonts[]` (`artifact_fonts`)."""
     art_root = (toks.data.get("$extensions") or {}).get(EXT_ART) if isinstance(toks.data.get("$extensions"),
                                                                                 dict) else None
     art_root = art_root if isinstance(art_root, dict) else {}
@@ -1511,7 +1525,7 @@ def artifact_tokens(toks, name, example=False):
                                                   for m in themes},
                                         "usage": t.description} for t in ts]}
         elif f == "type":
-            doc["type"] = _type_family(toks, ts)
+            doc["type"] = _type_family(toks, ts, fonts)
         else:
             body = {}
             note = notes.get(f) or _group_note(toks, f)
@@ -1536,7 +1550,7 @@ def _group_note(toks, family):
     return None
 
 
-def _type_family(toks, ts):
+def _type_family(toks, ts, faces=()):
     families, groups, keyed = {}, [], {}
     fonts = [t for t in ts if t.type == "fontFamily"]
     for t in fonts:
@@ -1571,13 +1585,53 @@ def _type_family(toks, ts):
             style["sample"] = sample
         style["usage"] = t.description
         keyed[(gname, key)]["styles"].append(style)
-    out = {"families": families}
+    out = {"fonts": list(faces)} if faces else {}         # порядок ключей формы типа: fonts, families, groups
+    out["families"] = families
     if groups:
         out["groups"] = groups
     return out
 
 
-INLINE_LISTS = ("tokens", "themes", "styles")
+def artifact_fonts(prj):
+    """Строки `type.fonts[]` артефакта по принятым строкам манифеста ассетов продукта с `font` → (строки, причина).
+    Строка — `{family, file: fonts/<имя файла>, weight, style[, unicodeRange]}` по порядку манифеста; строка, чьё поле
+    `font` не по схеме манифеста, пропускается. Манифеста нет — ([], None); не читается — ([], причина)."""
+    p = prj.manifest
+    if not p.is_file():
+        return [], None
+    import yaml
+    try:
+        doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
+        return [], f"манифест ассетов продукта {prj.rel(p)} не читается: {str(e).splitlines()[0][:160]}"
+    rows = doc.get("assets") if isinstance(doc, dict) else doc
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        f = r.get("font") if isinstance(r, dict) else None
+        if not isinstance(f, dict) or r.get("status") != "accepted":
+            continue
+        family, file, weight = f.get("family"), r.get("file"), str(f.get("weight"))
+        name = file.strip().replace("\\", "/").rsplit("/", 1)[-1] if isinstance(file, str) else ""
+        if not (isinstance(family, str) and family.strip() and name and FONT_WEIGHT.fullmatch(weight)
+                and f.get("style") in FONT_STYLES):
+            continue
+        row = {"family": family.strip(), "file": "fonts/" + name, "weight": weight, "style": f["style"]}
+        if isinstance(r.get("unicode_range"), str) and r["unicode_range"].strip():
+            row["unicodeRange"] = r["unicode_range"].strip()
+        out.append(row)
+    return out, None
+
+
+def disk_fonts(prj):
+    """Строки `type.fonts[]` из tokens.json артефакта на диске: манифест не читается — остальное сверяется с ними."""
+    try:
+        rows = json.loads(prj.art_tokens.read_text(encoding="utf-8"))["type"]["fonts"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    return rows if isinstance(rows, list) else []
+
+
+INLINE_LISTS = ("tokens", "themes", "styles", "fonts")
 
 
 def _inline(v):
@@ -1648,6 +1702,11 @@ class Project:
     def art_readme(self):
         return self.art_dir / "README.md"
 
+    @property
+    def manifest(self):
+        """Манифест ассетов продукта: строки файлов шрифта — источник `type.fonts[]` артефакта."""
+        return docpaths.design(self.slug, "assets", repo=self.repo) / "manifest.yaml"
+
     def rel(self, p):
         return docpaths.rel(p, self.repo)
 
@@ -1681,13 +1740,19 @@ def ds_name(toks, prj):
     return prj.slug
 
 
-def derive(prj, data):
-    """{путь: текст} производных из разобранных токенов; DESIGN.md — только если проза есть."""
+def derive(prj, data, fonts=None):
+    """{путь: текст} производных из разобранных токенов; DESIGN.md — только если проза есть. fonts — строки
+    `type.fonts[]`; без них — по манифесту ассетов продукта, а манифест, который не читается, — ToolError."""
+    if fonts is None:
+        fonts, why = artifact_fonts(prj)
+        if why:
+            raise F.ToolError(f"{why} — строки type.fonts[] артефакта не собрать")
     toks = Tokens(data)
     name = ds_name(toks, prj)
     desc = data.get("$description") if isinstance(data.get("$description"), str) else ""
     out = {prj.css_path: build_css(toks),
-           prj.art_tokens: dump_artifact(artifact_tokens(toks, name, example=data.get("example") is True))}
+           prj.art_tokens: dump_artifact(artifact_tokens(toks, name, example=data.get("example") is True,
+                                                         fonts=fonts))}
     if prj.design_md_path.is_file():
         text = prj.design_md_path.read_text(encoding="utf-8")
         out[prj.design_md_path] = with_front_matter(text, front_matter(toks, name, desc))
@@ -1775,7 +1840,13 @@ def check(prj):
                 fix="тёмные значения `$value` — `modes.base: dark` в корне токенов, вторая тема — режим токенов с её "
                     f"именем, затем ds_build build {prj.slug}; правка токенов снимает одобрение макета — решает "
                     "владелец продукта, как и правка темы брифа")
-    built, _ = derive(prj, data)
+    fonts, unread = artifact_fonts(prj)
+    if unread:
+        rep.add("R-FRESH-001", "hint", surface=None, kind=KIND, ref="artifact#tokens.json", path=prj.rel(prj.manifest),
+                message=f"строки type.fonts[] в tokens.json артефакта не сверялись: {unread}; остальное сверено",
+                fix=f"исправить манифест, затем ds_build build {prj.slug}")
+        fonts = disk_fonts(prj)
+    built, _ = derive(prj, data, fonts)
     fix = f"ds_build build {prj.slug} — производные руками не правят"
     for path in (prj.css_path, prj.design_md_path, prj.art_tokens, prj.art_readme):
         ref = {prj.css_path: "tokens-css", prj.design_md_path: "design-md#front-matter", prj.art_tokens:
@@ -2336,6 +2407,16 @@ def _selftest():
            and "motion" not in art and "breakpoint" in art)
     back = json.loads(dump_artifact(art))
     check_("tokens.json артефакта — валидный JSON той же структуры", back == art)
+    face = {"family": "Golos Text", "file": "fonts/golos.woff2", "weight": "400 900", "style": "normal",
+            "unicodeRange": "U+0-FF"}
+    fart = artifact_tokens(toks, "Проба", fonts=[face])
+    fdump = dump_artifact(fart)
+    check_("артефакт со строками шрифта: type — fonts, families, groups (порядок формы типа), строка шрифта — строкой "
+           "файла; без строк шрифта type.fonts нет",
+           list(fart["type"]) == ["fonts", "families", "groups"] and fart["type"]["fonts"] == [face]
+           and '{ "family": "Golos Text", "file": "fonts/golos.woff2", "weight": "400 900", "style": "normal", '
+               '"unicodeRange": "U+0-FF" }' in [x.strip() for x in fdump.splitlines()]
+           and json.loads(fdump) == fart and list(art["type"]) == ["families", "groups"])
     # 1а. тема значений
     lite = copy.deepcopy(doc)
     for role in ("bg", "text"):
@@ -2564,6 +2645,65 @@ def _selftest():
                    and "#1e40af" not in prj.css_path.read_text(encoding="utf-8"))
         build(prj)
         check_("после build — снова 0 error", not [f for f in check(prj) if f.severity == "error"])
+        # шрифты артефакта: строки type.fonts[] — по манифесту ассетов продукта
+        man = prj.manifest
+        man.parent.mkdir(parents=True, exist_ok=True)
+        before = {p for p in prj.tokens_path.parent.rglob("*") if p.is_file()}
+        man.write_text(
+            "assets:\n"
+            "  - {slot: font-golos-text, file: fonts/golos-text-cyrillic.woff2, status: accepted, license: OFL,\n"
+            "     font: {family: Golos Text, weight: \"400 900\", style: normal},\n"
+            "     unicode_range: \"U+301, U+400-45F\"}\n"
+            "  - {slot: font-golos-text, file: fonts/golos-text-italic.woff2, status: accepted, license: OFL,\n"
+            "     font: {family: Golos Text, weight: 400, style: italic}}\n"
+            "  - {slot: font-golos-text, file: fonts/golos-text-OFL.txt, status: accepted, license: OFL}\n"
+            "  - {slot: font-golos-text, file: fonts/golos-text-wide.woff2, status: draft,\n"
+            "     font: {family: Golos Text, weight: 400, style: normal}}\n"
+            "  - {slot: font-golos-text, file: fonts/golos-text-bold.woff2, status: accepted,\n"
+            "     font: {family: Golos Text, weight: bold, style: normal}}\n", encoding="utf-8")
+        stale = [(f.rule, f.severity, f.ref) for f in check(prj) if f.severity != "hint"]
+        done = build(prj)
+        built_fonts = json.loads(prj.art_tokens.read_text(encoding="utf-8"))["type"].get("fonts")
+        check_("строки шрифта манифеста продукта без сборки → R-FRESH-001 только у tokens.json артефакта (CSS и "
+               "одобрения макетов не задеты); build пишет type.fonts[] — принятые строки с font по порядку манифеста: "
+               "файл fonts/<имя>, насыщенность строкой, unicodeRange из строки; черновая строка, строка без font и "
+               "font не по схеме не идут; новых файлов сборка не пишет, check после неё чистый",
+               stale == [("R-FRESH-001", "error", "artifact#tokens.json")]
+               and [p for p, w in done if w] == [prj.art_tokens]
+               and built_fonts == [{"family": "Golos Text", "file": "fonts/golos-text-cyrillic.woff2",
+                                    "weight": "400 900", "style": "normal", "unicodeRange": "U+301, U+400-45F"},
+                                   {"family": "Golos Text", "file": "fonts/golos-text-italic.woff2", "weight": "400",
+                                    "style": "italic"}]
+               and {p for p in prj.tokens_path.parent.rglob("*") if p.is_file()} == before | {man}
+               and not [f for f in check(prj) if f.severity != "hint"])
+        man.write_text("assets: [\n", encoding="utf-8")
+        try:
+            build(prj)
+            refused = False
+        except F.ToolError as e:
+            refused = "не читается" in str(e)
+        got = check(prj)
+        check_("манифест ассетов продукта не читается: build отказывает, check не сверяет только строки type.fonts[] — "
+               "R-FRESH-001 hint с путём манифеста, без error",
+               refused and [(f.rule, f.severity, f.ref, f.path) for f in got if f.rule == "R-FRESH-001"]
+               == [("R-FRESH-001", "hint", "artifact#tokens.json", prj.rel(man))]
+               and not [f for f in got if f.severity == "error"]
+               and json.loads(prj.art_tokens.read_text(encoding="utf-8"))["type"].get("fonts") == built_fonts)
+        good = prj.art_tokens.read_text(encoding="utf-8")
+        color = re.search(r"#[0-9A-Fa-f]{6}", good).group(0)
+        prj.art_tokens.write_text(good.replace(color, "#123456" if color != "#123456" else "#654321", 1),
+                                  encoding="utf-8")
+        got = check(prj)
+        check_("манифест не читается, а в tokens.json руками изменён цвет → R-FRESH-001 error у tokens.json: без "
+               "сверки остаются только строки type.fonts[], их hint рядом",
+               sorted((f.severity, f.ref) for f in got if f.rule == "R-FRESH-001")
+               == [("error", "artifact#tokens.json"), ("hint", "artifact#tokens.json")])
+        prj.art_tokens.write_text(good, encoding="utf-8")
+        man.unlink()
+        build(prj)
+        check_("манифест снят → build возвращает tokens.json без type.fonts, check — 0 error",
+               "fonts" not in json.loads(prj.art_tokens.read_text(encoding="utf-8"))["type"]
+               and not [f for f in check(prj) if f.severity == "error"])
         loose = json.loads(raw)
         loose["type"]["title"].setdefault("$extensions", {})[EXT_FLUID] = {"letter_spacing_em": 0.05}
         prj.tokens_path.write_text(json.dumps(loose, ensure_ascii=False, indent=2), encoding="utf-8")

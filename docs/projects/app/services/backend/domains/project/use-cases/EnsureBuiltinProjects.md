@@ -3,7 +3,7 @@ id: project.EnsureBuiltinProjects
 kind: use-case
 context: project
 name: EnsureBuiltinProjects
-status: draft
+status: stable
 relations: [project.Project, project.MapFolder]
 emits: []
 consumes: []

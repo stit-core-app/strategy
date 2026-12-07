@@ -3,7 +3,7 @@ id: finding.RestoreFindings
 kind: use-case
 context: finding
 name: RestoreFindings
-status: draft
+status: stable
 relations: [finding.Finding]
 emits: []
 consumes: []

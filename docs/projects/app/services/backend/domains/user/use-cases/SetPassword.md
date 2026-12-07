@@ -3,7 +3,7 @@ id: user.SetPassword
 kind: use-case
 context: user
 name: SetPassword
-status: draft
+status: stable
 relations: [user.User]
 emits: []
 consumes: []

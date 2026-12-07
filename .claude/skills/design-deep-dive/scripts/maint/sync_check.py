@@ -13,9 +13,10 @@
     дерева `screen-deep-dive/references/tree-notation.md` против `_template/screens/README.md § Нотация дерева`); при
     расхождении прав канон — правится копия;
   • descriptions — описание (`description` передней части) каждого `.claude/skills/*/SKILL.md` не длиннее 600 знаков,
-    сумма — не больше 18 000, скилл не скрыт от модели (`disable-model-invocation`).
+    сумма — не больше 18 000, скилл не скрыт от модели (`disable-model-invocation`);
+  • versions — равенство и формат (`X.Y.Z`) корневого `VERSION` и `.claude/skills/design-deep-dive/VERSION`.
 
-    python3 .claude/skills/design-deep-dive/scripts/maint/sync_check.py [all | generators | copies | descriptions]
+    python3 .claude/skills/design-deep-dive/scripts/maint/sync_check.py [all | generators | copies | descriptions | versions]
                                                                          [--only ID[,ID…]] [--list] [--json]
     python3 .claude/skills/design-deep-dive/scripts/maint/sync_check.py --selftest
 
@@ -255,6 +256,35 @@ def check_descriptions(data: dict, root: Path = ROOT) -> tuple[dict, int]:
     return {"skills": len(rows), "total": total, "over": over, "hidden": hidden, "status": status}, bad
 
 
+# ─────────────────────────────── версии ───────────────────────────────
+
+VER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+def check_versions(data: dict, root: Path = ROOT) -> tuple[dict, int]:
+    spec = data.get("versions") or {}
+    files = list(spec.get("files") or ("VERSION", ".claude/skills/design-deep-dive/VERSION"))
+    vals, probs = {}, []
+    for rel in files:
+        p = root / rel
+        if not p.is_file():
+            probs.append(f"нет файла {rel}")
+            continue
+        v = p.read_text(encoding="utf-8").strip()
+        vals[rel] = v
+        if not VER_RE.match(v):
+            probs.append(f"{rel}: неверный формат «{v}» (нужен X.Y.Z)")
+    if len(set(vals.values())) > 1:
+        probs.append("расхождение версий: " + ", ".join(f"{k}={v}" for k, v in vals.items()))
+    bad = int(bool(probs))
+    status = "FAIL" if bad else "OK"
+    ver_str = next(iter(vals.values()), "—") if len(set(vals.values())) == 1 else "расхождение"
+    print(f"{status:<6}{'versions':<24}версия {ver_str} ({', '.join(files)})")
+    for msg in probs:
+        print(f"        {msg}")
+    return {"files": vals, "problems": probs, "status": status}, bad
+
+
 # ─────────────────────────────── самопроверка ───────────────────────────────
 
 def selftest() -> int:
@@ -342,6 +372,14 @@ def selftest() -> int:
         ok_if("описания: 601 знак, скрытый скилл и сумма сверх предела — FAIL с именами",
               bad == 3 and ".claude/skills/b/SKILL.md: 601" in out and ".claude/skills/c/SKILL.md: скрыт" in out
               and "сумма 1202 > 1000" in out)
+        (d / "VERSION").write_text("2.7.0\n", encoding="utf-8")
+        (sk / "design-deep-dive").mkdir(parents=True, exist_ok=True)
+        (sk / "design-deep-dive" / "VERSION").write_text("2.7.0\n", encoding="utf-8")
+        (vres, bad), _ = quiet(check_versions, {"versions": {"files": ["VERSION", ".claude/skills/design-deep-dive/VERSION"]}}, d)
+        ok_if("версии: VERSION и design-deep-dive/VERSION совпадают — OK", vres["status"] == "OK" and bad == 0)
+        (sk / "design-deep-dive" / "VERSION").write_text("2.6.0\n", encoding="utf-8")
+        (vres, bad), out = quiet(check_versions, {"versions": {"files": ["VERSION", ".claude/skills/design-deep-dive/VERSION"]}}, d)
+        ok_if("версии: расхождение VERSION и design-deep-dive/VERSION — FAIL", bad == 1 and "расхождение" in out)
     print(f"selftest: {ok} OK, {fail} FAIL")
     return 0 if not fail else 1
 
@@ -351,7 +389,8 @@ def selftest() -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0],
                                  epilog=__doc__.split("\n", 2)[2], formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", nargs="?", default="all", choices=("all", "generators", "copies", "descriptions"))
+    ap.add_argument("what", nargs="?", default="all",
+                    choices=("all", "generators", "copies", "descriptions", "versions"))
     ap.add_argument("--only", default="", help="id генераторов через запятую")
     ap.add_argument("--list", action="store_true", help="строки данных без запуска")
     ap.add_argument("--json", action="store_true", help="итог JSON в stdout после таблицы")
@@ -369,6 +408,7 @@ def main(argv=None) -> int:
             for c in data.get("copies") or []:
                 print(f"copies      {c['id']:<24}{c['copy']} § {c['copy_section']} ← {c['canon']} § {c['canon_section']}")
             print(f"descriptions {data.get('descriptions', {}).get('skills', '')}")
+            print(f"versions     {', '.join((data.get('versions') or {}).get('files') or [])}")
             return 0
         only = {x.strip() for x in a.only.split(",") if x.strip()} or None
         unknown = sorted((only or set()) - {g["id"] for g in data.get("generators") or []})
@@ -387,11 +427,16 @@ def main(argv=None) -> int:
             print("== описания скиллов")
             report["descriptions"], n = check_descriptions(data)
             bad += n
+        if a.what in ("all", "versions"):
+            print("== файлы версии")
+            report["versions"], n = check_versions(data)
+            bad += n
         gens = report.get("generators") or []
         counts = {s: sum(r["status"] == s for r in gens) for s in ("OK", "FAIL", "XFAIL", "XPASS")}
         print(f"ИТОГО: генераторы — OK {counts['OK']}, FAIL {counts['FAIL']}, XFAIL {counts['XFAIL']}, "
               f"XPASS {counts['XPASS']}; копий расходится — {sum(r['status'] == 'FAIL' for r in report.get('copies', []))}; "
-              f"описания — {report.get('descriptions', {}).get('status', '—')}; находок {bad}")
+              f"описания — {report.get('descriptions', {}).get('status', '—')}; "
+              f"версии — {report.get('versions', {}).get('status', '—')}; находок {bad}")
         if a.json:
             for r in gens:
                 r.pop("output", None)

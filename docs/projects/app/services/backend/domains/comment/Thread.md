@@ -3,7 +3,7 @@ id: comment.Thread
 kind: aggregate
 context: comment
 name: Thread
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

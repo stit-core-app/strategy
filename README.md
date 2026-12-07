@@ -1,301 +1,98 @@
-<div align="center">
+# stit-core-app/strategy
 
-# business-strategy-template
+Design-time источник истины единого веб-приложения [`stit-core-app`](https://github.com/stit-core-app) для просмотра, редактирования и фасилитации карт четырёх авторских методов — Карты процесса-опыта (КПО), Карты реализации историй (КРИ), Карты гипотез (КГ) и LinkedSWOT. Репозиторий построен как форк с историей от [`business-strategy-template`](https://github.com/stit-core/business-strategy-template) (`v2.7.0`) в стандарте [`stit-core`](https://github.com/stit-core). ИИ-агенты (**Claude Code, Codex, Antigravity**) работают здесь через обвязку скиллов и правил (`.claude/` и `.agents/`), детерминированные утилиты схем, дотошную межслойную верификацию и строгую `forward-only` гигиену без продуктового кода в репозитории.
 
-### Понятый бизнес, рынок и стейкхолдеры → стратегия. Продукт — один из возможных исходов
-
-Design-time источник истины **стратегии бизнеса**. Аналитик (или сам заказчик в
-клиент-режиме) разбирает бизнес, его проблемы, процессы, рынок, спрос по работам и
-стейкхолдеров — и строит стратегию: от факторов **SWOT** через **Карту гипотез**
-до **задач проверки**. Исход не обязан быть IT-продуктом — проблему бизнеса может
-закрыть и отдельная **задача** (`task`). Когда стратегия требует продукта,
-открывается опциональная ветка проектирования (`docs/projects/<slug>/`), чьи
-stable-артефакты потом **читают** код-репо.
-
+[![Шаблон](https://img.shields.io/badge/template-business--strategy--template_2.7.0-0f172a)](https://github.com/stit-core/business-strategy-template)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2563eb)](LICENSE)
-[![Часть stit](https://img.shields.io/badge/stit-открытые_шаблоны-6366f1)](https://github.com/stit-core)
-[![Method](https://img.shields.io/badge/method-авторские_методы-0ea5e9)](#методология-в-двух-словах)
-[![Process](https://img.shields.io/badge/process-AI--driven_скиллы-8b5cf6)](#воркфлоу)
-[![SoT](https://img.shields.io/badge/role-design--time_SoT-22c55e)](#место-в-экосистеме)
+[![Приложение](https://img.shields.io/badge/app-stit--core--app-0ea5e9)](https://github.com/stit-core-app)
+[![Стандарт](https://img.shields.io/badge/stit--core-открытые_шаблоны-6366f1)](https://github.com/stit-core)
 
-</div>
-
-> Разработка идёт в приватном Gitea (`git.stit.tech/stit-core/business-strategy-template`), публичное зеркало — [github.com/stit-core/business-strategy-template](https://github.com/stit-core/business-strategy-template). Как с ним работать вне инфраструктуры stit — в [профиле stit-core](https://github.com/stit-core).
+> Разработка ведётся в приватном Gitea (`git.stit.tech/stit-core-app/strategy`), публичное зеркало — [github.com/stit-core-app/strategy](https://github.com/stit-core-app/strategy). Обзор приложения и инструкция быстрого запуска — в [профиле stit-core-app](https://github.com/stit-core-app).
 
 ---
 
-## Что это
+## Место в проекте и связка репозиториев
 
-Шаблон импортируется **под бизнес** и форкается **первым** — сразу после корня
-проекта. Стратегия — всегда; продукт — опциональный downstream, который
-заводится, только когда исход требует его:
+Весь проект `stit-core-app` живёт в единой корневой папке `~/git/stit-core-app/` — рабочей копии репозитория [stit-core-app/harness](https://github.com/stit-core-app/harness) из [harness-template](https://github.com/stit-core/harness-template). Этот репозиторий занимает вложенную папку `~/git/stit-core-app/strategy`, проектирует продукт до кода и отдаёт `stable`-артефакты и манифест готовности `ready.yaml` соседним рабочим копиям односторонне и read-only:
 
-```
-СТРАТЕГИЯ (всегда) — сверху вниз:
-
-БИЗНЕС (+ реестр проблем + стейкхолдеры) →  AJTBD (спрос по работам) →  SWOT (ставки)          →  КАРТА ГИПОТЕЗ
-docs/business/                              docs/ajtbd/                 docs/swot/<analysis>/     docs/hypothesis-map/<map>/
-profile · offering · channel ·              segment · job · job-graph · swot.yaml: рамка ·        map.yaml: цели · метрики ·
-competitor · current-metric ·               solution · segment-problem  стороны · тренды ·        субъекты · гипотезы · задачи; map.md
-material · business-problem (реестр) ·                                  угрозы · ставки; swot.md
-stakeholder · stakeholder-map
-
-КАРТА ПРОЦЕССА-ОПЫТА — наравне с AJTBD, по методу следом за Картой гипотез: где в процессе сработают цель и гипотезы
-docs/xpm/<map>/
-map.yaml: дорожки · этапы · каналы · точки, триггеры, события · линии · барьеры и средства; map.md — читаемый вид
-
-ИСХОД проблемы (по результату стратегии):
-  • task — закрывает проблему без продукта (процесс, партнёрство, цена, операционное действие)
-  • ПРОДУКТ (опционально, под ставку/гипотезу) — docs/projects/<slug>/
-        vision + user / object / action / capability / boundary / surface / integration / constraint / market
-        + факты и голос продукта (facts.yaml · voice*.yaml)
-        ├─ interface/          (Карта реализации историй, навигация и сценарии — кроме сайта и лендинга)
-        ├─ services/           (сервисы: реестр + паспорта + домены внутри)
-        ├─ screens/            (карта экранов / flow / screen / block / shell / тексты интерфейса — кабинет)  →  макет — design/
-        ├─ fsd/                (карта слайсов фронтовой поверхности кабинета)  →  код-репо читают
-        ├─ site/               (бриф / смысл / карта / планы / тексты по слотам — сайт и лендинг)  →  макет — design/, код-репо читают
-        ├─ design/             (облик: бренд / дизайн-система / ассеты / макет в Claude Design / приёмка)  →  код-репо читают
-        ├─ telegram-bot-flow/  (фичи: dialog / window / use-case + сквозные command / notification — bot-поверхности)  →  код-репо читают
-        └─ mobile/             (экраны / сценарии / фичи / входы / разрешения / системные действия / виджеты / фон — мобильные поверхности)  →  код-репо читают
-```
-
-Артефакты — **чистая аналитика**, на код напрямую не мапятся. Сегменты по работам
-живут в `docs/ajtbd/` (Advanced JTBD): трение сегмента (`segment-problem`)
-доказывает проблему бизнеса (`business-problem`), а граф работ и механики ценности
-питают и стратегию, и — если дело дошло до продукта — его возможности. Исход
-проблемы может остаться **задачей** (`task` в Карте гипотез); продуктовый слой
-заводится, только когда ставка/гипотеза требуют его. Связь «проблема ↔ продукт» —
-M:N (`vision.addresses-problem`). Макет собирает слой дизайна (`design/`) по слою
-страницы или экранам; облик продукта живёт только в нём.
-
-> **Юридическая рамка:** гарантируем доставку по scope (продукт или задача); метрики
-> (Карта гипотез) — совместный с бизнесом **best-effort таргет**, не гарантия исхода.
-
-## Методология в двух словах
-
-- **business** (нестрогая картина + строгие реестры) — кто этот бизнес: профиль,
-  оффер, каналы, конкуренты, текущие KPI, **реестр проблем бизнеса**
-  (`business-problem` — граница гарантии scope и best-effort таргета) **и реестр
-  стейкхолдеров** (`stakeholder` · `stakeholder-map` — конкретные люди-решатели,
-  их роли/власть/стойка/драйверы и карты связей и вовлечения; единственное место
-  с конкретными лицами, вне handoff; сверка стойки со swot/hypothesis-map —
-  `/cross-audit` углы `stakeholder-*`). Источник — материалы клиента + рой
-  web-research.
-- **ajtbd** (строгий, Advanced JTBD) — кто наш сегмент **по работам**, а не по
-  демографии: сегмент (бандл Core Jobs + 1 Big Job + Score), граф работ (CPR + 11
-  механик ценности), нанятые решения и трения. Многоволновой рой web-research +
-  опц. JTBD-интервью. Трение клиента (`segment-problem`) ≠ проблема бизнеса
-  (`business-problem`); первое доказывает второе.
-- **swot** (строгий, LinkedSWOT, метод Александра Бындю) — за счёт чего возможен
-  следующий шаг: под одно решение — рамка (объект, решение, горизонт), сильные и
-  слабые стороны, тренды и угрозы с основаниями и ставки «действие, чтобы ценность»;
-  у каждой связи ставки с фактором — роль и пояснение. Папка на анализ — `swot.yaml`
-  по схеме, номера карточек авторские (СИ-1, Т-1, СТ-1). Анализ собирают на сессии:
-  подготовка и PDF → сессия → разбор записи → углубление по пробелам; каждую ставку
-  сверяют с миссией, ценностями и видением лидеров и решают по ней — перенести,
-  исследовать, отложить или отказаться. Выбранные ставки раскрываются в целях и
-  гипотезах Карты гипотез, итоги проверок возвращаются в анализ, следующий пересмотр
-  назван в нём самом; доска — приложение lswot-app.
-- **hypothesis-map** (строгий, Карта гипотез, метод Александра Бындю) — под
-  какие метрики целимся: цель с основными и балансирующими метриками ←
-  субъекты с болями и желаниями ← гипотезы «если · то · потому что · тогда» ←
-  задачи проверки и воплощения. Папка на карту — `map.yaml` по схеме, номера
-  элементов авторские (Ц-1, Г-2), карт несколько — по контурам; верхняя цель
-  служит проблеме бизнеса. Карту собирают на стратсессии: подготовка и PDF →
-  сессия → разбор записи → запуск веток с карточками проверки → каденции;
-  холст — приложение hypothesis-map-app. Метрика — ориентир, не гарантия.
-  Терминал стратегии — **задача** (`task`): она может закрыть проблему сама
-  либо развернуться в продукт.
-- **xpm** (Карта процесса-опыта, метод Андрея Шапиро) — процесс бизнеса одной
-  схемой: дорожки участников, людей и машин, ключевые точки, где решают,
-  меняют и встречаются, линии тока, где поток ждёт и рвётся, барьеры со
-  средствами. Карту собирают с участниками процесса: подготовка к сессии и PDF
-  к звонку → сессия → разбор расшифровки. Найденное уходит вверх — в проблемы
-  бизнеса и трения сегментов — и вниз — в возможности продукта, рабочие
-  истории интерфейса и сервисы; холст карты — приложение XPM-app.
-- **projects/`<slug>`** (опционально) — когда исход стратегии — продукт под
-  проблему(ы): vision + user / object / action / capability / boundary /
-  surface / integration / constraint / market, факты и голос продукта, плюс
-  вложенные `interface/`, `services/`, `screens/` и `fsd/` (кабинет — `web`
-  рода `app`; `admin`, `desktop`, `embed`), `site/` (сайт и лендинг: бриф,
-  смысл, карта, планы и тексты страниц), `telegram-bot-flow/` (bot-поверхности)
-  или `mobile/` (мобильные приложения: экраны, push и другие входы, разрешения,
-  голос и системные действия, виджеты, фоновая работа) и облик продукта
-  `design/` (бренд, дизайн-система, ассеты, макет). Если проблему закрывает
-  задача (`task`), продуктовый слой не заводится.
-
-Приложения методов — XPM-app, hypothesis-map-app, lswot-app и sim-app (Карта
-реализации историй), каждое в своей организации Gitea и GitHub (`xpm-app`,
-`hypothesis-map-app`, `lswot-app`, `sim-app`): поднимается локально в Docker и
-даёт холст, правку руками и агентом, подготовку и ведение сессии; без него слой
-работает файлами, подключение —
-[`.claude/rules/method-layers.md`](.claude/rules/method-layers.md) §4.
-
-Каждый слой ведёт свой deep-dive-скилл через `AskUserQuestion`, пишет state в
-свою ветку единого дерева оркестратора (`.claude/skills/entrypoint/state/`;
-клиент-режим — `.claude/skills/entrypoint-for-business/state/`), не выдумывает
-домен и не повышает `draft → stable` без подтверждения. Сквозную
-консистентность ловит рой `/cross-audit`.
-
-Сайт, лендинг и облик продукта проектируются против нейрослопа: скилл
-`/design-deep-dive` ведёт агентов по своей базе знаний (интерфейс и поведение,
-структура и конверсия сайта, тексты, подача, картинки, видео и 3D, макет в
-Claude Design) и на каждом этапе называет, каких примет «дефолтного вида»
-избегает. Второй детектор и второй взгляд — открытые скиллы
-[Hallmark](https://github.com/nutlope/hallmark) и
-[Impeccable](https://github.com/pbakaus/impeccable): скилл предлагает их
-человеку на этапах проверки.
-
-## Место в экосистеме
-
-Это **design-time source of truth** стратегии (и проектирования продукта, когда он
-нужен) — один из 8 шаблонов `stit-core/*`; рядом — 2 библиотеки. Корень проекта
-`~/git/<org>/` — рабочая копия репо `<org>/harness`, своей папки у него нет; остальные
-форки орги лежат в нём папками:
-
-| Шаблон → форк | Роль |
-|---|---|
-| [`harness-template`](https://github.com/stit-core/harness-template) → `<org>/harness` | корень проекта — сама папка `~/git/<org>/`: карта проекта `CLAUDE.md` и общие настройки сессии; из него ведётся вся работа |
-| `business-strategy-template` → `<org>/strategy` | **этот**: бизнес, AJTBD, SWOT, Карта гипотез, Карта процесса-опыта, продукты (vision/surface, interface — Карта реализации историй, screens, fsd, telegram-bot-flow, mobile, services + domains, страницы сайта и лендинга, облик продукта), ИТ-периметр |
-| [`project-infra-template-compose`](https://github.com/stit-core/project-infra-template-compose) → `<org>/infra` | runtime проекта (docker-compose на VPS) и хаб: программы сквозных задач, выкатка тегов (`make bump`) |
-| [`go-backend-template`](https://github.com/stit-core/go-backend-template) → `<org>/backend` | Go-сервис |
-| [`spa-frontend-template`](https://github.com/stit-core/spa-frontend-template) → `<org>/frontend` | React SPA (кабинет, всё за логином) |
-| [`seo-frontend-template`](https://github.com/stit-core/seo-frontend-template) → `<org>/site` | Astro SEO-сайт (индексируемый контент) |
-| [`telegram-bot-template`](https://github.com/stit-core/telegram-bot-template) → `<org>/<bot>` | Telegram-бот |
-| [`mobile-template`](https://github.com/stit-core/mobile-template) → `<org>/mobile` | KMP-приложение Android + iOS |
-
-Библиотеки: `golibinfra` (Go-киты), `pylibinfra` (Python-киты).
-
-**Флоу.** Первым заводится корень проекта `~/git/<org>/` из шаблона корня
-`harness-template` (репозиторий `<org>/harness`) — папка с картой проекта
-`CLAUDE.md`, куда клонируются все репо проекта; из корня одной сессией Claude Code
-ведётся вся работа, в каждом репо — его скиллами. Проектирование стартует здесь:
-стратегия — клон этого шаблона с историей → `<org>/strategy`, новые версии шаблона
-приходят в неё слиянием его тега; аналитик (`/entrypoint`) или клиент
-(`/entrypoint-for-business`) проектирует всё, что можно, до кода. Порядок —
-материалы заказчика, верхние слои по желанию (пропуск — долгом), продукт, набросок
-облика примерно параллельно продукту, интерфейс, экраны, тексты интерфейса и
-компоненты дизайн-системы, макет, после принятого макета — FSD-карта, затем домены,
-сервисы и ИТ-периметр; начать можно с любого места.
-Реализация — из корня, по stable-артефактам: `/init-project` в `<org>/infra`
-читает strategy и проектирует инфру, а сквозная задача ведётся программой в хабе
-`<org>/infra`. Изменение дизайна по ходу — здесь, скиллами этого репо из той же
-сессии корня; прямой заход в этот репо — тоже нормальный режим.
-
-Когда стратегия рождает продукт, его stable-артефакты **читают** код-репо (read-only,
-односторонне):
-
-| Соседний репо | Читает из этого репо |
-|---|---|
-| `<org>/backend` | `projects/<slug>/services/<svc>/domains/<ctx>/` + паспорт сервиса (scaffold доменов в Go по сервису) |
-| `<org>/frontend` | `projects/<slug>/fsd/<surface>/` (карта слайсов → scaffold) + `screens/<surface>/` (карта маршрутов, тексты интерфейса) + `design/` (дизайн-система, исходники холста с принятыми артбордами экранов, `REVIEW.md`, манифест готовности
-`ready.yaml`) + `interface/` и домены (контекст) |
-| `<org>/site` | `projects/<slug>/site/<surface>/` (бриф, карта, планы, тексты по слотам → страницы и коллекции) + факты и голос продукта + `design/` (дизайн-система, арт-дирекция, движение, ассеты, исходники холста с принятыми артбордами страниц,
-`REVIEW.md`, манифест готовности `ready.yaml`) + каталоги базы скилла; всё это — снимком с локом отпечатков |
-| `<org>/<bot>` | `projects/<slug>/telegram-bot-flow/<surface>/` (диалоги бота → код) + голос продукта |
-| `<org>/mobile` | `projects/<slug>/mobile/<surface>/` (карта приложения → scaffold в `{shared,androidApp,iosApp}/`) + `interface/` и домены (контекст) + токены дизайн-системы (тема) и голос продукта |
-| `<org>/infra` | скиллы хаба — `projects/<slug>/{vision,surface}.md` (`/init-project`, `/stack-deep-dive`, `/de-template`; род веб-поверхности `web-kind` — какой код-репо поднимать); `services/`, паспорта, `projects/infrastructure/` и манифесты готовности `ready.yaml` — контекст при планировании (`/plan`) |
-
-Полный контракт — [`docs/README.md`](docs/README.md), раздел «Что docs отдаёт соседям».
-Канон карты экосистемы и флоу —
-[`docs/reference/ecosystem.md` шаблона хаба](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/ecosystem.md),
-корня проекта и его `CLAUDE.md` —
-[`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-там же.
-
-## Путь форка
-
-Сначала — корень проекта `~/git/<org>/` из шаблона корня `stit-core/harness-template`
-(`Use this template` → `<org>/harness` или копия, шаги ведёт `/init-root`; канон —
-[`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-шаблона хаба), затем клон этого шаблона с историей в `~/git/<org>/strategy`: remote
-`template` с закрытым push (`git remote set-url --push template no_push`), `origin` —
-`<org>/strategy` → откройте `claude` в корне проекта → `/entrypoint`; по шагам —
-[`docs/getting-started.md`](docs/getting-started.md). Рекомендуемый вход — два
-оркестратора `/entrypoint` (аналитик) и `/entrypoint-for-business` (клиент); под
-ними рой deep-dive/audit-исполнителей, прямой вызов которых тоже допустим.
-
-## Воркфлоу
-
-Информация приходит **не линейно** — созвон на 3 часа, разрозненные заметки,
-сигнал из жизни. Поэтому рекомендуемый вход — **оркестратор**, который сам
-разложит сырьё по слоям и маршрутизирует к исполнителю:
-
-- **`/entrypoint`** (аналитик) — принимает сырьё любого объёма, классифицирует
-  по слоям/kind, предлагает маршрут и делегирует исполнителю. Пять режимов:
-  наполнить · актуализировать · рефакторить · чистить · аудитить. Даёт срез
-  «где мы во всём воркфлоу».
-- **`/entrypoint-for-business`** (клиент) — то же в бизнес-языке, без жаргона;
-  все темы ведёт сам, а SWOT-анализ и Карту процесса-опыта строит аналитик — по
-  рассказу клиента и встрече с участниками; эскалация «нужен аналитик», push в
-  ветку `client`.
-
-Семантический поток слоёв (зависимости сверху вниз) — опора маршрутизации:
-
-```
-business (профиль + реестр проблем + стейкхолдеры) → ajtbd (спрос по работам) → swot (ставки)
-  → hypothesis-map (цель · метрика · субъект · гипотеза · задача) → xpm (процесс бизнеса; наравне с ajtbd)
-  → [опц.] projects/<slug>: продукт ∥ набросок облика (design)
-       кабинет — interface → screens → макет (design) → fsd; сайт и лендинг — site → макет (design);
-       бот и мобильное — interface → telegram-bot-flow / mobile;
-       затем services и домены → infrastructure (ИТ-периметр бизнеса)
-```
-
-Под оркестратором — рой исполнителей, прямой вызов которых тоже допустим:
-
-| слой | исполнители | аудит |
+| Репозиторий | Основа в [stit-core](https://github.com/stit-core) | Роль и что читает из `../strategy` |
 |---|---|---|
-| `business` (+ реестр `business-problem` + стейкхолдеры `stakeholder` · `stakeholder-map`) | `/business-deep-dive` | `/cross-audit` (своего узкого нет) |
-| `ajtbd` | `/segment-deep-dive` · `/job-graph-deep-dive` · `/jtbd-interview` | `/ajtbd-audit` |
-| `swot` | `/swot-deep-dive` | `/swot-audit` |
-| `hypothesis-map` | `/hypothesis-map-deep-dive` | `/hypothesis-map-audit` |
-| `xpm` | `/xpm-deep-dive` | `/xpm-audit` |
-| `projects/<slug>` (опц.) | `/project-deep-dive` · `/design-deep-dive` · `/interface-deep-dive` · `/screen-deep-dive` · `/fsd-deep-dive` · `/telegram-bot-flow-deep-dive` · `/mobile-deep-dive` · `/service-deep-dive` · `/domain-deep-dive` | `/project-audit` · `/design-audit` · `/interface-audit` · `/screen-audit` · `/fsd-audit` · `/telegram-bot-flow-audit` · `/mobile-audit` · `/service-audit` |
-| `projects/infrastructure` | `/infrastructure-deep-dive` | `/infrastructure-audit` |
+| [stit-core-app/harness](https://github.com/stit-core-app/harness) | [harness-template](https://github.com/stit-core/harness-template) | корень проекта (`~/git/stit-core-app/`): единая карта `CLAUDE.md` (`AGENTS.md`), скиллы корня (`/init-root`, `/root-status`, `/plan-fact`) и локальная папка `~/git/stit-core-app/local/` вне Git |
+| **stit-core-app/strategy** | [business-strategy-template](https://github.com/stit-core/business-strategy-template) (`v2.7.0`) | **этот репозиторий**: продуктовое ядро `docs/projects/app/`, дизайн-система, КРИ, экраны, макет, FSD-карта, DDD-домены, ИТ-периметр и встроенные карты-примеры `docs/xpm/` |
+| [stit-core-app/frontend](https://github.com/stit-core-app/frontend) | [spa-frontend-template](https://github.com/stit-core/spa-frontend-template) | десктопный кабинет (React SPA): читает `docs/projects/app/{fsd,screens,design,interface}/` и [`docs/projects/app/design/web/ready.yaml`](docs/projects/app/design/web/ready.yaml) |
+| [stit-core-app/backend](https://github.com/stit-core-app/backend) | [go-backend-template](https://github.com/stit-core/go-backend-template) и [golibinfra](https://github.com/stit-core/golibinfra) | Go-бэкенд: читает [`docs/projects/app/services/`](docs/projects/app/services/service.md), DDD-домены `docs/projects/app/services/backend/domains/`, встроенные карты [`docs/xpm/`](docs/xpm/README.md) и утилиты слоёв методов |
+| [stit-core-app/infra](https://github.com/stit-core-app/infra) | [project-infra-template-compose](https://github.com/stit-core/project-infra-template-compose) | хаб Compose и установка: читает [`docs/projects/app/vision.md`](docs/projects/app/vision.md), [`docs/projects/app/surface.md`](docs/projects/app/surface.md), `services/` и [`docs/projects/infrastructure/`](docs/projects/infrastructure/README.md); ведёт программы сквозных задач, запуск из GHCR (`make up`), подключение стратегий (`connect-strategies`), вход агента (`make api`) и выкатку (`make bump`) |
 
-Сквозную семантику всех слоёв ловит рой `/cross-audit`. Когда дозревший продукт
-(`vision.lifecycle → stable`) меняет реальность бизнеса, оркестратор ведёт
-восходящую сверку `project → business` (новые оферы/метрики/проблемы с провенансом
-`from-project`).
+---
 
-Клиент ведёт сессию сам через единый вход `/entrypoint-for-business` —
-бизнес-язык без жаргона, эскалация «нужен аналитик», push в ветку `client`.
+## Устройство проекта `docs/projects/app/` и карт
 
-## Инварианты
+Все четыре метода сведены в единую модель продукта [`docs/projects/app/`](docs/projects/app/vision.md):
 
-- **Forward-only** — только «что есть и куда идём», без журналов прошлого.
-- **Артефакты — source of truth**, всё остальное собирается по ним.
-- **Канон формы продуктовых слоёв** — один раз в `docs/projects/_template/`; данные —
-  в папках проектов.
-- **Связи семантические**, не slug-валидируемые; рассинхрон ловит `/cross-audit`.
-- **Сквозные рёбра — снизу-вверх**: связь живёт у сущности ниже по потоку — у
-  слоёв методов, возможностей и пользователей продукта это `refs` с адресом,
-  родом и пояснением (`.claude/rules/method-layers.md`), у остальных —
-  поле-ссылка (`vision.addresses-problem`); обратную сторону сводит `/cross-audit`.
-- **AJTBD питает соседей**: трение сегмента доказывает проблему бизнеса, механики
-  графа работ — кандидаты в возможности продукта.
-- **Продукт — опциональный исход**: проблему может закрыть задача (`task`); слой
-  `docs/projects/` заводится, только когда стратегия требует продукта.
-- **Восходящий поток `project → business`**: дозревший продукт
-  (`vision.lifecycle → stable`) питает business (оферы / метрики / реестр проблем)
-  через провенанс `from-project`.
-- **Метрика — best-effort таргет, не гарантия.**
-- **Экспертиза священна** — доменные и продуктовые формулировки дают бизнес,
-  аналитик и архитектор, не голова агента; облик — только в слое дизайна,
-  утверждает владелец продукта.
-- **Коммит / push — гейт человека.**
+- **Две поверхности в [`surface.md`](docs/projects/app/surface.md):** десктопный кабинет `web` (`type: web`, `web-kind: app`, ширины `1280`–`2560` без мобильной версии) и программный вход `agent-api` (`type: api` — обычный REST API для внешнего агента без встроенного ИИ в кабинете и без MCP-прослоек).
+- **Единая тёмная оболочка и неприкосновенные авторские карты ([`docs/projects/app/design/`](docs/projects/app/design/DESIGN.md)):** проекты заказчиков, шапка с переключателем методов, выдвижная правая панель поверх края полотна, файлы карты, журнал правок с разрешением столкновений, ветки комментариев, метки «перепроверить», находки аудита и База знаний (`?` — «Помощь») общие для всех методов. Светлый рендер применяется только при экспорте PDF и снимков под печать; авторская нотация каждого метода не перекрашивается и не искажается оболочкой.
+- **Пять карт реализации историй (КРИ) в `docs/projects/app/interface/web/`:** опираются на общий файл навигации и сценариев [`ia.yaml`](docs/projects/app/interface/web/ia.yaml) и непересекающиеся диапазоны номеров историй — общая оболочка и КПО (`< 200`, [`story-map.yaml`](docs/projects/app/interface/web/story-map.yaml)), Карта гипотез (`+200`), Карта реализации историй (`+400`) и LinkedSWOT (`+600`).
+- **Единый сервис `backend` и DDD-домены ([`docs/projects/app/services/`](docs/projects/app/services/architecture.md)):** поверх общих контекстов (`project`, `journal`, `comment`, `mark`, `finding`, `exchange`, `auth`, `user`) работает контекст метода [`xpm`](docs/projects/app/services/backend/domains/xpm/README.md), рядом с которым по тому же контракту подключаются контексты `hm`, `sim` и `swot`. Загрузка карт из смонтированных стратегий заказчика в Postgres и атомарная обратная выгрузка выполняются кодом бэкенда за секунды без расхода токенов LLM. Физическое размещение описано в [`docs/projects/infrastructure/`](docs/projects/infrastructure/README.md).
+- **Встроенные карты-примеры в [`docs/xpm/`](docs/xpm/README.md):** тренировочная карта процесса работы со стандартом [`docs/xpm/kak-rabotat/`](docs/xpm/kak-rabotat/map.md) («Как работать со stit-core») и большая показательная карта клиники [`docs/xpm/zapis-k-vrachu/`](docs/xpm/zapis-k-vrachu/map.md) («Визит к врачу»).
+- **Ветки `import/<метод>` для трёх методов в очереди:** проектные наработки Карты гипотез, Карты реализации историй и LinkedSWOT сохранены в удалённых ветках `import/<метод>` этого репозитория для последовательного переноса в `docs/projects/app/` по образцу выпущенного ядра КПО.
 
-Структура каталогов и каноны слоёв — [`docs/README.md`](docs/README.md) и
-README каждого слоя; гайд для агента — [`CLAUDE.md`](CLAUDE.md).
+---
 
-## Часть экосистемы stit
+## Мультиагентная работа и принципы
 
-Это один из открытых шаблонов stit (Apache-2.0) — фундамент «-1 уровня»,
-берите бесплатно и владейте. Карта всех шаблонов и точка входа —
-**[витрина stit](https://github.com/stit-core)**. Нужна
-команда аналитиков, методология или поддержка —
-**[пишите в Telegram @gommgo](https://t.me/gommgo)**.
+- **Единая обвязка для `Claude Code, Codex, Antigravity`:** системный канон загружается через [`CLAUDE.md`](CLAUDE.md) и симлинк [`AGENTS.md`](AGENTS.md), правила — через `.claude/rules/` и `.agents/rules/`, 33 скилла — через `.claude/skills/` и `.agents/skills/`. Сессия ведётся из корня `~/git/stit-core-app/` (командами в подоболочке `(cd strategy && …)`) или напрямую из папки репозитория через оркестраторы `/entrypoint` и `/entrypoint-for-business`.
+- **Дотошность и архитектурная гигиена:**
+  - *Сначала стратегия, затем код:* любое изменение продуктового поведения, экранов, текстов, FSD-карты или доменных контрактов сначала фиксируется и проверяется здесь (`../strategy`), и только после этого переносится в `../frontend`, `../backend` и `../infra` (ручные правки кода и инфраструктуры в обход стратегии запрещены).
+  - *Верификация живыми утилитами сквозь слои:* после правок карт, схем, экранов или производных дизайн-системы обязательно прогоняются реальные проверочные скрипты и узкие аудиты (`/*-audit`, `/cross-audit`) с проверкой граничных состояний, сходимости ролей, адресов `refs` и отсутствия тихих ошибок.
+  - *Чистота `forward-only`:* в репозитории хранится только актуальное устройство без хроник прошлого и мёртвых секций; устаревшие артефакты удаляются тем же коммитом, а рабочие черновики и временные выгрузки живут во внешнем `~/git/stit-core-app/local/` корня проекта.
+- **Синхронизация с шаблоном `business-strategy-template`:** у `remote template` закрыт push (`git remote set-url --push template no_push`), собственные вехи стратегии помечаются тегами `app-vX.Y.Z`, а новые версии шаблона `vX.Y.Z` вливаются штатным `git merge vX.Y.Z`.
 
-## Лицензия
+---
 
-**Apache-2.0** — см. [`LICENSE`](LICENSE).
+## Команды и проверки
+
+Окружения утилит методов и скилла `design-deep-dive` разворачиваются один раз в `~/.cache/` и переиспользуются всеми проверками:
+
+```bash
+# Установка изолированных окружений проверок:
+.claude/skills/xpm-deep-dive/scripts/install.sh
+.claude/skills/design-deep-dive/scripts/install.sh
+
+# Проверка и пересборка карт слоёв методов:
+python3 -I .claude/skills/xpm-deep-dive/scripts/xpm.py check
+python3 -I .claude/skills/xpm-deep-dive/scripts/xpm.py build
+python3 -I .claude/skills/interface-deep-dive/scripts/sim.py check app/web
+python3 -I .claude/skills/interface-deep-dive/scripts/sim.py build app/web
+python3 -I .claude/skills/hypothesis-map-deep-dive/scripts/hm.py check
+python3 -I .claude/skills/swot-deep-dive/scripts/swot.py check
+python3 -I .claude/skills/method-context/scripts/context.py selftest
+
+# Проверка продуктовых слоёв app и ссылок:
+~/.cache/design-deep-dive/venv/bin/python .claude/skills/design-deep-dive/scripts/project/screen_map.py check app web
+~/.cache/design-deep-dive/venv/bin/python .claude/skills/design-deep-dive/scripts/project/fsd.py check app web
+~/.cache/design-deep-dive/venv/bin/python .claude/skills/design-deep-dive/scripts/project/ds_build.py check app
+python3 -I .claude/skills/design-deep-dive/scripts/maint/refcheck.py --strict README.md CLAUDE.md
+
+# Полный проверочный контур (гейт репозитория):
+./scripts/check.sh         # или: make check
+```
+
+---
+
+## Документация и статус
+
+| Документ | Содержание |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md) | системный канон репозитория: роутер слоёв, священность экспертизы, зоны правок, дотошность и гигиена |
+| [`docs/projects/app/vision.md`](docs/projects/app/vision.md) | продуктовое видение `stit-core-app`, роли, принципы опыта, системные сценарии, ограничения и границы |
+| [`docs/projects/app/surface.md`](docs/projects/app/surface.md) | реестр поверхностей приложения (`web` и `agent-api`) |
+| [`docs/projects/app/interface/web/`](docs/projects/app/interface/web/story-map.md) | Карта реализации историй (`story-map.yaml`) и навигация со сценариями (`ia.yaml`) |
+| [`docs/projects/app/design/DESIGN.md`](docs/projects/app/design/DESIGN.md) | дизайн-система тёмной оболочки и компонентов карт, токены и приёмка макета |
+| [`docs/projects/app/services/architecture.md`](docs/projects/app/services/architecture.md) | топология сервиса `backend`, архитектурные решения, [паспорт сервиса](docs/projects/app/services/backend/README.md) и DDD-домены |
+| [`docs/projects/infrastructure/README.md`](docs/projects/infrastructure/README.md) | ИТ-периметр: локальная установка аналитика, сервер приложения и резервные копии |
+| [`docs/xpm/`](docs/xpm/README.md) | встроенные карты-примеры КПО ([`kak-rabotat`](docs/xpm/kak-rabotat/map.md) и [`zapis-k-vrachu`](docs/xpm/zapis-k-vrachu/map.md)) |
+| [`.claude/rules/method-layers.md`](.claude/rules/method-layers.md) | единый канон четырёх слоёв методов (`xpm`, `sim`, `hm`, `swot`), связей `refs` и обмена файлами с приложением |
+
+**Статус:** обвязка синхронизирована с `business-strategy-template v2.7.0`. Базовые паспорта продукта, общая десктопная оболочка, дизайн-система, экраны, FSD-карта, DDD-домены и встроенные карты **Карты процесса-опыта (КПО)** стабильны и работают в выпущенном приложении [`stit-core-app`](https://github.com/stit-core-app). Следующие этапы развития стратегии — перенос из веток `import/<метод>` в `docs/projects/app/` **Карты гипотез**, а затем параллельно **Карты реализации историй** и **LinkedSWOT** со сквозной сверкой связей между всеми четырьмя методами.
+
+**Лицензия:** [Apache-2.0](LICENSE).

@@ -30,6 +30,10 @@
         (`200ms cubic-bezier(…) 50ms` — оба времени);
       цвета слоёв — остановки токенов-градиентов (вуали, блики) — цвета ДС, как и цвета теней; полностью прозрачный
         цвет с цветом токена — конец растворения слоя, а не свой цвет;
+  - полотно — двумерное окно карты, схемы, диаграммы: узел с атрибутом `data-canvas` или с `aria-roledescription`,
+    который сам или его прямой потомок прокручивается по обеим осям (полотно MapCanvas). Кегли, интерлиньяж, разрядка
+    и отступы внутри него растут с масштабом от единицы карты (`map.unit` × доля × масштаб) и со шкалой интерфейса не
+    сверяются; цвета и остальные семейства полотна сверяются, как везде;
   - одна страница холста на нескольких ширинах (`<Имя>-<ширина>`, части `<Имя>-<ширина>-<N>`) даёт одну находку на
     литерал с перечнем ширин: места складываются, строки — первого артборда, где литерал встретился;
   - сверяются артборды страниц холста этапа макета («Макет и прототип», «Состояния»); артборды страниц «Направления»,
@@ -108,6 +112,7 @@ CLAMP_RX = re.compile(r"clamp\(\s*([^,()]+),(.*),\s*([^,()]+)\)", re.I | re.S)
 ROUND_RX = re.compile(r"(?<![\w-])round\(", re.I)
 MOTION_NAME_RX = re.compile(r"motion|transition|anim|duration|delay|stagger")
 LENGTH_CATS = ("font-size", "line-height", "letter-spacing", "spacing", "radius", "border", "size")
+CANVAS_FAMILIES = ("font-size", "line-height", "letter-spacing", "spacing")    # шкала полотна — от единицы карты
 SVG_COLOR_ATTRS = ("fill", "stroke", "stop-color", "color", "flood-color", "lighting-color")
 COLOR_PROPS = {"color", "background-color", "border-color", "outline-color", "fill", "stroke", "stop-color",
                "caret-color", "accent-color", "text-decoration-color", "column-rule-color", "flood-color"}
@@ -713,13 +718,51 @@ def line_of(text, offset):
     return text.count("\n", 0, offset) + 1
 
 
+def _scroll2d(node):
+    """Узел прокручивается по обеим осям: overflow (overflow-x и overflow-y) — auto или scroll."""
+    x = y = None
+    for prop, value in declarations(node.attrs.get("style") or ""):
+        words = value.lower().split()
+        if prop == "overflow" and words:
+            x, y = words[0], words[-1]
+        elif prop == "overflow-x" and words:
+            x = words[0]
+        elif prop == "overflow-y" and words:
+            y = words[0]
+    return x in ("auto", "scroll") and y in ("auto", "scroll")
+
+
+def canvas_nodes(root):
+    """id узлов внутри полотна; корень полотна — не внутри. Полотно — двумерное окно карты, схемы, диаграммы: узел с
+    атрибутом data-canvas или с aria-roledescription, который сам или его прямой потомок прокручивается по обеим осям
+    (MapCanvas: role="group", aria-roledescription, overflow: auto)."""
+    inside = set()
+
+    def is_root(n):
+        return "data-canvas" in n.attrs or ("aria-roledescription" in n.attrs and (
+            _scroll2d(n) or any(isinstance(c, DC.El) and _scroll2d(c) for c in n.children)))
+
+    def rec(n, deep):
+        for c in getattr(n, "children", ()):
+            if isinstance(c, DC.El):
+                if deep:
+                    inside.add(id(c))
+                rec(c, deep or is_root(c))
+    rec(root, False)
+    return inside
+
+
 def artboard_literals(ab, vals, props):
-    """Литералы облика артборда: стили элементов, <style>, цветовые атрибуты SVG, твики. Рамка — не литерал."""
+    """Литералы облика артборда: стили элементов, <style>, цветовые атрибуты SVG, твики. Рамка — не литерал. Внутри
+    полотна (canvas_nodes) кегли, интерлиньяж, разрядка и отступы растут с масштабом от единицы карты (`map.unit` × доля
+    × масштаб) — со шкалой интерфейса они не сверяются; цвета, гарнитуры, насыщенность, радиусы, границы, тени и
+    длительности полотна сверяются, как везде."""
     text = ab.text
     lits = []
     tr = DC.Translator(ab, vals, props)
     scope = [vals, props]
     offsets = _offsets(ab.root)
+    inside = canvas_nodes(ab.root)
     for node in DC.walk(ab.root):
         if not isinstance(node, DC.El) or node.tag == "#root" or DC.is_logic(node):
             continue
@@ -727,8 +770,9 @@ def artboard_literals(ab, vals, props):
         style = node.attrs.get("style")
         if style:
             style = DC.HOLE.sub(lambda m: DC.as_text(tr.value(m.group(1), scope)), style)
-            lits += block_literals([(prop, value) for prop, value in declarations(style)
+            found = block_literals([(prop, value) for prop, value in declarations(style)
                                     if not (node is ab.frame and prop in ("width", "height"))], line)
+            lits += [x for x in found if not (id(node) in inside and x.family in CANVAS_FAMILIES)]
         for attr in SVG_COLOR_ATTRS:
             if attr in node.attrs and node.tag not in ("html", "body", "meta"):
                 v = DC.HOLE.sub(lambda m: DC.as_text(tr.value(m.group(1), scope)), node.attrs[attr])
@@ -1138,6 +1182,27 @@ def selftest():
                "ширины" in msg.get("Flat-204#color:#123456", "")), (True, True, False))
         check("ширины: путь находки — первый артборд страницы",
               {Path(f.path).name for f in items if f.ref.startswith("Page#")}, {"Page-1440.dc.html"})
+    with tempfile.TemporaryDirectory() as td:
+        # полотно: окно с aria-roledescription и прокруткой по обеим осям или data-canvas — кегли, интерлиньяж, разрядка
+        # и отступы внутри растут с масштабом и не сверяются, цвет сверяется; aria-roledescription без прокрутки — не полотно
+        (Path(td) / "Map.dc.html").write_text(
+            '<!doctype html><html><head><script src="./support.js"></script></head><body><x-dc>'
+            '<div style="width: 1440px; height: 900px; background: #101214; padding: 16px;">'
+            '<div role="group" aria-roledescription="карта процесса" style="position: absolute; inset: 0; overflow: auto;">'
+            '<div style="font-size: 14.4px; line-height: 18px; margin-top: 18px; gap: 3px; color: #123456;">т</div></div>'
+            '<div data-canvas=""><p style="padding: 6px; letter-spacing: 0.96px;">т</p></div>'
+            '<div role="region" aria-roledescription="карусель"><p style="font-size: 13px;">т</p></div>'
+            '<p style="font-size: 26.4px;">т</p></div></x-dc></body></html>', encoding="utf-8")
+        (Path(td) / "canvas.json").write_text(json.dumps({"boards": {"Map.dc.html": {"w": 1440, "h": 900, "page": "hifi"}},
+                                                          "order": ["Map.dc.html"], "pages": [{"id": "hifi"}]}),
+                                              encoding="utf-8")
+        tok = Path(td) / "tokens.css"
+        tok.write_text(css, encoding="utf-8")
+        r = subprocess.run([sys.executable, __file__, "scan", td, "--tokens", str(tok), "--json"], capture_output=True,
+                           text=True)
+        check("полотно: внутри — только цвет; кегль у aria-roledescription без прокрутки и вне полотна — находки",
+              sorted(f.ref for f in FND.parse_lines(r.stdout)),
+              ["Map#color:#123456", "Map#font-size:13px", "Map#font-size:26.4px"])
     kbpaths.use("tests")
     import fixture_project
     with fixture_project.built("canvas") as fx:

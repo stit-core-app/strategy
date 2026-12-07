@@ -3,7 +3,7 @@ id: xpm.ResolveMapChange
 kind: use-case
 context: xpm
 name: ResolveMapChange
-status: draft
+status: stable
 relations: [xpm.Map]
 emits: []
 consumes: []

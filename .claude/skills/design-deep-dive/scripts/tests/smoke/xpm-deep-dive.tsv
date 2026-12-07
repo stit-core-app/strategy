@@ -1,7 +1,8 @@
 path	kind	smoke	xfail
-../xpm-deep-dive/scripts/xpm.py	utility	help; run: selftest	
+../xpm-deep-dive/scripts/xpm.py	utility	help; run: selftest; run: --selftest	
 ../xpm-deep-dive/scripts/install.sh	maint	compile; run: --dry-run	
 ../xpm-deep-dive/scripts/requirements.txt	data	data	
 ../xpm-deep-dive/scripts/README.md	data	data	
 ../xpm-deep-dive/schemas/map.schema.json	data	data	
 ../xpm-deep-dive/schemas/prep.schema.json	data	data	
+../xpm-deep-dive/schemas/view.schema.json	data	data	

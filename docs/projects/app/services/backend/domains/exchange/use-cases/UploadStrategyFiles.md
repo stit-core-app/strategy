@@ -3,7 +3,7 @@ id: exchange.UploadStrategyFiles
 kind: use-case
 context: exchange
 name: UploadStrategyFiles
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

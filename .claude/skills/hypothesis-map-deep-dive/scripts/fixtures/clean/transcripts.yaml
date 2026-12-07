@@ -1,0 +1,22 @@
+# Фикстура самопроверки hm.py: учёт записей чистой карты — каждое поле transcripts.schema.json и ни одной находки.
+# Первую запись разобрали до журнала: её места — по элементам (ref), и с журналом они остаются. У правки 4 два места.
+hm-transcripts: 1
+map: clean
+transcripts:
+  - source: transcripts/2026-09-21--obuchayushchaya-vstrecha.md
+    state: разобрана
+    places:
+      - {ref: "hm:blocker:clean/БЛ-1", field: reason, where: "[14:32]", quote: касса предзаказ от чека не отличает}
+      - {ref: "hm:map:clean", field: context, where: "[1:05:10]"}
+      - {ref: "hm:prep:clean", field: objections, quote: заказы остынут на полке}
+      - {ref: "hm:note:clean/ЗМ-1", where: "[95:20]"}
+  - source: transcripts/2026-10-05--stratsessiya.md
+    state: разобрана
+    places:
+      - {n: 4, where: "[41:10]", quote: назовём это «утро без очереди»}
+      - {n: 4, where: "[58:05]"}
+  - source: business:material:konspekt-sozvona
+    state: разобрана
+    places:
+      - {n: 5, where: стр. 2}
+      - {n: 5, where: слайд 7, quote: цель подтверждаю}

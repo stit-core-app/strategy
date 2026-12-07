@@ -1475,7 +1475,7 @@ def _selftest():
             check_("партия: тексты и находка о статусе — только ключи экранов партии, демо-набор — без чужих коллекций",
                    keys and all(line.split("`")[1] in keys for line in texts)
                    and "requests-list" not in part.demo["collections"] and part.demo["objects"]
-                   and all(g["path"] != "docs/projects/otves-office/screens/office/blocks/requests-list/index.md"
+                   and all(g["path"] != f"docs/projects/{fx.slug}/screens/office/blocks/requests-list/index.md"
                            for g in part.demo["gaps"]))
             words = "\n".join(part.sections[6].lines)
             check_("глоссарий и запрещённые слова: пометка «(допущение)» у синонимов и запретов действия снята",

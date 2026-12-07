@@ -3,7 +3,7 @@ id: exchange.ExportMapFiles
 kind: use-case
 context: exchange
 name: ExportMapFiles
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

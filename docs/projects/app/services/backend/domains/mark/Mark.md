@@ -3,7 +3,7 @@ id: mark.Mark
 kind: aggregate
 context: mark
 name: Mark
-status: draft
+status: stable
 relations: []
 emits: [mark.MarkChanged]
 consumes: []

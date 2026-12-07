@@ -3,7 +3,7 @@ id: exchange.FixVersion
 kind: use-case
 context: exchange
 name: FixVersion
-status: draft
+status: stable
 relations: [exchange.Version]
 emits: []
 consumes: []

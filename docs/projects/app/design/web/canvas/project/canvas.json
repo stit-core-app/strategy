@@ -121,6 +121,6 @@
     "t-primer-parts": { "x": 0, "y": 2748, "text": "Полотно карты-примера", "kind": "title1", "maxW": 1440, "page": "parts" }
   },
   "designSystems": [
-    { "title": "Дизайн-система кабинета", "namespace": "xpmapp", "artifact": "https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq", "version": "1796044672-8e02", "copiedAt": "2026-12-02T07:08:54Z" }
+    { "title": "Дизайн-система кабинета", "namespace": "xpmapp", "artifact": "local", "version": "1796044672-8e02", "copiedAt": "2026-12-02T07:08:54Z" }
   ]
 }

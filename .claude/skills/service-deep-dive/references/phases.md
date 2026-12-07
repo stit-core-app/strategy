@@ -134,7 +134,7 @@ cp $TPL/_templates/service-readme.md <P>/services/<svc>/README.md
    реестре, не воркер.
 8. **Fronts** — только для `type: gateway`: `Integration` — выбор из
    `integration.md`; `Client` — ссылка на
-   `_shared/integrations/<slug>/` (клиента авторит `/domain-deep-dive`;
+   `_shared/integrations/<slug>/` (клиента пишет `/domain-deep-dive`;
    нет — `**blocker**`); `Normalizes` (Other). У остальных типов — `_N/A_`.
 9. **Notes** — особенности, не влезшие в таблицы (Other), или `_нет_`.
 
@@ -211,7 +211,7 @@ cp $TPL/_templates/service-readme.md <P>/services/<svc>/README.md
    (`Messaging`). Ребро, которого нет в паспортах, в диаграмму не попадает.
 2. Показать диаграмму архитектору, раунд: «свод соответствует замыслу?»
    Расхождение = дыра в паспортах → вернуться в passports, не дорисовать.
-3. **Decisions** — единственное, что здесь авторится: по решению на раунд
+3. **Decisions** — единственное, что здесь пишется руками: по решению на раунд
    (Other; falsifiable-формулировка: чем подтверждается, что станет
    сигналом пересмотра). Минимум: почему такие границы сервисов / почему
    монолит; каждая осознанная sync-связь; выбор своего/общего брокера.

@@ -3,7 +3,7 @@ id: mark.PlaceMark
 kind: use-case
 context: mark
 name: PlaceMark
-status: draft
+status: stable
 relations: [mark.Mark]
 emits: [mark.MarkChanged]
 consumes: []

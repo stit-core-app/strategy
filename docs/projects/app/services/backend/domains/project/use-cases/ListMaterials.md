@@ -3,7 +3,7 @@ id: project.ListMaterials
 kind: use-case
 context: project
 name: ListMaterials
-status: draft
+status: stable
 relations: [project.Project]
 emits: []
 consumes: []

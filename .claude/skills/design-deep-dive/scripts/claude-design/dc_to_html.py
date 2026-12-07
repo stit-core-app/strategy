@@ -12,9 +12,18 @@
   - `<x-dc>`, `<helmet>`, блок логики и строка `support.js` снимаются, шрифты и базовые стили `<helmet>` уходят в `<head>`;
   - значения твиков подставляются: умолчания `data-props` (или `--tweak имя=значение`) проходят через `renderVals()`
     артборда в Node (изолированный контекст `vm`, без модулей и сети), дырки `{{путь}}` получают значения;
+  - дырка, которая занимает значение атрибута целиком, даёт исходное значение, как в среде холста на React: null, нет
+    значения или функция — атрибута нет; булев атрибут HTML (`disabled`, `checked`, `hidden` …) при истине пишется без
+    значения, при лжи снимается; дырка внутри строки — подстановка текстом;
   - `<sc-if>` раскрывается по начальному состоянию, `<sc-for>` повторяет содержимое по списку, `<dc-import>` вставляет
-    артборд-источник; обработчики событий (`onClick="{{…}}"` и другие) снимаются;
+    артборд-источник: его свойства — исходные значения дырок, имена kebab-case — в camelCase (`back-to` → `backTo`);
+    обработчики событий (`onClick="{{…}}"` и другие) снимаются;
   - ссылки прототипа `X.dc.html` ведут на копию `X.html`; ширина окна копии — ширина рамки.
+Тема копии — значение `data-theme`, которое логика артборда кладёт в корень разметки (`copy_theme`); копия в другой
+теме — перевод с твиком, который меняет тему, а не состояние (`theme_variant`, кадры `kit/shot.py --themes`). Артборды
+ссылаются на установленную ДС путями `ds/<папка>/…`, а в исходниках холста лежит только часть её файлов: `ds_files`
+находит их в снимке установки, исходниках артефакта ДС продукта и шрифтах продукта — так их отдают съёмка и экспорт
+`kit`.
 Копия — производная: руками не правится. В голове копии — строка о происхождении с отпечатком исходника и твиками: по
 ней `check` узнаёт копию и находит устаревшие; в папке копий других HTML нет.
 
@@ -72,6 +81,16 @@ HOLE = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 ATTR = re.compile(r"""(\s+)([^\s=/>"']+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s>"']+))?""")
 DC_HREF = re.compile(r"^([^#?]*?)\.dc\.html((?:[?#].*)?)$")
 EVENT_ATTR = re.compile(r"^on[a-z]+$", re.I)
+# Булевы атрибуты HTML: среда холста (React) пишет их без значения при истине и снимает при лжи
+BOOL_ATTRS = frozenset(("allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer",
+                        "disabled", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop", "multiple",
+                        "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed",
+                        "selected"))
+KEBAB = re.compile(r"-([a-z])")                        # как у среды холста: перед цифрой дефис остаётся (col-2)
+DS_DIR = "ds"                                          # установленная ДС: ds/<папка>/… в исходниках холста и в ссылках
+THEME_SKIP = ("head", "style", "script", "link", "template")      # не содержание: тему корня копии не прячут
+THEME_KEYS = frozenset(("theme", "colortheme", "scheme", "colorscheme", "dark", "darkmode", "darktheme", "appearance",
+                        "тема"))                       # имена твика темы: строчными, без дефисов и подчёркиваний
 TIMEOUT_NODE = 60
 
 # Этап страницы холста по её id и имени (протокол § Артефакты проекта: «Направления»; у сайта — «Креатив» и «Подача»
@@ -400,6 +419,18 @@ class Translator:
     def sub_text(self, s, scope):
         return HOLE.sub(lambda m: html.escape(as_text(self.value(m.group(1), scope)), quote=False), s)
 
+    def prop_value(self, s, scope):
+        """Значение свойства `<dc-import>` из атрибута: дырка целиком — исходное значение (булево, число, null, список),
+        дырка внутри строки — подстановка текстом, без дырок — строка как есть. Дырки без значения — (False, None):
+        свойство не передаётся, и часть берёт своё умолчание."""
+        whole = HOLE.fullmatch(s.strip())
+        if not whole:
+            return True, HOLE.sub(lambda m: as_text(self.value(m.group(1), scope)), s)
+        ok, v = lookup(whole.group(1), scope)
+        if not ok and whole.group(1) not in self.missing:
+            self.missing.append(whole.group(1))
+        return ok, v
+
     def start_tag(self, el, scope):
         raw = el.raw
         if "{{" not in raw and ".dc.html" not in raw:
@@ -414,7 +445,16 @@ class Translator:
             if "{{" in inner and EVENT_ATTR.match(name):
                 return ""                              # обработчик события: в статичной копии не нужен
             if "{{" in inner:
-                inner = HOLE.sub(lambda mm: as_text(self.value(mm.group(1), scope)), inner)
+                whole = HOLE.fullmatch(inner.strip())
+                if whole:                              # дырка — всё значение: исходное значение, как у холста
+                    v = self.value(whole.group(1), scope)
+                    if v is None or is_fn(v):
+                        return ""                      # null, нет значения, функция — атрибута нет
+                    if name.lower() in BOOL_ATTRS:
+                        return f"{lead}{name}" if truthy(v) else ""
+                    inner = as_text(v)
+                else:
+                    inner = HOLE.sub(lambda mm: as_text(self.value(mm.group(1), scope)), inner)
                 inner = inner.replace("&", "&amp;").replace("<", "&lt;")
                 if q:
                     inner = inner.replace(q, "&quot;" if q == '"' else "&#39;")
@@ -494,7 +534,12 @@ class Translator:
             self.ab.notes.append(f"<dc-import name={name!r}>: артборд-источник не найден или вложенность глубже трёх")
             return f"<!-- dc-import {html.escape(name)}: источник не найден -->"
         child = load(src)
-        over = {k: self.sub_text(v, scope) for k, v in n.attrs.items() if k not in ("name", "src")}
+        over = {}                                      # свойства части — как в среде холста (см. prop_value)
+        for k, v in n.attrs.items():
+            if k not in ("name", "src"):
+                ok, val = self.prop_value(v, scope)
+                if ok:
+                    over[KEBAB.sub(lambda m: m.group(1).upper(), k)] = val
         (vals, props), = render_values([child], over)
         t = Translator(child, vals, props, self.folder, self.depth + 1)
         part = []
@@ -581,7 +626,8 @@ def translate(ab, vals, props, board=None):
 # ------------------------------------------------------------------ холст: canvas.json, этапы, отпечаток
 
 def load_canvas(folder):
-    """canvas.json папки исходников холста → {'boards': {файл: запись}, 'order': [файлы], 'pages': {id: имя}} или None."""
+    """canvas.json папки исходников холста → {'boards': {файл: запись}, 'order': [файлы], 'pages': {id: имя},
+    'ds': [папки установленных ДС — namespace записей designSystems]} или None."""
     p = Path(folder) / "canvas.json"
     if not p.is_file():
         return None
@@ -592,7 +638,8 @@ def load_canvas(folder):
     boards = d.get("boards") or {}
     order = [f for f in (d.get("order") or []) if f in boards] + sorted(f for f in boards if f not in (d.get("order") or []))
     pages = {str(x.get("id")): str(x.get("name") or "") for x in d.get("pages") or [] if isinstance(x, dict)}
-    return {"boards": boards, "order": order, "pages": pages, "title": d.get("title") or ""}
+    ds = [str(x["namespace"]) for x in d.get("designSystems") or [] if isinstance(x, dict) and x.get("namespace")]
+    return {"boards": boards, "order": order, "pages": pages, "title": d.get("title") or "", "ds": ds}
 
 
 def artboard_files(folder, canvas=None):
@@ -647,6 +694,137 @@ def build_copies(src_dir, tweaks=None):
         ab.notes += frame_notes(ab, w, h)
         out.append((ab, copy_name(ab.path), text, board, ab.notes))
     return out
+
+
+# ------------------------------------------------------------------ тема копии и файлы установленной ДС
+
+def copy_theme(text):
+    """Тема статичной копии — значение data-theme, которое логика артборда положила в корень разметки: у <html>, <body>
+    и дальше по цепочке единственных вложенных элементов. Тема вложенной секции и правила стилей с [data-theme] — не
+    тема копии; нет — None."""
+    root, _notes = parse(text or "")
+    el = find(root, lambda e: e.tag == "html") or find(root, lambda e: e.tag == "body")
+    while el is not None:
+        if "data-theme" in el.attrs:
+            return el.attrs["data-theme"].strip() or None
+        kids = [c for c in el.children if isinstance(c, El) and c.tag not in THEME_SKIP]
+        el = kids[0] if len(kids) == 1 else None
+    return None
+
+
+def theme_tweak(key, spec):
+    """Твик темы — по имени свойства; `mode` — только со значением dark или light: так зовут и режим работы."""
+    name = re.sub(r"[^a-zа-яё]", "", key.lower())
+    vals = {str(v).lower() for v in [spec.get("default"), *(spec.get("options") or [])]}
+    return name in THEME_KEYS or name == "mode" and bool(vals & {"dark", "light"})
+
+
+def but_theme(text):
+    """Копия без строки происхождения и значений data-theme: у двух переводов равна — твик меняет только тему."""
+    text = re.sub(rf"<!-- {re.escape(MARK)}.*?-->", "", text, flags=re.S)
+    return re.sub(r"""\sdata-theme=("[^"]*"|'[^']*'|[^\s>]+)""", "", text)
+
+
+def copy_of(ab, tweaks=None):
+    """Перевод загруженного артборда → (текст копии, заметки о сбое логики — его самого и вложенных частей)."""
+    board = (load_canvas(ab.path.parent) or {}).get("boards", {}).get(ab.name)
+    before = len(ab.notes)
+    (vals, props), = render_values([ab], tweaks)
+    text = translate(ab, vals, props, board)
+    return text, {n for n in ab.notes[before:] if "renderVals():" in n}
+
+
+def fresh_copy(path, text):
+    """Копия равна переводу исходника с умолчаниями твиков: только из такой строится копия в другой теме."""
+    return copy_of(load(path))[0] == text
+
+
+def theme_variant(path, theme, current=None, theme_of=None):
+    """Статичная копия артборда в теме theme — перевод с твиком, а не атрибут поверх копии. Сначала пробуются
+    свойство, чьё умолчание — текущая тема копии current, и твики темы (`theme_tweak`): другие значения перечислений
+    (`options`) и обратное значение булевых. Остальные твики — после них и только те, что меняют в копии одни значения
+    data-theme: состояние, бренд или печать — не тема. Перевод, в котором упала логика артборда или его части (и не
+    падает с умолчаниями), не подходит. Тема перевода — copy_theme, если у копии с умолчаниями есть data-theme, иначе
+    theme_of(текст), по умолчанию тоже copy_theme.
+    → (текст копии, {твик: значение}) первого, что даёт тему theme, или None — такого твика у артборда нет."""
+    ab = load(path)
+    base, broken = copy_of(ab)
+    if theme_of is None or copy_theme(base) is not None:
+        theme_of = copy_theme
+    named, other = [], []
+    for k, spec in ab.props_spec.items():
+        if k.startswith("$") or not isinstance(spec, dict):
+            continue
+        d = spec.get("default")
+        if current is not None and isinstance(d, str) and d == current:
+            named.insert(0, {k: theme})
+        if spec.get("editor") == "enum":
+            vals = [o for o in spec.get("options") or [] if isinstance(o, (str, int, float, bool)) and o != d]
+        elif spec.get("editor") == "boolean" or isinstance(d, bool):
+            vals = [v for v in (True, False) if v is not d]
+        else:
+            vals = []
+        (named if theme_tweak(k, spec) else other).extend({k: v} for v in vals)
+    seen = set()
+    for tw, only_theme in [(tw, False) for tw in named] + [(tw, True) for tw in other]:
+        if json.dumps(tw) in seen:
+            continue
+        seen.add(json.dumps(tw))
+        text, failed = copy_of(ab, tw)
+        if theme_of(text) == theme and not failed - broken and not (only_theme and but_theme(text) != but_theme(base)):
+            return text, tw
+    return None
+
+
+def design_of(canvas_dir):
+    """Папка слоя дизайна для исходников холста в раскладке проекта (`design/<surface>/canvas/project/`); иначе None."""
+    d = Path(canvas_dir).resolve()
+    tail = docpaths.DESIGN_SURFACE["canvas-project"].split("/")
+    return d.parents[len(tail)] if list(d.parts[-len(tail):]) == tail else None
+
+
+def ds_files(canvas_dir=None, extra=()):
+    """Файлы установленной ДС для ссылок артбордов `ds/<папка>/<файл>`: функция «путь от папки копий → файл или None».
+    Сервер холста копирует ДС в холст сам, а в исходниках холста лежит только часть (обычно `tokens.css`): без
+    остального копия открылась бы без стилей ДС. Папка — namespace записи designSystems canvas.json или папка `ds/`
+    исходников холста; с extra — любая. Файл ищется по порядку: снимок установки в исходниках холста (`ds/<папка>/`);
+    папки extra (ключ --ds) или, без них, исходники артефакта ДС продукта (`design/_design-system/project/`) — у
+    холста в раскладке проекта; шрифт `fonts/<файл>` — ещё в шрифтах продукта (`design/_assets/fonts/`). У функции —
+    поле `info`: папки ДС и откуда берутся их файлы. Файл, до которого ведёт символьная ссылка за пределы холста, слоя
+    дизайна или папки --ds, не отдаётся."""
+    canvas_dir = Path(canvas_dir) if canvas_dir and Path(canvas_dir).is_dir() else None
+    extra = [Path(x) for x in extra or () if str(x).strip()]
+    names, design = set(), None
+    if canvas_dir:
+        names |= set((load_canvas(canvas_dir) or {}).get("ds") or [])
+        if (canvas_dir / DS_DIR).is_dir():
+            names |= {p.name for p in (canvas_dir / DS_DIR).iterdir() if p.is_dir()}
+        design = design_of(canvas_dir)
+    roots = extra or ([design / docpaths.DESIGN_PRODUCT["ds-project"]] if design else [])
+    fonts = design / docpaths.DESIGN_PRODUCT["assets"] / "fonts" if design else None
+    # граница папки: файл по символьной ссылке наружу не отдаётся. У холста и слоя дизайна граница — их папка, а не
+    # сама ds/<папка> или _assets/fonts: иначе наружу вела бы ссылка на месте такой папки; у --ds — названная папка
+    limits = {r: r if extra else design for r in roots}
+
+    def resolve(rel):
+        parts = [p for p in str(rel).replace("\\", "/").split("/") if p not in ("", ".")]
+        if len(parts) < 3 or parts[0] != DS_DIR or ".." in parts or not (parts[1] in names or extra):
+            return None
+        rest = parts[2:]
+        tries = [(canvas_dir / DS_DIR / parts[1], rest, canvas_dir)] if canvas_dir else []
+        tries += [(base, rest, limits[base]) for base in roots]
+        if fonts and rest[0] == "fonts" and len(rest) > 1:
+            tries.append((fonts, rest[1:], design))
+        for base, tail, limit in tries:
+            f = base.joinpath(*tail)
+            if f.is_file() and f.resolve().is_relative_to(limit.resolve()):
+                return f
+        return None
+
+    resolve.info = {"folders": sorted(names) if not extra else ["*"],
+                    "dirs": [str(d) for d in ([canvas_dir / DS_DIR] if canvas_dir else []) + roots + [fonts]
+                             if d and d.is_dir()]}
+    return resolve
 
 
 # ------------------------------------------------------------------ команды
@@ -887,6 +1065,8 @@ def selftest():
         check("отпечаток не зависит от порядка", fingerprint([b, a]), fp0)
         b.write_text("B2", encoding="utf-8")
         check("отпечаток меняется с исходником", fingerprint([a, b]) != fp0, True)
+    with tempfile.TemporaryDirectory() as td:
+        selftest_values(Path(td), check)
     kbpaths.use("tests")
     import fixture_project
     with fixture_project.built("canvas") as fx:
@@ -926,6 +1106,154 @@ def selftest():
             check("--motion: CSS набора пришёл из <helmet>", "[data-mk" in copy, True)
     print("selftest:", "OK" if ok else "FAIL")
     return 0 if ok else 1
+
+
+def _board(markup, props, logic):
+    """Синтетический артборд для самопроверки: разметка внутри <x-dc>, data-props и тело renderVals()."""
+    return ('<!doctype html><html><head><meta charset="utf-8"><script src="./support.js"></script>'
+            '<link rel="stylesheet" href="ds/acme/tokens.css"><style>[data-theme="light"]{color:#000}</style></head>'
+            f'<body><x-dc><helmet></helmet>{markup}</x-dc><script type="text/x-dc" data-dc-script data-props=\''
+            f'{json.dumps(props, ensure_ascii=False)}\'>class Component extends DCLogic {{ renderVals() '
+            f'{{ {logic} }} }}</script></body></html>')
+
+
+def selftest_values(td, check):
+    """Значения дырок как у холста, тема копии и копия в другой теме, файлы установленной ДС."""
+    theme = {"theme": {"editor": "enum", "options": ["Глубокий", "Светлая"], "default": "Глубокий"},
+             "$preview": {"width": 200, "height": 100}}
+    (td / "Page.dc.html").write_text(_board(
+        '<div data-theme="{{ mode }}" style="width: 200px; height: 100px;"><fieldset disabled="{{ lock }}">'
+        '<input readonly="{{ ro }}" aria-label="{{ none }}" aria-pressed="{{ lock }}" title="{{ n }} шт.">'
+        '<details open="{{ none }}"></details></fieldset><dc-import name="Part" sel="{{ lock }}" '
+        'back-to="Next.dc.html" count="{{ n }}" gone="{{ nope }}" theme="{{ mode }}"></dc-import></div>', theme,
+        'const t = this.props.theme ?? "Глубокий"; return {mode: t === "Светлая" ? "light" : "dark", '
+        'lock: false, ro: true, none: null, n: 3};'), encoding="utf-8")
+    (td / "Part.dc.html").write_text(_board(
+        '<div data-theme="{{ theme }}"><sc-if value="{{ sel }}"><b>выбрана</b></sc-if><a href="{{ backTo }}">назад</a>'
+        '<i>{{ kind }}</i><u>{{ gone }}</u></div>',
+        {"sel": {"editor": None, "default": True}, "backTo": {"editor": None, "default": "Main.dc.html"},
+         "count": {"editor": None, "default": "0"}, "gone": {"editor": None, "default": "умолчание"},
+         "theme": {"editor": None, "default": "dark"}, "$preview": {"width": 200, "height": 100}},
+        'return {kind: typeof this.props.count};'), encoding="utf-8")
+    ab = load(td / "Page.dc.html")
+    (vals, props), = render_values([ab])
+    out = translate(ab, vals, props)
+    check("дырка целиком: булев атрибут при лжи снят, при истине — без значения; null — атрибута нет; aria — строкой",
+          ("<fieldset>" in out, '<input readonly aria-pressed="false" title="3 шт.">' in out,
+           "<details></details>" in out), (True, True, True))
+    check("<dc-import>: свойства — исходные значения (false, число), kebab-case → camelCase, без значения — умолчание",
+          ("<b>выбрана</b>" in out, 'href="Next.html"' in out, "<i>number</i>" in out, "<u>умолчание</u>" in out),
+          (False, True, True, True))
+    check("<dc-import>: дырка свойства без значения — заметка", any("{{nope}}" in n for n in ab.notes), True)
+    check("тема копии — data-theme из логики артборда, а не правило стилей в <head>",
+          (copy_theme(out), copy_theme('<head><style>[data-theme="dark"]{}</style></head><body><p>т</p>')),
+          ("dark", None))
+    light = theme_variant(td / "Page.dc.html", "light", "dark")
+    check("копия в другой теме — перевод с твиком-перечислением, который её даёт; часть берёт тему свойством",
+          (light[1] if light else None, copy_theme(light[0]) if light else None,
+           light[0].count(' data-theme="light"') if light else 0), ({"theme": "Светлая"}, "light", 2))
+    part = theme_variant(td / "Part.dc.html", "light", "dark")
+    check("копия части в другой теме — свойство, чьё умолчание — текущая тема", part[1] if part else None,
+          {"theme": "light"})
+    check("твика, который даёт тему, нет — None", theme_variant(td / "Part.dc.html", "sepia"), None)
+    check("копия равна переводу с умолчаниями; с твиком или после правки исходника — нет",
+          (fresh_copy(td / "Page.dc.html", out), fresh_copy(td / "Page.dc.html", light[0] if light else ""),
+           fresh_copy(td / "Part.dc.html", out)), (True, False, False))
+    (td / "Edge.dc.html").write_text(_board(
+        '<div><button disabled=" {{ lock }} ">к</button><dc-import name="Cell" col-2="{{ n }}" is-on=" {{ lock }} ">'
+        '</dc-import></div>', {"$preview": {"width": 200, "height": 100}}, 'return {lock: false, n: 3};'),
+        encoding="utf-8")
+    (td / "Cell.dc.html").write_text(_board(
+        '<i>{{ a }} {{ b }}</i>', {"col-2": {"editor": None, "default": 0}, "isOn": {"editor": None, "default": "нет"},
+                                   "$preview": {"width": 200, "height": 100}},
+        'return {a: this.props["col-2"], b: typeof this.props.isOn};'), encoding="utf-8")
+    ab = load(td / "Edge.dc.html")
+    (vals, props), = render_values([ab])
+    edge = translate(ab, vals, props)
+    check("пробелы вокруг дырки — та же дырка целиком; дефис перед цифрой в имени свойства остаётся",
+          ("<button>к</button>" in edge, "<i>3 boolean</i>" in edge), (True, True))
+    page = '<html><head></head><body{}><div{}><section data-theme="dark"></section><p>т</p></div></body></html>'
+    check("тема копии — у <html>, <body> и единственных вложенных; тема вложенной секции — не тема копии",
+          (copy_theme(page.format("", "")), copy_theme(page.format("", ' data-theme="light"')),
+           copy_theme(page.format(' data-theme="light"', ""))), (None, "light", "light"))
+
+    def by_tweaks(text):                               # как kit: без data-theme тема — по твикам, по умолчанию светлая
+        return copy_theme(text) or "light"
+
+    def shop(name, **more):               # в состоянии «ошибка» у корня нет data-theme; твик темы — последним
+        props = {"state": {"editor": "enum", "options": ["список", "ошибка"], "default": "список"},
+                 "doc": {"editor": "enum", "options": ["есть", "нет"], "default": "есть"},
+                 "print": {"editor": "boolean", "default": False},
+                 "brand": {"editor": "enum", "options": ["А", "Б"], "default": "А"},
+                 "model": {"editor": "enum", "options": ["М1", "М2"], "default": "М1"}, **more,
+                 "$preview": {"width": 200, "height": 100}}
+        (td / name).write_text(_board(
+            '<div><sc-if value="{{ ok }}"><main data-theme="{{ mode }}">{{ title }}</main></sc-if>'
+            '<sc-if value="{{ bad }}"><p>ошибка</p></sc-if></div>', props,
+            'const p = this.props; if (p.doc === "нет") throw new Error("нет документа"); '
+            'const light = p.theme === "Светлая" || p.look === "День" || p.brand === "Б" || p.model === "М2"; '
+            'return {mode: p.print ? null : light ? "light" : "dark", ok: p.state !== "ошибка", '
+            'bad: p.state === "ошибка", title: p.brand + p.model};'), encoding="utf-8")
+        got = theme_variant(td / name, "light", "dark", by_tweaks)
+        return got[1] if got else None
+
+    check("другая тема — твиком темы, а не состоянием, сбоем логики, печатью, брендом или моделью перед ним",
+          shop("Shop.dc.html", theme=theme["theme"]), {"theme": "Светлая"})
+    check("без твика темы состояние, сбой логики, печать, бренд и модель за другую тему не сходят",
+          shop("Shop2.dc.html"), None)
+    check("твик с другим именем подходит, когда меняет только data-theme",
+          shop("Shop3.dc.html", look={"editor": "enum", "options": ["Ночь", "День"], "default": "Ночь"}),
+          {"look": "День"})
+    (td / "Host.dc.html").write_text(_board(
+        '<div data-theme="{{ mode }}"><dc-import name="Chart" theme="{{ mode }}"></dc-import></div>', theme,
+        'return {mode: this.props.theme === "Светлая" ? "light" : "dark"};'), encoding="utf-8")
+    (td / "Chart.dc.html").write_text(_board(
+        '<b>{{ x }}</b>', {"theme": {"editor": None, "default": "dark"}, "$preview": {"width": 200, "height": 100}},
+        'if (this.props.theme === "light") throw new Error("нет светлой"); return {x: 1};'), encoding="utf-8")
+    check("вариант темы, в котором упала логика вложенной части, не берётся",
+          theme_variant(td / "Host.dc.html", "light", "dark", by_tweaks), None)
+    design = td / "design"
+    cnv = design / "web" / "canvas" / "project"
+    (cnv / DS_DIR / "acme").mkdir(parents=True)
+    (cnv / "canvas.json").write_text('{"boards": {}, "designSystems": [{"namespace": "acme"}]}', encoding="utf-8")
+    (cnv / DS_DIR / "acme" / "tokens.css").write_text(":root{}", encoding="utf-8")
+    art = design / "_design-system" / "project"
+    (art / "components").mkdir(parents=True)
+    (art / "components" / "bundle.css").write_text(".x{}", encoding="utf-8")
+    (art / "tokens.css").write_text("/* не снимок установки */", encoding="utf-8")
+    (design / "_assets" / "fonts").mkdir(parents=True)
+    (design / "_assets" / "fonts" / "a.woff2").write_bytes(b"wOF2")
+    ds = ds_files(cnv)
+    got = [ds(p) for p in ("ds/acme/tokens.css", "ds/acme/components/bundle.css", "ds/acme/fonts/a.woff2",
+                           "ds/other/tokens.css", "ds/acme/../acme/tokens.css", "ds/acme/nope.css")]
+    check("файлы ДС: снимок установки холста, исходники артефакта ДС, шрифты продукта; чужая папка, «..» и нет файла — "
+          "None", got, [cnv / DS_DIR / "acme" / "tokens.css", art / "components" / "bundle.css",
+                        design / "_assets" / "fonts" / "a.woff2", None, None, None])
+    alt = td / "alt"
+    (alt / "components").mkdir(parents=True)
+    (alt / "components" / "bundle.css").write_text(".y{}", encoding="utf-8")
+    ds = ds_files(cnv, [alt])
+    check("файлы ДС: --ds — вместо исходников артефакта, папка — любая",
+          (ds("ds/acme/components/bundle.css"), ds("ds/zz/components/bundle.css"), ds("ds/acme/tokens.css")),
+          (alt / "components" / "bundle.css", alt / "components" / "bundle.css", cnv / DS_DIR / "acme" / "tokens.css"))
+    check("файлы ДС: холст без установленной ДС — ничего", ds_files(td)("ds/acme/tokens.css"), None)
+    ds = ds_files(None, [art, design / "_assets"])       # ключи из подсказки diffshots для копий «до»
+    check("файлы ДС у копий вне раскладки проекта: --ds исходников артефакта — стили, вторым --ds ассеты — шрифты",
+          (ds("ds/acme/components/bundle.css"), ds("ds/acme/fonts/a.woff2"),
+           ds_files(None, [art])("ds/acme/fonts/a.woff2"), ds_files(None)("ds/acme/components/bundle.css")),
+          (art / "components" / "bundle.css", design / "_assets" / "fonts" / "a.woff2", None, None))
+    outside = td / "outside"
+    outside.mkdir()
+    (outside / "x.css").write_text("тайна", encoding="utf-8")
+    for link, target in ((cnv / DS_DIR / "acme" / "leak.css", outside / "x.css"), (cnv / DS_DIR / "out", outside),
+                         (art / "leak.css", outside / "x.css"), (art / "same.css", art / "components" / "bundle.css"),
+                         (design / "_assets" / "fonts" / "leak.woff2", outside / "x.css"),
+                         (alt / "leak.css", outside / "x.css")):
+        link.symlink_to(target)
+    ds, own = ds_files(cnv), ds_files(cnv, [alt])
+    check("файлы ДС: символьная ссылка за пределы разрешённой папки — None, внутри неё — файл",
+          ([ds(p) for p in ("ds/acme/leak.css", "ds/out/x.css", "ds/acme/fonts/leak.woff2")], own("ds/acme/leak.css"),
+           ds("ds/acme/same.css")), ([None, None, None], None, art / "same.css"))
 
 
 def _raw(node):

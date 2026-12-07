@@ -53,13 +53,14 @@ interface-слоя **той же поверхности** того же прое
 
 **В доменах сервисов — семантически, не slug-валидация**: доменные рефы
 живут на уровне use-case бота и реестра уведомлений.
-`use-case.Dependencies` (`use-case:<ctx>.<Operation>` bot UC) и
+`use-case.Dependencies` (`use-case:<ctx>.<Operation>` у use-case'а бота) и
 `notification.trigger` (`event:<ctx>.<Event>`) сверяются с
 `docs/projects/<project-slug>/services/*/domains/<ctx>/` (по всем
 сервисам; рефы сервисо-агностичны), **если домен есть**. Если
-домена / операции / события нет — реф остаётся, а в state-заметке (bot
-UC / уведомления) живёт строка-требование (см. `domain-bridge.md`);
-stable это **не блокирует** (несостыковки сводит `/cross-audit`).
+домена / операции / события нет — реф остаётся, а в state-заметке
+(use-case'а бота / уведомления) живёт строка-требование (см.
+`domain-bridge.md`); stable это **не блокирует** (несостыковки
+сводит `/cross-audit`).
 `notification.trigger` вида `integration:<slug>` сверяется с
 `integration.md` проекта.
 
@@ -108,7 +109,7 @@ command/notification — `…/<surface>/<kind>/<slug>.md`):
 Не-blocker открытые вопросы при stable допустимы (они описывают
 «хорошо бы узнать», не «здесь смысл сломан»). Доменные требования в
 `## Доменные решения` («нужен доменный `use-case:<ctx>.<Operation>` в
-`Dependencies` bot UC») к stable не относятся — они могут быть.
+`Dependencies` use-case'а бота») к stable не относятся — они могут быть.
 
 ### 6. Тело / строка полные, инварианты Telegram держатся
 
@@ -141,13 +142,13 @@ command/notification — `…/<surface>/<kind>/<slug>.md`):
   `### Outputs` называет исходы для `when` окон.
 - `### Dependencies` — доменные `use-case:<ctx>.<Operation>`
   (семантически; отсутствие домена **не блокирует** stable — требование
-  в state) + строки стейта `dialog-data:<key>` (read/write,
+  в state) + строки данных диалога `dialog-data:<key>` (read/write,
   JSON-примитивы).
 - `### Steps` — оркестрация без бизнес-правил (валидация формата → вызов
-  домена → маппинг исхода → апдейт `dialog-data` → возврат исхода);
+  домена → сопоставление исхода → обновление `dialog-data` → возврат исхода);
   бизнес-решение принимает домен.
-- На UC ссылается хотя бы один `widget.action` / `getter.*.source` фичи
-  (UC без потребителя — hint, не блок).
+- На use-case ссылается хотя бы один `widget.action` / `getter.*.source`
+  фичи (use-case без потребителя — hint, не блок).
 
 **command**:
 - `/start` — со `stack: reset`.

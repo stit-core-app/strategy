@@ -3,7 +3,7 @@ id: project.Project
 kind: aggregate
 context: project
 name: Project
-status: draft
+status: stable
 relations: [project.MapFolder]
 emits: [project.ProjectConnected]
 consumes: []

@@ -222,7 +222,7 @@ segment + level + status=draft`, прочее `—`), записать state-з�
 1. Прочитать `segment.md` + `job.md` + ветку
    `../entrypoint/state/ajtbd/` — найти семантические упоминания slug
    (`job.segment`, stub-работы сегмента, заметки). Адреса
-   `ajtbd:segment:<slug>` у субъектов карт `docs/hypothesis-map/*/map.yaml`
+   `ajtbd:segment:<slug>` у субъектов карт `docs/hypothesis-map/<map>/map.yaml`
    скилл не правит, а подсвечивает для `/hypothesis-map-deep-dive`.
 2. Показать каскад. Через `AskUserQuestion` по каждому месту: «заменить
    на другой slug» / «удалить упоминание» / «оставить».
@@ -246,7 +246,7 @@ segment + level + status=draft`, прочее `—`), записать state-з�
    - `/cross-audit` — стыки с business / business-problem / Картой гипотез
      (сегмент — кандидат в субъекты) / projects.
 
-Скилл **сам не вызывает** другие скилы — аналитик запускает руками.
+Скилл **сам не вызывает** другие скиллы — аналитик запускает руками.
 
 Как говорить о ходе, словах и вариантах — `.claude/rules/guiding.md`:
 итог сессии, ходы дальше и строка «как продолжить» идут по нему.

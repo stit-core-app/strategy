@@ -3,7 +3,7 @@ id: finding.AnswerRule
 kind: policy
 context: finding
 name: AnswerRule
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

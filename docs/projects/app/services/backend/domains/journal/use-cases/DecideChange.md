@@ -3,7 +3,7 @@ id: journal.DecideChange
 kind: use-case
 context: journal
 name: DecideChange
-status: draft
+status: stable
 relations: [journal.Journal]
 emits: [journal.ChangeRecorded]
 consumes: []

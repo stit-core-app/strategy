@@ -2,10 +2,11 @@
 sim-prep: 2                         # PREP-SCHEMA: версия
 map: fx_broken                      # PREP-SCHEMA: не имя карты <проект>.<поверхность>
 title: Битая подготовка
+status: {state: готова}             # PREP-SCHEMA: у «готова» нет at
 session:
   format: online                    # PREP-SCHEMA: не из списка — очно или удалённо
 participants:
   - id: p1
     role: Кладовщик
     session_role: beneficiary       # PREP-SCHEMA: роль на сессии — словами автора метода
-                                    # PREP-SCHEMA: нет blocks
+                                    # PREP-SCHEMA: статус «готова», а вопросов (blocks) нет

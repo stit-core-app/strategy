@@ -3,7 +3,7 @@ id: project.SetSignature
 kind: use-case
 context: project
 name: SetSignature
-status: draft
+status: stable
 relations: [project.Signature]
 emits: []
 consumes: []

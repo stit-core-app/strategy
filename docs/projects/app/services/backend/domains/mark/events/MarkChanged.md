@@ -3,7 +3,7 @@ id: mark.MarkChanged
 kind: event
 context: mark
 name: MarkChanged
-status: draft
+status: stable
 relations: [mark.Mark]
 emits: []
 consumes: []

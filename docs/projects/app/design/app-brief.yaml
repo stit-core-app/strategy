@@ -10,7 +10,7 @@ project:
   status: proposed
 
 intake:
-  raw_ref: "нить требований владельца — .claude/skills/entrypoint/state/threads/xpm-app-trebovaniya.md (чанк «стиль — как у автора метода»), решение о бренде — .claude/skills/entrypoint/state/projects/app/design/brand.md; docs/business/material.md нет — верхние слои пропущены"
+  raw_ref: "нить требований владельца — .claude/skills/entrypoint/state/threads/stit-core-app-trebovaniya.md (чанк «стиль — как у автора метода»), решение о бренде — .claude/skills/entrypoint/state/projects/app/design/brand.md; docs/business/material.md нет — верхние слои пропущены"
 
 languages:
   - {lang: ru, role: primary}

@@ -4,12 +4,27 @@
   "title": "Подготовка к сессии LinkedSWOT",
   "description": "Файл state/swot/<analysis>/prep.yaml: рамка анализа до сессии, кто придёт и за что отвечает, вопросы и подсказки к областям, план сессии волнами, памятки ведущему и участникам, опора фильтра через ценности. По нему swot.py prep-pdf собирает PDF ведущему и участникам. Ключи — английские, тексты значений — по-русски.",
   "type": "object",
-  "required": ["swot-prep", "analysis", "title", "participants", "areas"],
+  "required": ["swot-prep", "analysis", "title"],
   "additionalProperties": false,
+  "if": {
+    "required": ["status"],
+    "properties": {
+      "status": {
+        "type": "object",
+        "required": ["state"],
+        "properties": { "state": { "enum": ["готова", "проведена"] } }
+      }
+    }
+  },
+  "then": {
+    "required": ["participants", "areas"],
+    "properties": { "participants": { "minItems": 1 }, "areas": { "minItems": 1 } }
+  },
   "properties": {
     "swot-prep": { "const": 1, "description": "Версия формата файла." },
     "analysis": { "$ref": "#/$defs/slug", "description": "Анализ, под который сессия: папка docs/swot/<analysis>/." },
     "title": { "$ref": "#/$defs/text", "description": "Название сессии." },
+    "status": { "$ref": "#/$defs/status" },
     "session": {
       "type": "object",
       "description": "Когда и как проходит сессия.",
@@ -59,8 +74,7 @@
     },
     "participants": {
       "type": "array",
-      "minItems": 1,
-      "description": "Кто придёт: за какую часть знания отвечает, что у него спросить и куда копать.",
+      "description": "Кто придёт: за какую часть знания отвечает, что у него спросить и куда копать. Пока подготовка собирается, участников может не быть; у «готова» и «проведена» есть хотя бы один.",
       "items": {
         "type": "object",
         "required": ["id", "role", "area"],
@@ -82,8 +96,7 @@
     },
     "areas": {
       "type": "array",
-      "minItems": 1,
-      "description": "Вопросы и подсказки к областям анализа, к ставкам и к фильтру через ценности — в порядке разговора.",
+      "description": "Вопросы и подсказки к областям анализа, к ставкам и к фильтру через ценности — в порядке разговора. Пока подготовка собирается, вопросов может не быть; у «готова» и «проведена» есть хотя бы одна область с вопросом.",
       "items": {
         "type": "object",
         "required": ["area", "questions"],
@@ -190,6 +203,30 @@
       "type": "string",
       "pattern": "^business:stakeholder:[a-z0-9]+(-[a-z0-9]+)*$",
       "description": "Строка docs/business/stakeholder.md — адрес business:stakeholder:<slug>."
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+      "description": "Дата и время по RFC 3339 с часовым поясом, строкой в кавычках: \"2026-11-29T14:05:00+03:00\". Образец — тот же, что у at файлов общего контекста (.claude/skills/method-context/schemas/context.schema.json); дата — настоящая (2026-02-30 не бывает: календарь сверяет утилита)."
+    },
+    "status": {
+      "type": "object",
+      "description": "Статус подготовки к сессии, форма — одна у методов (.claude/rules/method-layers.md §4). Поля нет — подготовка собирается. К следующей сессии правят ту же подготовку, и статус возвращается в «собирается».",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": ["собирается", "готова", "проведена"],
+          "description": "Собирается — её ещё пополняют; готова — с ней можно идти на встречу; проведена — встреча прошла."
+        },
+        "at": { "$ref": "#/$defs/at", "description": "Когда поставили статус: у «готова» и «проведена» обязательно, у «собирается» времени нет." }
+      },
+      "if": { "properties": { "state": { "enum": ["готова", "проведена"] } }, "required": ["state"] },
+      "then": { "required": ["at"] },
+      "else": {
+        "if": { "properties": { "state": { "const": "собирается" } }, "required": ["state"] },
+        "then": { "not": { "required": ["at"] } }
+      }
     }
   }
 }

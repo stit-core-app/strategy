@@ -28,7 +28,7 @@ changes:
     items:
       - {ref: fx:item:demo/1, op: изменение, before: {name: Запись}, after: {name: Запись на приём}}
     state: подтверждено
-    decided: {by: аналитик студии, at: "2026-11-01T09:40:00+03:00", n: 6}
+    decided: {by: аналитик студии, at: "2026-11-01T09:40:00+03:00", n: 6, from: агент}   # from не из списка — CTX-SCHEMA
   - n: 6                     # confirm от агента — CTX-N02
     at: "2026-11-01T09:50:00+03:00"
     by: агент
@@ -129,3 +129,17 @@ changes:
              claim: {state: подтверждено, by: агент, at: "2026-11-01", origin: агент}}
           - {ref: ajtbd:job:prijti-vovremya, rel: служит, why: Напоминание держит работу, claim: {state: подтверждено, by: аналитик студии, at: "2026-11-01", origin: слова}}
     state: допущение
+  - n: 17                    # бывшее столкновение, разобрано правкой 18, в поле неразобранной правки 8 — без CTX-N03
+    at: "2026-11-01T12:00:00+03:00"
+    by: аналитик студии
+    action: edit-goal
+    items:
+      - {ref: fx:item:demo/2, field: goal, op: изменение, before: Помнить о визите, after: Не пропустить визит}
+    state: подтверждено
+    decided: {by: аналитик студии, at: "2026-11-01T12:10:00+03:00", n: 18}
+  - n: 18
+    at: "2026-11-01T12:10:00+03:00"
+    by: аналитик студии
+    action: confirm
+    items:
+      - {ref: fx:item:demo/2, field: goal, op: изменение, before: Помнить о визите, after: Не пропустить визит}

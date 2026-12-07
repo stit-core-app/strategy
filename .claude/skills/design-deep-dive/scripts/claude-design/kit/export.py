@@ -7,10 +7,12 @@
 исходников холста, ключ --canvas). Сервер, замок браузера и проверка памяти — из shot.py (тот же каталог): замок
 браузера экспорт берёт сам на время работы браузера (pdf, png2x) — умолчание --lock, общий замок окружения, берёт
 `kbpaths.lock("browser")`, реентерабельный по дереву процессов; `--lock ФАЙЛ` — другой файл замка, `--lock ""` — без замка.
+Файлы установленной ДС (`ds/<папка>/…` в ссылках копий) экспорт берёт, как съёмка: из исходников холста (--canvas или
+папка project рядом), исходников артефакта ДС и шрифтов продукта или из папки --ds; standalone вкладывает и их.
 
 Использование:
   python3 export.py <pdf|png2x|standalone|zip|all> <папка проекта> <outdir> [--manifest canvas.json] [--only landing.html]
-          [--canvas ПАПКА] [--lock ФАЙЛ] [--min-free-gb 2]
+          [--canvas ПАПКА] [--ds ПАПКА] [--lock ФАЙЛ] [--min-free-gb 2]
 Что получается:
   pdf        <файл>-<W>-<тема>.pdf — артборд одной страницей во всю высоту (вектор: текст выделяется, шрифты встроены),
              плюс canvas.pdf — все рамки подряд (pypdf). Экранные стили (emulate_media screen), фоны печатаются.
@@ -109,13 +111,21 @@ def is_local(ref):
     return ref and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|//|#)', ref, re.I)
 
 
+def real(p, project):
+    """Файл по пути p в папке проекта: он сам или файл установленной ДС, который отдал бы сервер (`shot.Handler.ds`)."""
+    if p.startswith(project) and os.path.isfile(p):
+        return p
+    found = shot.Handler.ds(os.path.relpath(p, project)) if shot.Handler.ds and p.startswith(project + os.sep) else None
+    return str(found) if found else None
+
+
 def inline_css(css, css_dir, project):
     def rep(m):
         ref = m.group(2)
         if not is_local(ref):
             return m.group(0)
-        p = os.path.normpath(os.path.join(css_dir, ref.split('?')[0].split('#')[0]))
-        if p.startswith(project) and os.path.isfile(p):
+        p = real(os.path.normpath(os.path.join(css_dir, ref.split('?')[0].split('#')[0])), project)
+        if p:
             return f'url("{data_uri(p)}")'
         return m.group(0)
     return re.sub(r'url\(\s*(["\']?)([^"\')]+)\1\s*\)', rep, css)
@@ -133,17 +143,18 @@ def inline_html(path, project):
         if not href or not is_local(href.group(1)):
             return tag
         p = os.path.normpath(os.path.join(hdir, href.group(1)))
-        if not (p.startswith(project) and os.path.isfile(p)):
+        f = real(p, project)
+        if not f:
             return tag
-        css = inline_css(open(p, encoding='utf-8').read(), os.path.dirname(p), project)
+        css = inline_css(open(f, encoding='utf-8').read(), os.path.dirname(p), project)
         return f'<style data-from="{os.path.relpath(p, project)}">\n{css}\n</style>'
 
     def src(m):
         attr, q, ref = m.group(1), m.group(2), m.group(3)
         if not is_local(ref):
             return m.group(0)
-        p = os.path.normpath(os.path.join(hdir, ref))
-        if p.startswith(project) and os.path.isfile(p) and not p.endswith(('.html', '.htm')):
+        p = real(os.path.normpath(os.path.join(hdir, ref)), project)
+        if p and not p.endswith(('.html', '.htm')):
             return f'{attr}={q}{data_uri(p)}{q}'
         return m.group(0)
 
@@ -151,8 +162,8 @@ def inline_html(path, project):
         ref = m.group(1)
         if not is_local(ref):
             return m.group(0)
-        p = os.path.normpath(os.path.join(hdir, ref))
-        if p.startswith(project) and os.path.isfile(p):
+        p = real(os.path.normpath(os.path.join(hdir, ref)), project)
+        if p:
             return '<script>\n' + open(p, encoding='utf-8').read().replace('</script', '<\\/script') + '\n</script>'
         return m.group(0)
 
@@ -210,7 +221,11 @@ def main():
     ap.add_argument('what', choices=['pdf', 'png2x', 'standalone', 'zip', 'all'])
     ap.add_argument('project'); ap.add_argument('outdir')
     ap.add_argument('--manifest', default='canvas.json')
-    ap.add_argument('--canvas', default='', help='папка исходников холста с canvas.json — для манифеста копий, который считается')
+    ap.add_argument('--canvas', default='', help='папка исходников холста с canvas.json — для манифеста копий, который '
+                                                 'считается, и файлов установленной ДС')
+    ap.add_argument('--ds', action='append', default=[],
+                    help='папка файлов установленной ДС для ссылок ds/<папка>/… вместо исходников артефакта ДС '
+                         'продукта')
     ap.add_argument('--only', default='')
     ap.add_argument('--lock', default=os.environ.get('KIT_BROWSER_LOCK') or shot.kbpaths.lock_path('browser'),
                     help='файл замка браузера: умолчание — общий замок окружения (kbpaths.lock), другой файл — свой flock, '
@@ -219,10 +234,12 @@ def main():
     a = ap.parse_args()
     project = os.path.abspath(a.project)
     manifest = shot.read_manifest(project, a.manifest, a.canvas)[0]
+    shot.Handler.ds = shot.DC.ds_files(shot.canvas_of(project, a.canvas), a.ds)
     only = [x.strip() for x in a.only.split(',') if x.strip()]
     os.makedirs(a.outdir, exist_ok=True)
     outdir = os.path.abspath(a.outdir)
-    report = {'tool': 'kit/export.py', 'version': '1', 'what': a.what, 'pdf': [], 'png2x': []}
+    report = {'tool': 'kit/export.py', 'version': '1', 'what': a.what, 'ds': shot.Handler.ds.info, 'pdf': [],
+              'png2x': []}
     t0 = time.time()
     steps = ['standalone', 'pdf', 'png2x', 'zip'] if a.what == 'all' else [a.what]
     if 'standalone' in steps:

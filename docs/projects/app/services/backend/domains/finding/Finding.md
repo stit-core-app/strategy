@@ -3,7 +3,7 @@ id: finding.Finding
 kind: aggregate
 context: finding
 name: Finding
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

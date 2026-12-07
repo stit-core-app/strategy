@@ -3,7 +3,7 @@ id: project.ConnectProject
 kind: use-case
 context: project
 name: ConnectProject
-status: draft
+status: stable
 relations: [project.Project]
 emits: [project.ProjectConnected]
 consumes: []

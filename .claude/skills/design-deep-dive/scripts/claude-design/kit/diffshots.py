@@ -15,12 +15,25 @@
 Итог: same · moved (сдвиг раскладки) · changed (self или картинка, объяснённая правкой внутри/снаружи) · added · removed.
 Почему: «просили» (номер в --expect), «внутри правки» (предок в --expect), «содержит правку» (правка у потомка), «от контейнера»
 (правка у предка, например фон), «НЕОЖИДАННО» — метка изменилась сама, а её не просили и она не внутри просьбы.
-Пишет <папка после>/diff.json и diff.md. Код выхода: 0; 5 — --strict и есть неожиданные изменения.
+Пишет <папка после>/diff.json и diff.md. Код выхода: 0; 5 — --strict и есть неожиданные изменения; 2 — нет снимка
+(marks.json) в папке «до» или «после»: утилита подсказывает, как собрать снимок «до».
 """
 import argparse, json, os, sys
 
 import numpy as np
 from PIL import Image
+
+# Снимок «до» — первый шаг раунда правок (references/claude-design.md § Раунд правок): кадры копий до правок раунда.
+BEFORE_HINT = """снимок «до» — первый шаг раунда правок, до правок: кадры статичных копий с метками,
+  python3 shot.py <папка копий> {before} --manifest kit.json
+раунд уже начат — кадры прошлой опубликованной версии холста: её исходники (папка project из последнего коммита или
+живая версия холста до правок) → копии
+  python3 ../dc_to_html.py convert <папка project прошлой версии> --out <папка копий «до»>
+→ съёмка тех же ширин; копии — вне раскладки проекта, поэтому стили и шрифты ДС — ключами (без них кадры «до» выйдут
+без стилей ДС, и сравнение покажет отличия, которых нет); ДС менялась в раунде — обе папки --ds из той же прошлой версии
+  python3 shot.py <папка копий «до»> {before} --manifest kit.json --canvas <папка project прошлой версии> \\
+    --ds …/design/_design-system/project --ds …/design/_assets
+(references/claude-design.md § Раунд правок)"""
 
 
 def load(d):
@@ -88,6 +101,14 @@ def main():
     a = ap.parse_args()
     expect_all = a.expect.strip().lower() == 'all'           # правка токена: отчёт = список затронутых меток
     expect = set() if expect_all else {int(x) for x in a.expect.replace(' ', '').split(',') if x and x != '0'}
+    if not os.path.isfile(os.path.join(a.before, 'marks.json')):
+        print(f'diffshots: нет снимка «до» — в {a.before} нет marks.json\n' + BEFORE_HINT.format(before=a.before),
+              file=sys.stderr)
+        return 2
+    if not os.path.isfile(os.path.join(a.after, 'marks.json')):
+        print(f'diffshots: нет снимка «после» — в {a.after} нет marks.json: '
+              f'python3 shot.py <папка копий> {a.after} --manifest kit.json', file=sys.stderr)
+        return 2
     _, f0, k0 = load(a.before)
     _, f1, k1 = load(a.after)
     report = {'before': os.path.abspath(a.before), 'after': os.path.abspath(a.after), 'expect': sorted(expect),

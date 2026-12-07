@@ -2,7 +2,7 @@
 kind: worker
 slug: map-files-writer
 name: Запись файлов карты
-status: draft
+status: stable
 ---
 
 # map-files-writer

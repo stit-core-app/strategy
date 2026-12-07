@@ -3,7 +3,7 @@ id: finding.AnswerFinding
 kind: use-case
 context: finding
 name: AnswerFinding
-status: draft
+status: stable
 relations: [finding.Finding]
 emits: []
 consumes: []

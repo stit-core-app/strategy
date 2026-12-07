@@ -3706,7 +3706,7 @@ def selftest() -> int:
     methods = (load_yaml(NAMES_PATH) or {}).get("methods") or []
     canon = _layer().Md(kbpaths.repo(".claude", "rules", "method-layers.md")).table(("метод", "слой", "приложение"))
     layers = {m["code"]: kbpaths.repo(m["layer"]).read_text(encoding="utf-8") for m in methods}
-    check("имена методов — из таблицы приложений канона и канонов слоёв",
+    check("имена методов — из таблицы методов канона и канонов слоёв",
           sorted(m["names"][0] for m in methods) == sorted(x.get("метод") for x in canon.rows) and
           all(name_re(n).search(layers[m["code"]]) for m in methods for n in m["names"]), str(methods))
     # 13. ICU: ключи веток select — любые идентификаторы, plural и selectordinal — категории и «=N»

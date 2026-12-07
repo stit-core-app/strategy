@@ -3,7 +3,7 @@ id: journal.RestoreJournal
 kind: use-case
 context: journal
 name: RestoreJournal
-status: draft
+status: stable
 relations: [journal.Journal]
 emits: []
 consumes: []

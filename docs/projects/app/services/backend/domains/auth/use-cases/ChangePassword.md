@@ -3,7 +3,7 @@ id: auth.ChangePassword
 kind: use-case
 context: auth
 name: ChangePassword
-status: draft
+status: stable
 relations: [auth.Session]
 emits: []
 consumes: []

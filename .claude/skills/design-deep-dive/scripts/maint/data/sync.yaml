@@ -63,6 +63,21 @@ generators:
     what: interface фикстуры cabinet по схемам Карты реализации историй — sim.py check, 0 error
     fixture: cabinet
     run: ../interface-deep-dive/scripts/sim.py check {slug}/office --repo {root}
+  - id: method-context
+    what: самопроверка общей проверки контекста слоёв методов (context.py selftest)
+    run: ../method-context/scripts/context.py selftest
+  - id: method-xpm
+    what: самопроверка утилиты слоя Карты процесса-опыта (xpm.py selftest)
+    run: ../xpm-deep-dive/scripts/xpm.py selftest
+  - id: method-hm
+    what: самопроверка утилиты слоя Карты гипотез (hm.py selftest)
+    run: ../hypothesis-map-deep-dive/scripts/hm.py selftest
+  - id: method-swot
+    what: самопроверка утилиты слоя LinkedSWOT (swot.py selftest)
+    run: ../swot-deep-dive/scripts/swot.py selftest
+  - id: method-sim
+    what: самопроверка утилиты слоя Карты реализации историй (sim.py selftest)
+    run: ../interface-deep-dive/scripts/sim.py selftest
   - id: ready-landing
     what: манифест готовности лендинга — сборка и проверка на фикстуре package-landing
     fixture: package-landing
@@ -119,3 +134,9 @@ descriptions:
   skills: .claude/skills/*/SKILL.md
   max: 600
   total_max: 18000
+
+# Файлы версии шаблона: корневой VERSION и версия скилла дизайна обязаны совпадать и иметь форму X.Y.Z.
+versions:
+  files:
+    - VERSION
+    - .claude/skills/design-deep-dive/VERSION

@@ -3,7 +3,7 @@ id: journal.Journal
 kind: aggregate
 context: journal
 name: Journal
-status: draft
+status: stable
 relations: []
 emits: [journal.ChangeRecorded]
 consumes: []

@@ -3,7 +3,7 @@ id: project.CheckMapFolder
 kind: use-case
 context: project
 name: CheckMapFolder
-status: draft
+status: stable
 relations: [project.MapFolder, project.Project]
 emits: []
 consumes: []

@@ -8,34 +8,38 @@ units:
 - fajly-karty
 - holst
 - karty-v-proekte
+- ne-najdeno
 - obuchenie-i-baza
+- podgotovka-k-vstreche
 - spisok-pravok
+- versiya-i-vygruzka
+- vse-proekty
 built_by: canvas_input
 acceptance_widths:
 - 2560
 - 1920
 - 1440
 - 1280
-demo_anchor: '2026-12-03'
+demo_anchor: '2026-12-07'
 check:
-  error: 1
-  warning: 21
-  hint: 5
+  error: 3
+  warning: 29
+  hint: 0
 files:
-  ACCEPTANCE.md: sha256:cabcdb0f286a7fb5fe4fc703f56faec7e86d35b8a725fe36baaf851f923973ad
+  ACCEPTANCE.md: sha256:1535366a155eef99fef93b29743887f6f68b219bebdb5caaf34531d8ea24ae2b
   assets.md: sha256:aac935bc8922ba05cce43feed2659c6bee2f79aa8ac936612a7a2cae30833eaa
-  brief.yaml: sha256:64162533e1b966efea9e91d0d3240ad8b6c6d1d138b95685e2eade718ae5e742
-  contract.md: sha256:7aebe2e644b933ac7d31bf839daf6d6bcd02b245bb650ff2f825fa2af11dfe47
-  copy.md: sha256:1ebb7b18a4105e15b06df32617aa95aeeb0dcf4987779218b00d2833dabb07ea
-  demo-data.json: sha256:96ae8bae5a093c14270121a13159dfa66b1c6b02c29cda33d0ff25bbc965ed6b
+  brief.yaml: sha256:ec3193533963309802c1d06e8232a6cff467c0de0a2b34e581b5154b21127b97
+  contract.md: sha256:08f543d98907f62939911431fa8b3162c86de6f8f4cfad155e49517af151d04d
+  copy.md: sha256:7614291fc9928a0f0c08719d15755e5449e28c94311d15cd676c4c6566e6ff09
+  demo-data.json: sha256:6d3930db0afcca9172d604d1057ada366c5d8cf56585d755169f18f4b6e409d0
   refs.md: sha256:ef809d0c87a3bb02baae57d9a75b6ba63c7182fb5949f1acd500e9944d39d03e
-manifest: sha256:ea39ca16176e5d90834de51c90aa30167e1b78f1d3c0c61c3dd51563d4616683
+manifest: sha256:0df4034dc927f077805e95afe21949fde1ce037ca3a47b129b85c4e25f5f279a
 ---
 # Вход холста — `web` (web · app), этап `mockup`
 
-Производный файл: вход собирает `scripts/project/canvas_input.py build app web --stage mockup --screen element,fajly-karty,holst,karty-v-proekte,obuchenie-i-baza,spisok-pravok` из источников ниже; руками вход не правится — изменился источник, вход пересобирается. Исполнитель читает файлы этой папки и источники из таблицы по их путям: копий источников во входе нет.
+Производный файл: вход собирает `scripts/project/canvas_input.py build app web --stage mockup` из источников ниже; руками вход не правится — изменился источник, вход пересобирается. Исполнитель читает файлы этой папки и источники из таблицы по их путям: копий источников во входе нет.
 
-Партия входа: element, fajly-karty, holst, karty-v-proekte, obuchenie-i-baza, spisok-pravok — остальные единицы в «Пробелах».
+Партия входа: element, fajly-karty, holst, karty-v-proekte, ne-najdeno, obuchenie-i-baza, podgotovka-k-vstreche, spisok-pravok, versiya-i-vygruzka, vse-proekty (все единицы поверхности).
 
 Ширины приёмки: 2560, 1920, 1440, 1280 — набор проекта, строка «Ширины приёмки» раздела «Условия холста» ARTIFACTS.md.
 
@@ -43,19 +47,20 @@ manifest: sha256:ea39ca16176e5d90834de51c90aa30167e1b78f1d3c0c61c3dd51563d461668
 
 | документ | путь | статус | отпечаток |
 |---|---|---|---|
-| action | `docs/projects/app/action.md` | — | `sha256:4b0058587d79db0afb91a7dcdf39c8c0c77f44b74a9d9e231647d526d7586cf6` |
-| capability | `docs/projects/app/capability/web.md` | — | `sha256:d045cf9f7988369925bc05a0ad586c125faf35dece79f321633a0cc92cd7be47` |
-| artifacts | `docs/projects/app/design/ARTIFACTS.md` | — | `sha256:92f189b90b17aa5936050b7e7a9ac0085518671e76844d96853c917f425aa65d` |
+| action | `docs/projects/app/action.md` | — | `sha256:45264c5a6f009dd5f92ae364a086058190424beeb0d723e42fbf3a22b9795f4e` |
+| capability | `docs/projects/app/capability/web.md` | — | `sha256:6f932ae09b22156c2ad9f687de743a0b55595e3cc810b6784f9bf332264fcc25` |
+| artifacts | `docs/projects/app/design/ARTIFACTS.md` | — | `sha256:55fcb709a09a5b794c12b30f97c236f53c4e2b617af8fa6959b733e76a1de4f8` |
 | design-md | `docs/projects/app/design/DESIGN.md` | — | `sha256:b94343f997ebc4349b295070de779211594e3b1d60f787572a3a4f8a2c4d863e` |
-| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:a9c2d6fe286cf494e39d2dad047a6d749d278ceaced909c88d759e6ecb4d411f` |
-| app-brief | `docs/projects/app/design/app-brief.yaml` | proposed | `sha256:8890cfc74f927332eba655d442f7b2ab03811833d5ebc20264c31ecf963ca2ef` |
+| ds-project | `docs/projects/app/design/_design-system/project` | — | `sha256:eba84afeda8e3cc1a422e9c8acdf57b99aaaf5df6afea32c85a3485114ebf7ed` |
+| app-brief | `docs/projects/app/design/app-brief.yaml` | proposed | `sha256:df48c7c4068e1c27346fa64fc7ee4e8511a4f897cceca71da9bfafd09842cc4b` |
 | brand | `docs/projects/app/design/brand.yaml` | draft | `sha256:6558f15250103a6cb4f1ae6452761086efd8f7731b28f8f18601e96dfd2bba20` |
 | tokens-css | `docs/projects/app/design/system.tokens.css` | — | `sha256:4f405a6e0804a6d2eebcf4c6e13ac6502518f4bf17cc25e77208545e53cbd00e` |
 | tokens | `docs/projects/app/design/system.tokens.json` | — | `sha256:cb18e1fb79d66885e5ac1c54e95da061c03dffe95760bc6810883d9d15e540b2` |
 | system | `docs/projects/app/design/system.yaml` | proposed | `sha256:076b65eb392da8a58e14cc841d57127024665cc6e4fe16cc228e1d6f4630b084` |
 | ia | `docs/projects/app/interface/web/ia.yaml` | draft | `sha256:d9f225d26895559c16db3e8b0236144d837a112a62aa37c0dd54f1ff71ce9107` |
 | story-map | `docs/projects/app/interface/web/story-map.yaml` | draft | `sha256:8d0760788c9b483cec8477b0a816c3459cb7ed0e7e2e20144dee41e5bfb62a2a` |
-| object | `docs/projects/app/object.md` | — | `sha256:b328d1c7aad429922a5ed760b0e127ce9fd2b536b662ffb3c4b2d68c3f1f7168` |
+| object | `docs/projects/app/object.md` | — | `sha256:32c794a549c192fb2fe575ce8335564c87dd769a696189e948b10560ee075aa9` |
+| screens | `docs/projects/app/screens/web/blocks/arkhiv-proekta/index.md` | draft | `sha256:01630db34912d79822ab435fa3d6f4ff31329d1c1fd590c628a8eadc5ad2bd89` |
 | screens | `docs/projects/app/screens/web/blocks/blok-pod-tochkoj/index.md` | draft | `sha256:531965a89b1a11c78c6289a7fb239a8c05352872a89c8ee2eeacf3f95ebb3e09` |
 | screens | `docs/projects/app/screens/web/blocks/dvizhenie-po-karte/index.md` | draft | `sha256:0caa84cc9ba5734abc61376bfa25d12258b3634094af45a7159d37c4b69350c8` |
 | screens | `docs/projects/app/screens/web/blocks/fajly-v-strategii/index.md` | draft | `sha256:739b3762dcb4c7552e9382b94c3dd932304ee288a97c421853764d6bf52c4774` |
@@ -78,19 +83,24 @@ manifest: sha256:ea39ca16176e5d90834de51c90aa30167e1b78f1d3c0c61c3dd51563d461668
 | screens | `docs/projects/app/screens/web/blocks/svyazi-s-metodami/index.md` | draft | `sha256:620016eefbc53d5e1a0bf16fe60205490d34812619c10adb4a8c3bc22132ab5b` |
 | screens | `docs/projects/app/screens/web/blocks/versiya-karty/index.md` | draft | `sha256:645c6c9ca0143020080df53750d8f5bf7da399ee65c68031eed0d510c87dbf96` |
 | screens | `docs/projects/app/screens/web/blocks/vygruzki-karty/index.md` | draft | `sha256:8c31f83bded81f75e158c0932c0080f0bba02e2b808c447b62ab4d14026b0bf6` |
+| screens | `docs/projects/app/screens/web/blocks/vygruzki-podgotovki/index.md` | draft | `sha256:1198e6f7e6f08bbe308693ce0429a6fec3350734eb694516392245fce7fe4178` |
 | screens | `docs/projects/app/screens/web/map.md` | draft | `sha256:19a015a1fa3c5a42cb646f432d8aa2a79782c9eaf620f61d3410d24350951ac6` |
-| screens | `docs/projects/app/screens/web/screens` | — | `sha256:04308f971f71a4d7b79d02e9d0f5a0cbc11388d89e4bdcebb3d2e460b3b71476` |
+| screens | `docs/projects/app/screens/web/screens` | — | `sha256:aac5a7153f7e1cb620aa946977e6f2613667edad8c862b08756d7f66e3c70680` |
 | screens | `docs/projects/app/screens/web/screens/element/index.md` | draft | `sha256:e002291be7942fda6046f6c5cceaf3c18ff0fd4bf061a98fd07f18f4e270f1c3` |
 | screens | `docs/projects/app/screens/web/screens/fajly-karty/index.md` | draft | `sha256:f34cf82476ed7a8b9cc5a6a1102237517ea807d01f29bc4696f7700ccbd40393` |
 | screens | `docs/projects/app/screens/web/screens/holst/index.md` | draft | `sha256:1ec4071f4f7b09a4f7c8bb84882c5ae4efb24d687f971c7a51a8da902386e4f7` |
 | screens | `docs/projects/app/screens/web/screens/karty-v-proekte/index.md` | draft | `sha256:c98bfb4a676f05d7d018b8e4ce0612047af2f6bfbf790d2b4b7746218c8353c5` |
+| screens | `docs/projects/app/screens/web/screens/ne-najdeno/index.md` | draft | `sha256:11f8af7746d41147822796302d2d00f7a54d7e507914e658762c2aca6de9232e` |
 | screens | `docs/projects/app/screens/web/screens/obuchenie-i-baza/index.md` | draft | `sha256:2169a9360b47d89eccaed3357ba4c18c1a09349e69669e62ebba93313b3a530b` |
+| screens | `docs/projects/app/screens/web/screens/podgotovka-k-vstreche/index.md` | draft | `sha256:2c8604662d0edc4ba609e212e3735dc0380764f55a3dbbab3749df748b06d4a8` |
 | screens | `docs/projects/app/screens/web/screens/spisok-pravok/index.md` | draft | `sha256:5ce2df3c2c0d3f4266e994e5d7f283ae9d8659a3d4f30b2b91366cbb2f6af3d8` |
+| screens | `docs/projects/app/screens/web/screens/versiya-i-vygruzka/index.md` | draft | `sha256:273a033d58ee71837fc119dea9698cd438ac4c57d38f0053c55ba9bd3a84f884` |
+| screens | `docs/projects/app/screens/web/screens/vse-proekty/index.md` | draft | `sha256:804c6a86c45d5c3ddd9f1e709277f778c87592dade20a00a0929c5cefd177cc2` |
 | screens | `docs/projects/app/screens/web/shells/osnovnoj/index.md` | draft | `sha256:702b2f683177a6fb2fe48606ffe7179e1379f317e2228ec5f66d24b14717dea9` |
 | screens | `docs/projects/app/screens/web/shells/polotno/index.md` | draft | `sha256:27da9ebbc810fc20cbf68ea2e8cca715668f1440843ffe41cf4f9a726ecf52a3` |
-| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:9386989cf2b119a663b2af73e46222e5d1666ee69ab56fe8d5cba2413fd06eb9` |
-| user | `docs/projects/app/user.md` | — | `sha256:76df65da5f67246a5d13f436868b74dfcb4f2bbd4e8dc0e53726fce0d0141aa7` |
-| vision | `docs/projects/app/vision.md` | draft | `sha256:70a83ba0608db7163a40bd73779d8616e4d4f4eae5be3cc509d4e0b70ac2c3ca` |
+| screens | `docs/projects/app/screens/web/texts.md` | — | `sha256:99e010401cf481e182c24ad79710548d186e2ab6fe1a51ad63cde70b6397c891` |
+| user | `docs/projects/app/user.md` | — | `sha256:3cf815324831bf5a6425c0ae2ed9ed8f76bef950a7ebb5a4a7fc0f6d82557de1` |
+| vision | `docs/projects/app/vision.md` | stable | `sha256:56a5502022d62177d78301370f96246ea36a13956cb11c2870cccbf613ffc53c` |
 | voice-product | `docs/projects/app/voice.product.yaml` | draft | `sha256:4506285c5af710bf43d54f4e3b2443a747fe6315e974ee123a598d8b4427f3d9` |
 | acceptance-criteria | `kb/common/acceptance-criteria.yaml` | база | `sha256:a889792f43d90332f785af1511f323b6f32b99918173cf342717aac4162346fd` |
 | acceptance-widths | `kb/common/acceptance-widths.yaml` | база | `sha256:d4526b119a7da5391670c82cbd16e7458455c5fd7b84cf72c11bb0add78a2d7c` |
@@ -119,18 +129,19 @@ manifest: sha256:ea39ca16176e5d90834de51c90aa30167e1b78f1d3c0c61c3dd51563d461668
 
 ## Пробелы
 
-- вне партии: ne-najdeno (draft), podgotovka-k-vstreche (draft), versiya-i-vygruzka (draft), vse-proekty (draft) — во входе этих экранов нет; их вход — build --screen <id>
 - ассетов поверхности нет (манифеста design/<surface>/assets/manifest.yaml нет): иллюстраций мест во входе нет — пустое состояние без иллюстрации или заглушка
 - ДС не утверждена или карты решений нет: облик макета — из неутверждённой ДС, решение — за заказчиком
 
 ## Итог проверки
 
-1 error · 21 warning · 5 hint — этап не публикуется, пока ошибки не закрыты; предупреждения — доклад заказчику, решает он.
+3 error · 29 warning · 0 hint — этап не публикуется, пока ошибки не закрыты; предупреждения — доклад заказчику, решает он.
 
-Блок PRE ux 12/02 §2: незаполненных пунктов 18 — доклад заказчику, пункт закрывает исполнитель слоя проекта: PRE-14: у коллекции блока `blok-pod-tochkoj` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `fajly-v-strategii` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `istoriya-pravok` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `karta-processa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `karty-proekta` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `kommentarii-elementa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `nakhodki-i-probely` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `obuchenie-metodu` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) и ещё 10
+Блок PRE ux 12/02 §2: незаполненных пунктов 26 — доклад заказчику, пункт закрывает исполнитель слоя проекта: PRE-14: у коллекции блока `blok-pod-tochkoj` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `fajly-v-strategii` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `istoriya-pravok` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `karta-processa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `karty-proekta` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `kommentarii-elementa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `nakhodki-i-probely` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12); PRE-14: у коллекции блока `obuchenie-metodu` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) и ещё 18
 
 | тяжесть | правило | где | что |
 |---|---|---|---|
+| error | R-MAT-012 | input contract.md | проверка входа: остаток шаблона «{{name}}» в contract.md — поле источника не заполнено |
+| error | R-MAT-012 | input copy.md | проверка входа: остаток шаблона «{{name}}» в copy.md — поле источника не заполнено |
 | error | R-MAT-012 | input demo-data.json | проверка входа: остаток шаблона «{{when}}» в demo-data.json — поле источника не заполнено |
 | warning | R-MAT-012 | art-direction art-direction#/moodboard/1 | проверка входа: у референса 4 нет: значения |
 | warning | R-MAT-012 | art-direction art-direction#/moodboard/4 | проверка входа: у референса 5 нет: значения |
@@ -143,18 +154,21 @@ manifest: sha256:ea39ca16176e5d90834de51c90aa30167e1b78f1d3c0c61c3dd51563d461668
 | warning | R-MAT-011 | block kommentarii-elementa#/collection/volume | PRE-14: у коллекции блока `kommentarii-elementa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block nakhodki-i-probely#/collection/volume | PRE-14: у коллекции блока `nakhodki-i-probely` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block obuchenie-metodu#/collection/volume | PRE-14: у коллекции блока `obuchenie-metodu` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
+| warning | R-MAT-011 | block podgotovka-vstrechi#/collection/volume | PRE-14: у коллекции блока `podgotovka-vstrechi` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block podgotovki-karty#/collection/volume | PRE-14: у коллекции блока `podgotovki-karty` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block podrobnosti-elementa#/collection/volume | PRE-14: у коллекции блока `podrobnosti-elementa` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
+| warning | R-MAT-011 | block polnota-karty#/collection/volume | PRE-14: у коллекции блока `polnota-karty` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block pravki-agenta#/collection/volume | PRE-14: у коллекции блока `pravki-agenta` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
+| warning | R-MAT-011 | block proekty-zakazchikov#/collection/volume | PRE-14: у коллекции блока `proekty-zakazchikov` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | block svyazi-s-metodami#/collection/volume | PRE-14: у коллекции блока `svyazi-s-metodami` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
+| warning | R-MAT-011 | block versiya-karty#/collection/volume | PRE-14: у коллекции блока `versiya-karty` нет collection.volume {typical, max} — демо-набор берёт 20 и 5000 записей (ux 13/04 §12) |
 | warning | R-MAT-011 | screen element | второй вход: экран `element` — draft: вход холста кабинета собирается на stable-экранах |
 | warning | R-MAT-011 | screen fajly-karty | второй вход: экран `fajly-karty` — draft: вход холста кабинета собирается на stable-экранах |
 | warning | R-MAT-011 | screen holst | второй вход: экран `holst` — draft: вход холста кабинета собирается на stable-экранах |
 | warning | R-MAT-011 | screen karty-v-proekte | второй вход: экран `karty-v-proekte` — draft: вход холста кабинета собирается на stable-экранах |
+| warning | R-MAT-011 | screen ne-najdeno | второй вход: экран `ne-najdeno` — draft: вход холста кабинета собирается на stable-экранах |
 | warning | R-MAT-011 | screen obuchenie-i-baza | второй вход: экран `obuchenie-i-baza` — draft: вход холста кабинета собирается на stable-экранах |
+| warning | R-MAT-011 | screen podgotovka-k-vstreche | второй вход: экран `podgotovka-k-vstreche` — draft: вход холста кабинета собирается на stable-экранах |
 | warning | R-MAT-011 | screen spisok-pravok | второй вход: экран `spisok-pravok` — draft: вход холста кабинета собирается на stable-экранах |
-| hint | R-DEBT-002 | object object#change/examples | у объекта `change` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента |
-| hint | R-DEBT-002 | object object#comment/examples | у объекта `comment` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента |
-| hint | R-DEBT-002 | object object#hint/examples | у объекта `hint` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента |
-| hint | R-DEBT-002 | object object#mark/examples | у объекта `mark` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента |
-| hint | R-DEBT-002 | object object#material/examples | у объекта `material` пусто examples: узнающий атрибут в наборе — подписи «<имя> <n>», а не экземпляры из материалов клиента |
+| warning | R-MAT-011 | screen versiya-i-vygruzka | второй вход: экран `versiya-i-vygruzka` — draft: вход холста кабинета собирается на stable-экранах |
+| warning | R-MAT-011 | screen vse-proekty | второй вход: экран `vse-proekty` — draft: вход холста кабинета собирается на stable-экранах |

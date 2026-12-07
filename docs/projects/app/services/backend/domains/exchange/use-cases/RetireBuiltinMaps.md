@@ -3,7 +3,7 @@ id: exchange.RetireBuiltinMaps
 kind: use-case
 context: exchange
 name: RetireBuiltinMaps
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

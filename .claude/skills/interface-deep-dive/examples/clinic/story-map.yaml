@@ -1,6 +1,7 @@
 # Пример Карты реализации историй: вымышленная сеть клиник, личный кабинет пациента, как будет.
 # Форма — ../../schemas/story-map.schema.json; читаемый вид — story-map.md рядом, его собирает sim.py build.
-# Связи в Карту процесса-опыта ведут в пример «Запись к врачу» скилла xpm-deep-dive (карта clinic).
+# Связи в Карту процесса-опыта ведут в пример «Запись к врачу» скилла xpm-deep-dive (карта zapis-k-vrachu набора
+# примеров clinic).
 sim: 1
 map:
   name: Личный кабинет пациента
@@ -16,7 +17,7 @@ map:
   authors: [Аналитик проекта, Старший администратор сети]
   estimate-units: дни
   refs:
-    - ref: "xpm:map:clinic"
+    - ref: "xpm:map:zapis-k-vrachu"
       rel: раскрывает
       why: Карта раскрывает участки «Запись», «До визита» и «Приём» процесса «Запись к врачу» шагами в кабинете
 
@@ -24,22 +25,22 @@ stages:
   - id: Э-1
     name: Запись
     refs:
-      - {ref: "xpm:stage:clinic/booking", rel: раскрывает, why: Этап раскрывает участок записи; шаги кабинета мельче точек процесса}
+      - {ref: "xpm:stage:zapis-k-vrachu/booking", rel: раскрывает, why: Этап раскрывает участок записи; шаги кабинета мельче точек процесса}
   - id: Э-2
     name: До визита
     refs:
-      - {ref: "xpm:stage:clinic/waiting", rel: раскрывает, why: Этап раскрывает участок между записью и визитом}
+      - {ref: "xpm:stage:zapis-k-vrachu/waiting", rel: раскрывает, why: Этап раскрывает участок между записью и визитом}
   - id: Э-3
     name: Приём
     refs:
-      - {ref: "xpm:stage:clinic/visit", rel: раскрывает, why: "Этап раскрывает ту часть приёма, которую пациент делает до визита"}
+      - {ref: "xpm:stage:zapis-k-vrachu/visit", rel: раскрывает, why: "Этап раскрывает ту часть приёма, которую пациент делает до визита"}
 
 carriers:
   - id: pacient
     name: Пациент
     kind: роль
     refs:
-      - {ref: "xpm:lane:clinic/patient", rel: соответствует, why: "Та же роль, что на дорожке пациента карты «Запись к врачу»"}
+      - {ref: "xpm:lane:zapis-k-vrachu/patient", rel: соответствует, why: "Та же роль, что на дорожке пациента карты «Запись к врачу»"}
       - {ref: "project:user:clinic/pacient", rel: соответствует, why: Роль сводится к пользователю продукта — взрослому пациенту сети}
   - id: servis-zapisi
     name: Сервис записи
@@ -93,7 +94,7 @@ stories:
     refusals: [error-load, error-action]
     status: stable
     refs:
-      - ref: "xpm:point:clinic/2"
+      - ref: "xpm:point:zapis-k-vrachu/2"
         rel: раскрывает
         why: История раскрывает часть точки «Выбор врача и времени» — выбор времени
       - ref: "hm:goal:clinic/Ц-1"
@@ -130,10 +131,10 @@ stories:
       out: [{item: zapis-na-priyom, state: отменена или перенесена}, {item: okno, state: свободно}]
     goal: {text: Чтобы не тратить время на дозвон и не числиться неявившимся}
     frequency: rare
-    refusals: [error-action, not-found]
+    refusals: [error-load, error-action, not-found]
     status: stable
     refs:
-      - ref: "xpm:point:clinic/6"
+      - ref: "xpm:point:zapis-k-vrachu/6"
         rel: раскрывает
         why: История раскрывает отмену из точки «Подтверждение записи», где отменить запись было нечем
 
@@ -154,7 +155,7 @@ stories:
     frequency: daily
     status: draft
     refs:
-      - ref: "xpm:point:clinic/8"
+      - ref: "xpm:point:zapis-k-vrachu/8"
         rel: раскрывает
         why: История раскрывает точку «Освобождение слота» — окно уходит пациенту из листа, а не пропадает
 
@@ -178,7 +179,7 @@ stories:
     frequency: daily
     status: draft
     refs:
-      - ref: "xpm:point:clinic/7"
+      - ref: "xpm:point:zapis-k-vrachu/7"
         rel: раскрывает
         why: История раскрывает точку «Напоминание о визите» — напоминает сервис, а не администратор
 
@@ -195,10 +196,10 @@ stories:
       out: [{item: dannye-polisa, state: в карте пациента}, {item: soglasiya, state: подписаны}]
     goal: {text: "Чтобы прийти к своему времени, а не стоять в очереди у стойки"}
     frequency: rare
-    refusals: [error-action]
+    refusals: [error-load, error-action]
     status: draft
     refs:
-      - ref: "xpm:point:clinic/9"
+      - ref: "xpm:point:zapis-k-vrachu/9"
         rel: раскрывает
         why: История раскрывает регистрацию на месте — её часть уходит на время до визита
 
@@ -221,7 +222,7 @@ realizations:
     reason: Сначала проверим анкету — терапевт по умолчанию нагружает приём
     proposed-by: старший администратор сети
     refs:
-      - ref: "xpm:point:clinic/2"
+      - ref: "xpm:point:zapis-k-vrachu/2"
         rel: источник
         why: Средство барьера «Не понимаю, к какому врачу идти с моей жалобой» — запись к терапевту по умолчанию
   - id: РИ-1.Р3
@@ -268,7 +269,7 @@ realizations:
     work: в работе
     estimate: {бэкенд: 1, фронт: 2}
     refs:
-      - ref: "xpm:point:clinic/6"
+      - ref: "xpm:point:zapis-k-vrachu/6"
         rel: источник
         why: Снимает барьер «В СМС нет кнопки отмены — проще не прийти»
       - ref: "hm:task:clinic/З-2"
@@ -302,7 +303,7 @@ realizations:
     source: новое
     decision: в плане
     refs:
-      - ref: "xpm:point:clinic/9"
+      - ref: "xpm:point:zapis-k-vrachu/9"
         rel: источник
         why: Средство барьера «У стойки очередь, опаздываю к своему времени» — предрегистрация накануне
 
@@ -406,7 +407,7 @@ gaps:
       это неясно, историю о результатах в кабинете не записать
     owner: старший администратор сети
     refs:
-      - ref: "xpm:map:clinic"
+      - ref: "xpm:map:zapis-k-vrachu"
         rel: возвращает
         why: Истории о результатах не складываются в процесс — в карте процесса это серая зона, участок надо докартировать
   - id: mekhanizm-okna

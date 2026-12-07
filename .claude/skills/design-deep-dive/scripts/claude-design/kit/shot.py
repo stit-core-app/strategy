@@ -10,17 +10,26 @@ marks.json. Модель не вызывается; сеть — только к
 артборды холста, поэтому своих ширин у съёмки нет; вылет на 320, ресайз и зум проверяются на собранной странице в
 репозитории кода. `--manifest` — имя файла в папке копий или путь к манифесту, собранному вне её (от рабочей папки
 или абсолютный): копии при этом остаются нетронутыми; `--manifest kit.json` без такого файла — манифест считается.
+Файлы установленной ДС, на которые копии ссылаются путём `ds/<папка>/…`, сервер съёмки отдаёт сам, когда рядом с
+копиями их нет (`dc_to_html.ds_files`): из снимка установки в исходниках холста, исходников артефакта ДС продукта и
+шрифтов продукта; `--ds ПАПКА` — папка файлов ДС вместо исходников артефакта (копии и холст вне раскладки проекта;
+шрифты — вторым `--ds`, папкой `…/design/_assets`).
+Тема кадра по умолчанию — тема копии из манифеста; кадр `--themes` в другой теме — та же копия, переведённая заново с
+твиком, который даёт эту тему (`dc_to_html.theme_variant`): сервер отдаёт её рядом с копиями, копии не меняются. Твика
+нет, нет исходника артборда или копия не равна его переводу с умолчаниями твиков — тема ставится атрибутом data-theme на
+<html>, предупреждение — в shots.json. Странице kit, которая не копия артборда, тему всегда ставит этот атрибут.
 
 Использование:
-  python3 shot.py <папка копий> <outdir> [--manifest kit.json | ПУТЬ/kit.json] [--canvas ПАПКА] [--only landing.html]
-          [--themes light,dark] [--scale 1] [--tiles] [--no-plain] [--no-marks] [--no-canvas] [--canvas-dpr 0.5]
-          [--set "radius-md=16px;color-accent=#0a7d4f"] [--prev review/iter-01/marks.json] [--iteration iter-02]
-          [--lock ФАЙЛ] [--min-free-gb 2] [--strict]
-  python3 shot.py serve <папка проекта> [--port 8765]
+  python3 shot.py <папка копий> <outdir> [--manifest kit.json | ПУТЬ/kit.json] [--canvas ПАПКА] [--ds ПАПКА]
+          [--only landing.html] [--themes light,dark] [--scale 1] [--tiles] [--no-plain] [--no-marks] [--no-canvas]
+          [--canvas-dpr 0.5] [--set "radius-md=16px;color-accent=#0a7d4f"] [--prev review/iter-01/marks.json]
+          [--iteration iter-02] [--lock ФАЙЛ] [--min-free-gb 2] [--strict]
+  python3 shot.py serve <папка проекта> [--port 8765] [--ds ПАПКА]
       → http://127.0.0.1:8765/ перенаправляет на /_kit/canvas.html?m=/canvas.json&marks=1 (холст для встроенного браузера
         приложения через .claude/launch.json или для своего браузера)
   python3 shot.py --selftest      офлайн: шрифты и их метрические двойники, H1 у частей артборда, путь манифеста,
-                                  манифест копий при съёмке, служебные пометки артборда вне проверок кадра, замок браузера
+                                  манифест копий при съёмке, служебные пометки артборда вне проверок кадра,
+                                  замок браузера, файлы ДС и копии в другой теме у сервера съёмки
 
 Что пишет в <outdir>:
   <файл>-<W>-<тема>.png            артборд целиком (full page) без меток
@@ -55,6 +64,7 @@ import kbpaths  # noqa: E402
 
 kbpaths.use('claude-design')
 from mockup_checks import artboard_part  # noqa: E402  (имя части артборда — одно правило с проверками макета)
+import dc_to_html as DC  # noqa: E402  (файлы установленной ДС и копия в другой теме)
 
 GENERIC = {'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-sans-serif', 'ui-serif',
            'ui-monospace', 'ui-rounded', '-apple-system', 'blinkmacsystemfont', 'emoji', 'math', 'fangsong'}
@@ -66,6 +76,8 @@ METRIC_TWINS = {'arial': _SANS, 'helvetica': _SANS, 'arial narrow': ('liberation
                 'times new roman': _SERIF, 'times': _SERIF, 'courier new': _MONO, 'courier': _MONO,
                 'calibri': ('carlito',), 'cambria': ('caladea',), 'georgia': ('gelasio',)}
 MANIFEST_URL = '/_kit-manifest.json'       # манифест вне папки копий: холст берёт его из памяти сервера, кадры — из папки
+CANVAS_URL = '/_kit-canvas.json'           # манифест холста в одной теме --themes: рамки — кадры этой темы
+THEME_URL = '/_kit-theme/'                 # копия в другой теме: /_kit-theme/<тема>/<файл> — «рядом» с копиями
 KIT_NAME = 'kit.json'                      # манифест статичных копий: файла нет — считается при съёмке
 
 # --- проверки страницы (плейсхолдеры — любые [КАПС-МЕТКИ]) ---------------------------------------------------------------
@@ -233,10 +245,11 @@ def _file_lock(path):
             fcntl.flock(fh, fcntl.LOCK_UN)
 
 
-# --- сервер: проект + /_kit/ + /_virtual/ -------------------------------------------------------------------------------
+# --- сервер: проект + /_kit/ + /_virtual/ + файлы ДС + копии в другой теме --------------------------------------------
 class Handler(http.server.SimpleHTTPRequestHandler):
-    virtual = {}
+    virtual = {}                  # путь → тело: манифесты (.json) и копии в другой теме (.html)
     root_redirect = None          # в режиме serve «/» ведёт сразу на холст
+    ds = None                     # файлы установленной ДС: путь от папки копий → файл (dc_to_html.ds_files)
 
     def __init__(self, *a, project=None, **kw):
         self.project = project
@@ -254,7 +267,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if p.startswith('/_kit/'):
             name = os.path.basename(p[len('/_kit/'):])
             return os.path.join(KIT_DIR, name)
-        return super().translate_path(path)
+        if p.startswith(THEME_URL):               # ссылки копии в другой теме ведут туда же, куда у самой копии
+            path = '/' + urlparse(path).path[len(THEME_URL):].partition('/')[2]
+            p = unquote(path)
+        local = super().translate_path(path)
+        if Handler.ds and not os.path.exists(local):
+            found = Handler.ds(p.lstrip('/'))
+            if found:
+                return str(found)
+        return local
 
     def do_GET(self):
         p = unquote(urlparse(self.path).path)
@@ -266,7 +287,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if p in Handler.virtual:
             body = Handler.virtual[p]
             self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            kind = 'text/html' if p.endswith('.html') else 'application/json'
+            self.send_header('Content-Type', kind + '; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -355,14 +377,50 @@ def manifest_path(project, name):
     return inside if os.path.isfile(inside) or not os.path.isfile(name) else os.path.abspath(name)
 
 
-def copies_manifest(project, canvas=None):
-    """Манифест статичных копий папки — сборка `kit_manifest.build_manifest`: исходники холста — canvas или папка
-    `project` рядом с папкой копий (раскладка `design/<surface>/canvas/`), без них кадры идут по имени файла."""
+def canvas_of(project, canvas=None):
+    """Исходники холста для папки копий: canvas или папка `project` рядом с папкой копий (раскладка
+    `design/<surface>/canvas/`); нет — None."""
+    side = os.path.join(os.path.dirname(os.path.abspath(project)), 'project')
+    return canvas or (side if os.path.isdir(side) else None)
+
+
+def kit_manifest_module():
     if KIT_DIR not in sys.path:
         sys.path.insert(0, KIT_DIR)
     import kit_manifest
-    side = os.path.join(os.path.dirname(os.path.abspath(project)), 'project')
-    return kit_manifest.build_manifest(project, canvas or (side if os.path.isdir(side) else None))
+    return kit_manifest
+
+
+def copies_manifest(project, canvas=None):
+    """Манифест статичных копий папки — сборка `kit_manifest.build_manifest`: исходники холста — canvas_of, без них
+    кадры идут по имени файла."""
+    return kit_manifest_module().build_manifest(project, canvas_of(project, canvas))
+
+
+def theme_copies(frames, project, canvas, warnings):
+    """Кадры в теме, которой у копии нет (`--themes`): копия переводится заново с твиком этой темы
+    (`dc_to_html.theme_variant`, тема перевода — как у манифеста) и отдаётся сервером рядом с копиями — поле `src`
+    кадра; копии не меняются. Переводится только копия, равная переводу исходника с умолчаниями твиков
+    (`dc_to_html.fresh_copy`): у копии с твиком или старее исходника вышел бы кадр другого состояния. Не переводится
+    копия — тема ставится атрибутом на <html> (open_frame), а в warnings — строка о кадре с причиной."""
+    for fr in frames:
+        if fr['theme'] == fr.get('own_theme') or not fr.get('artboard'):
+            continue
+        src, copy = os.path.join(canvas or '', fr['artboard']), os.path.join(project, fr['file'])
+        got, why = None, 'нет исходника артборда (--canvas)'
+        if canvas and os.path.isfile(src):
+            text = open(copy, encoding='utf-8', errors='replace').read() if os.path.isfile(copy) else ''
+            if DC.fresh_copy(src, text):
+                got = DC.theme_variant(src, fr['theme'], fr.get('own_theme'), kit_manifest_module().theme_of_copy)
+                why = 'у артборда нет твика, который её даёт'
+            else:
+                why = 'копия не равна переводу исходника с умолчаниями твиков (dc_to_html.py build)'
+        if not got:
+            warnings.append(f"{fr['file']} {fr['w']}: тема {fr['theme']} — атрибутом data-theme на <html>: {why}")
+            continue
+        text, fr['theme_tweaks'] = got
+        fr['src'] = f"{THEME_URL}{fr['theme']}/{fr['file']}"
+        Handler.virtual[fr['src']] = text.encode('utf-8')
 
 
 def read_manifest(project, name, canvas=None):
@@ -375,7 +433,7 @@ def read_manifest(project, name, canvas=None):
 
 
 def selftest():
-    import subprocess, tempfile
+    import http.client, subprocess, tempfile
     ok = True
 
     def check(name, cond, got=None):
@@ -448,6 +506,88 @@ def selftest():
                             '--manifest', 'nope/kit.json'], capture_output=True, text=True, cwd=td)
         check('папка без статичных копий и без kit.json: манифест считается пустым — код 3, без трассировки',
               r.returncode == 3 and 'нет рамок' in r.stderr and 'Traceback' not in r.stderr, (r.returncode, r.stderr[-300:]))
+    with tempfile.TemporaryDirectory() as td:          # холст в раскладке проекта: файлы ДС и копии в другой теме
+        design = os.path.join(os.path.realpath(td), 'design')
+        html, cnv = (os.path.join(design, 'web', 'canvas', x) for x in ('html', 'project'))
+
+        def put(text, *path):
+            f = os.path.join(design, *path)
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            with open(f, 'w', encoding='utf-8') as fh:
+                fh.write(text)
+
+        size = {'$preview': {'width': 200, 'height': 100}}
+        names = ('Page', 'Flat', 'Tabs', 'Old')
+        put(json.dumps({'boards': {n + '.dc.html': {'w': 200, 'h': 100} for n in names},
+                        'designSystems': [{'namespace': 'acme'}]}), cnv, 'canvas.json')
+        put(DC._board('<div data-theme="{{ mode }}">т</div>', {'theme': {
+            'editor': 'enum', 'options': ['Глубокий', 'Светлая'], 'default': 'Глубокий'}, **size},
+            'return {mode: this.props.theme === "Светлая" ? "light" : "dark"};'), cnv, 'Page.dc.html')
+        put(DC._board('<div data-theme="light">т</div>', size, 'return {};'), cnv, 'Flat.dc.html')
+        put(DC._board('<div data-theme="{{ mode }}"><p>{{ state }}</p></div>', {
+            'state': {'editor': 'enum', 'options': ['список', 'ошибка'], 'default': 'список'},
+            'theme': {'editor': 'enum', 'options': ['dark', 'light'], 'default': 'dark'}, **size},
+            'return {mode: this.props.theme, state: this.props.state};'), cnv, 'Tabs.dc.html')
+        old = DC._board('<div data-theme="{{ mode }}">первый текст</div>', {
+            'theme': {'editor': 'enum', 'options': ['dark', 'light'], 'default': 'dark'}, **size},
+            'return {mode: this.props.theme};')
+        put(old, cnv, 'Old.dc.html')
+        put('.btn{}', '_design-system', 'project', 'components', 'bundle.css')
+        put('<p>копия</p>', html, 'Plain.html')
+        put('.own{}', html, 'ds', 'acme', 'own.css')
+        saved = Handler.ds, Handler.virtual
+        Handler.ds = DC.ds_files(canvas_of(html))
+        Handler.virtual = {THEME_URL + 'light/Other.html': '<p>светлая</p>'.encode()}
+        httpd, _base = serve(html)
+
+        def get(path):
+            c = http.client.HTTPConnection('127.0.0.1', httpd.server_address[1], timeout=10)
+            try:
+                c.request('GET', path)
+                r = c.getresponse()
+                body = r.read().decode('utf-8')
+                return (200, r.getheader('Content-Type').split(';')[0], body) if r.status == 200 else (r.status,)
+            finally:
+                c.close()
+
+        try:
+            got = [get(x) for x in ('/Plain.html', '/ds/acme/components/bundle.css', '/ds/acme/own.css',
+                                    THEME_URL + 'light/ds/acme/components/bundle.css', THEME_URL + 'light/Other.html',
+                                    '/ds/other/components/bundle.css')]
+            check('сервер съёмки: файл ДС, которого нет рядом с копиями, — из исходников артефакта ДС; свой файл папки '
+                  'копий первее; у копии в другой теме ссылки ведут туда же, сама она — HTML; чужая папка ДС — 404',
+                  got == [(200, 'text/html', '<p>копия</p>'), (200, 'text/css', '.btn{}'), (200, 'text/css', '.own{}'),
+                          (200, 'text/css', '.btn{}'), (200, 'text/html', '<p>светлая</p>'), (404,)], got)
+            if DC.node_bin():
+                copies = {name: text for _ab, name, text, _b, _n in DC.build_copies(cnv)}
+                for name in ('Page.html', 'Flat.html', 'Old.html'):
+                    put(copies[name], html, name)
+                tabs = DC.load(os.path.join(cnv, 'Tabs.dc.html'))
+                put(DC.copy_of(tabs, {'state': 'ошибка'})[0], html, 'Tabs.html')   # копия с твиком
+                put(old.replace('первый', 'второй'), cnv, 'Old.dc.html')           # исходник новее своей копии
+                frames = [{'file': n + '.html', 'artboard': n + '.dc.html', 'w': 200, 'theme': th, 'own_theme': own}
+                          for n, th, own in (('Page', 'light', 'dark'), ('Page', 'dark', 'dark'),
+                                             ('Flat', 'dark', 'light'), ('Lost', 'dark', 'light'),
+                                             ('Tabs', 'light', 'dark'), ('Old', 'light', 'dark'))]
+                frames.append({'file': 'Plain.html', 'w': 200, 'theme': 'dark', 'own_theme': 'light'})
+                stale = 'копия не равна переводу исходника с умолчаниями твиков (dc_to_html.py build)'
+                warns = []
+                theme_copies(frames, html, canvas_of(html), warns)
+                url = THEME_URL + 'light/Page.html'
+                got = ([(f.get('src'), f.get('theme_tweaks')) for f in frames], [w.split(': ')[-1] for w in warns],
+                       DC.copy_theme(get(url)[-1]), get('/Page.html')[-1] == copies['Page.html'])
+                check('копия в другой теме: кадр берёт перевод с твиком этой темы, сама копия не меняется; в своей '
+                      'теме — копия как есть; твика или исходника артборда нет, копия собрана с твиком или старше '
+                      'исходника — предупреждение; у страницы kit тема — атрибутом, без предупреждения',
+                      got == ([(url, {'theme': 'Светлая'})] + [(None, None)] * 6,
+                              ['у артборда нет твика, который её даёт', 'нет исходника артборда (--canvas)', stale,
+                               stale], 'light', True), got)
+            else:
+                print('SKIP копия в другой теме: нет Node для перевода артборда')
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            Handler.ds, Handler.virtual = saved
     check('проверки кадра: служебная пометка артборда data-wf и её поддерево — вне счёта мелкого и невидимого текста',
           re.search(r"closest\('\[data-wf\]'\)\) continue;[^\n]*\n\s*const cs = getComputedStyle\(el\)", CHECKS_JS) is not None)
     home0 = os.environ.get('DDD_HOME')
@@ -486,8 +626,10 @@ def main():
         ap = argparse.ArgumentParser(prog='shot.py serve')
         ap.add_argument('cmd'); ap.add_argument('project'); ap.add_argument('--port', type=int, default=8765)
         ap.add_argument('--manifest', default='canvas.json')
+        ap.add_argument('--ds', action='append', default=[], help='папка файлов установленной ДС (ссылки ds/<папка>/…)')
         a = ap.parse_args()
         Handler.root_redirect = f'/_kit/canvas.html?m=/{quote(a.manifest)}&marks=1'
+        Handler.ds = DC.ds_files(canvas_of(a.project), a.ds)
         httpd, base = serve(a.project, a.port)
         print(f'холст:  {base}/_kit/canvas.html?m=/{a.manifest}&marks=1\nбез меток: {base}/_kit/canvas.html?m=/{a.manifest}\n'
               f'Ctrl+C — остановить', flush=True)
@@ -503,7 +645,12 @@ def main():
     ap.add_argument('--manifest', default='canvas.json', help='манифест кадров: kit.json HTML-копий холста (файла нет — '
                                                               'считается при съёмке) или canvas.json kit')
     ap.add_argument('--canvas', default='', help='папка исходников холста с canvas.json: подписи и порядок кадров '
-                                                 'манифеста копий; без ключа — папка project рядом с папкой копий')
+                                                 'манифеста копий, файлы установленной ДС, копии в другой теме; без '
+                                                 'ключа — папка project рядом с папкой копий')
+    ap.add_argument('--ds', action='append', default=[],
+                    help='папка файлов установленной ДС для ссылок копий ds/<папка>/… вместо исходников артефакта ДС '
+                         'продукта (их съёмка находит сама у холста в раскладке проекта); повтором: шрифты — '
+                         'вторым --ds, папкой …/design/_assets')
     ap.add_argument('--only', default='', help='только рамки этого файла (через запятую)')
     ap.add_argument('--themes', default='', help='снять каждую рамку во всех темах списка, напр. light,dark')
     ap.add_argument('--scale', type=float, default=1.0, help='DPR кадров артбордов (2 — «ретина»)')
@@ -545,10 +692,18 @@ def main():
         if only and ab['file'] not in only:
             continue
         for th in (themes or [ab.get('theme', 'light')]):
-            frames.append({**ab, 'theme': th})
+            frames.append({**ab, 'theme': th, 'own_theme': ab.get('theme', 'light')})
     if not frames:
         print(json.dumps({'error': 'нет рамок (проверьте --only и manifest)'}, ensure_ascii=False), file=sys.stderr)
         return 3
+    canvas = canvas_of(project, a.canvas)
+    Handler.ds = DC.ds_files(canvas, a.ds)
+    theme_warnings = []
+    if themes:
+        try:
+            theme_copies(frames, project, canvas, theme_warnings)
+        except DC.ToolError as e:                 # нет Node для перевода: другая тема — атрибутом на <html>
+            theme_warnings.append(f'копии в другой теме не переведены: {e}')
     files = []
     for fr in frames:
         if fr['file'] not in files:
@@ -581,7 +736,7 @@ def main():
     t0 = time.time()
     shots = {'tool': 'kit/shot.py', 'version': '1', 'created': datetime.now(timezone.utc).isoformat(timespec='seconds'),
              'project': project, 'manifest': a.manifest, 'iteration': a.iteration or manifest.get('iteration', ''),
-             'set': dict(sets), 'frames': [], 'warnings': [], 'canvas': {}}
+             'set': dict(sets), 'ds': Handler.ds.info, 'frames': [], 'warnings': list(theme_warnings), 'canvas': {}}
     marks_out = {'tool': 'kit/shot.py + kit/marks.js', 'version': '1', 'created': shots['created'], 'iteration': shots['iteration'],
                  'project': project, 'manifest': a.manifest, 'set': dict(sets), 'files': {}, 'marks': [], 'frames': []}
     pins, cand_info = {}, {}
@@ -600,7 +755,7 @@ def main():
         page.on('pageerror', lambda e: errs.append(('pageerror: ' + str(e))[:300]))
         page.on('requestfailed', lambda r: failed.append({'url': r.url[:160], 'error': (r.failure or '')[:100]}))
         try:
-            page.goto(f"{base_url}/{quote(fr['file'])}", wait_until='networkidle', timeout=60000)
+            page.goto(base_url + quote(fr.get('src') or '/' + fr['file']), wait_until='networkidle', timeout=60000)
         except PWTimeout:
             shots['warnings'].append(f"{fr['file']} {w}: networkidle timeout")
         try:
@@ -659,6 +814,7 @@ def main():
                     checks = page.evaluate(CHECKS_JS, {'vw': w, 'touch': w < 1024})
                     samples = platform_fonts(ctx, page)
                     view = {'id': fid, 'title': fr.get('title', ''), 'file': fr['file'], 'w': w, 'h': h, 'theme': th,
+                            **({'theme_tweaks': fr['theme_tweaks']} if fr.get('theme_tweaks') else {}),
                             'part': artboard_part(fr.get('artboard') or fr['file'], w)[1], **checks,
                             'fonts_missing': fonts_missing(samples), 'font_samples': samples,
                             'console_errors': errs[:10], 'failed_requests': failed[:10]}
@@ -714,11 +870,15 @@ def main():
                     for fr in frames:
                         rows.setdefault(fr['file'], []).append(int(fr['w']))
                     width = max(sum(ws) + 80 * (len(ws) - 1) for ws in rows.values()) + 80
-                    q = f"m={man_url}&pin=/_virtual/pin.json"
+                    canvas_url = man_url
+                    if len(themes) == 1:              # холст в одной теме: рамки — кадры этой темы (src — копия в ней)
+                        Handler.virtual[CANVAS_URL] = json.dumps(dict(manifest, artboards=[
+                            {k: v for k, v in fr.items() if k not in ('own_theme', 'theme_tweaks')} for fr in frames]),
+                            ensure_ascii=False).encode('utf-8')
+                        canvas_url = CANVAS_URL
+                    q = f"m={canvas_url}&pin=/_virtual/pin.json"
                     if only:
                         q += '&only=' + quote(only[0])
-                    if themes and len(themes) == 1:
-                        q += '&theme=' + quote(themes[0])
                     if sets:
                         q += '&set=' + quote(';'.join(f'{k}:{v}' for k, v in sets))
                     for with_marks in ([False] if a.no_marks else [False, True]):

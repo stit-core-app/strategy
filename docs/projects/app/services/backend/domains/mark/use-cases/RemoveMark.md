@@ -3,7 +3,7 @@ id: mark.RemoveMark
 kind: use-case
 context: mark
 name: RemoveMark
-status: draft
+status: stable
 relations: [mark.Mark]
 emits: [mark.MarkChanged]
 consumes: []

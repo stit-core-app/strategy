@@ -46,7 +46,7 @@
     },
     "ui-groups": {
       "type": "array",
-      "description": "Смысловые группы блоков (📍): что это по смыслу; где группа живёт, решает узел навигации ia.yaml или пометка «отложено».",
+      "description": "Смысловые группы блоков (📍): что это по смыслу; где группа живёт, решает ia.yaml — узел навигации или каркас — или пометка «отложено».",
       "items": { "$ref": "#/$defs/uiGroup" }
     },
     "gaps": {
@@ -384,7 +384,8 @@
             }
           }
         },
-        "note": { "type": "string" }
+        "note": { "type": "string" },
+        "claim": { "$ref": "#/$defs/claim", "description": "Статус формулировки схемы: состава, связей и их подписей." }
       }
     },
     "uiBlock": {
@@ -417,7 +418,7 @@
         "id": { "$ref": "#/$defs/slug" },
         "name": { "$ref": "#/$defs/text", "description": "Что это по смыслу, а не где на экране." },
         "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
-        "deferred": { "type": "boolean", "description": "Место группы отложено: узел навигации выберут позже." },
+        "deferred": { "type": "boolean", "description": "Место группы отложено: узел навигации или каркас выберут позже." },
         "note": { "type": "string" },
         "claim": { "$ref": "#/$defs/claim", "description": "Статус формулировки группы." }
       }
@@ -437,7 +438,8 @@
           "description": "К чему относится: id историй, этапов, носителей, объектов, форм, блоков или групп; пусто — к карте."
         },
         "owner": { "$ref": "#/$defs/text", "description": "Кто ответит." },
-        "refs": { "$ref": "#/$defs/refs" }
+        "refs": { "$ref": "#/$defs/refs" },
+        "claim": { "$ref": "#/$defs/claim", "description": "Статус формулировки пробела: вопроса, предмета и того, кто ответит." }
       }
     }
   }

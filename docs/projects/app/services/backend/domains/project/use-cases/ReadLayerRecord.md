@@ -3,7 +3,7 @@ id: project.ReadLayerRecord
 kind: use-case
 context: project
 name: ReadLayerRecord
-status: draft
+status: stable
 relations: [project.Project]
 emits: []
 consumes: []

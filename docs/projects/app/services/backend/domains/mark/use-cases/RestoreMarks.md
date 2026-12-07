@@ -3,7 +3,7 @@ id: mark.RestoreMarks
 kind: use-case
 context: mark
 name: RestoreMarks
-status: draft
+status: stable
 relations: [mark.Mark]
 emits: []
 consumes: []

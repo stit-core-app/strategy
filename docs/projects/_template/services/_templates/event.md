@@ -7,6 +7,7 @@ status: draft
 relations: [<context>.<Aggregate>]
 emits: []
 consumes: []
+refs: []                      # опц. связи вверх с событиями КПО: [{ref: xpm:event:<карта>/<id>, rel: раскрывает, why: <пояснение>, claim: {state: допущение}}]
 ---
 
 # <Name>

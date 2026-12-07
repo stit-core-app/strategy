@@ -3,7 +3,7 @@ id: exchange.ConfirmVersion
 kind: use-case
 context: exchange
 name: ConfirmVersion
-status: draft
+status: stable
 relations: [exchange.Version]
 emits: []
 consumes: []

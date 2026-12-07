@@ -3,7 +3,7 @@ id: comment.PostComment
 kind: use-case
 context: comment
 name: PostComment
-status: draft
+status: stable
 relations: [comment.Thread]
 emits: []
 consumes: []

@@ -3,7 +3,7 @@ id: project.ProjectConnected
 kind: event
 context: project
 name: ProjectConnected
-status: draft
+status: stable
 relations: [project.Project]
 emits: []
 consumes: []

@@ -3,7 +3,7 @@ id: xpm.CreateMap
 kind: use-case
 context: xpm
 name: CreateMap
-status: draft
+status: stable
 relations: [xpm.Map]
 emits: []
 consumes: []

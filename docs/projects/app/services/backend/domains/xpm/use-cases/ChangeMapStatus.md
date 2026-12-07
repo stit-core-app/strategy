@@ -3,7 +3,7 @@ id: xpm.ChangeMapStatus
 kind: use-case
 context: xpm
 name: ChangeMapStatus
-status: draft
+status: stable
 relations: [xpm.Map]
 emits: []
 consumes: []

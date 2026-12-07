@@ -3,7 +3,7 @@ id: user.User
 kind: aggregate
 context: user
 name: User
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

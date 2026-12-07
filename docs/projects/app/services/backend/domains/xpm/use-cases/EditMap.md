@@ -3,7 +3,7 @@ id: xpm.EditMap
 kind: use-case
 context: xpm
 name: EditMap
-status: draft
+status: stable
 relations: [xpm.Map]
 emits: []
 consumes: []

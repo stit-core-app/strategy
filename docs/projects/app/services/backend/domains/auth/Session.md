@@ -3,7 +3,7 @@ id: auth.Session
 kind: aggregate
 context: auth
 name: Session
-status: draft
+status: stable
 relations: [user.User]
 emits: []
 consumes: []

@@ -3,7 +3,7 @@ id: project.DisconnectProject
 kind: use-case
 context: project
 name: DisconnectProject
-status: draft
+status: stable
 relations: [project.Project]
 emits: []
 consumes: []

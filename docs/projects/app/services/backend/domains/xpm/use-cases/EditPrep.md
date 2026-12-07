@@ -3,7 +3,7 @@ id: xpm.EditPrep
 kind: use-case
 context: xpm
 name: EditPrep
-status: draft
+status: stable
 relations: [xpm.Prep]
 emits: []
 consumes: []

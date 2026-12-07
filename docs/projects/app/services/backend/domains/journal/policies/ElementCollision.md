@@ -3,7 +3,7 @@ id: journal.ElementCollision
 kind: policy
 context: journal
 name: ElementCollision
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

@@ -3,7 +3,7 @@ id: finding.SyncAuditFindings
 kind: use-case
 context: finding
 name: SyncAuditFindings
-status: draft
+status: stable
 relations: [finding.Finding]
 emits: []
 consumes: []

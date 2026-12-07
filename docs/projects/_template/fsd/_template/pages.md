@@ -34,21 +34,21 @@
 
 ## Что page НЕ
 
-- ❌ Переиспользуемый блок — это widget (при ≥2 page-референсах).
-- ❌ Сценарий действия — это feature.
+- ❌ Переиспользуемый блок — это `widget` (при ≥2 page-референсах).
+- ❌ Сценарий действия — это `feature`.
 - ❌ Модальное окно без адреса (маршрут экрана `modal:<имя>`) и шаг внутри
-  экрана — композиция самого экрана (screens), а не page.
+  экрана — композиция самого экрана (screens), а не `page`.
 
 ## Тест-критерий
 
 «Сюда можно прийти по адресу, и путь и доступ совпадают с экраном из
 screens?»
 
-- «**/orders** — список заказов» (есть screen `orders` с `route: /orders`)
+- «**/orders** — список заказов» (есть `screen` `orders` с `route: /orders`)
   → `orders` ✅
 - «**/orders/:id**» с охраной `` [`manager`, `courier`] `` при экране с
   `access: roles` и `carriers: [manager, courier]` → доступ совпал ✅
-- «**Фильтр заказов**» — часть экрана → блок/widget ❌
+- «**Фильтр заказов**» — часть экрана → блок/`widget` ❌
 - «**/admin/orders**», когда маршрут экрана `orders` — `/orders` → путь
   расходится с экраном ❌
 
@@ -67,4 +67,4 @@ screens?»
 
 | slug | name | description | screen | path | guard | widgets | features | entities | status |
 |---|---|---|---|---|---|---|---|---|---|
-| `<slug>` | <имя> | <что происходит> | `<screen>` | </path> | `public` \| `authenticated` \| [`<carrier>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |
+| `<slug>` | <имя> | <что происходит> | `<screen>` | `/<path>` | `public` \| `authenticated` \| [`<carrier>`] | [`<widget>`] \| — | [`<feature>`] \| — | [`<entity>`] \| — | `draft` \| `stable` |

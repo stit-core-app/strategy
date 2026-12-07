@@ -3,7 +3,7 @@ id: exchange.LoadPlan
 kind: aggregate
 context: exchange
 name: LoadPlan
-status: draft
+status: stable
 relations: [journal.Journal, project.MapFolder]
 emits: []
 consumes: []

@@ -336,7 +336,7 @@ assets:
 CABINET_DEFECTS_HEAD = """\
 # Фикстура package-cabinet-defects — иллюстрация: кабинет office фикстуры package-cabinet (0 error у design_audit),
 # вход холста этапа mockup, собранный canvas_input на этой основе (файлы входа — с пометками иллюстрации, отпечатки в
-# INPUT.md — их), и посеянные дефекты проекта otves-office — вход проверки сценария «пакет». Собрана целиком своими
+# INPUT.md — их), и посеянные дефекты кабинета office — вход проверки сценария «пакет». Собрана целиком своими
 # файлами: файлы основы, поверх — вход холста и посевы (рецепт scripts/maint/fixture_gen.py; руками не правится).
 # Дефект — правило — место:
 #   R-COV-005    design/system.yaml — у типа ui:Pagination stable-экрана requests-list нет компонента ДС (снят ключ)
@@ -405,12 +405,12 @@ def recipe_cabinet_defects(ctx: Ctx, spec: dict):
     dump_manifest(C / "manifest.yaml", CABINET_DEFECTS_HEAD, {
         "example": True,
         "description": "кабинет office с посеянными дефектами ДС и входа холста для проверки design_audit",
-        "project": "otves-office", "unmarked": unmarked(cfiles, base), "layers": [{"files": "files"}]})
+        "project": b.slug, "unmarked": unmarked(cfiles, base), "layers": [{"files": "files"}]})
 
 
 BOTH_DEFECTS_HEAD = """\
 # Фикстура package-defects — иллюстрация: вход проверки сценария «пакет» — два демо-проекта с посеянными дефектами:
-# лендинг otves-remont-nn (фикстура package-landing-defects) и кабинет otves-office (package-cabinet-defects). Ключ
+# лендинг otves-remont-nn (фикстура package-landing-defects) и кабинет office (package-cabinet-defects). Ключ
 # дефектов — шапки манифестов этих фикстур; design_audit check по каждому проекту находит свои. Формат — докстринг
 # fixture_project.py.
 """

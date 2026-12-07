@@ -2,8 +2,8 @@
 stage: acceptance
 model: {id: claude-opus-5-5, effort: max}
 artifacts:
-  design: {url: https://claude.ai/artifact/HsUtRwenDrsHFNGNABQ7w9, version: —, release: 1796045103-0e27}
-  design_system: {url: https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq, version: —, release: 1795558543-449b}
+  design: {url: local, version: —, release: 1796045103-0e27}
+  design_system: {url: local, version: —, release: 1795558543-449b}
   contract: 0.2.47
 synced:
   read_at: 2026-11-30

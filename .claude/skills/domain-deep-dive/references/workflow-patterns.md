@@ -88,7 +88,7 @@
 - **внешняя система** (платёж, email, SMS, IDP, webhook) → опция = провайдер
   `<P>/integration.md` с `target: external`; затем **второй раунд** — какие
   функции дёргаем (опции = `## Функции` этого провайдера) → `functions` =
-  `` [`<integration>.<fn-slug>`] ``. Конкретный клиент авторится в
+  `` [`<integration>.<fn-slug>`] ``. Конкретный клиент описывается в
   `_shared/integrations/<slug>/` (kind `integration-client`).
 - **соседний проект** бизнеса → опция = провайдер `<P>/integration.md` с
   `target: sibling-project` + его функции; ребро живёт в
@@ -97,7 +97,7 @@
 Имена портов (`<X>Repository`, `<Y>Client`) и `purpose` — **только** через
 Other (формулировка архитектора). Опциями подаётся выбор **провайдера** и его
 **функций** (существующие + «внутренняя инфра» + «нужна новая» через Other).
-Скилл доменов авторит use-case (`integration` + `functions`) и клиент
+Скилл доменов пишет use-case (`integration` + `functions`) и клиент
 `_shared/`, но **не** заводит провайдера/функцию в `<P>/integration.md` — если
 их нет, фиксирует `**blocker**`-вопрос и отсылает к `/project-deep-dive`.
 

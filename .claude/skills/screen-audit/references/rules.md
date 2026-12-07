@@ -18,7 +18,7 @@
 - **R-AX** — доступность.
 - **R-MB** — узкий экран.
 
-Слой экранов партиционирован по поверхности (surface): на каждую
+Слой экранов разбит по поверхностям (surface): на каждую
 поверхность из реестра `docs/projects/<project-slug>/surface.md` — папка
 `docs/projects/<project-slug>/screens/<surface>/` с подпапками
 `{flows,screens,blocks,shells}` и `assets/`. Сокращённо: `…/screens/` —
@@ -532,7 +532,7 @@ R-MIRROR, ссылки frontmatter в существующий interface, вхо
   поверхности**, где эта группа живёт. Сравнение как множество (порядок
   не важен).
 - **рекомендация**: «Пересинхронизировать через `/screen-deep-dive <project-slug> <surface>
-  block:<slug>` — скилл переспросит источник правды (экранный вариант,
+  block:<slug>` — скилл переспросит источник истины (экранный вариант,
   вариант interface, или смысловое расхождение → blocker)».
 
 ### R-MIRROR-002 «`block.used-by-screens` ↔ фактические ссылки на блок в screens»
@@ -582,16 +582,17 @@ R-MIRROR, ссылки frontmatter в существующий interface, вхо
 
 - **severity**: `error` — зона экрана не зона его узла; `warning` (если
   `status: draft`), `error` (если `status: stable`) — носитель экрана вне
-  носителей узла, блок экрана из группы, которой в узле нет; `hint` —
-  блок экрана из группы с пометкой «отложено».
+  носителей узла, блок экрана из группы, которой нет ни в узле, ни в
+  каркасе; `hint` — блок экрана из группы с пометкой «отложено».
 - **scope**: экраны с `place` ↔ `…/interface/<surface>/ia.yaml`
-  (`places[]`) и группы карт поверхности (`ui-groups[]`) **той же
-  поверхности**.
+  (`places[]`, `shell`) и группы карт поверхности (`ui-groups[]`) **той
+  же поверхности**.
 - **проверка**: у экрана с `place` — `zone` равна `places[].zone` узла;
   каждый носитель `carriers` — в `places[].carriers` узла, когда носители
   узла названы; группа каждого блока экрана (`ui-group` блоков из
-  `screen.blocks`) — в `places[].groups` узла. Группа с `deferred: true`
-  в узлах не живёт: экран решает её место, которое interface отложил, и
+  `screen.blocks`) — в `places[].groups` узла или в `shell.groups`:
+  группа каркаса видна на любом экране, где ей есть что показать.
+  Группа с `deferred: true` в узлах не живёт: экран решает её место, которое interface отложил, и
   решение возвращается в `ia.yaml` — `/interface-deep-dive <project-slug>
   <surface> place:<id>`.
 - **норма**: канон слоя, «Экран и узел навигации»; канон interface,
@@ -657,7 +658,7 @@ warning не превращается в правку.
   FSD-имена через `/screen-deep-dive <project-slug> <surface>
   <kind>:<slug>`».
 
-### R-SEM-004 «breakpoints в `slot-fills` или `block.tree`»
+### R-SEM-004 «брейкпоинты в `slot-fills` или `block.tree`»
 
 - **severity**: `warning`.
 - **scope**: `screens/` (slot-fills, states), `blocks/` (tree).
@@ -1498,7 +1499,7 @@ warning не превращается в правку.
 ## R-MB (узкий экран)
 
 Правила раздела не применяются, если vision (`Devices and
-accessibility`) записал «только десктоп». Нативное приложение — отдельная
+accessibility`) записал мобильный объём «нет». Нативное приложение — отдельная
 поверхность `type: mobile` со своим слоем и аудитом (`/mobile-audit`).
 
 ### R-MB-001 «способ реализации мобильного не решён»

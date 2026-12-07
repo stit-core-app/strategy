@@ -3,7 +3,7 @@ id: exchange.LoadMapFolder
 kind: use-case
 context: exchange
 name: LoadMapFolder
-status: draft
+status: stable
 relations: [exchange.LoadPlan]
 emits: []
 consumes: [project.ProjectConnected]

@@ -3,7 +3,7 @@ id: _shared.Claim
 kind: vo
 context: _shared
 name: Claim
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

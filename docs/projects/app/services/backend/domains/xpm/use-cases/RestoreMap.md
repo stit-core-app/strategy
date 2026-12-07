@@ -3,7 +3,7 @@ id: xpm.RestoreMap
 kind: use-case
 context: xpm
 name: RestoreMap
-status: draft
+status: stable
 relations: [xpm.Map, xpm.Prep]
 emits: []
 consumes: []

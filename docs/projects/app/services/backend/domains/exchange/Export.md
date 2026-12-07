@@ -3,7 +3,7 @@ id: exchange.Export
 kind: aggregate
 context: exchange
 name: Export
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

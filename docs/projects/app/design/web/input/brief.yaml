@@ -14,15 +14,19 @@ product:
   - fajly-karty
   - holst
   - karty-v-proekte
+  - ne-najdeno
   - obuchenie-i-baza
+  - podgotovka-k-vstreche
   - spisok-pravok
+  - versiya-i-vygruzka
+  - vse-proekty
   locale: ru
   platforms:
   - web
   viewport_primary: 1440x900
 design_system:
   artifact:
-    url: https://claude.ai/artifact/BPUFWjFNxwGSFWXJoJsrBq
+    url: локальный показ (`docs/projects/app/design/_design-system/project/`)
     release: 1795558543-449b · 0.2.47
   tokens:
     css: docs/projects/app/design/system.tokens.css

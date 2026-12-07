@@ -42,7 +42,7 @@ New<Name>(...) (<Name>, error)
 
 ## Consumed by
 
-- [`<ctx>.<Aggregate>`](../<ctx>/<Aggregate>.md) — <где используется (поле, кардинальность)>
+- [`<ctx>.<Aggregate>`](../<svc>/domains/<ctx>/<Aggregate>.md) — <где используется (поле, кардинальность)>
 
 ## Errors
 
@@ -50,7 +50,7 @@ New<Name>(...) (<Name>, error)
 |---|---|
 | `ErrInvalid<Name>` | <условия> |
 
-Sentinel-ошибка живёт в `internal/platform/shared/errors.go`.
+Где в коде живёт sentinel-ошибка, решает `<org>/backend` (его `docs/reference/domain-mapping.md`).
 
 ## Notes
 

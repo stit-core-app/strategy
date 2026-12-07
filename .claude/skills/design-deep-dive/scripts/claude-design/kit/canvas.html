@@ -11,7 +11,8 @@
   Открывать по http (python3 kit/shot.py serve <папка проекта>), иначе браузер не даст прочитать манифест и вложить метки.
   Параметры адреса:
     m=/canvas.json        манифест: kit.json статичных копий артбордов или canvas.json kit (по умолчанию canvas.json рядом
-                          со страницей); пути артбордов — относительно манифеста
+                          со страницей); пути артбордов — относительно манифеста; поле src рамки — адрес, откуда её
+                          грузить вместо file (копия в другой теме у shot.py --themes)
     marks=1               нумерованные метки #N (номера едины для всех рамок одного файла: блоки #1–#99, #101–#199, …)
     pin=/_virtual/pin.json закреплённые номера {файл: {селектор: номер}} (их даёт shot.py, чтобы холст и кадры совпадали)
     theme=light|dark      тема для всех рамок (иначе — поле theme рамки)
@@ -184,7 +185,7 @@
       ifr.style.width = ab.w + 'px';
       ifr.style.height = ab.h + 'px';
       if (embedded) { ifr.srcdoc = embedded.files[ab.file] || '<p>нет файла ' + ab.file + '</p>'; }
-      else { ifr.src = new URL(ab.file, res.base).href; }
+      else { ifr.src = new URL(ab.src || ab.file, res.base).href; }
       box.appendChild(ifr);
       rows[Number(ab.w)].appendChild(box);
       all.push({ ab: ab, ifr: ifr, theme: theme });

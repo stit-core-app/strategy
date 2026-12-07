@@ -3,7 +3,7 @@ id: xpm.Prep
 kind: aggregate
 context: xpm
 name: Prep
-status: draft
+status: stable
 relations: [xpm.Map]
 emits: []
 consumes: []

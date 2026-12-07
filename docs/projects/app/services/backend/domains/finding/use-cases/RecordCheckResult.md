@@ -3,7 +3,7 @@ id: finding.RecordCheckResult
 kind: use-case
 context: finding
 name: RecordCheckResult
-status: draft
+status: stable
 relations: [finding.CheckResult]
 emits: []
 consumes: []

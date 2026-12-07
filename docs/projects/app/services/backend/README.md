@@ -2,7 +2,7 @@
 
 Единственный сервис приложения: держит карты методов, подключённые из стратегий заказчиков, их общий контекст и
 вход единственного пользователя; кабинет и агент ходят в одно API, а файлы карт сервис пишет обратно в стратегию.
-Первым в нём живёт метод КПО; Карта реализации историй, Карта гипотез и LinkedSWOT встанут рядом своими контекстами.
+Первым в нём работает выпущенный метод КПО; Карта реализации историй, Карта гипотез и LinkedSWOT встанут рядом своими контекстами.
 
 ## Purpose
 
@@ -32,55 +32,55 @@
 
 | slug | name | description | audience | backed-by | status |
 |---|---|---|---|---|---|
-| `sign-in` | Войти | Вход адресом почты и паролем: человек — в кабинете, вход агента открывает команда установки, он помечен | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Login` `` | `draft` |
-| `refresh-session` | Обновить сессию | Продлить вход без пароля: новый пропуск с той же меткой входа | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Refresh` `` | `draft` |
-| `sign-out` | Выйти | Закрыть свою сессию | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Logout` `` | `draft` |
-| `change-password` | Сменить пароль | Сменить пароль по старому; закрываются все сессии — и кабинета, и агента | `` [`surface:web`] `` | `` `use-case:auth.ChangePassword` `` | `draft` |
-| `get-account` | Кто вошёл | Чья учётная запись сейчас вошла | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `list-projects` | Список проектов | Подключённые проекты с их состоянием | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `connect-project` | Подключить проект | Подключить стратегию заказчика по пути на этом устройстве | `` [`surface:agent-api`] `` | `` `use-case:project.ConnectProject` `` | `draft` |
-| `change-project-state` | В архив и обратно | Убрать проект в архив или вернуть его в работу: архивный проект только читают | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ChangeProjectState` `` | `draft` |
-| `disconnect-project` | Отключить проект | Отключить стратегию заказчика, когда файлы всех её карт записаны; файлы стратегии не меняются | `` [`surface:agent-api`] `` | `` `use-case:project.DisconnectProject` `` | `draft` |
-| `set-signature` | Задать подпись | Задать подпись человека для правок и комментариев | `` [`surface:web`] `` | `` `use-case:project.SetSignature` `` | `draft` |
-| `get-signature` | Подпись | Подпись человека, которой подписаны его записи; подписи нет — пусто, и кабинет просит её перед первой записью | `` [`surface:web`] `` | `—` | `draft` |
-| `list-map-folders` | Состояние файлов карт | Карты проекта: можно ли их править и совпадают ли файлы с приложением | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `check-map-folder` | Сверить файлы карты | Показать, изменились ли файлы карты мимо приложения | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.CheckMapFolder` `` | `draft` |
-| `list-map-files` | Файлы карты | Какие файлы открытой карты лежат в стратегии заказчика: имя, что это, полный путь, когда записан и кто его пишет | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `get-map-file` | Открыть файл карты | Файл карты целиком — те же байты, что лежат в стратегии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `load-map-folder` | Загрузить из файлов | Загрузить карту или все изменённые карты проекта из файлов стратегии; показ называет, что изменится и что пропадёт, — по нему кабинет строит лист «Версия карты» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.LoadMapFolder` `` | `draft` |
-| `list-maps` | Список карт | Карты проекта: имя, модальность, статус, версия; архива карт в первой версии нет — в списке все карты слоя | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `get-map` | Прочитать карту | Карта в форме схемы слоя с версией, отметкой загрузки и неразобранными правками; по версии кабинет узнаёт, что карту поправили, и показывает правку агента без перезагрузки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.GetMap` `` | `draft` |
-| `create-map` | Добавить карту | Завести карту одного процесса в одной модальности: процесс, модальность, первый участник, цель и граница | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.CreateMap` `` | `draft` |
-| `edit-map` | Править карту | Добавить, изменить, удалить, соединить, перенести, связать элемент карты, отменить правку; элемент, на который ссылаются, не удаляется — ответ называет, кто ссылается | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.EditMap` `` | `draft` |
-| `list-pending-changes` | Неразобранные правки | Правки карты, которые ждут решения человека | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `decide-change` | Разобрать правку | При столкновении выбрать одно из двух значений; правку агента подтвердить или отклонить | `` [`surface:web`] `` | `` `use-case:xpm.ResolveMapChange` `` | `draft` |
-| `get-history` | История карты | Правки карты по порядку; от зафиксированной версии — правки после версии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `list-threads` | Комментарии карты | Ветки карты, открытые и решённые: у одного элемента или все | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `post-comment` | Прокомментировать | Начать ветку у элемента или ответить в ней | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.PostComment` `` | `draft` |
-| `resolve-thread` | Решить ветку | Решить ветку комментариев или открыть её снова | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.ResolveThread` `` | `draft` |
-| `delete-thread` | Удалить ветку и вернуть | Удалить ветку комментариев или вернуть удалённую | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.DeleteThread` `` | `draft` |
-| `list-marks` | Метки карты | Открытые метки «перепроверить» | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `place-mark` | Поставить метку | Поставить метку «перепроверить» с пояснением | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:mark.PlaceMark` `` | `draft` |
-| `remove-mark` | Снять метку | Снять метку после проверки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:mark.RemoveMark` `` | `draft` |
-| `list-findings` | Находки карты | Находки проверки и аудита с ответами, открытые — первыми | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `sync-audit-findings` | Записать находки аудита | Записать находки прогона смыслового аудита у элементов карты | `` [`surface:agent-api`] `` | `` `use-case:finding.SyncAuditFindings` `` | `draft` |
-| `answer-finding` | Ответить на находку | Ответить на находку: нужна правка, так задумано или находка ложная | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:finding.AnswerFinding` `` | `draft` |
+| `sign-in` | Войти | Вход адресом почты и паролем: человек — в кабинете, вход агента открывает команда установки, он помечен | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Login` `` | `stable` |
+| `refresh-session` | Обновить сессию | Продлить вход без пароля: новый пропуск с той же меткой входа | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Refresh` `` | `stable` |
+| `sign-out` | Выйти | Закрыть свою сессию | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:auth.Logout` `` | `stable` |
+| `change-password` | Сменить пароль | Сменить пароль по старому; закрываются все сессии — и кабинета, и агента | `` [`surface:web`] `` | `` `use-case:auth.ChangePassword` `` | `stable` |
+| `get-account` | Кто вошёл | Чья учётная запись сейчас вошла | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `list-projects` | Список проектов | Подключённые проекты с их состоянием | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `connect-project` | Подключить проект | Подключить стратегию заказчика по пути на этом устройстве | `` [`surface:agent-api`] `` | `` `use-case:project.ConnectProject` `` | `stable` |
+| `change-project-state` | В архив и обратно | Убрать проект в архив или вернуть его в работу: архивный проект только читают | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ChangeProjectState` `` | `stable` |
+| `disconnect-project` | Отключить проект | Отключить стратегию заказчика, когда файлы всех её карт записаны; файлы стратегии не меняются | `` [`surface:agent-api`] `` | `` `use-case:project.DisconnectProject` `` | `stable` |
+| `set-signature` | Задать подпись | Задать подпись человека для правок и комментариев | `` [`surface:web`] `` | `` `use-case:project.SetSignature` `` | `stable` |
+| `get-signature` | Подпись | Подпись человека, которой подписаны его записи; подписи нет — пусто, и кабинет просит её перед первой записью | `` [`surface:web`] `` | `—` | `stable` |
+| `list-map-folders` | Состояние файлов карт | Карты проекта: можно ли их править и совпадают ли файлы с приложением | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `check-map-folder` | Сверить файлы карты | Показать, изменились ли файлы карты мимо приложения | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.CheckMapFolder` `` | `stable` |
+| `list-map-files` | Файлы карты | Какие файлы открытой карты лежат в стратегии заказчика: имя, что это, полный путь, когда записан и кто его пишет | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `get-map-file` | Открыть файл карты | Файл карты целиком — те же байты, что лежат в стратегии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `load-map-folder` | Загрузить из файлов | Загрузить карту или все изменённые карты проекта из файлов стратегии; показ называет, что изменится и что пропадёт, — по нему кабинет строит лист «Версия карты» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.LoadMapFolder` `` | `stable` |
+| `list-maps` | Список карт | Карты проекта: имя, модальность, статус, версия; архива карт в первой версии нет — в списке все карты слоя | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `get-map` | Прочитать карту | Карта в форме схемы слоя с версией, отметкой загрузки и неразобранными правками; по версии кабинет узнаёт, что карту поправили, и показывает правку агента без перезагрузки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.GetMap` `` | `stable` |
+| `create-map` | Добавить карту | Завести карту одного процесса в одной модальности: процесс, модальность, первый участник, цель и граница | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.CreateMap` `` | `stable` |
+| `edit-map` | Править карту | Добавить, изменить, удалить, соединить, перенести, связать элемент карты, отменить правку; элемент, на который ссылаются, не удаляется — ответ называет, кто ссылается | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.EditMap` `` | `stable` |
+| `list-pending-changes` | Неразобранные правки | Правки карты, которые ждут решения человека | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `decide-change` | Разобрать правку | При столкновении выбрать одно из двух значений; правку агента подтвердить или отклонить | `` [`surface:web`] `` | `` `use-case:xpm.ResolveMapChange` `` | `stable` |
+| `get-history` | История карты | Правки карты по порядку; от зафиксированной версии — правки после версии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `list-threads` | Комментарии карты | Ветки карты, открытые и решённые: у одного элемента или все | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `post-comment` | Прокомментировать | Начать ветку у элемента или ответить в ней | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.PostComment` `` | `stable` |
+| `resolve-thread` | Решить ветку | Решить ветку комментариев или открыть её снова | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.ResolveThread` `` | `stable` |
+| `delete-thread` | Удалить ветку и вернуть | Удалить ветку комментариев или вернуть удалённую | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:comment.DeleteThread` `` | `stable` |
+| `list-marks` | Метки карты | Открытые метки «перепроверить» | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `place-mark` | Поставить метку | Поставить метку «перепроверить» с пояснением | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:mark.PlaceMark` `` | `stable` |
+| `remove-mark` | Снять метку | Снять метку после проверки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:mark.RemoveMark` `` | `stable` |
+| `list-findings` | Находки карты | Находки проверки и аудита с ответами, открытые — первыми | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `sync-audit-findings` | Записать находки аудита | Записать находки прогона смыслового аудита у элементов карты | `` [`surface:agent-api`] `` | `` `use-case:finding.SyncAuditFindings` `` | `stable` |
+| `answer-finding` | Ответить на находку | Ответить на находку: нужна правка, так задумано или находка ложная | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:finding.AnswerFinding` `` | `stable` |
 | `archive-map` | Убрать карту в архив | Убрать карту с подготовкой в архив проекта или вернуть из архива — с выпуском шаблона стратегии, где задано место архива карт; до него функции нет ни у кабинета, ни у агента | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.ArchiveMap` `` | `draft` |
-| `get-prep` | Подготовка к встрече | Подготовка к встрече по карте | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `edit-prep` | Править подготовку | Править рамку, людей, вопросы и план встречи или отметить подготовку готовой | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.EditPrep` `` | `draft` |
-| `change-map-status` | Сменить статус карты | Сделать карту устойчивой или вернуть её в работу | `` [`surface:web`] `` | `` `use-case:xpm.ChangeMapStatus` `` | `draft` |
-| `overwrite-map-files` | Перезаписать файлы | Показать, что пропадёт, и после подтверждения человека перезаписать файлы карты тем, что записано в базе | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.OverwriteMapFiles` `` | `draft` |
-| `export-map-files` | Выгрузить файлы карты | Файлы карты из базы одним архивом: на сервере агент кладёт их в клон стратегии на компьютере человека | `` [`surface:agent-api`] `` | `` `use-case:exchange.ExportMapFiles` `` | `draft` |
-| `upload-strategy-files` | Принести файлы на сервер | Положить в папку проекта на сервере файлы карты или реестр материалов из клона стратегии на компьютере человека; дальше их загружает `load-map-folder` | `` [`surface:agent-api`] `` | `` `use-case:exchange.UploadStrategyFiles` `` | `draft` |
-| `commit-version` | Зафиксировать версию | Проверить файлы карты утилитой слоя и отметить версию к фиксации: коммит выгрузки делает человек сам или его агент на компьютере человека, с его «да» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.FixVersion` `` | `draft` |
-| `confirm-version` | Отметить коммит версии | Агент одной командой сообщает коммит, которым версия карты ушла в стратегию, — свой или тот, что человек сделал сам; файлы карты — те, что проверены при отметке | `` [`surface:agent-api`] `` | `` `use-case:exchange.ConfirmVersion` `` | `draft` |
-| `list-versions` | Версии карт | Зафиксированная версия карты с коммитом, версия, которая ждёт коммита, и число правок после версии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `save-export` | Сохранить выгрузку | Сохранить PDF или картинку, собранные кабинетом, вместо прежней выгрузки того же вида и дать на неё постоянную ссылку | `` [`surface:web`] `` | `` `use-case:exchange.SaveExport` `` | `draft` |
-| `list-exports` | Последние выгрузки | Последняя выгрузка карты каждого вида: кто и когда собрал, с какой версии карты, ссылка | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `get-export` | Скачать выгрузку | Файл последней выгрузки вида | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
-| `list-materials` | Материалы заказчика | Материалы из реестра слоя бизнеса стратегии, только чтение: на них ссылаются узлы карты и факты подготовки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ListMaterials` `` | `draft` |
-| `get-layer-record` | Запись соседнего слоя | Имя записи соседнего слоя той же стратегии по адресу связи элемента карты, только чтение; нет файла или записи — «Запись не найдена» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ReadLayerRecord` `` | `draft` |
-| `get-method-guide` | Инструкции метода | Наводящие вопросы к шагам подготовки и разделам блока под точкой, правила нотации и статьи базы знаний из скилла слоя в образе приложения | `` [`surface:web`, `surface:agent-api`] `` | `—` | `draft` |
+| `get-prep` | Подготовка к встрече | Подготовка к встрече по карте | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `edit-prep` | Править подготовку | Править рамку, людей, вопросы и план встречи или отметить подготовку готовой | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:xpm.EditPrep` `` | `stable` |
+| `change-map-status` | Сменить статус карты | Сделать карту устойчивой или вернуть её в работу | `` [`surface:web`] `` | `` `use-case:xpm.ChangeMapStatus` `` | `stable` |
+| `overwrite-map-files` | Перезаписать файлы | Показать, что пропадёт, и после подтверждения человека перезаписать файлы карты тем, что записано в базе | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.OverwriteMapFiles` `` | `stable` |
+| `export-map-files` | Выгрузить файлы карты | Файлы карты из базы одним архивом: на сервере агент кладёт их в клон стратегии на компьютере человека | `` [`surface:agent-api`] `` | `` `use-case:exchange.ExportMapFiles` `` | `stable` |
+| `upload-strategy-files` | Принести файлы на сервер | Положить в папку проекта на сервере файлы карты или реестр материалов из клона стратегии на компьютере человека; дальше их загружает `load-map-folder` | `` [`surface:agent-api`] `` | `` `use-case:exchange.UploadStrategyFiles` `` | `stable` |
+| `commit-version` | Зафиксировать версию | Проверить файлы карты утилитой слоя и отметить версию к фиксации: коммит выгрузки делает человек сам или его агент на компьютере человека, с его «да» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:exchange.FixVersion` `` | `stable` |
+| `confirm-version` | Отметить коммит версии | Агент одной командой сообщает коммит, которым версия карты ушла в стратегию, — свой или тот, что человек сделал сам; файлы карты — те, что проверены при отметке | `` [`surface:agent-api`] `` | `` `use-case:exchange.ConfirmVersion` `` | `stable` |
+| `list-versions` | Версии карт | Зафиксированная версия карты с коммитом, версия, которая ждёт коммита, и число правок после версии | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `save-export` | Сохранить выгрузку | Сохранить PDF или картинку, собранные кабинетом, заменив выгрузку того же вида, и дать на неё постоянную ссылку | `` [`surface:web`] `` | `` `use-case:exchange.SaveExport` `` | `stable` |
+| `list-exports` | Последние выгрузки | Последняя выгрузка карты каждого вида: кто и когда собрал, с какой версии карты, ссылка | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `get-export` | Скачать выгрузку | Файл последней выгрузки вида | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
+| `list-materials` | Материалы заказчика | Материалы из реестра слоя бизнеса стратегии, только чтение: на них ссылаются узлы карты и факты подготовки | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ListMaterials` `` | `stable` |
+| `get-layer-record` | Запись соседнего слоя | Имя записи соседнего слоя той же стратегии по адресу связи элемента карты, только чтение; нет файла или записи — «Запись не найдена» | `` [`surface:web`, `surface:agent-api`] `` | `` `use-case:project.ReadLayerRecord` `` | `stable` |
+| `get-method-guide` | Инструкции метода | Наводящие вопросы к шагам подготовки и разделам блока под точкой, правила нотации и статьи базы знаний из скилла слоя в образе приложения | `` [`surface:web`, `surface:agent-api`] `` | `—` | `stable` |
 
 ## Owned Contexts
 
@@ -100,34 +100,34 @@
 
 | ref | nature | status |
 |---|---|---|
-| `` `platform:entry` `` | Кабинет и агент обращаются к сервису только через вход — напрямую к нему никто не ходит | `draft` |
-| `` `integration:strategy-fork` `` | Файлы слоёв методов в стратегии заказчика: прочитать и записать файлы карты, проверить их и собрать читаемый вид утилитой слоя из образа сервиса; прочитать реестр материалов слоя бизнеса и имя записи соседнего слоя по адресу связи | `draft` |
-| `` `platform:events-broker` `` | Доставка событий записи в карту и подключения проекта воркерам записи файлов и сборки базы | `draft` |
+| `` `platform:entry` `` | Кабинет и агент обращаются к сервису только через вход — напрямую к нему никто не ходит | `stable` |
+| `` `integration:strategy-fork` `` | Файлы слоёв методов в стратегии заказчика: прочитать и записать файлы карты, проверить их и собрать читаемый вид утилитой слоя из образа сервиса; прочитать реестр материалов слоя бизнеса и имя записи соседнего слоя по адресу связи | `stable` |
+| `` `platform:events-broker` `` | Доставка событий записи в карту и подключения проекта воркерам записи файлов и сборки базы | `stable` |
 
 ## Resources
 
 | resource | type | technology | purpose | status |
 |---|---|---|---|---|
-| `app-db` | `database` | `postgres` | База приложения: проекты, карты, журналы, комментарии, метки, находки, отметки файлов, вход. На компьютере источник истины — файлы стратегии, карты собираются из них; на сервере главная версия карт — в базе | `draft` |
-| `app-data` | `other` | `filesystem` | Папка данных приложения: карты встроенных проектов — старт кладёт сюда карты описи, которых нет в базе, дальше это обычные проекты, а новый образ берёт заново только нетронутые карты; последние выгрузки PDF и картинок; на сервере — папки проектов. В git их нет: пропала папка — пропали правки карт встроенных проектов и выгрузки | `draft` |
+| `app-db` | `database` | `postgres` | База приложения: проекты, карты, журналы, комментарии, метки, находки, отметки файлов, вход. На компьютере источник истины — файлы стратегии, карты собираются из них; на сервере главная версия карт — в базе | `stable` |
+| `app-data` | `other` | `filesystem` | Папка данных приложения: карты встроенных проектов — старт кладёт сюда карты описи, которых нет в базе, дальше это обычные проекты, а новый образ берёт заново только нетронутые карты; последние выгрузки PDF и картинок; на сервере — папки проектов. В git их нет: пропала папка — пропали правки карт встроенных проектов и выгрузки | `stable` |
 
 ## Messaging
 
 | direction | broker | topic | event | purpose | status |
 |---|---|---|---|---|---|
-| `produces` | `` `platform:events-broker` `` | `journal.events.change_recorded` | `` `event:journal.ChangeRecorded` `` | после каждой правки в журнале карты | `draft` |
-| `produces` | `` `platform:events-broker` `` | `mark.events.mark_changed` | `` `event:mark.MarkChanged` `` | после постановки или снятия метки | `draft` |
-| `produces` | `` `platform:events-broker` `` | `project.events.project_connected` | `` `event:project.ProjectConnected` `` | после подключения проекта | `draft` |
-| `consumes` | `` `platform:events-broker` `` | `journal.events.change_recorded` | `` `event:journal.ChangeRecorded` `` | записать файлы карты | `draft` |
-| `consumes` | `` `platform:events-broker` `` | `mark.events.mark_changed` | `` `event:mark.MarkChanged` `` | записать файл меток | `draft` |
-| `consumes` | `` `platform:events-broker` `` | `project.events.project_connected` | `` `event:project.ProjectConnected` `` | собрать базу из файлов подключённого проекта | `draft` |
+| `produces` | `` `platform:events-broker` `` | `journal.events.change_recorded` | `` `event:journal.ChangeRecorded` `` | после каждой правки в журнале карты | `stable` |
+| `produces` | `` `platform:events-broker` `` | `mark.events.mark_changed` | `` `event:mark.MarkChanged` `` | после постановки или снятия метки | `stable` |
+| `produces` | `` `platform:events-broker` `` | `project.events.project_connected` | `` `event:project.ProjectConnected` `` | после подключения проекта | `stable` |
+| `consumes` | `` `platform:events-broker` `` | `journal.events.change_recorded` | `` `event:journal.ChangeRecorded` `` | записать файлы карты | `stable` |
+| `consumes` | `` `platform:events-broker` `` | `mark.events.mark_changed` | `` `event:mark.MarkChanged` `` | записать файл меток | `stable` |
+| `consumes` | `` `platform:events-broker` `` | `project.events.project_connected` | `` `event:project.ProjectConnected` `` | собрать базу из файлов подключённого проекта | `stable` |
 
 ## Workers
 
 | worker | trigger | purpose | status |
 |---|---|---|---|
-| [`map-files-writer`](workers/map-files-writer.md) | `` `topic:journal.events.change_recorded` `` · `` `topic:mark.events.mark_changed` `` · schedule: при старте приложения и периодически | после каждой записи пишет файлы карты в стратегию; при старте приложения и по расписанию дописывает файлы, которые отстают от базы, — изменённые мимо приложения и пропавшие не трогает | `draft` |
-| [`project-loader`](workers/project-loader.md) | `` `topic:project.events.project_connected` `` · schedule: при старте приложения и по таймеру | собирает базу из файлов подключённых проектов; при старте и по таймеру заводит встроенные проекты «stit-core» и «Сеть клиник», берёт из нового образа заново их нетронутые карты и загружает карты, которых нет в базе | `draft` |
+| [`map-files-writer`](workers/map-files-writer.md) | `` `topic:journal.events.change_recorded` `` · `` `topic:mark.events.mark_changed` `` · schedule: при старте приложения и периодически | после каждой записи пишет файлы карты в стратегию; при старте приложения и по расписанию дописывает файлы, которые отстают от базы, — изменённые мимо приложения и пропавшие не трогает | `stable` |
+| [`project-loader`](workers/project-loader.md) | `` `topic:project.events.project_connected` `` · schedule: при старте приложения и по таймеру | собирает базу из файлов подключённых проектов; при старте и по таймеру заводит встроенные проекты «stit-core» и «Сеть клиник», берёт из нового образа заново их нетронутые карты и загружает карты, которых нет в базе | `stable` |
 
 ## Fronts
 
@@ -138,7 +138,7 @@ _N/A_
 - Монолит: один сервис `api` со всеми контекстами; методы добавляются контекстами рядом с `xpm`
   (`../architecture.md § Decisions`, решение 1). Место оставлено под Карту реализации историй (`sim`), Карту гипотез
   (`hm`) и LinkedSWOT (`swot`): каждый — домен метода по схеме своего слоя поверх того же общего контекста, а
-  `exchange` узнаёт формат его файлов. Их домены не спроектированы — их начнут по образцу КПО.
+  `exchange` узнаёт формат его файлов. Их домены начнут по образцу КПО.
 - Контексты общего контекста (`journal`, `comment`, `mark`, `finding`) и `project` стоят выше методов по потоку;
   `exchange` — ниже всех: он собирает файлы из всех контекстов. Граф зависимостей ацикличен.
 - Регистрации, подтверждения почты и отправки писем нет: единственного пользователя заводит первый запуск установки.
@@ -162,11 +162,10 @@ _N/A_
   `README.md` контекстов; `get-account` — операция домена шаблона бэкенда.
 - Утилита слоя идёт в образе сервиса, код из папки проекта не запускается. По её схемам сервис проверяет и правку
   карты: правку и файлы проверяют одни правила, новые приходят только с новым образом. Стратегия — источник файлов и
-  версии их формата: версии форматов карты и общего контекста сверяются при подключении, загрузке и записи, с другой
-  версией карту только смотрят. Как сверять версию самой утилиты с форматом и откуда брать версию формата карт
-  встроенных проектов, не решено.
+  версии их формата: версии форматов карты и общего контекста сверяются по описи совместимых версий шаблона образа при
+  подключении, загрузке и записи; встроенные проекты поставляются в описи самого образа.
 - Чужое изменение файлов карты сервис молча не перетирает: перед записью сверяет файлы с тем, что сам записал или
-  загрузил последним (`method-layers.md` §4, «Выгрузка»; `method-context/references/exchange.md`). Папка закрыта для
+  загрузил последним (`.claude/rules/method-layers.md` §4, «Выгрузка»; `.claude/skills/method-context/references/exchange.md`). Папка закрыта для
   записи — правка в базе, файлы отстают и догоняют; папки или файлов нет либо их изменили мимо кабинета — 409
   `EXCHANGE_MAP_FILES_CHANGED`; форк не читается — 503 `EXCHANGE_STRATEGY_UNAVAILABLE`. Отставшие файлы сервис
   дописывает и по расписанию, с той же сверкой: изменённые мимо приложения и пропавшие файлы не трогает — решает

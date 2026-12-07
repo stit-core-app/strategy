@@ -9,7 +9,7 @@
 информационная архитектура со сценариями `ia.yaml`; `design/system.yaml` — расширения словаря (`extensions`);
 `design/system.tokens.json` — токены DTCG (шкала `space.*`).
 
-    lay = layer.Layer("otves-office", "office", repo=None)   # корень данных — docpaths: --repo → DDD_REPO → скилл
+    lay = layer.Layer("otves-cabinet", "office", repo=None)  # корень данных — docpaths: --repo → DDD_REPO → скилл
     lay.screens["requests-list"].fm["route"]                 # записи экранов: kind, slug, path, fm, data, status
     lay.texts.rows["requests.list.create.action"].status     # реестр текстов
     lay.interface.stories["РИ-3"]["refusals"]                # записи interface по id: истории, носители, узлы …
@@ -433,8 +433,8 @@ LINK_PARTS = {"project:user": 2, "project:object": 2, "project:capability": 3}  
 
 
 class Interface:
-    """interface поверхности — Карта реализации историй `story-map.yaml` (вторая карта другого масштаба —
-    `story-map.<имя>.yaml`, её записи идут после записей основной) и информационная архитектура со сценариями
+    """interface поверхности — Карта реализации историй `story-map.yaml` (другие карты поверхности —
+    `story-map.<имя>.yaml`, их записи идут после записей основной) и информационная архитектура со сценариями
     `ia.yaml`; канон — `docs/projects/_template/interface/README.md`, схемы — скилл interface-deep-dive. Записи —
     словари YAML по id в порядке файлов (`records`, `stories`, `places` …); связь вверх — поле `refs` записи с адресом и
     родом канона слоёв методов (`links`). Файл, который не читается, даёт пустые записи и причину в `errors`: форму и
@@ -453,7 +453,7 @@ class Interface:
 
     @cached_property
     def map_paths(self):
-        """Карты поверхности: основная, затем карты другого масштаба по имени."""
+        """Карты поверхности: основная, затем остальные по имени."""
         rest = sorted(p for p in self.folder.iterdir() if SECOND_MAP.match(p.name) and p.is_file()) \
             if self.folder.is_dir() else []
         return ([self.path()] if self.exists() else []) + rest

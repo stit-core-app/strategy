@@ -3,7 +3,7 @@ id: comment.ResolveThread
 kind: use-case
 context: comment
 name: ResolveThread
-status: draft
+status: stable
 relations: [comment.Thread]
 emits: []
 consumes: []

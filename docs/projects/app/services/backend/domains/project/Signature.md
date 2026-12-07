@@ -3,7 +3,7 @@ id: project.Signature
 kind: aggregate
 context: project
 name: Signature
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

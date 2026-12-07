@@ -3,7 +3,7 @@ id: auth.Logout
 kind: use-case
 context: auth
 name: Logout
-status: draft
+status: stable
 relations: [auth.Session]
 emits: []
 consumes: []

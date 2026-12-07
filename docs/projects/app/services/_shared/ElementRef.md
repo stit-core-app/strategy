@@ -3,7 +3,7 @@ id: _shared.ElementRef
 kind: vo
 context: _shared
 name: ElementRef
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []

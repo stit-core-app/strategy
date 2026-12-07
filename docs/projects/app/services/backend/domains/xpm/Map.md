@@ -3,7 +3,7 @@ id: xpm.Map
 kind: aggregate
 context: xpm
 name: Map
-status: draft
+status: stable
 relations: [journal.Journal, project.MapFolder]
 emits: []
 consumes: []

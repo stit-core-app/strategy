@@ -3,7 +3,7 @@ id: user.EnsureAdmin
 kind: use-case
 context: user
 name: EnsureAdmin
-status: draft
+status: stable
 relations: [user.User]
 emits: []
 consumes: []

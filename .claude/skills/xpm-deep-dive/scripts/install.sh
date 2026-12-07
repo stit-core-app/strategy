@@ -19,6 +19,7 @@ set -euo pipefail
 
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REQ="$SCRIPTS/requirements.txt"
+HOME_SET="${XPM_HOME:+1}"
 XPM_HOME="${XPM_HOME:-$HOME/.cache/xpm-deep-dive}"
 VENV="$XPM_HOME/venv"
 PY="$VENV/bin/python"
@@ -51,8 +52,8 @@ pick_python() {  # явный --python или PYTHON; иначе python3.13, pyt
     if command -v "$c" >/dev/null 2>&1 && py_ok "$c"; then printf '%s\n' "$c"; return 0; fi
   done
 }
-missing() {  # пакеты requirements.txt, которых нет в venv или у которых другая версия
-  "$PY" -I - "$REQ" <<'PYEOF'
+missing_in() {  # пакеты requirements.txt, которых нет в указанном Python окружения или у которых другая версия
+  "$1" -I - "$REQ" <<'PYEOF'
 import re, sys
 from importlib import metadata
 miss = []
@@ -75,6 +76,20 @@ for line in open(sys.argv[1], encoding="utf-8"):
 print("\n".join(miss))
 PYEOF
 }
+missing() { missing_in "$PY"; }
+find_shared_py() {  # без явного XPM_HOME — любое готовое окружение утилит шаблона в ~/.cache/ со всеми пакетами
+  [ -n "$HOME_SET" ] && return 1
+  local d cand
+  for d in method-context xpm-deep-dive hypothesis-map-deep-dive swot-deep-dive interface-deep-dive design-deep-dive; do
+    cand="$HOME/.cache/$d/venv/bin/python"
+    [ "$cand" = "$PY" ] && continue
+    if [ -x "$cand" ] && py_ok "$cand" && [ -z "$(missing_in "$cand")" ]; then
+      printf '%s\n' "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
 
 UV="$(command -v uv || true)"
 say "скрипты:   $SCRIPTS"
@@ -89,21 +104,38 @@ if [ -x "$PY" ]; then
     fail "venv на Python $(py_ver "$PY"): нужен 3.11 и новее — удалите $VENV и запустите install.sh снова"
   fi
 else
-  BASE="$(pick_python)"
-  if [ -z "$BASE" ]; then
-    fail "нет Python 3.11 и новее (python3 — $(py_ver python3 || echo нет)): поставьте python3.13 или укажите --python"
-  elif ! command -v "$BASE" >/dev/null 2>&1; then
-    fail "нет $BASE (--python или PYTHON)"
-  elif ! py_ok "$BASE"; then
-    fail "$BASE — Python $(py_ver "$BASE"): нужен 3.11 и новее — укажите --python python3.13"
-  else
-    BASE_PATH="$(command -v "$BASE")"
-    say "  Python для venv: $BASE_PATH ($(py_ver "$BASE"))"
-    run mkdir -p "$XPM_HOME"
-    if [ -n "$UV" ]; then
-      run "$UV" venv --quiet --python "$BASE_PATH" "$VENV"
+  SHARED_PY="$(find_shared_py || true)"
+  if [ -n "$SHARED_PY" ]; then
+    SHARED_VENV="$(readlink -f "${SHARED_PY%/bin/python}")"
+    if [ "$CHECK" = 1 ]; then
+      PY="$SHARED_PY"
+      say "  своего venv нет ($VENV); используется общее окружение: $SHARED_VENV ($("$PY" -c 'import sys; print(sys.version.split()[0])'))"
     else
-      run "$BASE_PATH" -m venv "$VENV"
+      say "  общее окружение готово: $SHARED_VENV — связываем $VENV без дублирования"
+      run mkdir -p "$XPM_HOME"
+      run ln -sfn "$SHARED_VENV" "$VENV"
+      [ "$DRY" = 1 ] && PY="$SHARED_PY"
+    fi
+  elif [ "$CHECK" = 1 ]; then
+    fail "venv нет: $VENV (и готовых общих окружений в ~/.cache/*-deep-dive/venv не найдено) — поставьте окружение: install.sh"
+  else
+    BASE="$(pick_python)"
+    if [ -z "$BASE" ]; then
+      fail "нет Python 3.11 и новее (python3 — $(py_ver python3 || echo нет)): поставьте python3.13 или укажите --python"
+    elif ! command -v "$BASE" >/dev/null 2>&1; then
+      fail "нет $BASE (--python или PYTHON)"
+    elif ! py_ok "$BASE"; then
+      fail "$BASE — Python $(py_ver "$BASE"): нужен 3.11 и новее — укажите --python python3.13"
+    else
+      BASE_PATH="$(command -v "$BASE")"
+      say "  Python для venv: $BASE_PATH ($(py_ver "$BASE"))"
+      run mkdir -p "$XPM_HOME"
+      [ -L "$VENV" ] && [ ! -e "$VENV" ] && run rm -f "$VENV"
+      if [ -n "$UV" ]; then
+        run "$UV" venv --quiet --python "$BASE_PATH" "$VENV"
+      else
+        run "$BASE_PATH" -m venv "$VENV"
+      fi
     fi
   fi
 fi
@@ -111,7 +143,7 @@ fi
 # ------------------------------------------------------------------ пакеты
 step "пакеты: $(grep -cvE '^[[:space:]]*(#|$)' "$REQ") строк requirements.txt"
 if [ "$ERR" = 1 ]; then
-  say "  пропуск: нет подходящего Python"
+  say "  пропуск: окружение не готово"
 elif [ -x "$PY" ]; then
   miss="$(missing)"
   if [ -z "$miss" ]; then
@@ -127,7 +159,9 @@ elif [ -x "$PY" ]; then
     fi
   fi
 else
-  if [ -n "$UV" ]; then run "$UV" pip install --quiet --python "$PY" -r "$REQ"
+  if [ "$CHECK" = 1 ]; then
+    fail "venv нет: $VENV — поставьте окружение: install.sh"
+  elif [ -n "$UV" ]; then run "$UV" pip install --quiet --python "$PY" -r "$REQ"
   else run "$PY" -m pip install --disable-pip-version-check -q -r "$REQ"; fi
 fi
 if [ "$DRY" = 0 ] && [ "$ERR" = 0 ] && [ -x "$PY" ]; then

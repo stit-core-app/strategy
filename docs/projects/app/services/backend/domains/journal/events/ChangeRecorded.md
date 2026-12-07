@@ -3,7 +3,7 @@ id: journal.ChangeRecorded
 kind: event
 context: journal
 name: ChangeRecorded
-status: draft
+status: stable
 relations: [journal.Journal]
 emits: []
 consumes: []

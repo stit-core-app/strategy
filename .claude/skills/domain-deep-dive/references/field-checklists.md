@@ -82,7 +82,7 @@ composition).
    агрегата; для aggregate-of-one — `_нет (aggregate-of-one)_`.
 9. **Value Objects** — inline VO внутри агрегата. Раунд: на каждый VO
    — Properties, Invariants, Equality (by value | structural),
-   Constructor. Cross-context VO — ссылка одной строкой на `_shared/<X>.md`.
+   Constructor. Кросс-контекстный VO — ссылка одной строкой на `_shared/<X>.md`.
 10. **Events** — emits (список ссылок на `events/<X>.md`) + consumes
     (список `<other-ctx>.<Event>`).
 11. **Relations** — таблица `target | cardinality | type | description`.
@@ -120,7 +120,9 @@ ID-ссылки на child entity (только через parent).
 **Опциональные**: `Notes`.
 
 **Frontmatter**: `id: <ctx>.<Name>`, `kind: event`, `relations:
-[<ctx>.<SourceAggregate>]`.
+[<ctx>.<SourceAggregate>]`, опционально `refs: []` — связи вверх с событиями
+Карты процесса-опыта (`ref: xpm:event:<карта>/<id>`, `rel: раскрывает`, `why`,
+`claim` по `.claude/rules/method-layers.md` §2).
 
 **Ссылается на**: `<ctx>.<Aggregate>` (source), `<ctx>.<UseCase>`
 (triggering use-case).
@@ -169,10 +171,11 @@ ID-ссылки на child entity (только через parent).
 каналом — HTTP retry, топик — секция ожидаема), `Side effects beyond the
 aggregate`.
 
-**Когда файл вообще нужен**: запись — всегда; чтение — только с
-бизнес-правилами (видимость по ролям, доменная агрегация); тривиальный
-`Get`/`List` — строка без ссылки в README контекста, не файл (канон
-`docs/projects/_template/services/README.md § Use-case'ы чтения`).
+**Когда файл вообще нужен**: запись — всегда; чтение — только с бизнес-правилами
+(видимость по ролям, доменная агрегация); тривиальный `Get`/`List` — строка без
+ссылки в README контекста, не файл (канон
+`docs/projects/_template/services/README.md § Обязательные секции по kind`,
+абзац «Use-case'ы чтения»).
 
 **Frontmatter**: `id: <ctx>.<Name>`, `kind: use-case`, `relations:
 [<ctx>.<Aggregate>]`, `emits`, `consumes`.
@@ -227,7 +230,7 @@ aggregate`.
      `<P>/integration.md` (`target: sibling-project`) + `functions`; ребро —
      в `docs/projects/project-map.md`.
    Раунд: сперва выбор провайдера, затем — какие функции дёргаем (опции —
-   `## Функции` этого провайдера; см. `references/project-context.md`).
+   `## Функции` этого провайдера; см. `project-context.md`).
    Конкретный клиент авторь в `_shared/integrations/<slug>/` (kind
    `integration-client`). Провайдера/функцию в `integration.md` скилл
    доменов не заводит — нет нужной → `**blocker**` + `/project-deep-dive`.
@@ -355,7 +358,7 @@ aggregate`.
    `signature` конкретна или `—`; `consumed-by` — use-case'ы (зеркало).
 3. `Errors` — как клиент отдаёт ошибки домену **абстрактно** (доменные
    sentinel'ы, не HTTP-коды).
-4. `Notes` — маппинг кодов провайдера, версии, идемпотентность.
+4. `Notes` — сопоставление кодов провайдера, версии, идемпотентность.
 
 **Тест-критерий**: см. `draft-stable.md § integration-client`.
 
@@ -369,7 +372,7 @@ aggregate`.
 `Ubiquitous Language`.
 
 **Опциональные**: `Capabilities` (связь с возможностями продукта — см.
-`references/project-context.md`; технический контекст — явное `_нет_`),
+`project-context.md`; технический контекст — явное `_нет_`),
 `Glossary notes`, `Architecture notes`.
 
 **Anti-patterns**:
@@ -383,7 +386,7 @@ aggregate`.
 
 1. `Purpose`: «что делаем» (Other) + «чего не делаем — граница» (Other).
 2. `Capabilities` — раунд связи с продуктом (опции — из
-   `<P>/capability/*.md`, см. `references/project-context.md`);
+   `<P>/capability/*.md`, см. `project-context.md`);
    технический контекст — явное `_нет (технический контекст)_`.
 3. `Aggregates` — таблица; автозаполнение из `<ctx>/*.md` aggregate-файлов.
 4. `Use cases` — таблица; автозаполнение из `use-cases/*.md`; тривиальные

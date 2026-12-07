@@ -1,4 +1,5 @@
 path	kind	smoke	xfail
-../method-context/scripts/context.py	utility	help; run: selftest	
+../method-context/scripts/context.py	utility	help; run: selftest; run: --selftest	
 ../method-context/schemas/context.schema.json	data	data	
 ../method-context/README.md	data	data	
+../method-context/references/exchange.md	data	data	

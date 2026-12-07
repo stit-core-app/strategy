@@ -1,5 +1,5 @@
 # Фикстура package-defects — иллюстрация: вход проверки сценария «пакет» — два демо-проекта с посеянными дефектами:
-# лендинг otves-remont-nn (фикстура package-landing-defects) и кабинет otves-office (package-cabinet-defects). Ключ
+# лендинг otves-remont-nn (фикстура package-landing-defects) и кабинет office (package-cabinet-defects). Ключ
 # дефектов — шапки манифестов этих фикстур; design_audit check по каждому проекту находит свои. Формат — докстринг
 # fixture_project.py.
 example: true

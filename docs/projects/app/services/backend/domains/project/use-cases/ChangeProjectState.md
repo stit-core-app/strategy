@@ -3,7 +3,7 @@ id: project.ChangeProjectState
 kind: use-case
 context: project
 name: ChangeProjectState
-status: draft
+status: stable
 relations: [project.Project]
 emits: []
 consumes: []

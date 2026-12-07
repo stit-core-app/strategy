@@ -2,7 +2,7 @@
 kind: worker
 slug: project-loader
 name: Сборка базы из файлов
-status: draft
+status: stable
 ---
 
 # project-loader

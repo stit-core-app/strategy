@@ -5,15 +5,17 @@
 Карта — docs/hypothesis-map/<map>/map.yaml по схеме schemas/map.schema.json скилла; рядом — map.md, его собирает build,
 и файлы общего контекста приложения — map.comments.yaml, map.changes.yaml, map.marks.yaml, map.findings.yaml
 (.claude/rules/method-layers.md §4): их проверяет общий модуль ../../method-context/scripts/context.py, коды CTX-….
-Подготовка к стратсессии — .claude/skills/entrypoint/state/hypothesis-map/<map>/prep.yaml по схеме
-schemas/prep.schema.json. Коды правил, тяжесть и «чем грозит» — references/audit-rules.md.
+Рабочие файлы карты — в .claude/skills/entrypoint/state/hypothesis-map/<map>/: подготовка к встрече prep.yaml по схеме
+schemas/prep.schema.json и учёт записей встреч transcripts.yaml по схеме schemas/transcripts.schema.json; сами записи —
+в transcripts/. У примера и карты вне docs/hypothesis-map/ они лежат рядом с картой. Коды правил, тяжесть и «чем
+грозит» — references/audit-rules.md.
 
 Запуск — Python окружения скилла (ставит scripts/install.sh) и всегда с -I: файлы карт — данные, а не код.
   ~/.cache/hypothesis-map-deep-dive/venv/bin/python -I .claude/skills/hypothesis-map-deep-dive/scripts/hm.py <команда> …
 
-  check [MAP…] [--all] [--json] [--today ДАТА]  схема, машинные правила и файлы общего контекста рядом с картой; без
-                                                MAP или с --all — все карты docs/hypothesis-map/*/map.yaml и реестр
-                                                проблем бизнеса (HM-S06)
+  check [MAP…] [--all] [--json] [--today ДАТА]  схема и машинные правила карты, её рабочие файлы (HM-P…) и файлы общего
+                                                контекста рядом с ней; без MAP или с --all — все карты
+                                                docs/hypothesis-map/*/map.yaml и реестр проблем бизнеса (HM-S06)
   index [MAP…] [--json]                         адреса элементов карты для общего контекста приложения; --json — по
                                                 папкам, ключ — путь папки карты от корня репозитория
   rules [--json]                                реестр правил check: HM-… и общей проверки CTX-… с тяжестью и тем,
@@ -24,8 +26,9 @@ schemas/prep.schema.json. Коды правил, тяжесть и «чем гр
   next MAP ВИД                                  следующий номер вида (Г, гипотеза, hypothesis…) с правкой issued
   prep-pdf MAP [--for facilitator|participants] [--out PATH] [--html]
                                                 PDF подготовки к стратсессии из prep.yaml (headless Chromium):
-                                                ведущему — всё и карта сейчас; участникам — рассылка заранее
-  selftest                                      фикстуры scripts/fixtures/ и пример examples/clinic/ на дате из
+                                                ведущему — всё, кто сдал домашку и карта сейчас; участникам —
+                                                рассылка заранее; без участников или вопросов PDF не собирается
+  selftest, --selftest                          фикстуры scripts/fixtures/ и пример examples/clinic/ на дате из
                                                 fixtures/expected.yaml
 
 MAP — slug папки docs/hypothesis-map/<slug>/, путь к папке карты, к map.yaml или к файлу общего контекста рядом с ним;
@@ -35,9 +38,10 @@ MAP — slug папки docs/hypothesis-map/<slug>/, путь к папке ка
 решил в файле находок карты («принята», «ложная»; audit: hm.py, lens: check), check не показывает и не считает; на
 ошибке и на правиле, которое решением не закрывают (rules), решение не действует — рядом CTX-A02.
 
-Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, map.yaml или prep.yaml не
-проходит схему (у index указатель такой карты пуст), самопроверка нашла расхождения; 2 — ошибка вызова или
-окружения (нет карты, нет PyYAML и jsonschema, нет Chromium).
+Коды выхода: 0 — без ошибок (предупреждения и подсказки не мешают); 1 — есть находки error, map.yaml или рабочий файл
+карты не читается, читается не строго или не проходит схему (у index указатель такой карты пуст), в подготовке для PDF
+нет участников или вопросов, самопроверка нашла расхождения; 2 — ошибка вызова или окружения (нет карты, нет PyYAML и
+jsonschema, нет Chromium).
 """
 from __future__ import annotations
 
@@ -54,6 +58,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -70,26 +75,51 @@ DOCS_HM = Path("docs") / "hypothesis-map"
 DOCS = Path("docs")
 REGISTRY = DOCS / "business" / "business-problem.md"        # реестр проблем бизнеса (HM-S06)
 MAP_FILE = "map.yaml"
+PREP_FILE = "prep.yaml"
+TRANSCRIPTS_FILE, TRANSCRIPTS_DIR = "transcripts.yaml", "transcripts"      # учёт записей встреч и их папка
 STATE_HM = Path(".claude") / "skills" / "entrypoint" / "state" / "hypothesis-map"
 SKILL_OUT = Path(".claude") / "skills" / "hypothesis-map-deep-dive" / "out"
 HM_HOME = Path(os.environ.get("HM_HOME") or (Path.home() / ".cache" / "hypothesis-map-deep-dive"))
 VENV_PY = HM_HOME / "venv" / "bin" / "python"
+VENVS = (
+    VENV_PY,
+    *(Path(os.environ[v]).expanduser() / "venv" / "bin" / "python"
+      for v in ("METHOD_HOME", "HM_HOME", "XPM_HOME", "SWOT_HOME", "INTERFACE_HOME", "DDD_HOME")
+      if os.environ.get(v)),
+    *(Path.home() / ".cache" / name / "venv" / "bin" / "python"
+      for name in ("method-context", "hypothesis-map-deep-dive", "xpm-deep-dive", "swot-deep-dive",
+                   "interface-deep-dive", "design-deep-dive")),
+)
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
 EXIT_INDEX_BROKEN = EXIT_FINDINGS   # код index у карты, которая не читается или не проходит схему: указатель пуст,
 #                                     причина — в stderr, как у sim.py; другой код — правкой только этой строки
 
 
+def _venv_ready(py: Path) -> bool:
+    return py.is_file() and os.access(py, os.X_OK) and subprocess.run(
+        [str(py), "-I", "-c", "import yaml, jsonschema"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+
 def _reexec():
-    """Без PyYAML и jsonschema — перезапуск Python окружения скилла (с -I), если оно есть."""
+    """Без PyYAML и jsonschema — перезапуск в общем Python окружения утилит (с -I), если оно есть."""
     try:
         import jsonschema  # noqa: F401
         import yaml  # noqa: F401
         return
     except ImportError:
         pass
-    if os.environ.get("HM_NOVENV") != "1" and VENV_PY.exists():
-        os.environ["HM_NOVENV"] = "1"
-        os.execv(str(VENV_PY), [str(VENV_PY), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
+    if os.environ.get("HM_NOVENV") != "1":
+        seen = set()
+        for py in VENVS:
+            key = str(py)
+            if key in seen:
+                continue
+            seen.add(key)
+            if _venv_ready(py):
+                os.environ["HM_NOVENV"] = "1"
+                os.execv(str(py), [str(py), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
     sys.stderr.write("hm.py: нет PyYAML и jsonschema — поставьте окружение: "
                      ".claude/skills/hypothesis-map-deep-dive/scripts/install.sh\n")
     sys.exit(EXIT_USAGE)
@@ -124,9 +154,10 @@ class Rule:
 
 ACT = True
 RULES = {
-    "HM-SCHEMA": Rule("error", (), "map.yaml читается как YAML и проходит map.schema.json",
+    "HM-SCHEMA": Rule("error", (), "map.yaml читается, и строго — без повтора ключа, цикла и бомбы псевдонимов, — и "
+                                   "проходит map.schema.json",
                       "остальные проверки, сборка и приложение карту не прочтут",
-                      "поправьте поле по подсказке"),
+                      "исправьте поле по подсказке"),
     "HM-S01": Rule("warning", (), "паспорт: Владелец, рамка, контекст; ритм и следующая каденция, когда у веток есть "
                                   "ресурс",
                    "неясно, чья это стратегия и на какой ресурс она рассчитана; без Владельца и каденции карта не "
@@ -139,17 +170,18 @@ RULES = {
     "HM-S03": Rule("error", (), "поля связей ведут на элементы нужного вида; мотив гипотезы — из мотивов её "
                                 "субъектов; нет цикла целей; родитель нижней карты есть",
                    "цепочку не собрать и не нарисовать, связь читают неверно",
-                   "поправьте номер или заведите элемент"),
+                   "измените номер или добавьте элемент"),
     "HM-S04": Rule("warning", (), "адреса refs: своя карта, вид адреса hm:, соседняя карта и её элемент, строка слоя "
                                   "стратегии — запись, а не образец шаблона, — и возможность продукта, род "
                                   "«возвращает» вне карточки проверки",
-                   "связь между методами рвётся молча — обратную сторону не найдут ни аудит, ни приложения",
-                   "поправьте адрес по строке слоя или номеру", ACT),
+                   "связь между методами рвётся молча — обратную сторону не найдут ни аудит, ни приложение",
+                   "измените адрес по строке слоя или номеру", ACT),
     "HM-S05": Rule("warning", (), "списки — по номерам; ряд замеров — по датам, без повтора даты в срезе",
                    "выгрузка теряет постоянный порядок, и git показывает сдвиги вместо правок",
                    "новое — в конец, порядок — по номерам", ACT),
     "HM-S06": Rule("warning", (), "на каждую строку реестра проблем бизнеса ссылается цель какой-нибудь карты, или в "
-                                  "строке записано решение не браться — deferred (при прогоне всех карт)",
+                                  "строке записано решение не браться — deferred (при прогоне всех карт, когда "
+                                  "читается каждая)",
                    "проблема повисла — её не раскрыли в признаки успеха и метрики",
                    "цель под проблему на подходящей карте или решение не браться за неё в этом горизонте — в реестре, "
                    "колонкой deferred", ACT),
@@ -202,7 +234,7 @@ RULES = {
     "HM-C10": Rule("warning", (), "в текстах нет заглушек вместо значения: «???», TBD, «(уточнить)», текст из одного "
                                   "прочерка",
                    "неизвестное прячется в тексте: его нет ни в статусах, ни в блокерах, и карту читают как знание",
-                   "оставьте поле пустым и заведите блокер с действиями; предложенное агентом — статусом claim, текст "
+                   "оставьте поле пустым и добавьте блокер с действиями; предложенное агентом — статусом claim, текст "
                    "чистый", ACT),
     "HM-C11": Rule("warning", (), "нет дублей целей, метрик, мотивов одного субъекта, гипотез и задач",
                    "дубль делит связи и ресурс на два элемента, вклад считают дважды",
@@ -261,6 +293,24 @@ RULES = {
     "HM-F01": Rule("warning", (), "map.md собран из текущего map.yaml",
                    "читатель без приложения видит старую карту",
                    "пересоберите map.md; руками его не правят", ACT),
+    "HM-P01": Rule("error", (), "prep.yaml и transcripts.yaml читаются, и строго — без повтора ключа, цикла и бомбы "
+                                "псевдонимов, — и проходят свои схемы; map — своя карта; без повтора сдачи участника в "
+                                "задании и записи встречи в учёте",
+                   "приложение не соберёт из файла базу",
+                   "исправьте поле по подсказке"),
+    "HM-P02": Rule("warning", (), "участники вопросов, домашки и возражений подготовки есть в participants; сдача "
+                                  "домашки — от того, кому дано задание",
+                   "чьи это вопрос, задание или возражение, не видно ни в PDF, ни в приложении",
+                   "измените id или добавьте участника в participants", ACT),
+    "HM-P03": Rule("warning", (), "ссылки учёта записей ведут к цели: source — файл ветки или строка material.md, файл "
+                                  "ветки назван путём; n — правка журнала; ref — элемент карты, паспорт или "
+                                  "подготовка, field — его поле",
+                   "по учёту не найти, из какого места записи пришла правка",
+                   "измените ссылку по подсказке", ACT),
+    "HM-P04": Rule("info", (), "записи встреч разобраны, и каждый файл transcripts/ есть в учёте; без transcripts.yaml "
+                               "правило молчит",
+                   "сказанное на встрече может не попасть в карту",
+                   "разберите запись в карту и поставьте state: разобрана", ACT),
 }
 ACTS = frozenset(code for code, r in RULES.items() if r.act)   # решением не закрывают — для общей проверки
 STABLE_SEVERITY = {"HM-S07": "error", "HM-C12": "warning", "HM-C14": "warning"}   # тяжесть у карты stable
@@ -360,6 +410,7 @@ TRANSLIT = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "�
             "э": "e", "ю": "yu", "я": "ya"}
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
+RECORDING = re.compile(DATE.pattern.removesuffix("$") + r"--[^/\\]+\.md$")   # имя файла записи встречи: дата и тема
 MD_HASH = re.compile(r"sha256:([0-9a-f]{64})")
 # адреса — по .claude/rules/method-layers.md: hm — код Карты гипотез, у записи слоя стратегии — <слой>:<вид>:<slug>
 HM_MAP = re.compile(r"^hm:map:([a-z0-9]+(?:-[a-z0-9]+)*)$")
@@ -372,6 +423,7 @@ CELL_BORDER = re.compile(r"(?<!\\)\|")                  # граница яче�
 # строка-образец шаблона слоя — хоть одна ячейка заглушка <что записать>, как у нетронутой строки mission профиля
 # бизнеса; ссылка в угловых скобках (<https://…>) — не заглушка, а <уточнить> — заглушка черновика настоящей записи
 SAMPLE_CELL = re.compile(r"^<[^<>]+>$")
+MD_LINK = re.compile(r"\]\(<?([^)>]+)>?\)")                # [текст](путь) в ячейке таблицы слоя
 AUTOLINK = re.compile(r"^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>$")
 DRAFT_MARK = "<уточнить>"
 OWNER_RIGHT = "владелец карты гипотез"                  # право в колонке rights docs/business/stakeholder.md
@@ -496,17 +548,27 @@ def quoted(xs) -> str:
     return ", ".join(f"«{x}»" for x in xs)
 
 
+def nfc(s: str) -> str:
+    """Имя файла для сравнения: тема записи бывает кириллицей, а «й» и «ё» macOS хранит двумя знаками (NFD)."""
+    return unicodedata.normalize("NFC", s)
+
+
 class _Loader(yaml.SafeLoader):
-    """SafeLoader без неявных дат: «2026-11-17» без кавычек остаётся строкой — так её и ждёт схема."""
+    """SafeLoader без неявных дат и чисел по основанию 60: «2026-11-17», «2026-11-27T18:30:00+03:00» и «41:10» без
+    кавычек остаются строками — так их и ждут схемы. YAML 1.1 читает «41:10» числом 2470, и подсказка «возьмите в
+    кавычки» назвала бы уже его. Остальные числа читаются как у SafeLoader."""
 
 
+YAML_TAG = "tag:yaml.org,2002:"
+NO_COLON = "(?!.*:)"            # двоеточие в числе YAML 1.1 — только запись по основанию 60
 _Loader.yaml_implicit_resolvers = {
-    k: [(tag, rx) for tag, rx in v if tag != "tag:yaml.org,2002:timestamp"]
+    k: [(tag, re.compile(NO_COLON + rx.pattern, rx.flags) if tag in (YAML_TAG + "int", YAML_TAG + "float") else rx)
+        for tag, rx in v if tag != YAML_TAG + "timestamp"]
     for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
 
 
 def yaml_load(text: str):
-    return yaml.load(text, Loader=_Loader)  # noqa: S506 — SafeLoader без дат
+    return yaml.load(text, Loader=_Loader)  # noqa: S506 — SafeLoader без дат и чисел по основанию 60
 
 
 def load_yaml(path: Path):
@@ -524,6 +586,36 @@ def load_yaml(path: Path):
         where = f" (строка {mark.line + 1}, столбец {mark.column + 1})" if mark is not None else ""
         problem = getattr(e, "problem", None) or str(e).splitlines()[0]
         return None, f"не читается как YAML{where}: {problem}"
+    except (ArithmeticError, AttributeError, LookupError, TypeError, ValueError) as e:
+        return None, f"не читается как YAML: значение с тегом !! не строится ({type(e).__name__})"
+    except RecursionError:
+        return None, "не читается как YAML: вложенность глубже, чем можно разобрать"
+
+
+def loose_yaml(src: Path | str) -> list[tuple]:
+    """Чем файл, прочитанный load_yaml, или его текст — карта, подготовка, учёт записей — читается не строго: повтор
+    ключа (YAML молча берёт последнее значение, элементы и поля теряются), цикл и бомба псевдонимов; слияние <<
+    разрешено. Разбор и слова («что не так — чем грозит: как исправить») — общего модуля (его README, «Строгое чтение
+    своих файлов»), а его данные не нужны: дату без кавычек он строит датой и на дате вне календаря файл не читает —
+    форму даты проверяет схема. → [(что не так, чем грозит, как исправить)]."""
+    try:
+        errors = ctx.parse_yaml(src if isinstance(src, str) else src.read_text(encoding="utf-8"), merge=True)[1]
+    except yaml.YAMLError:
+        return []
+    out = []
+    for e in errors:
+        what, _, tail = e.partition(" — ")
+        threat, _, fix = tail.rpartition(": ")
+        out.append((what, threat or None, fix or None))
+    return out
+
+
+def load_own(path: Path):
+    """load_yaml своего файла там, где по нему собирают, печатают, выдают номер или сверяют с ним другую карту: читается
+    не строго (loose_yaml) — тоже «не читается», иначе потерянного никто не заметит."""
+    data, err = load_yaml(path)
+    loose = [] if err else loose_yaml(path)
+    return (None, "читается не строго: " + "; ".join(what for what, _, _ in loose)) if loose else (data, err)
 
 
 def _canon(x):
@@ -665,10 +757,28 @@ def id_prefixes(pattern: str):
     return mt.group(1).split("|") if mt else None
 
 
+AT_HINT = "по RFC 3339 с часовым поясом, строкой в кавычках: \"2026-11-27T18:30:00+03:00\""
+WHERE_HINT = ("место — как в docs/business/material.md, строкой в кавычках: \"[14:32]\", \"[1:05:10]\", \"стр. 12\" "
+              "или \"слайд 7\"")
+# значения учёта записей не по образцу: ключ → (что не так, как исправить)
+TRANSCRIPT_HINT = {
+    "source": ("не запись встречи", "путь в ветке карты — transcripts/<YYYY-MM-DD>--<тема>.md, а если файла в ней "
+                                    "нет — адрес материала business:material:<slug>"),
+    "where": ("не место в записи", WHERE_HINT),
+    "ref": ("не адрес элемента", "адрес элемента — hm:<вид>:<карта>/<номер>, карты целиком — hm:map:<карта>, "
+                                 "подготовки — hm:prep:<карта>"),
+    "field": ("не поле элемента", "поле — ключ первого уровня по схеме: then, text, status")}
+
+
 def pattern_message(pattern: str, inst, path) -> tuple[str, str]:
     s = str(inst)
+    if path[:1] == ["transcripts"] and path[-1] in TRANSCRIPT_HINT:
+        what, fix = TRANSCRIPT_HINT[path[-1]]
+        return f"«{s}» — {what}", fix
     if "hm:map:" in pattern:
         return f"«{s}» — не адрес", ADDRESS_FIX
+    if pattern == ctx.AT.pattern:
+        return f"«{s}» — не дата и время с часовым поясом", f"время — {AT_HINT}"
     if "[0-9]{4}" in pattern:
         return f"«{s}» — не дата", "дата — строка YYYY-MM-DD, например \"2026-11-29\""
     if pattern.startswith("^https?"):
@@ -683,10 +793,10 @@ def pattern_message(pattern: str, inst, path) -> tuple[str, str]:
         if path[:1] == ["metrics"] and path[-1:] == ["id"]:
             return (f"«{s}» — не номер метрики этой роли",
                     "у основной метрики (role: основная) номер М-N, у балансирующей (role: балансирующая) — БМ-N: "
-                    "поправьте номер или роль")
+                    "исправьте номер или роль")
         if "motives" in path and path[-1:] == ["id"]:
             return (f"«{s}» — не номер мотива этого вида",
-                    "у боли (kind: боль) номер Б-N, у желания (kind: желание) — Ж-N: поправьте номер или вид")
+                    "у боли (kind: боль) номер Б-N, у желания (kind: желание) — Ж-N: исправьте номер или вид")
         want = " или ".join(f"{a}-N" for a in alts)
         return f"«{s}» — не номер нужного вида", f"здесь номер {want}: буквы кириллицей, дефис и число без нуля впереди"
     if pattern.startswith("^business:stakeholder:"):
@@ -697,12 +807,16 @@ def pattern_message(pattern: str, inst, path) -> tuple[str, str]:
         return f"«{s}» — не slug", "латиница в нижнем регистре, цифры и дефисы (kebab-case)"
     if "А-Я" in pattern:
         return f"«{s}» — не id", "буквы, цифры, точка, дефис и подчёркивание; начало — буква или цифра"
-    return f"«{s}» не по форме", "поправьте по схеме"
+    return f"«{s}» не по форме", "исправьте по схеме"
 
 
 def not_message(path, inst) -> tuple[str, str]:
-    """Поле не своего вида: граница у основной метрики, база у балансирующей, субъекты у прямой, цель у субъектной."""
+    """Поле не своего вида: граница у основной метрики, база у балансирующей, субъекты у прямой, цель у субъектной,
+    время у статуса «собирается»."""
     d = as_dict(inst)
+    if path == ["status"]:
+        return ("у статуса «собирается» времени (at) не бывает",
+                "уберите at или поставьте «готова» или «проведена»")
     if path[:1] == ["metrics"]:
         if d.get("role") == "основная":
             bad = [k for k in ("bound", "reaction") if k in d]
@@ -726,6 +840,44 @@ def not_message(path, inst) -> tuple[str, str]:
     return "поле не своего вида", "уберите его по схеме"
 
 
+def place_message(v, place: dict) -> tuple[str, str]:
+    """Место в учёте записей — единственное, у чего в схемах есть oneOf, anyOf и dependentRequired: ровно одно из n и
+    ref, хотя бы одно из where и quote, field — только при ref."""
+    if v == "anyOf":
+        return ("у места нет ни where, ни quote",
+                f"добавьте where или quote — цитату до ~10 слов; {WHERE_HINT}")
+    if v == "dependentRequired":
+        return ("у места есть field, а ref нет",
+                "уберите field: элемент и поле называет сама правка n" if "n" in place else
+                "добавьте ref — адрес элемента, чьё это поле")
+    if "n" in place:
+        return ("у места есть и n, и ref",
+                "оставьте одно: n — номер правки в журнале карты, ref — адрес элемента, когда журнала нет")
+    return ("у места нет ни n, ни ref",
+            "добавьте n — номер правки в журнале карты, а когда журнала нет, ref — адрес элемента")
+
+
+def required_name(e) -> str:
+    mt = re.search(r"'(.+?)' is a required property", e.message)
+    return mt.group(1) if mt else "?"
+
+
+# условие в корне prep.schema.json (then): у «готова» и «проведена» есть участники и вопросы.
+# Ключ → (чего нет, что добавить); статус → (что он значит, чего без этого ключа не видно)
+READY_PART = {"participants": ("участников", "добавьте участников"), "blocks": ("вопросов", "добавьте блок вопросов")}
+READY_WHY = {"готова": ("с подготовкой идут на встречу", {"participants": "кого звать", "blocks": "о чём спрашивать"}),
+             "проведена": ("встреча прошла", {"participants": "кто на ней был", "blocks": "о чём спрашивали"})}
+
+
+def ready_error(e, prep):
+    """Ошибка условия в корне prep.schema.json → (путь, (что не так, как исправить))."""
+    key = required_name(e) if e.validator == "required" else e.absolute_path[0]
+    state = prep["status"]["state"]
+    (none, add), (means, unseen) = READY_PART[key], READY_WHY[state]
+    return [key], (f"статус «{state}» значит, что {means}, а {none} в подготовке нет: {unseen[key]}, не видно",
+                   f"{add} или верните статус «собирается» — без at")
+
+
 def schema_message(e, path) -> tuple[str, str]:
     """Ошибка схемы словами: (что не так, как исправить)."""
     v, inst = e.validator, e.instance
@@ -734,11 +886,13 @@ def schema_message(e, path) -> tuple[str, str]:
         return (f"поле «{inst}» в claims — не поле этого элемента",
                 f"статус ставят полям: {allowed}" if allowed else "уберите его")
     if v == "required":
-        mt = re.search(r"'(.+?)' is a required property", e.message)
-        name = mt.group(1) if mt else "?"
+        name = required_name(e)
         if name == "negative" and path[:1] == ["subjects"]:
             return ("у субъекта со списком deflects нет negative: true",
                     "уводит наших субъектов только негативный субъект: поставьте negative: true или уберите deflects")
+        if name == "at" and path == ["status"]:
+            return (f"у статуса «{as_dict(inst).get('state')}» нет времени (at)",
+                    f"добавьте at — когда статус поставили, {AT_HINT}")
         return f"нет обязательного поля «{name}»", "допишите его"
     if v == "additionalProperties":
         tail = e.message.split("(", 1)[1] if "(" in e.message else ""
@@ -755,15 +909,24 @@ def schema_message(e, path) -> tuple[str, str]:
             return ("у субъекта со списком deflects negative не true",
                     "уводит наших субъектов только негативный субъект: поставьте negative: true или уберите deflects")
         return f"здесь должно быть {jd(e.validator_value)}, а стоит {jd(inst)}", "поставьте значение из схемы"
-    if v == "type":
-        want = e.validator_value
+    if v in ("oneOf", "anyOf", "dependentRequired") and isinstance(inst, dict):
+        return place_message(v, inst)
+    if v in ("type", "oneOf"):              # oneOf у места, которое не словарь: слова — как у ошибки типа рядом
+        want = e.validator_value if v == "type" else "object"
+        if path[:1] == ["transcripts"] and path[-1] == "where":
+            bare = f"[{', '.join(map(str, inst))}]" if isinstance(inst, list) else ""   # [14:32] YAML читает списком
+            if re.search(e.schema["pattern"], bare):
+                return f"место {bare} без кавычек прочитано списком", f"возьмите его в кавычки — \"{bare}\""
+            return f"здесь нужна строка, а стоит «{type_word(inst)}»", WHERE_HINT
         if want in ("number", "integer") and isinstance(inst, str) and re.fullmatch(r"\s*-?\d+,\d+\s*", inst):
             return f"«{inst}» — строка, а нужно число", f"дробную часть отделяют точкой: {inst.strip().replace(',', '.')}"
         if want == "string" and is_num(inst):
             return f"значение {inst} — число, а нужна строка", f"возьмите в кавычки — \"{inst}\""
-        return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{type_word(inst)}»", "поправьте значение"
+        return f"здесь нужен тип «{TYPE_WANT.get(want, want)}», а стоит «{type_word(inst)}»", "исправьте значение"
     if v == "minLength":
         return "пустая строка", "напишите текст или уберите поле"
+    if v == "minItems" and path == ["transcripts"]:
+        return "список записей пуст", "добавьте запись или удалите файл: пустого учёта не бывает"
     if v == "minItems":
         return ("список пуст" if not inst else f"в списке меньше {e.validator_value}",
                 f"нужно хотя бы {e.validator_value}")
@@ -783,13 +946,73 @@ def schema_message(e, path) -> tuple[str, str]:
         return pattern_message(str(e.validator_value), inst, path)
     if v == "not":
         return not_message(path, inst)
-    return e.message, "поправьте по схеме"
+    return e.message, "исправьте по схеме"
 
 
-def schema_errors(kind: str, data):
-    """→ [(путь, (что не так, как исправить))] по схеме kind (map · prep)."""
-    errs = sorted(validator(kind).iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
-    return [(list(e.absolute_path), schema_message(e, list(e.absolute_path))) for e in errs]
+def by_path(errs: list) -> list:
+    return sorted(errs, key=lambda x: [str(p) for p in x[0]])
+
+
+def schema_errors(kind: str, data, ready=True):
+    """→ [(путь, (что не так, как исправить))] по схеме kind (map · prep · transcripts). У времени подготовки — ещё
+    календарь: вид at держит схема, а день, которого в календаре нет, находит общий модуль. ready=False — без условия
+    «у „готова“ и „проведена“ есть участники и вопросы»: в PDF они нужны при любом статусе, их нехватку называет
+    prep_gaps."""
+    out = []
+    for e in validator(kind).iter_errors(data):
+        path = list(e.absolute_path)
+        if kind != "prep" or list(e.absolute_schema_path)[:1] != ["then"]:
+            out.append((path, schema_message(e, path)))
+        elif ready:
+            out.append(ready_error(e, data))
+    out = by_path(out)
+    for path, _ in ctx.bad_times(data) if kind == "prep" else ():
+        at = data
+        for key in path:
+            at = at[key]
+        out.append((path, (f"«{at}» — такой даты в календаре нет", "измените дату в at")))
+    return out
+
+
+def prep_gaps(prep: dict) -> list[tuple]:
+    """Чего подготовке не хватает для PDF при любом статусе — участников и блоков вопросов: то же условие схемы, что у
+    «готова» и «проведена» (then). → [(путь, (что не так, как исправить))]."""
+    full = validator("prep")
+    return [(list(e.absolute_path), schema_message(e, list(e.absolute_path)))
+            for e in full.evolve(schema=full.schema["then"]).iter_errors(prep)]
+
+
+# ------------------------------------------------------------------ подготовка
+
+def prep_people(prep: dict) -> list[tuple]:
+    """Сверка участников подготовки — одна на check (HM-P02) и prep-pdf: те, кому вопросы и домашка и чьи возражения,
+    есть в participants, а сдача — от того, кому дано задание. → [(ключ корня, что не так, чем грозит, как
+    исправить)]; чем грозит и как исправить — None, когда хватает слов правила."""
+    people = {sid(p.get("id")): p for p in map(as_dict, as_list(prep.get("participants")))}
+    out = []
+
+    def who(i):
+        name = txt(as_dict(people.get(i)).get("name")) or txt(as_dict(people.get(i)).get("role"))
+        return f"«{i}» ({name})" if name else f"«{i}»"
+
+    def known(field, label, xs):
+        out.extend((field, f"{label}: участника «{i}» нет в participants", None, None)
+                   for i in ids(xs) if i not in people)
+
+    for k, b in enumerate(map(as_dict, as_list(prep.get("blocks"))), 1):
+        known("blocks", f"блок {k} «{short(b.get('title'))}»", b.get("for"))
+    for k, h in enumerate(map(as_dict, as_list(prep.get("homework"))), 1):
+        label, given = f"задание {k} домашки «{short(h.get('text'))}»", ids(h.get("for"))
+        known("homework", label, given)
+        for i in ids([as_dict(x).get("from") for x in as_list(h.get("submitted"))]):
+            if i not in given:
+                out.append(("homework", f"{label}: отмечена сдача участника {who(i)}, а задание дано другим: "
+                                        f"{', '.join(map(who, given)) or 'в for никого нет'}",
+                            "кто сдал, а кто молчит, не видно, а тишина в домашке — риск подготовки",
+                            "перенесите отметку к заданию этого участника, измените from или добавьте участника в for"))
+    for o in map(as_dict, as_list(prep.get("objections"))):
+        known("objections", f"возражение «{short(o.get('text'))}»", [o.get("from")])
+    return out
 
 
 # ------------------------------------------------------------------ модель карты
@@ -1103,7 +1326,7 @@ class Finding:
     fix: str
     ref: str | None = None      # адрес элемента по канону слоёв методов (§1, §4) — ключ решения в файле находок
     field: str | None = None    # поле первого уровня по ключу схемы, когда находка о нём одном
-    file: str = MAP_FILE        # файл находки: карта, файл общего контекста рядом с ней, реестр проблем бизнеса
+    file: str = MAP_FILE        # файл находки: карта, её рабочий файл, файл общего контекста, реестр проблем бизнеса
     item: str | None = None     # запись файла общего контекста: «ветка 3», «правка 5», «метка …», «находка …»
 
 
@@ -1144,10 +1367,12 @@ class Checker:
         self.items: list[Finding] = []
         self._seen = set()
         self.data, self.yaml_error = load_yaml(path)
-        self.m = Model(self.data)
+        self.loose = [] if self.yaml_error else loose_yaml(path)
+        self.m = Model(None if self.loose else self.data)
         self.under = (repo / DOCS_HM / self.slug / "map.yaml").resolve() == path.resolve()
         self.arg = self.slug if self.under else show(path.parent, repo)      # как назвать карту в подсказках
         self.map_ref = f"hm:map:{self.slug}" if SLUG.match(self.slug) else None   # адрес карты (method-layers §1)
+        self.prep_ref = f"hm:prep:{self.slug}" if self.map_ref else None          # адрес её подготовки
         self._siblings, self._layers = {}, {}
         self._broken = None
 
@@ -1157,13 +1382,21 @@ class Checker:
         """Находка правила. element — номер элемента, None — карта целиком (паспорт); field — поле первого уровня по
         ключу схемы, когда находка о нём одном; whole=False — находка без элемента и не о карте целиком (запись
         без номера): адреса у неё нет."""
-        key = (code, what, element)
-        if key in self._seen:
-            return
-        self._seen.add(key)
-        ref = self.ref_of(element) if element is not None or whole else None
-        self.items.append(make_finding(self.slug, code, what, element, fix, threat, severity, ref,
-                                       field if ref else None))
+        self.put(code, what, element, fix, threat, severity,
+                 self.ref_of(element) if element is not None or whole else None, field, MAP_FILE)
+
+    def add_work(self, file, code, what, fix=None, threat=None, field=None):
+        """Находка о рабочем файле карты: у подготовки адрес — hm:prep:<карта>, field — ключ корня файла; учёт
+        записей — не элемент, поэтому его находки — о карте целиком и без поля."""
+        ref, field = (self.prep_ref, field) if file == PREP_FILE else (self.map_ref, None)
+        self.put(code, what, None, fix, threat, None, ref, field, file)
+
+    def put(self, code, what, element, fix, threat, severity, ref, field, file):
+        key = (code, what, element, file)
+        if key not in self._seen:
+            self._seen.add(key)
+            self.items.append(make_finding(self.slug, code, what, element, fix, threat, severity, ref,
+                                           field if ref else None, file))
 
     def ref_of(self, element) -> str | None:
         """Адрес элемента находки (канон слоёв методов §1, §4): карта целиком — hm:map:<карта>, элемент —
@@ -1175,11 +1408,21 @@ class Checker:
         p = parse_id(element)
         return f"hm:{ADDR_OF_PREFIX[p[0]]}:{self.slug}/{element}" if p else None
 
+    def branch(self) -> Path:
+        """Папка рабочих файлов карты — подготовки, учёта записей и самих записей: ветка state карты, у примера и
+        карты вне docs/hypothesis-map/ — папка карты."""
+        return self.repo / STATE_HM / self.slug if self.under else self.path.parent
+
     def prep_path(self) -> Path | None:
-        """Подготовка к сессии этой карты: prep.yaml ветки state карты, у примера и карты вне docs/hypothesis-map/ —
-        рядом с картой."""
-        p = self.repo / STATE_HM / self.slug / "prep.yaml" if self.under else self.path.parent / "prep.yaml"
+        """Подготовка к сессии этой карты: prep.yaml в папке её рабочих файлов."""
+        p = self.branch() / PREP_FILE
         return p if p.is_file() else None
+
+    def recordings(self) -> list[str]:
+        """Имена файлов записей встреч в transcripts/ (nfc) по порядку; скрытые — не записи."""
+        folder = self.branch() / TRANSCRIPTS_DIR
+        return sorted(nfc(p.name) for p in folder.glob("*.md") if p.is_file() and not p.name.startswith(".")) \
+            if folder.is_dir() else []
 
     def severity(self, code) -> str:
         """Тяжесть правила у этой карты: у закрытой (stable) часть правил строже — STABLE_SEVERITY."""
@@ -1207,8 +1450,8 @@ class Checker:
         {map.yaml: {map, status, elements, links}}. Статус закрытия — у карты целиком: у элементов Карты гипотез его
         нет, поэтому открытая метка мешает закрыть только карту. У элемента — вид и поля первого уровня по схеме;
         подготовка (hm:prep:<карта>) — у карты, её ветки и правки идут в файлы карты. Без имени карты (имя папки не
-        slug) указатель пуст; пуст он и у карты, которая не читается или не проходит схему (broken), как у sim.py:
-        по неполному указателю общая проверка приняла бы записи живых элементов за записи удалённых, а слияние
+        slug) указатель пуст; пуст он и у карты, которая не читается строго или не проходит схему (broken), как у
+        sim.py: по неполному указателю общая проверка приняла бы записи живых элементов за записи удалённых, а слияние
         находок убрало бы решения человека."""
         if self.map_ref is None or self.broken():
             return {}
@@ -1222,20 +1465,21 @@ class Checker:
                 kind = ADDR_OF_PREFIX[p[0]]
                 els.setdefault(f"hm:{kind}:{self.slug}/{i}", {"kind": kind, "fields": schema_fields(kind)})
         if self.prep_path():
-            els[f"hm:prep:{self.slug}"] = {"kind": "prep", "fields": schema_fields("prep")}
+            els[self.prep_ref] = {"kind": "prep", "fields": schema_fields("prep")}
         return {self.path.name: {"map": self.map_ref, "status": status, "elements": els, "links": self.links()}}
 
     def broken(self) -> str | None:
-        """Почему указатель адресов карты вышел бы неполным: map.yaml не читается как YAML, пуст, не словарь или не
-        проходит схему map.schema.json; карта цела — None."""
+        """Почему указатель адресов карты вышел бы неполным: map.yaml не читается, читается не строго (loose_yaml),
+        пуст, не словарь или не проходит схему map.schema.json; карта цела — None."""
         if self._broken is None:
             self._broken = (f"map.yaml {self.yaml_error}" if self.yaml_error else
+                            "map.yaml читается не строго: " + "; ".join(x[0] for x in self.loose) if self.loose else
                             "map.yaml пуст или не словарь" if not isinstance(self.data, dict) else
                             "map.yaml не проходит схему map.schema.json" if schema_errors("map", self.data) else "")
         return self._broken or None
 
     def order_key(self, f: Finding):
-        """Порядок вывода: тяжесть, находки карты впереди находок файлов общего контекста, элементы — по файлу."""
+        """Порядок вывода: тяжесть, находки карты впереди находок других файлов, элементы — по файлу."""
         return (SEV_ORDER[f.severity], f.file != self.path.name, self.m.order.get(f.element, -1),
                 CODE_ORDER.get(f.code, 99))
 
@@ -1246,21 +1490,21 @@ class Checker:
         действует — рядом с находкой CTX-A02. → (находки, сколько решённых не показано)."""
         kept, extra = ctx.apply_decisions(items, self.path, TOOL, acts=ACTS)
         hidden = len(items) - len(kept)
-        kept += [ctx_finding(self.slug, f) for f in ctx.check_folder(self.path.parent, self.index() or None) + extra]
+        unread = {self.path.name} if self.yaml_error or self.loose else ()     # ошибку чтения карты назвал run
+        found = ctx.check_folder(self.path.parent, self.index() or None, reported=unread)
+        kept += [ctx_finding(self.slug, f) for f in found + extra]
         return sorted(kept, key=self.order_key), hidden
 
     def sibling(self, slug) -> Path:
         return self.path.parent.parent / slug
 
-    def sibling_ids(self, slug):
-        """Номера соседней карты; карты нет — None."""
+    def sibling_ids(self, slug) -> tuple[bool, set | None]:
+        """Соседняя карта: есть ли её файл и её номера. Не читается, читается не строго или пуста — номеров не понять
+        (None), и с ними не сверяют: причину называет её собственная проверка."""
         if slug not in self._siblings:
-            p = self.sibling(slug) / "map.yaml"
-            if not p.is_file():
-                self._siblings[slug] = None
-            else:
-                data, _ = load_yaml(p)
-                self._siblings[slug] = set(Model(data).el)
+            p = self.sibling(slug) / MAP_FILE
+            data = load_own(p)[0] if p.is_file() else None
+            self._siblings[slug] = p.is_file(), set(Model(data).el) if isinstance(data, dict) else None
         return self._siblings[slug]
 
     def layer(self, f: Path) -> tuple[dict, set]:
@@ -1274,8 +1518,13 @@ class Checker:
         return sorted(self.items, key=self.order_key)
 
     def run(self) -> list[Finding]:
+        self.work()                 # рабочие файлы приложение читает отдельно: сломанная карта их не заслоняет
         if self.yaml_error:
-            self.add("HM-SCHEMA", f"map.yaml {self.yaml_error}", fix="поправьте синтаксис YAML")
+            self.add("HM-SCHEMA", f"map.yaml {self.yaml_error}", fix="исправьте синтаксис YAML")
+            return self.sorted_items()
+        for what, threat, fix in self.loose:
+            self.add("HM-SCHEMA", what, fix=fix, threat=threat)
+        if self.loose:              # по остатку карты правила дали бы ложные находки: ссылки в пустоту, пустые ветки
             return self.sorted_items()
         if not isinstance(self.data, dict):
             self.add("HM-SCHEMA", "map.yaml пуст или не словарь",
@@ -1418,7 +1667,7 @@ class Checker:
                     holder = m.owner.get(r)
                     self.add("HM-S03", f"{m.who(i)}: мотив {r} — мотив {('субъекта ' + holder) if holder else '?'}, а "
                                        f"не её субъектов ({', '.join(subs) or 'субъектов нет'})", element=i,
-                             fix="опирайтесь на мотивы своих субъектов: добавьте субъекта в subjects или поправьте "
+                             fix="опирайтесь на мотивы своих субъектов: добавьте субъекта в subjects или измените "
                                  "мотив", field="motives")
         for t in m.tasks:
             i = sid(t.get("id"))
@@ -1465,14 +1714,14 @@ class Checker:
                          fix="родитель — задача или гипотеза верхней карты, другой папки docs/hypothesis-map/",
                          field="parent")
                 return
-            other = self.sibling_ids(pmap)
-            if other is None:
+            there, other = self.sibling_ids(pmap)
+            if not there:
                 self.add("HM-S03", f"паспорт: верхней карты {pmap} нет — нет файла "
                                    f"{show(self.sibling(pmap) / 'map.yaml', self.repo)}",
-                         fix="поправьте map.parent.map или заведите верхнюю карту (hm.py new)", field="parent")
-            elif pel and parse_id(pel) and pel not in other:
+                         fix="измените map.parent.map или добавьте верхнюю карту (hm.py new)", field="parent")
+            elif other is not None and pel and parse_id(pel) and pel not in other:
                 self.add("HM-S03", f"паспорт: в верхней карте {pmap} нет {pel} — родителя этой карты (map.parent)",
-                         fix="родитель — задача или гипотеза верхней карты: поправьте map.parent.element",
+                         fix="родитель — задача или гипотеза верхней карты: измените map.parent.element",
                          field="parent")
 
     def s04(self):
@@ -1507,13 +1756,13 @@ class Checker:
                                            f"{me.group(3)}", element=owner,
                                  fix=f"вид — по буквам номера: у {p[0]}-… это «{ADDR_OF_PREFIX[p[0]]}»", field=where)
                         continue
-                other = self.sibling_ids(slug)
-                if other is None:
+                there, other = self.sibling_ids(slug)
+                if not there:
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в карту {slug}, которой нет", element=owner,
-                             fix="поправьте slug карты в адресе или заведите карту", field=where)
-                elif me and parse_id(me.group(3)) and me.group(3) not in other:
+                             fix="измените slug карты в адресе или добавьте карту", field=where)
+                elif other is not None and me and parse_id(me.group(3)) and me.group(3) not in other:
                     self.add("HM-S04", f"{whom}: в карте {slug} нет {me.group(3)} — адрес {addr} ведёт в пустоту",
-                             element=owner, fix="поправьте номер в адресе", field=where)
+                             element=owner, fix="измените номер в адресе", field=where)
                 continue
             ml = LAYER_ADDR.match(addr)
             if ml and self.under:
@@ -1525,11 +1774,11 @@ class Checker:
                 if not f.is_file():
                     self.add("HM-S04", f"{whom}: в адресе {addr} вид «{kind}» — в слое docs/{layer}/ нет файла "
                                        f"{kind}.md", element=owner,
-                             fix="вид — имя файла слоя: business-problem, current-metric, stakeholder, segment, job, "
-                                 "segment-problem", field=where)
+                             fix="вид — имя файла слоя: business-problem, profile, current-metric, material, "
+                                 "stakeholder, segment, job, segment-problem", field=where)
                 else:
                     self.row_finding("HM-S04", whom, addr, f, f"docs/{layer}/{kind}.md", slug, owner, where,
-                                     "поправьте slug по строке слоя или заведите строку его исполнителем")
+                                     "измените slug по строке слоя или добавьте строку его исполнителем")
                 continue
             mp = PROJECT_ADDR.match(addr)
             if mp and self.under and (self.repo / DOCS / "projects").is_dir():
@@ -1539,29 +1788,31 @@ class Checker:
                 if not folder.is_dir():
                     self.add("HM-S04", f"{whom}: адрес {addr} ведёт в проект {project}, которого нет в docs/projects/",
                              element=owner, field=where,
-                             fix="поправьте slug проекта в адресе или заведите проект (/project-deep-dive)")
+                             fix="измените slug проекта в адресе или добавьте проект (/project-deep-dive)")
                 elif not f.is_file():
                     self.add("HM-S04", f"{whom}: у проекта {project} нет возможностей поверхности {surface} — нет файла "
                                        f"docs/projects/{project}/capability/{surface}.md", element=owner,
-                             fix="поверхность — из реестра surface.md проекта: поправьте адрес", field=where)
+                             fix="поверхность — из реестра surface.md проекта: измените адрес", field=where)
                 else:
                     self.row_finding("HM-S04", whom, addr, f, f"docs/projects/{project}/capability/{surface}.md",
                                      slug, owner, where,
-                                     "поправьте slug по строке возможности или заведите её исполнителем продукта")
+                                     "измените slug по строке возможности или добавьте её исполнителем продукта")
 
-    def row_finding(self, code, whom, addr, f, rel, slug, owner, field, fix) -> dict | None:
-        """Адрес ведёт в строку файла слоя: строки нет или это образец шаблона — находка code; → строка-запись или
-        None."""
+    def row_gap(self, addr, f, rel, slug, fix) -> tuple | None:
+        """Адрес ведёт в строку файла слоя: строки нет или это образец шаблона — (что не так, как исправить), строка
+        на месте — None."""
         rows, samples = self.layer(f)
         if slug in samples:
-            self.add(code, f"{whom}: строка {slug} в {rel} — образец шаблона с заглушками <…>, а не запись: адрес "
-                           f"{addr} опирается на пустое место", element=owner,
-                     fix="заполните строку в её слое — его исполнителем — или поправьте адрес", field=field)
-        elif slug not in rows:
-            self.add(code, f"{whom}: строки {slug} нет в {rel} — адрес {addr} ведёт в пустоту", element=owner, fix=fix,
-                     field=field)
-        else:
-            return rows[slug]
+            return (f"строка {slug} в {rel} — образец шаблона с заглушками <…>, а не запись: адрес {addr} опирается на "
+                    "пустое место", "заполните строку в её слое — его исполнителем — или измените адрес")
+        return None if slug in rows else (f"строки {slug} нет в {rel} — адрес {addr} ведёт в пустоту", fix)
+
+    def row_finding(self, code, whom, addr, f, rel, slug, owner, field, fix) -> dict | None:
+        """Находка code о строке, в которую ведёт адрес (row_gap); → строка-запись или None."""
+        gap = self.row_gap(addr, f, rel, slug, fix)
+        if gap is None:
+            return self.layer(f)[0][slug]
+        self.add(code, f"{whom}: {gap[0]}", element=owner, fix=gap[1], field=field)
         return None
 
     def s08(self):
@@ -1575,11 +1826,11 @@ class Checker:
         f, rel = folder / "stakeholder.md", "docs/business/stakeholder.md"
         if not f.is_file():
             self.add("HM-S08", f"паспорт: адрес Владельца карты {addr} — в слое docs/business/ нет файла "
-                               "stakeholder.md", fix="заведите строку стейкхолдера (/business-deep-dive) или уберите "
+                               "stakeholder.md", fix="добавьте строку стейкхолдера (/business-deep-dive) или уберите "
                                                      "адрес", field="owner_stakeholder")
             return
         row = self.row_finding("HM-S08", "паспорт: Владелец карты", addr, f, rel, mt.group(1), None,
-                               "owner_stakeholder", "поправьте адрес по строке стейкхолдера или заведите строку "
+                               "owner_stakeholder", "измените адрес по строке стейкхолдера или добавьте строку "
                                                     "(/business-deep-dive)")
         if row is not None and "rights" in row and norm(OWNER_RIGHT) not in rights_of(row["rights"]):
             have = row["rights"] or "—"
@@ -1691,7 +1942,7 @@ class Checker:
             if is_num(b) and is_num(t) and ((d == "вверх" and t <= b) or (d == "вниз" and t >= b)):
                 self.add("HM-C04", f"{w}: желаемое {fmt_num(t)} против направления «{DIRECTION[d]}» от базы "
                                    f"{fmt_num(b)}", element=i, threat="шаг читают наоборот",
-                         fix="поправьте желаемое или направление", field="target")
+                         fix="измените желаемое или направление", field="target")
             if x.get("relation") == "опережающая":
                 leads = ids(x.get("leads"))
                 if not leads:
@@ -1828,7 +2079,7 @@ class Checker:
                                                     (x.get("direction") == "вниз" and d == "вверх")):
                     self.add("HM-C09", f"{w}: эффект на {mid} «{EFFECT_DIR[d]}» против направления метрики "
                                        f"«{DIRECTION[x['direction']]}»", element=i,
-                             threat="гипотеза уводит цель назад", fix="поправьте направление эффекта или гипотезу",
+                             threat="гипотеза уводит цель назад", fix="измените направление эффекта или гипотезу",
                              field="effects")
                 if is_num(e.get("change")) and not txt(e.get("basis")):
                     self.add("HM-C09", f"{w}: у числа эффекта на {mid} нет основания (basis)", element=i,
@@ -2086,7 +2337,7 @@ class Checker:
                 v, hv = d.get("version"), h.get("version") if is_int(h.get("version")) else 1
                 if is_int(v) and v > hv:
                     self.add("HM-R05", f"{m.who(di)}: версия решения {v} больше версии гипотезы {hv}", element=di,
-                             fix="решение — к версии, которая есть: поправьте версию решения или гипотезы",
+                             fix="решение — к версии, которая есть: измените версию решения или гипотезы",
                              field="version")
         for h in m.hypotheses:
             hid, res = sid(h.get("id")), h.get("resource")
@@ -2200,6 +2451,170 @@ class Checker:
         elif mt.group(1) != source_hash(self.data):
             self.add("HM-F01", "map.md собран из другой версии map.yaml", fix=f"пересоберите — {cmd}")
 
+    # --- P: рабочие файлы карты
+
+    def work(self):
+        """Подготовка к встрече и учёт записей встреч: P01 — форма файла, остальные правила — по тому, что читается."""
+        prep = self.work_file(PREP_FILE, "prep", "подготовка")
+        if prep is not None:
+            self.p01_submitted(prep)
+            self.p02(prep)
+        book = self.work_file(TRANSCRIPTS_FILE, "transcripts", "учёт записей")
+        if book is not None and isinstance(book.get("transcripts"), list):
+            records = []                                # (как назвать запись, её source, строка учёта)
+            for k, x in enumerate(map(as_dict, book["transcripts"]), 1):
+                src = nfc(x["source"]) if isinstance(x.get("source"), str) else ""
+                records.append((f"запись «{src}»" if src else f"запись {k}", src, x))
+            self.p01_sources(records)
+            self.p04(records, self.p03(records))
+
+    def work_file(self, file, kind, label) -> dict | None:
+        """P01 рабочего файла: читается, проходит схему kind, map — своя карта. → его данные; файла нет, он не
+        читается или читается не строго (каким значениям верить, неизвестно) — None."""
+        path = self.branch() / file
+        if not path.is_file():
+            return None
+        data, err = load_yaml(path)
+        loose = [] if err else loose_yaml(path)
+        for what, threat, fix in loose:
+            key = re.match(r"[a-z]*", what).group()
+            self.add_work(file, "HM-P01", what, fix=fix, threat=threat,
+                          field=key if key in schema_fields("prep") else None)
+        if loose:
+            return None
+        if not isinstance(data, dict):
+            self.add_work(file, "HM-P01", f"{label}: файл {err or 'пуст или не словарь'}",
+                          fix="исправьте синтаксис YAML" if err else
+                          f"нужен файл по схеме {kind}.schema.json; держать нечего — удалите его")
+            return None
+        for at, (what, fix) in schema_errors(kind, data):
+            self.add_work(file, "HM-P01", f"{fmt_path(at)}: {what}", fix=fix,
+                          field=at[0] if at and at[0] in schema_fields("prep") else None)
+        own = sid(data.get("map"))
+        if self.map_ref and own and SLUG.match(own) and own != self.slug:
+            self.add_work(file, "HM-P01", f"map: {label} карты {own} лежит у карты {self.slug}", field="map",
+                          fix=f"измените map на {self.slug} или перенесите файл к карте {own}")
+        return data
+
+    def p01_submitted(self, prep):
+        for k, h in enumerate(map(as_dict, as_list(prep.get("homework")))):
+            for i, n in Counter(sid(as_dict(x).get("from")) for x in as_list(h.get("submitted"))).items():
+                if i and n > 1:
+                    self.add_work(PREP_FILE, "HM-P01", f"homework[{k}].submitted: сдача участника «{i}» записана {n} "
+                                                       f"{plural(n, 'раз', 'раза', 'раз')}", field="homework",
+                                  fix="оставьте по одной записи на участника")
+
+    def p02(self, prep):
+        for field, what, threat, fix in prep_people(prep):
+            self.add_work(PREP_FILE, "HM-P02", what, fix=fix, threat=threat, field=field)
+
+    def p01_sources(self, records):
+        for src, n in Counter(src for _, src, _ in records).items():
+            if src and n > 1:
+                self.add_work(TRANSCRIPTS_FILE, "HM-P01", f"transcripts: запись «{src}» стоит в учёте {n} "
+                                                          f"{plural(n, 'раз', 'раза', 'раз')}",
+                              fix="оставьте одну строку и соберите места (places) в ней")
+
+    def p03(self, records) -> set:
+        """Ссылки учёта: запись (source), правка (n), элемент и его поле (ref, field); значение не по схеме называет
+        P01. → имена файлов ветки, которые учёт называет адресом материала: о них сказано здесь, P04 о них молчит."""
+        here, by_address = self.recordings(), set()
+        numbers = self.change_numbers()
+        elements = as_dict(self.index().get(self.path.name)).get("elements")      # указатель пуст — не с чем сверять
+        for whom, src, x in records:
+            file, ml = src.removeprefix(f"{TRANSCRIPTS_DIR}/"), LAYER_ADDR.match(src)
+            gaps = []
+            if file != src and RECORDING.match(file) and file not in here:
+                gaps.append((f"такого файла нет в {show(self.branch(), self.repo)}/",
+                             "верните файл в ветку или измените source; файл в другом месте — назовите запись адресом "
+                             "business:material:<slug>"))
+            elif ml and ml.group(1, 2) == ("business", "material"):
+                name, gap = self.material_gap(src, ml.group(3), here)
+                gaps.append(gap)
+                if name:
+                    by_address.add(name)
+            places = [as_dict(p) for p in as_list(x.get("places"))]
+            gaps.append(self.change_gap(places, numbers))
+            gaps += [self.element_gap(txt(p.get("ref")), txt(p.get("field")), elements) for p in places if elements]
+            for what, fix in filter(None, gaps):
+                self.add_work(TRANSCRIPTS_FILE, "HM-P03", f"{whom}: {what}", fix=fix)
+        return by_address
+
+    def material_gap(self, addr, slug, here) -> tuple:
+        """Запись названа адресом материала: строка сверяется, как у HM-S04, а файл ветки, к которому ведёт её uri,
+        называют путём. → (имя этого файла или None, (что не так, как исправить) или None)."""
+        folder = self.repo / DOCS / "business"
+        f, rel = folder / "material.md", "docs/business/material.md"
+        fix = "измените адрес по строке слоя или добавьте строку его исполнителем (/business-deep-dive)"
+        if not self.under or not folder.is_dir():
+            return None, None
+        if not f.is_file():
+            return None, (f"в слое docs/business/ нет файла material.md — адрес {addr} ведёт в пустоту", fix)
+        gap = self.row_gap(addr, f, rel, slug, fix)
+        if gap:
+            return None, gap
+        uri = self.layer(f)[0][slug].get("uri", "")
+        link = MD_LINK.search(uri)
+        path = (link.group(1) if link else uri).strip()
+        own = (self.branch() / TRANSCRIPTS_DIR).resolve()
+        for base in (self.repo, folder) if path and "://" not in path else ():
+            target = base / path
+            if nfc(target.name) in here and target.parent.resolve() == own:
+                return nfc(target.name), (f"её файл лежит в ветке карты — {TRANSCRIPTS_DIR}/{nfc(target.name)}, а файл "
+                                          "ветки называют путём", "измените source на этот путь")
+        return None, None
+
+    def change_numbers(self) -> set | None:
+        """Номера правок журнала карты; журнала нет — пусто, не читается — None: о нём скажет общая проверка."""
+        path = ctx.context_paths(self.path)["changes"]
+        if not path.is_file():
+            return set()
+        data, err, keys = ctx.load_context(path)
+        changes = None if err or keys else as_dict(data).get("changes")
+        return {ctx.num(as_dict(c).get("n")) for c in changes} if isinstance(changes, list) else None
+
+    def change_gap(self, places, numbers) -> tuple | None:
+        """Номера правок, которых нет в журнале карты, — одной находкой на запись: (что не так, как исправить)."""
+        used = {p.get("n") for p in places if is_int(p.get("n")) and p["n"] > 0}
+        lost = [] if numbers is None else sorted(used - numbers)
+        if not lost:
+            return None
+        journal, nums, one = ctx.context_paths(self.path)["changes"], ", ".join(map(str, lost)), len(lost) == 1
+        if journal.is_file():
+            return (f"{'правки' if one else 'правок'} {nums} нет в журнале {journal.name}",
+                    "измените n на номер из журнала или назовите элемент адресом (ref)")
+        return (f"{'номер правки' if one else 'номера правок'} {nums} есть, а "
+                f"{'самой правки' if one else 'самих правок'} рядом с картой нет: нет журнала {journal.name}",
+                "верните журнал или назовите элемент адресом (ref)")
+
+    def element_gap(self, ref, field, elements) -> tuple | None:
+        """Место по элементу: ref — адрес из указателя карты или удалённый элемент с выданным номером (номера не
+        переиспользуются, поля — по его виду), field — его поле. → (что не так, как исправить) или None."""
+        fields = as_dict(elements.get(ref)).get("fields")
+        mt = HM_EL.match(ref)
+        num = parse_id(mt.group(3)) if mt and mt.group(2) == self.slug else None
+        if fields is None and num and num[0] in ADDR_KIND.get(mt.group(1), ()):
+            issued = self.m.issued.get(PREFIX_KIND[num[0]])
+            fields = schema_fields(mt.group(1)) if is_int(issued) and num[1] <= issued else None
+        if fields is None and ctx.ADDRESS.match(ref):
+            return (f"адрес {ref} ведёт к подготовке, а файла {PREP_FILE} нет" if ref == self.prep_ref else
+                    f"{ref} — не элемент этой карты, не сама карта и не её подготовка",
+                    f"измените ref: адреса показывает hm.py index {self.arg}")
+        if fields and field and field not in fields:
+            return f"у {ref} нет поля «{field}»", f"измените field — {', '.join(fields)} — или уберите его"
+        return None
+
+    def p04(self, records, by_address):
+        for whom, _, x in records:
+            if x.get("state") == "не разобрана":
+                self.add_work(TRANSCRIPTS_FILE, "HM-P04", f"{whom} не разобрана")
+        listed = {src for _, src, _ in records}
+        for name in self.recordings():
+            if f"{TRANSCRIPTS_DIR}/{name}" not in listed and name not in by_address:
+                self.add_work(TRANSCRIPTS_FILE, "HM-P04", f"файла {TRANSCRIPTS_DIR}/{name} нет в учёте",
+                              fix=("" if RECORDING.match(name) else "переименуйте файл в <YYYY-MM-DD>--<тема>.md и ") +
+                              "добавьте запись в учёт — разобрана она или нет")
+
 
 def check_map_full(path: Path, repo: Path, today: str) -> tuple[list[Finding], int]:
     """Находки карты с общей проверкой файлов общего контекста рядом с ней и число предупреждений и подсказок, которые
@@ -2213,14 +2628,17 @@ def check_map(path: Path, repo: Path, today: str) -> list[Finding]:
 
 
 def registry_findings(maps: list[Path], repo: Path):
-    """HM-S06 при прогоне всех карт: строки реестра проблем без цели и без решения не браться (`deferred`).
-    Реестра нет — None."""
+    """HM-S06 при прогоне всех карт: строки реестра проблем без цели и без решения не браться (`deferred`). Реестра
+    нет — None; None и когда карта не читается, читается не строго или пуста: её целей не видно, и проблемы, на которые
+    они ссылаются, вышли бы повисшими."""
     f = repo / REGISTRY
     if not f.is_file():
         return None
     used = set()
     for p in maps:
-        data, _ = load_yaml(p)
+        data = load_own(p)[0]
+        if not isinstance(data, dict):
+            return None
         for g in Model(data).goals:
             for r in as_list(g.get("refs")):
                 ml = LAYER_ADDR.match(txt(as_dict(r).get("ref")))
@@ -2258,18 +2676,21 @@ def cmd_check(maps: list[Path], repo: Path, as_json: bool, today: str, all_mode:
         return EXIT_OK
     found = []
     for p in maps:
-        items, hidden = check_map_full(p, repo, today)
+        checker = Checker(p, repo, today)
+        items, hidden = checker.with_context(checker.run())
         found += items
         if not as_json:
-            name = txt(as_dict(as_dict(load_yaml(p)[0]).get("map")).get("name"))
+            name = txt(checker.m.passport.get("name"))
             head = f"Карта «{name}» ({p.parent.name})" if name else p.parent.name
             print_findings(f"{head} — {show(p, repo)} · дата сверки {today}", items, hidden)
     if all_mode:
-        reg = registry_findings(maps, repo)
+        reg, title = registry_findings(maps, repo), f"Реестр проблем бизнеса — {show(repo / REGISTRY, repo)}"
         if reg is not None:
             found += reg
             if not as_json:
-                print_findings(f"Реестр проблем бизнеса — {show(repo / REGISTRY, repo)}", reg, file=REGISTRY.name)
+                print_findings(title, reg, file=REGISTRY.name)
+        elif (repo / REGISTRY).is_file() and not as_json:
+            print(f"{title}\n  не сверен: у карты, которая не читается, целей не видно (HM-SCHEMA)")
     if as_json:
         print(json.dumps([asdict(f) for f in found], ensure_ascii=False, indent=1))
     elif len(maps) > 1 or all_mode:
@@ -2339,7 +2760,7 @@ def cmd_index(maps: list[Path], repo: Path, as_json: bool) -> int:
         if c.map_ref and c.broken():
             rc = EXIT_INDEX_BROKEN
             print(f"Карта {c.arg}: адресов нет — {c.broken()}, а по неполному указателю общая проверка и слияние "
-                  f"находок потеряли бы записи: поправьте карту (hm.py check {c.arg})", file=sys.stderr)
+                  f"находок потеряли бы записи: исправьте карту (hm.py check {c.arg})", file=sys.stderr)
     if as_json:
         print(json.dumps({index_key(p.parent, repo): c.index() for p, c in checkers}, ensure_ascii=False, indent=1))
         return rc
@@ -2947,9 +3368,9 @@ def render_md(m: Model, slug: str, h: str) -> str:
 
 
 def build_one(path: Path, repo: Path) -> int:
-    data, err = load_yaml(path)
+    data, err = load_own(path)
     if err or not isinstance(data, dict):
-        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — поправьте map.yaml")
+        print(f"не собран: {show(path, repo)} {err or 'пуст или не словарь'} — исправьте map.yaml")
         return EXIT_FINDINGS
     errs = schema_errors("map", data)
     if errs:
@@ -3045,7 +3466,11 @@ def cmd_new(name: str, kind: str, goal: str | None, parent: str | None, repo: Pa
         upper = root / pmap / "map.yaml"
         if not upper.is_file():
             raise UsageError(f"--parent {parent}: верхней карты нет — нет файла {show(upper, repo)}")
-        if pel not in Model(load_yaml(upper)[0]).el:
+        data, err = load_own(upper)
+        if err or not isinstance(data, dict):
+            raise UsageError(f"--parent {parent}: верхняя карта {show(upper, repo)} {err or 'пуста или не словарь'} — "
+                             "сначала hm.py check")
+        if pel not in Model(data).el:
             raise UsageError(f"--parent {parent}: в карте {pmap} нет {pel}")
         par = (pmap, pel)
     slug, k = base, 1
@@ -3086,7 +3511,7 @@ def set_issued(text: str, key: str, n: int) -> str:
         return "\n".join(lines)
     rest = lines[start].split(":", 1)[1]
     body = rest.split("#", 1)[0].strip()
-    item = re.compile(rf"(?<![\w-]){key}(\s*:\s*)\d+")
+    item = re.compile(rf"(?<![\w-]){key}(['\"]?\s*:\s*)\d+")           # ключ бывает и в кавычках
     if body.startswith("{"):
         depth, end, close, inner = 0, None, None, ""
         for k in range(start, len(lines)):
@@ -3105,7 +3530,7 @@ def set_issued(text: str, key: str, n: int) -> str:
             if end is not None:
                 break
         if end is None:
-            raise UsageError("issued: не закрыта фигурная скобка — поправьте map.yaml")
+            raise UsageError("issued: не закрыта фигурная скобка — исправьте map.yaml")
         found = False
         for k in range(start, end + 1):
             if item.search(lines[k].split("#", 1)[0]):
@@ -3118,7 +3543,7 @@ def set_issued(text: str, key: str, n: int) -> str:
             lines[end] = ln[:close].rstrip() + f"{sep}{key}: {n}" + ln[close:]
         return "\n".join(lines)
     if body:
-        raise UsageError("issued в map.yaml — не словарь: поправьте его по схеме")
+        raise UsageError("issued в map.yaml — не словарь: исправьте его по схеме")
     k, last, indent = start + 1, start, None
     while k < len(lines):
         ln = lines[k]
@@ -3127,7 +3552,7 @@ def set_issued(text: str, key: str, n: int) -> str:
             continue
         if not ln[:1].isspace():
             break
-        mt = re.match(rf"^(\s+){key}(\s*:\s*)\d+(.*)$", ln)
+        mt = re.match(rf"^(\s+['\"]?){key}(['\"]?\s*:\s*)\d+(.*)$", ln)
         if mt:
             lines[k] = f"{mt.group(1)}{key}{mt.group(2)}{n}{mt.group(3)}"
             return "\n".join(lines)
@@ -3143,7 +3568,7 @@ def cmd_next(map_arg: str, kind_arg: str, repo: Path) -> int:
     key = kind_key(kind_arg)
     prefix = KIND_PREFIX[key]
     text = path.read_text(encoding="utf-8")
-    data, err = load_yaml(path)
+    data, err = load_own(path)
     if err or not isinstance(data, dict):
         print(f"номер не выдан: {show(path, repo)} {err or 'пуст или не словарь'} — сначала hm.py check",
               file=sys.stderr)
@@ -3153,8 +3578,11 @@ def cmd_next(map_arg: str, kind_arg: str, repo: Path) -> int:
     have = as_dict(data.get("issued")).get(key)
     have = have if is_int(have) else 0
     n = max(have, used) + 1
-    new = set_issued(text, key, n)
-    check, err2 = yaml_load(new), None
+    new, err2 = set_issued(text, key, n), None
+    try:                                                # правка текста не должна добавить второй такой же ключ
+        check = None if loose_yaml(new) else yaml_load(new)
+    except yaml.YAMLError:
+        check = None
     before, after = copy.deepcopy(data), copy.deepcopy(as_dict(check))
     as_dict(before.get("issued")).pop(key, None)
     as_dict(after.get("issued")).pop(key, None)
@@ -3165,7 +3593,7 @@ def cmd_next(map_arg: str, kind_arg: str, repo: Path) -> int:
     if as_dict(as_dict(check).get("issued")).get(key) != n or _canon(before) != _canon(after):
         err2 = "правка счётчика задела другие поля"
     if err2:
-        print(f"номер не выдан: {err2} — поправьте issued.{key} руками: {n}", file=sys.stderr)
+        print(f"номер не выдан: {err2} — измените issued.{key} руками: {n}", file=sys.stderr)
         return EXIT_FINDINGS
     path.write_text(new, encoding="utf-8")
     note = f" (счётчик отставал: {have}, а номера доходили до {prefix}-{used})" if used > have else ""
@@ -3215,6 +3643,12 @@ def esc(s) -> str:
 
 def css_string(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
+
+
+def when_words(at: str) -> str:
+    """Время записи для человека: «2026-11-20, 17:40 (+03:00)»; не по форме — как есть."""
+    t = ctx.parse_at(at)
+    return f"{t:%Y-%m-%d, %H:%M} ({'UTC' if at.endswith('Z') else at[-6:]})" if t else at
 
 
 def minutes(m: int) -> str:
@@ -3375,11 +3809,20 @@ class Prep:
                 f'</thead><tbody>{trs}</tbody></table>'
                 '<p class="muted small after">План — пример, а не регламент: недели сдвигают под людей и данные.</p>')
 
-    def homework(self) -> str:
+    def handed(self, h) -> str:
+        """Кому задание и кто его сдал: у каждого участника — когда или что ещё не сдано."""
+        done = {sid(x.get("from")): txt(x.get("at")) for x in map(as_dict, as_list(h.get("submitted")))}
+        who = [esc(self.people([i])) + (f'<div class="muted">сдано {esc(when_words(done[i]))}</div>' if i in done else
+                                        '<div class="strong">ещё не сдано</div>') for i in ids(h.get("for"))]
+        return html_ul(who) if len(who) > 1 else "".join(who)
+
+    def homework(self, with_submitted: bool) -> str:
+        """Домашка. Кто сдал, видит только ведущий (with_submitted): сдачи — не повод для упрёка."""
         rows = [as_dict(x) for x in as_list(self.prep.get("homework"))]
         if not rows:
             return ""
-        trs = "".join(f'<tr><td>{esc(self.people(h.get("for")))}</td><td>{esc(h.get("text"))}</td>'
+        trs = "".join(f'<tr><td>{self.handed(h) if with_submitted else esc(self.people(h.get("for")))}</td>'
+                      f'<td>{esc(h.get("text"))}</td>'
                       f'<td class="muted">{esc(h.get("branch"))}</td><td class="num-cell">{esc(h.get("due"))}</td></tr>'
                       for h in rows)
         return ('<table class="tbl"><colgroup><col style="width:24%"><col style="width:46%"><col style="width:16%">'
@@ -3559,8 +4002,8 @@ def prep_html(pr: Prep) -> str:
         B.append(sec("План по минутам", pr.agenda_table(True)))
     if pr.month():
         B.append(sec("Месяц подготовки", pr.month()))
-    if pr.homework():
-        B.append(sec("Домашка", pr.homework()))
+    if pr.homework(True):
+        B.append(sec("Домашка", pr.homework(True)))
     if pr.pack(False):
         B.append(sec("Что принести на сессию", pr.pack(False)))
 
@@ -3662,8 +4105,8 @@ def participants_html(pr: Prep) -> str:
         B.append(sec("План встречи", pr.agenda_table(False)))
     if pr.month():
         B.append(sec("Месяц до встречи", pr.month()))
-    if pr.homework():
-        B.append(sec("Домашка", pr.homework()))
+    if pr.homework(False):
+        B.append(sec("Домашка", pr.homework(False)))
     if pr.pack(True):
         B.append(sec("Что подготовить и принести",
                      '<p class="muted after-0">Если что-то из списка есть под рукой — пришлите заранее или возьмите на '
@@ -3714,11 +4157,12 @@ def resolve_prep(arg: str, repo: Path) -> Path:
 
 
 def load_prep(path: Path, repo: Path):
-    """→ (prep, модель карты или None, путь карты для титула, предупреждения); не проходит схему — PrepError."""
-    data, err = load_yaml(path)
+    """→ (prep, модель карты или None, путь карты для титула, предупреждения); не проходит схему, нет участников или
+    вопросов (prep_gaps) — PrepError."""
+    data, err = load_own(path)
     if err or not isinstance(data, dict):
         raise PrepError([f"{show(path, repo)} {err or 'пуст или не словарь'}"])
-    errs = schema_errors("prep", data)
+    errs = by_path(schema_errors("prep", data, ready=False) + prep_gaps(data))
     if errs:
         raise PrepError([f"{fmt_path(p)}: {what} — {fix}" for p, (what, fix) in errs])
     warn = []
@@ -3726,7 +4170,7 @@ def load_prep(path: Path, repo: Path):
     m, map_rel = None, f"docs/hypothesis-map/{slug}/map.yaml (ещё не заведена)"
     for cand in (path.parent / "map.yaml", repo / DOCS_HM / slug / "map.yaml"):
         if cand.is_file():
-            mdata, merr = load_yaml(cand)
+            mdata, merr = load_own(cand)
             if merr or not isinstance(mdata, dict):
                 warn.append(f"карта {show(cand, repo)} {merr or 'пуста'} — лист «Карта сейчас» без неё")
             else:
@@ -3736,18 +4180,7 @@ def load_prep(path: Path, repo: Path):
                 m = Model(mdata)
                 map_rel = show(cand, repo)
             break
-    pids = {sid(as_dict(p).get("id")) for p in as_list(data.get("participants"))}
-    for what, items, key in (("блок", data.get("blocks"), "for"), ("домашка", data.get("homework"), "for")):
-        for x in as_list(items):
-            for who in as_list(as_dict(x).get(key)):
-                if sid(who) not in pids:
-                    label = txt(as_dict(x).get("title")) or short(as_dict(x).get("text"), 40)
-                    warn.append(f"{what} «{label}»: участника «{sid(who)}» нет в participants")
-    for o in as_list(data.get("objections")):
-        who = sid(as_dict(o).get("from"))
-        if who and who not in pids:
-            warn.append(f"возражение «{short(as_dict(o).get('text'), 40)}»: участника «{who}» нет в participants")
-    return data, m, map_rel, warn
+    return data, m, map_rel, warn + [what for _, what, _, _ in prep_people(data)]
 
 
 def default_pdf_path(repo: Path, slug: str, audience: str = "facilitator") -> Path:
@@ -3908,12 +4341,17 @@ def selftest() -> int:
                 problems.append(f"{label}: {f.code} с тяжестью {f.severity}, а по таблице — {rule.severity}")
             if "None" in f.message or "{" in f.message:
                 problems.append(f"{label}: {f.code} — сообщение собрано с пропуском: {f.message}")
+            if re.search(r" (?:is|are|was|does|has|should) ", f.message):
+                problems.append(f"{label}: {f.code} — текст jsonschema вместо своих слов: {f.message}")
+            if f.code.startswith("HM-P") and \
+                    (f.file, (f.ref or ":").split(":")[1]) not in ((PREP_FILE, "prep"), (TRANSCRIPTS_FILE, "map")):
+                problems.append(f"{label}: {f.code} — файл {f.file} и адрес {f.ref} не сходятся: {f.message}")
             if f.map is not None and f.ref is None and (f.element is None or parse_id(f.element)) and \
                     f.code != "HM-SCHEMA":
                 problems.append(f"{label}: {f.code} без адреса элемента (ref): {f.message}")
             if f.field is not None and f.ref is not None:
-                kind = "map" if f.element is None else ADDR_OF_PREFIX.get((parse_id(f.element) or ("",))[0])
-                if kind and f.field not in schema_fields(kind):
+                kind = f.ref.split(":")[1]
+                if f.field not in schema_fields(kind):
                     problems.append(f"{label}: {f.code} — поле «{f.field}» не из полей первого уровня {kind}: "
                                     f"{f.message}")
 
@@ -3924,13 +4362,69 @@ def selftest() -> int:
         root = Path(td)
         _write_layers(root, expected.get("layers"))
         fx = root / DOCS_HM
-        shutil.copytree(FIXTURES, fx, ignore=shutil.ignore_patterns("expected.yaml"))
+        shutil.copytree(FIXTURES, fx, ignore=shutil.ignore_patterns(
+            "expected.yaml", PREP_FILE, TRANSCRIPTS_FILE, TRANSCRIPTS_DIR, "map.changes.yaml"))
+
+        def put_work(base: str, name: str) -> Path:
+            """Рабочие файлы фикстуры base — карте name: в её ветку state, журнал правок — рядом с картой; имя карты в
+            них — name. → ветка."""
+            branch = root / STATE_HM / name
+            shutil.copytree(FIXTURES / base, branch, ignore=shutil.ignore_patterns("*.yaml"))
+            for f in (FIXTURES / base).glob("*.yaml"):
+                if f.name != MAP_FILE:
+                    to = (fx / name if ctx.is_context_file(f) else branch) / f.name
+                    to.write_text(re.sub(rf"\b{base}\b", name, f.read_text(encoding="utf-8")), encoding="utf-8")
+            return branch
+
+        def say(label, items, phrases):
+            """Слова находок: фраза или {файл находки: фраза}."""
+            for x in as_list(phrases):
+                for file, phrase in x.items() if isinstance(x, dict) else [(None, x)]:
+                    if not any(phrase in f.message and file in (None, f.file) for f in items):
+                        problems.append(f"{label}: в находках {file or ''} нет слов «{phrase}»")
+
+        def bare_dates(d) -> str:
+            """YAML, где даты и время — без кавычек."""
+            return re.sub(r"'([0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[^'\s]*)?)'", r"\1", yaml_dump(d))
+
+        bared = set()               # в каких файлах было что раскрыть: иначе круг повторил бы обычный YAML
+
+        def circle(label, map_path: Path, branch: Path, whole=True):
+            """Круг «прочитать → записать → прочитать» карты и её рабочих файлов: данные до типа и порядка ключей и
+            ошибки схемы те же, whole — и находки check. Записывают YAML, YAML с датами и временем без кавычек и JSON —
+            так данные уходят в приложение и возвращаются выгрузкой. Файл, который читается не строго, — мимо круга."""
+            kinds = {branch / PREP_FILE: "prep", branch / TRANSCRIPTS_FILE: "transcripts"}
+            if whole:
+                kinds[map_path] = "map"
+            before = {f: f.read_text(encoding="utf-8") for f in kinds if f.is_file()}
+            data = {f: load_own(f)[0] for f in before}
+            data = {f: d for f, d in data.items() if isinstance(d, dict)}
+            bared.update(kinds[f] for f, d in data.items() if bare_dates(d) != yaml_dump(d))
+            found = [asdict(f) for f in check_map(map_path, root, today)] if whole else []
+            for form, write in (("YAML", yaml_dump), ("YAML с датами без кавычек", bare_dates),
+                                ("JSON", lambda d: json.dumps(d, ensure_ascii=False, indent=1))):
+                for f, d in data.items():
+                    f.write_text(write(d), encoding="utf-8")
+                    back, err = load_own(f)
+                    if jd(back) != jd(d) or schema_errors(kinds[f], back) != schema_errors(kinds[f], d):
+                        problems.append(f"{label}, круг «{form}»: {f.name} прочитан не так, как записан {err or ''}")
+                if whole and [asdict(f) for f in check_map(map_path, root, today)] != found:
+                    problems.append(f"{label}, круг «{form}»: находки check изменились")
+            for f, text in before.items():
+                f.write_text(text, encoding="utf-8")
+
         for name in as_list(expected.get("build")):
             rc, out = _quiet(build_one, fx / name / "map.yaml", root)
             if rc != EXIT_OK:
                 problems.append(f"build {name}: код {rc} — {out.strip()}")
         for name, want in as_dict(expected.get("check")).items():
-            compare(f"фикстура {name}", check_map(fx / name / "map.yaml", root, today), want)
+            branch = put_work(name, name)
+            items = check_map(fx / name / "map.yaml", root, today)
+            compare(f"фикстура {name}", items, want)
+            say(f"фикстура {name}", items, as_dict(expected.get("says")).get(name))
+            circle(f"фикстура {name}", fx / name / MAP_FILE, branch)
+            for f in ctx.context_paths(fx / name / MAP_FILE).values():      # в копиях карты журнал был бы чужим
+                f.unlink(missing_ok=True)
         maps = sorted(p for p in fx.glob("*/map.yaml"))
         compare("все карты: реестр проблем", registry_findings(maps, root) or [], expected.get("all"))
 
@@ -3999,9 +4493,11 @@ def selftest() -> int:
             shutil.rmtree(folder)
 
         # act по реестру на всём посеве: решения «принята» и «ложная» — на каждом ключе находки. Решение действует
-        # только там, где правило без act и находка не ошибка; у act рядом одна CTX-A02 на решение, у ошибки — своя
+        # только там, где правило без act и находка не ошибка; у act и у ошибки рядом одна CTX-A02 на решение, сколько
+        # бы находок ни было с его ключом
         folder = fx / "ctx-act"
         shutil.copytree(fx / "seeded", folder)
+        put_work("seeded", folder.name)
         found = check_map(folder / "map.yaml", root, today)
         keys = list(dict.fromkeys((f.code, f.ref, f.field) for f in found if f.ref))
         (folder / "map.findings.yaml").write_text(yaml_dump(
@@ -4012,7 +4508,7 @@ def selftest() -> int:
                  "decided": {"by": "аналитик", "at": at, "why": "Проба"}}
                 for k, (code, ref, field) in enumerate(keys)]}), encoding="utf-8")
         acted = [key for key in keys if key[0] in ACTS]
-        errors = [f for f in found if f.ref and f.severity == "error" and f.code not in ACTS]
+        errors = {(f.code, f.ref, f.field) for f in found if f.ref and f.severity == "error" and f.code not in ACTS}
         gone = [f for f in found if f.ref and f.severity != "error" and f.code not in ACTS]
         want = Counter(f.code for f in found) - Counter(f.code for f in gone)
         want["CTX-A02"] = len(acted) + len(errors)
@@ -4022,6 +4518,92 @@ def selftest() -> int:
             problems.append(f"решения на всех находках посева: не показано {hidden}, ждём {len(gone)}; находок act "
                             f"{len(acted)}, ошибок {len(errors)} — каждого рода нужна хотя бы одна")
         shutil.rmtree(folder)
+
+        # рабочие файлы карты и строгое чтение: правка файлов фикстуры или файл целиком → точные находки, их слова,
+        # отказы prep-pdf, build, next и index; у каждого случая — ещё и круг рабочих файлов
+        for k, case in enumerate(as_list(expected.get("work")), 1):
+            case = as_dict(case)
+            base, name, label = case.get("base") or "clean", f"work-{k}", f"рабочие файлы «{case.get('name')}»"
+            folder = fx / name
+            shutil.copytree(fx / base, folder)
+            branch = put_work(base, name)
+            for rel, edit in as_dict(case.get("files")).items():
+                f = (folder if rel.startswith("map.") else branch) / rel
+                if edit is None:
+                    f.unlink()
+                    continue
+                edit = _fill(edit, name, at)
+                text = edit["text"] if "text" in edit else f.read_text(encoding="utf-8")
+                if edit.get("set") or edit.get("del"):
+                    text = yaml_dump(_patch(yaml_load(text), edit.get("set"), edit.get("del")))
+                f.write_text(text + edit.get("add", ""), encoding="utf-8")
+            for rel, rows in as_dict(case.get("layers")).items():
+                if rows is None:
+                    (root / DOCS / f"{rel}.md").unlink()
+                else:
+                    _write_layers(root, {rel: _fill(rows, name, at)})
+            if MAP_FILE in as_dict(case.get("files")):
+                _quiet(build_one, folder / MAP_FILE, root)
+            items = check_map(folder / MAP_FILE, root, today)
+            compare(label, items, case.get("expect"))
+            say(label, items, _fill(case.get("says"), name, at))
+            if "refuse" in case:        # карта не читается: нет ни map.md, ни номера, ни адресов, ни её листа в PDF
+                for what, (rc, out, err) in (("build", _run(build_one, folder / MAP_FILE, root)),
+                                             ("next", _run(cmd_next, name, "гипотеза", root)),
+                                             ("index", _run(cmd_index, [folder / MAP_FILE], root, True))):
+                    if rc != EXIT_FINDINGS or case["refuse"] not in (err if what == "index" else out + err) or \
+                            what == "index" and json.loads(out) != {(DOCS_HM / name).as_posix(): {}}:
+                        problems.append(f"{label}: {what} — ждём отказ со словами «{case['refuse']}», а вышло код "
+                                        f"{rc}: {(out + err).strip()}")
+                _, sheet, _, warn = load_prep(branch / PREP_FILE, root)
+                if sheet is not None or not any(case["refuse"] in w for w in warn):
+                    problems.append(f"{label}: prep-pdf — ждём PDF без листа карты и предупреждение со словами "
+                                    f"«{case['refuse']}», а вышло {warn}")
+            if "pdf" in case:
+                try:
+                    load_prep(branch / PREP_FILE, root)
+                    got = []
+                except PrepError:
+                    rc, out = _quiet(cmd_prep_pdf, str(branch / PREP_FILE), None, False, root)
+                    got = [line.strip() for line in out.splitlines()[1:]] if rc == EXIT_FINDINGS else [f"код {rc}"]
+                want = case["pdf"]
+                if (want not in " ".join(got)) if isinstance(want, str) else (got != as_list(want)):
+                    problems.append(f"{label}: prep-pdf — ждём {want or 'без отказа'}, а вышло {got}")
+            circle(label, folder / MAP_FILE, branch, whole=bool(case.get("whole")))
+            _write_layers(root, expected.get("layers"))
+            shutil.rmtree(folder)
+            shutil.rmtree(branch)
+
+        # соседняя карта: нет её, не читается или читается — для нижней карты это разное; нечитаемая даёт одну ошибку,
+        # свою, и ни одной находки о нижней карте и реестре проблем
+        near = as_dict(expected.get("neighbor"))
+        for case in map(as_dict, as_list(near.get("cases"))):
+            label, upper, low = f"соседняя карта «{case.get('name')}»", fx / "upper", fx / "low"
+            for d_ in (upper, low):
+                shutil.copytree(fx / "clean", d_)
+            text = (upper / MAP_FILE).read_text(encoding="utf-8")
+            (low / MAP_FILE).write_text(yaml_dump(_patch(yaml_load(text), near.get("set"))), encoding="utf-8")
+            _quiet(build_one, low / MAP_FILE, root)
+            if case.get("upper") is None:
+                shutil.rmtree(upper)
+            else:
+                (upper / MAP_FILE).write_text(case["upper"].get("text", text) + case["upper"].get("add", ""),
+                                              encoding="utf-8")
+            pair = [p for p in (upper / MAP_FILE, low / MAP_FILE) if p.is_file()]
+            rc, out, _ = _run(cmd_check, pair, root, True, today, True)
+            compare(label, [Finding(**f) for f in json.loads(out)], case.get("expect"))
+            unread = "HM-SCHEMA" in as_dict(case.get("expect"))
+            if rc != EXIT_FINDINGS or ("не сверен" in _run(cmd_check, pair, root, False, today, True)[1]) != unread:
+                problems.append(f"{label}: check — код {rc}, ждём {EXIT_FINDINGS}; что реестр проблем не сверен, он "
+                                f"говорит, только когда карта не читается: ждём {unread}")
+            try:
+                _quiet(cmd_new, "Ещё одна", "командный", None, "upper/З-99", root)
+                problems.append(f"{label}: new --parent — ждём отказ")
+            except UsageError as e:
+                if txt(case.get("new")) not in str(e):
+                    problems.append(f"{label}: new --parent — ждём отказ со словами «{case.get('new')}», а вышло: {e}")
+            for d_ in (upper, low):
+                shutil.rmtree(d_, ignore_errors=True)
 
         # слияние находок прогона hypothesis-map-audit с файлом находок карты по указателю hm.py (context.merge_file):
         # новая — в конец со state: открыта, прогон без неё убирает свои открытые; записи других аудитов — находки
@@ -4118,10 +4700,12 @@ def selftest() -> int:
         except ctx.MergeError as e:
             problems.append(f"слияние карты вне корня по абсолютному ключу не прошло: {e}")
 
-        # карта не читается или не проходит схему: указатель пуст, причина — в stderr, код EXIT_INDEX_BROKEN; слияние по
-        # такому указателю отказывает, а check идёт без указателя — без CTX-M02 и ложных CTX-R01, как у sim.py
+        # карта не читается, читается не строго или не проходит схему: указатель пуст, причина — в stderr, код
+        # EXIT_INDEX_BROKEN; слияние по такому указателю отказывает, а check идёт без указателя — без CTX-M02 и ложных
+        # CTX-R01, как у sim.py. У нечитаемой карты ошибка одна — HM-SCHEMA: своей CTX-F04 общая проверка не добавляет
         text = (fx / "clean" / "map.yaml").read_text(encoding="utf-8")
         for name, body in (("idx-yaml", "hm: 1\nmap: {name: Проба\n  status: [\n"),
+                           ("idx-loose", text + "\nhypotheses: []\n"),
                            ("idx-schema", text.replace("hypotheses:\n", "hypotheses: 5\nhypotheses-old:\n", 1))):
             bd = fx / name
             bd.mkdir()
@@ -4138,10 +4722,12 @@ def selftest() -> int:
             except ctx.MergeError:
                 merged = False
             if rc_i != EXIT_INDEX_BROKEN or idx_b != empty_b or "адресов нет" not in err_i or \
-                    merged or not codes["HM-SCHEMA"] or codes["CTX-M02"] or codes["CTX-R01"]:
+                    merged or not codes["HM-SCHEMA"] or codes["CTX-M02"] or codes["CTX-R01"] or \
+                    name != "idx-schema" and codes != {"HM-SCHEMA": 1}:
                 problems.append(f"index --json по карте {name}: ждём код {EXIT_INDEX_BROKEN}, пустой указатель, "
-                                f"причину в stderr, отказ слияния и check без CTX-M02 и CTX-R01, а вышло: код {rc_i}, "
-                                f"указатель {idx_b}, слияние {'прошло' if merged else 'отказано'}, check {dict(codes)}")
+                                f"причину в stderr, отказ слияния и check без CTX-M02 и CTX-R01, а у нечитаемой карты "
+                                f"— с одной HM-SCHEMA; вышло: код {rc_i}, указатель {idx_b}, слияние "
+                                f"{'прошло' if merged else 'отказано'}, check {dict(codes)}")
         nb = fx / "Bez_Slug"
         shutil.copytree(fx / "clean", nb)
         rc_i, idx_n, err_i = index_json(nb / "map.yaml")
@@ -4247,8 +4833,34 @@ def selftest() -> int:
         got = as_dict(yaml_load((bare / "map.yaml").read_text(encoding="utf-8")).get("issued"))
         if rc != EXIT_OK or got != {"hypothesis": 1}:
             problems.append(f"next без issued: ждём issued {{hypothesis: 1}}, вышло {got} — {out.strip()}")
+        for text, want_id in (("hm: 1\nissued: {\"goal\": 1}\n", "Ц-2"), ("hm: 1\nissued:\n  'goal': 1\n", "Ц-2"),
+                              ("hm: 1\nissued: {goal: null}\n", ""),               # вышел бы второй ключ goal
+                              ("{\"hm\": 1, \"issued\": {\"goal\": 1}}", "")):     # JSON: правка текста не ложится
+            (bare / "map.yaml").write_text(text, encoding="utf-8")
+            rc, out, _ = _run(cmd_next, str(bare), "цель", repo2)
+            after = (bare / "map.yaml").read_text(encoding="utf-8")
+            if out.strip() != want_id or (rc == EXIT_OK) != bool(want_id) or loose_yaml(after) or \
+                    (after != text) != bool(want_id):
+                problems.append(f"next, файл {text!r}: ждём {want_id or 'отказ'}, вышло «{out.strip()}», код {rc}, "
+                                f"файл: {after!r}")
         if slugify("Ёлка: щука и съезд!") != "elka-shchuka-i-sezd":
             problems.append(f"slugify: «Ёлка: щука и съезд!» → {slugify('Ёлка: щука и съезд!')}")
+
+        # пример: круг и подготовка без статуса, сдач и учёта записей — находки те же
+        for name, want in as_dict(expected.get("example")).items():
+            copy_ = root / "example" / name
+            shutil.copytree(EXAMPLES / name, copy_)
+            circle(f"пример {name}", copy_ / MAP_FILE, copy_)
+            prep = load_yaml(copy_ / PREP_FILE)[0]
+            prep.pop("status")
+            for h in prep["homework"]:
+                h.pop("submitted", None)
+            (copy_ / PREP_FILE).write_text(yaml_dump(prep), encoding="utf-8")
+            (copy_ / TRANSCRIPTS_FILE).unlink()
+            compare(f"пример {name} без статуса, сдач и учёта", check_map(copy_ / MAP_FILE, root, today), want)
+        if not {"map", "prep"} <= bared:
+            problems.append(f"круг: даты без кавычек были только в {', '.join(sorted(bared)) or 'ни одном файле'}, "
+                            "ждём карту и подготовку")
 
     # пример
     for name, want in as_dict(expected.get("example")).items():
@@ -4260,11 +4872,12 @@ def selftest() -> int:
         part = as_dict(Checker(path, REPO, today).index().get("map.yaml"))
         els = as_dict(part.get("elements"))
         owner_at = txt(as_dict(as_dict(load_yaml(path)[0]).get("map")).get("owner_stakeholder"))
-        if part.get("map") != f"hm:map:{name}" or f"hm:prep:{name}" not in els or \
+        if part.get("map") != f"hm:map:{name}" or \
+                not {"status", "homework"} <= set(as_list(as_dict(els.get(f"hm:prep:{name}")).get("fields"))) or \
                 "text" not in as_list(as_dict(els.get(f"hm:motive:{name}/Б-1")).get("fields")) or \
                 (owner_at and owner_at not in as_list(part.get("links"))):
-            problems.append(f"пример {name}: указатель адресов (hm.py index) — без карты, подготовки рядом, полей "
-                            "мотива или адреса Владельца карты среди ссылок")
+            problems.append(f"пример {name}: указатель адресов (hm.py index) — без карты, подготовки рядом с полями "
+                            "status и homework, полей мотива или адреса Владельца карты среди ссылок")
         data, _ = load_yaml(path)
         md_path = path.parent / "map.md"
         if not md_path.is_file() or md_path.read_text(encoding="utf-8") != render_md(Model(data), name,
@@ -4291,6 +4904,45 @@ def selftest() -> int:
             for needle in as_list(needles):
                 if needle in docs.get(aud, ""):
                     problems.append(f"HTML {aud} примера {name}: лишнее «{needle}»")
+
+    # YAML: числа по основанию 60, даты и время без кавычек — строки, остальные числа — как у SafeLoader
+    for raw in ("41:10", "1:02:03", "10:12:40", "-1:30", "190:20:30.15", "2026-11-27T18:30:00+03:00", "2026-11-27"):
+        if yaml_load(raw) != raw:
+            problems.append(f"YAML: {raw} без кавычек прочитано как {yaml_load(raw)!r}, ждём строку")
+    for raw in ("42", "-7", "+3", "0", "1_000", "0x1F", "0b101", "017", "3.5", "-0.25", ".5", "1.5e+3", "1_000.5"):
+        got, num = yaml_load(raw), yaml.safe_load(raw)
+        if not is_num(got) or (type(got), got) != (type(num), num):
+            problems.append(f"YAML: {raw} прочитано как {got!r}, ждём {num!r}")
+
+    # образцы схем, общие с файлами общего контекста и с утилитой; фикстура clean заполняет каждое поле подготовки и
+    # учёта — иначе круг нового поля не проверит
+    defs = {kind: validator(kind).schema["$defs"] for kind in ("prep", "transcripts")}
+    place, common = defs["transcripts"]["place"]["properties"], ctx.schema()["$defs"]
+    for what, got, want in (("at подготовки", defs["prep"]["at"]["pattern"], common["at"]["pattern"]),
+                            ("ref места", place["ref"]["pattern"], common["address"]["pattern"]),
+                            ("field места", place["field"]["pattern"], common["field"]["pattern"]),
+                            ("source записи", defs["transcripts"]["transcript"]["properties"]["source"]["pattern"],
+                             f"^({TRANSCRIPTS_DIR}/{RECORDING.pattern[1:-1]}|business:material:{SLUG.pattern[1:-1]})$"
+                             .replace("(?:", "("))):
+        if got != want:
+            problems.append(f"образец {what} разошёлся: в схеме {got}, ждём {want}")
+
+    def unused(kind, node, values, at_) -> list[str]:
+        """Поля схемы, которых нет ни у одного из значений."""
+        while "$ref" in node:
+            node = defs[kind][node["$ref"].rsplit("/", 1)[1]]
+        if "items" in node:
+            return unused(kind, node["items"], [x for v in values for x in as_list(v)], f"{at_}[]")
+        out_ = []
+        for key, sub in node.get("properties", {}).items():
+            got_ = [v[key] for v in values if key in as_dict(v)]
+            out_ += unused(kind, sub, got_, f"{at_}.{key}") if got_ else [f"{at_}.{key}"]
+        return out_
+
+    for kind, file in (("prep", PREP_FILE), ("transcripts", TRANSCRIPTS_FILE)):
+        lost = unused(kind, validator(kind).schema, [load_yaml(FIXTURES / "clean" / file)[0]], file)
+        if lost:
+            problems.append(f"фикстура clean: не заполнены поля {', '.join(lost)}")
 
     # реестр правил: каждый код check, свой и общей проверки, — в выводе rules; каждое своё правило — в правилах
     # проверки, в фикстурах и случаях самопроверки, а таблица README утилиты — слово в слово с rules (обратные
@@ -4358,10 +5010,11 @@ def resolve_maps(args: list[str], repo: Path) -> list[Path]:
 
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="hm.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--selftest", action="store_true", help="самопроверка на фикстурах и примере (то же — selftest)")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo", metavar="PATH", help="корень репозитория стратегии (по умолчанию — тот, где лежит скилл)")
     sub = ap.add_subparsers(dest="cmd", metavar="команда")
-    p = sub.add_parser("check", parents=[common], help="схема и машинные правила карты")
+    p = sub.add_parser("check", parents=[common], help="схема и машинные правила карты, подготовки и учёта записей")
     p.add_argument("maps", nargs="*", metavar="MAP")
     p.add_argument("--all", action="store_true", help="все карты docs/hypothesis-map/ и реестр проблем бизнеса (HM-S06)")
     p.add_argument("--json", action="store_true",
@@ -4401,6 +5054,8 @@ def parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     ap = parser()
     a = ap.parse_args(argv)
+    if a.selftest or a.cmd == "selftest":
+        return selftest()
     if not a.cmd:
         ap.print_help()
         return EXIT_USAGE

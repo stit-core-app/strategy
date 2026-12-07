@@ -1,6 +1,6 @@
 # Артефакты мобильного приложения
 
-Слой композиции и карты кода **мобильной поверхности**, партиционированный по поверхности
+Слой композиции и карты кода **мобильной поверхности**
 (surface): из аналитических артефактов `docs/projects/<project-slug>/interface/<surface>/` и
 доменов `services/*/domains/` синтезируется карта приложения в родных понятиях мобильных
 платформ — **сущность (entity) · экран (screen) · сценарий (flow) · фича (feature) · оболочка
@@ -12,16 +12,16 @@
 двенадцати файлов лежат рядом в `_template/`. Данные каждого проекта живут в
 `docs/projects/<project-slug>/mobile/<surface>/`.
 
-Источник правды канона — этот репозиторий. Код-репо `mobile-template` везёт копию канона
+Источник истины канона — этот репозиторий. Шаблон `mobile-template` держит копию канона
 (`docs/reference/strategy-mobile-canon/`) для strategy-форков, у которых канона ещё нет.
 
-## Воркфлоу
+## Workflow
 
 ```
 interface/<surface>/ + services/*/domains/ → синтез → mobile/<surface>/ → код приложения
- (бизнес, домены)                                      (карта: сущности,      (<org>/mobile — форк mobile-template:
-                                                        экраны, флоу, фичи,    shared/ + androidApp/ + iosApp/)
-                                                        входы, действия,
+ (истории, домены)                                     (карта: сущности,      (<org>/mobile — форк mobile-template:
+                                                        экраны, сценарии,      shared/ + androidApp/ + iosApp/)
+                                                        фичи, входы, действия,
                                                         виджеты, фон)
 ```
 
@@ -39,15 +39,15 @@ interface/<surface>/ + services/*/domains/ → синтез → mobile/<surface>
 
 ## 12 kind
 
-| kind | файл | один-в-одно про |
+| kind | файл | описывает |
 |---|---|---|
 | [`entity`](_template/entities.md) | `entities.md` | вещь с данными: источник в домене, поля, кэш-политика |
 | [`screen`](_template/screens.md) | `screens.md` | экран: ключ навигации, вход, состояния, сущности, платформы |
 | [`flow`](_template/flows.md) | `flows.md` | навигационный сценарий: шаги по экранам, выход, ветки ошибок |
 | [`feature`](_template/features.md) | `features.md` | действие пользователя: экраны + сущности + операции API, где живёт логика |
-| [`shell`](_template/shell.md) | `shell.md` (singleton) | каркас: корневая навигация, auth-gate, оверлеи, offline, тема/язык, правовые документы |
+| [`shell`](_template/shell.md) | `shell.md` (один на поверхность) | каркас: корневая навигация, auth-gate, оверлеи, офлайн, тема/язык, правовые документы |
 | [`entry-point`](_template/entry-points.md) | `entry-points.md` | как в приложение попадают извне на экран: deep link, push, shortcut, share, тап по виджету, demo |
-| [`permission`](_template/permissions.md) | `permissions.md` | разрешение ОС с обоснованием, моментом запроса и fallback'ом |
+| [`permission`](_template/permissions.md) | `permissions.md` | разрешение ОС с обоснованием, моментом запроса и поведением без него |
 | [`system-action`](_template/system-actions.md) | `system-actions.md` | действие, которое система выполняет вне экранов приложения: голос, автоматизации, кнопки виджета и уведомления |
 | [`widget`](_template/widgets.md) | `widgets.md` | представление вне экранов приложения: главный экран, экран блокировки, живое событие, плитка |
 | [`background-task`](_template/background-tasks.md) | `background-tasks.md` | работа без пользователя на экране: триггер, точность по времени, результат, отказ |
@@ -92,7 +92,7 @@ shared-lib.
 
 ## Двухролевость слоя
 
-Слой одновременно **композиция** (экраны, флоу, оболочка, виджеты — что видит пользователь) и
+Слой одновременно **композиция** (экраны, сценарии, оболочка, виджеты — что видит пользователь) и
 **карта кода** (фичи, сущности, точки входа, системные действия, фоновые задачи — из чего
 `/scaffold` выводит пути). Платформенное (Navigation 3 / `NavigationStack`, convention-плагины,
 планировщики фона, версии) — не предмет слоя; оно живёт в `docs/stack/` код-репо. Правило
@@ -105,7 +105,7 @@ shared-lib.
 
 - `key` экрана — PascalCase (`TodoDetail`) → `Route.TodoDetail`, `TodoDetailScreen.kt`,
   `TodoDetailView.swift`;
-- `slug` сущности/фичи/флоу/permission/системного действия/виджета/фоновой задачи — kebab-case
+- `slug` сущности/фичи/сценария/разрешения/системного действия/виджета/фоновой задачи — kebab-case
   (`delete-account`) → `DeleteAccountPresenter` в `feature/<group>/` (группа экранов, например
   `auth`);
 - push-категория — UPPER_SNAKE (`ORDER_STATUS`);
@@ -115,11 +115,11 @@ shared-lib.
 - enum'ы колонок (`kind`, `entry`, `mode`, `channels`, `trigger`, `timing`, `refresh`, `result`,
   `conditions`, `cache`, `platforms`) — значения канона форм.
 
-Всё остальное — **русский контент**: названия, описания, rationale, фразы, тексты состояний.
+Всё остальное — **русский контент**: названия, описания, обоснования (`rationale`), фразы, тексты состояний.
 
 ## Принципы оформления
 
-Один файл — одна таблица сущностей одного типа (`shell.md` и `shared-lib.md` держат секции по
+Один файл — одна таблица сущностей одного типа (`shell.md`, `shared-api.md` и `shared-lib.md` держат секции по
 канону своего файла). H1 = имя файла = kind, frontmatter не нужен. Первые три колонки везде —
 `slug`/`key` · `name` · `description`, **последняя** — `status` (`draft` \| `stable`). Форма
 ячеек — единая по проекту: рефы по id в бэктиках, массивы питон-стилем, пустое опциональное — `—`.
@@ -138,7 +138,7 @@ shared-lib.
   **feature → api-ops** → `shared-api.md`; **feature ↛ feature** (cross-feature запрещён).
 - **shell → экраны**: табы и auth-gate — существующие `screens.key`.
 - **entry-point → экран** (M:1): `entry-points.target` → `screens.key`; deep-link `pattern` —
-  в stack `deep-links.md`; push `category` — в stack `push.md`; `trigger` →
+  в stack `deep-links.md`; push-категория (`pattern` у `kind: push`) — в stack `push.md`; `trigger` →
   `services/*/domains/<ctx>/events/` или `background:<slug>` → `background-tasks.md`.
 - **permission → история** (M:1) и **← фичи/экраны/фоновые задачи/системные действия**
   (≥ 1 использование); у системного действия, виджета и фоновой задачи — тоже история-источник (`story`,
@@ -290,9 +290,9 @@ shared-lib.
   экран с коллекцией без `empty` в `states` — error;
   отказ истории экрана без своего ключа в `states` (таблица «Отказы историй») — warning;
   экран недостижим (нет в `shell`, `flows`, `entry-points`, `system-actions.target`) — error;
-- `feature → feature` — error; фича без точки вызова — экрана, entry-point, системного действия
+- `feature → feature` — error; фича без точки вызова — экрана, точки входа, системного действия
   или фоновой задачи — error;
-- `flows`: `app-start` и `login` обязательны для поверхности с входом; флоу с сетью без ветки
+- `flows`: `app-start` и `login` обязательны для поверхности с входом; сценарий с сетью без ветки
   ошибки — error;
 - entry-point без `target` — error; `demo` обязателен, если приложение публикуется в магазинах;
   вход `widget` без записи в `widgets.md` — error;
@@ -305,15 +305,15 @@ shared-lib.
 - background-task без `fallback` — error; `timing: exact` без `result: notification:<slug>` —
   error; `timing: continuous` без названного разрешения и видимости пользователю — error;
   офлайн `full` в `shell.md#Offline` без задачи синхронизации — hint;
-- `shared-api` покрывает все entities с `source ≠ local` — иначе blocker;
+- `shared-api` покрывает все entities с `source ≠ local` — иначе error (у stable-ресурсов) или warning;
 - `shared-lib.locales ⊇ ru`; каждый флаг используется ≥ 1 фичей.
 
 ## Связь с кодом
 
 Stable-записи слоя — **вход** для форка `mobile-template` (`<org>/mobile`): его `/scaffold`
 и `/de-template` читают файлы (не state скилла) и разворачивают их в `shared/`, `androidApp/`,
-`iosApp/`; маппинг kind → пути — `docs/reference/strategy-mapping.md` код-репо. Kind без строки
-в этом маппинге `/scaffold` не разворачивает: его запись остаётся продуктовым требованием,
+`iosApp/`; соответствие kind → пути — `docs/reference/strategy-mapping.md` код-репо. Kind без строки
+в этом соответствии `/scaffold` не разворачивает: его запись остаётся продуктовым требованием,
 которое реализуется в код-репо вручную. Контракт read-only и односторонний: код-репо в strategy
 не пишет; расхождение кода с картой — STRATEGY-HANDOFF в `<org>/strategy`.
 
@@ -324,15 +324,15 @@ Stable-записи слоя — **вход** для форка `mobile-template
 - ❌ Облик в артефактах: цвета, шрифты, отступы, размеры — значения темы дают токены ДС продукта.
 - ❌ Ключ `states` вне словаря приложения; `not-found` у объекта в архиве или корзине.
 - ❌ Экран без источника в interface; фича без истории; сущность без домена/`local`.
-- ❌ Feature, ссылающаяся на feature; экран-сирота; flow без ветки ошибки при сети.
-- ❌ Permission без истории и rationale; deep link, которого нет в stack `deep-links.md`.
+- ❌ Фича, ссылающаяся на фичу; экран-сирота; сценарий без ветки ошибки при сети.
+- ❌ Разрешение без истории и обоснования (`rationale`); deep link, которого нет в stack `deep-links.md`.
 - ❌ Виджет, системное действие или фоновая задача «на всякий случай» — без истории-источника.
 - ❌ Механика фона и обновлений (интервалы, планировщики, расписания в минутах) — здесь только
   требование смыслом; обещание точного времени исполнения кода в фоне.
 - ❌ Собственное постоянное прослушивание микрофона как «просто голосовой ввод» — это длящаяся
   фоновая работа с разрешением и отдельным решением владельца.
-- ❌ FSD-смыслы (`page`, FSD-`widget` как блок страницы) и веб-viewport-декомпозиция (`flow`
-  desktop ↔ mobile) — у мобильной поверхности один viewport и навигационный граф; `widgets.md`
+- ❌ FSD-смыслы (`page`, FSD-`widget` как блок страницы) и деление веба по вьюпортам (`flow`
+  desktop ↔ mobile) — у мобильной поверхности один вьюпорт и навигационный граф; `widgets.md`
   этого слоя — виджеты системы.
 - ❌ Битая ссылка; ссылка из одной поверхности в сущность другой.
 - ❌ `mobile/<surface>/` для поверхности, которой нет в реестре `surface.md` или у которой

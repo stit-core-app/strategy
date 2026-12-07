@@ -10,15 +10,15 @@
 
 ## Критерии flow
 
-1. **Серия экранов одной задачи, не экран.** flow — одна задача носителя, которая на разных viewport имеет разное
+1. **Серия экранов одной задачи, не экран.** flow — одна задача носителя, которая на разных вьюпортах имеет разное
    число экранов. На desktop обычно один screen, на mobile — серия (master / detail / filters).
-2. **Список screen-slug на viewport.** `desktop: [screen-slug, …]` и `mobile: [screen-slug, …]` — обязательны оба, даже
-   если на каком-то viewport один screen.
+2. **Список screen-slug на вьюпорт.** `desktop: [screen-slug, …]` и `mobile: [screen-slug, …]` — обязательны оба, даже
+   если на каком-то вьюпорте один screen.
 3. **Transitions внутри mobile-серии.** `transitions` фиксирует навигацию внутри mobile-экранов потока (master→detail,
-   master→filters). Между desktop и mobile transition не нужен — это разные viewport одного flow.
+   master→filters). Между desktop и mobile transition не нужен — это разные вьюпорты одного flow.
 4. **Без облицовочного адаптива.** Когда экран один и меняется только облик (сайдбар становится выдвижной панелью) —
    flow не нужен. Это `shell.responsive`.
-5. **Один источник правды по viewport-связке.** Если screen принадлежит flow — поле `viewport` у screen и его участие в
+5. **Один источник истины по viewport-связке.** Если screen принадлежит flow — поле `viewport` у screen и его участие в
    flow согласованы.
 6. **Master-detail на телефоне — поток.** Экран `type: master-detail` на узкой ширине раскладывается потоком минимум из
    двух экранов: список и детали.
@@ -34,15 +34,15 @@
   история; flow — вьюпорт-вариативность экранов.
 - ❌ Не сценарий (flow) мобильного приложения: у поверхности `mobile` навигационный сценарий — запись
   `mobile/<surface>/flows.md`.
-- ❌ Не маршрутизация: routes — поле `screen.route` и реестр маршрутов `map.md`, не flow.
-- ❌ Не state: loading/empty — поле `screen.states`.
+- ❌ Не маршрутизация: маршруты — поле `screen.route` и реестр маршрутов `map.md`, не flow.
+- ❌ Не состояние: loading/empty — поле `screen.states`.
 
 ## Тест-критерий
 
-«Это объединение N screen-slug разных viewport вокруг одной задачи — а не сам screen, не shell, не одна точка маршрута
+«Это объединение N screen-slug разных вьюпортов вокруг одной задачи — а не сам screen, не shell, не одна точка маршрута
 и не сценарий задачи по историям?»
 
-- «**Browse исследований**» — на desktop один screen, на mobile три: `studies-browse` (flow) → desktop:
+- «**Просмотр исследований**» — на desktop один screen, на mobile три: `studies-browse` (flow) → desktop:
   `[studies-workspace]`, mobile: `[studies-list-m, study-detail-m, filters-m]` ✅
 - «**studies-workspace**» — это screen, не flow ❌
 - «**Сайдбар становится выдвижной панелью**» — это `shell.responsive`, не flow ❌
@@ -91,7 +91,7 @@ mobile разводятся на серию.
 ## Anti-patterns
 
 - ❌ flow с пустым `desktop` или пустым `mobile`.
-- ❌ Один и тот же screen-slug в обоих списках (это разные viewport — должны быть разные screen).
+- ❌ Один и тот же screen-slug в обоих списках (это разные вьюпорты — должны быть разные screen).
 - ❌ transitions между desktop- и mobile-screen.
 - ❌ flow с одним screen и в `desktop`, и в `mobile` (тогда это не flow, а просто screen с `viewport: any`).
 - ❌ Шаги, ветвления и ошибки задачи в потоке — это сценарий `ia.yaml`.

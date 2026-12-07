@@ -3,7 +3,7 @@ id: comment.RestoreThreads
 kind: use-case
 context: comment
 name: RestoreThreads
-status: draft
+status: stable
 relations: [comment.Thread]
 emits: []
 consumes: []

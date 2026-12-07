@@ -3,7 +3,7 @@ id: _shared.integrations.strategy-fork
 kind: integration-client
 integration: strategy-fork
 fronted-by: —
-status: draft
+status: stable
 ---
 
 # Стратегия заказчика client

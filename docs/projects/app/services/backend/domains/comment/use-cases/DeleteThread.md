@@ -3,7 +3,7 @@ id: comment.DeleteThread
 kind: use-case
 context: comment
 name: DeleteThread
-status: draft
+status: stable
 relations: [comment.Thread]
 emits: []
 consumes: []

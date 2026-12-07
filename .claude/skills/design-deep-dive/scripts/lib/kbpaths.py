@@ -490,7 +490,8 @@ LOCK_PROBE = ("import sys\nsys.path.insert(0, sys.argv[1])\nimport kbpaths\n"
 
 def _lock_check(check):
     """Реентерабельность замка в `$DDD_HOME` самопроверки: вложенный вызов в том же процессе и в дочернем процессе
-    не ждёт, независимый процесс (без переменной держателя) ждёт до таймаута."""
+    не ждёт, независимый процесс (без переменной держателя) ждёт до таймаута. Замки обёртки, под которой идёт
+    самопроверка, лежат вне её `$DDD_HOME`: на время пробы их переменная DDD_LOCKS_HELD снята, после — возвращена."""
     import subprocess
 
     def probe(env, timeout):
@@ -499,22 +500,28 @@ def _lock_check(check):
                            text=True, timeout=120)
         return r.returncode, time.monotonic() - t0
 
-    free = {k: v for k, v in os.environ.items() if k != ENV_LOCKS}
-    with lock("browser", timeout=5) as p:
-        check("lock() берёт блокировку", os.path.exists(p))
-        check("lock(): взятый замок назван в DDD_LOCKS_HELD, соседний — нет",
-              lock_held("browser") and not lock_held("browser", "site"))
-        t0 = time.monotonic()
-        with lock("browser", timeout=5):
-            nested = time.monotonic() - t0
-        check("lock(): вложенный вызов в том же процессе не ждёт, замок остаётся за держателем",
-              nested < 1 and lock_held("browser"))
-        rc, spent = probe(dict(os.environ), 5)
-        check("lock(): дочерний процесс с переменной держателя замок не берёт и не ждёт", rc == 0 and spent < 4)
-        rc, spent = probe(free, 1)
-        check("lock(): независимый процесс ждёт держателя до таймаута", rc == 3 and spent >= 1)
-    check("lock(): после выхода замок свободен и из переменной убран",
-          not lock_held("browser") and ENV_LOCKS not in os.environ and probe(free, 5)[0] == 0)
+    held = os.environ.pop(ENV_LOCKS, None)
+    try:
+        free = dict(os.environ)
+        with lock("browser", timeout=5) as p:
+            check("lock() берёт блокировку", os.path.exists(p))
+            check("lock(): взятый замок назван в DDD_LOCKS_HELD, соседний — нет",
+                  lock_held("browser") and not lock_held("browser", "site"))
+            t0 = time.monotonic()
+            with lock("browser", timeout=5):
+                nested = time.monotonic() - t0
+            check("lock(): вложенный вызов в том же процессе не ждёт, замок остаётся за держателем",
+                  nested < 1 and lock_held("browser"))
+            rc, spent = probe(dict(os.environ), 5)
+            check("lock(): дочерний процесс с переменной держателя замок не берёт и не ждёт", rc == 0 and spent < 4)
+            rc, spent = probe(free, 1)
+            check("lock(): независимый процесс ждёт держателя до таймаута", rc == 3 and spent >= 1)
+        check("lock(): после выхода замок свободен и из переменной убран",
+              not lock_held("browser") and ENV_LOCKS not in os.environ and probe(free, 5)[0] == 0)
+    finally:
+        if held is not None:
+            os.environ[ENV_LOCKS] = held
+    check("lock(): переменная обёртки после пробы замков возвращена как есть", os.environ.get(ENV_LOCKS) == held)
 
 
 def _bytecode_check(check):

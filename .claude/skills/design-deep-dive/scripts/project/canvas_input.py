@@ -109,7 +109,7 @@ directions[].bans брифа холста, каждый список — тол�
 сайт): поля продукта, тема и логотип бренда — как на этапе directions, выбранное направление (direction.*) с
 обликом до ДС — палитрой,
 стратегией цвета и шрифтами (direction.palette, color_strategy, type: решение визуального языка арт-дирекции, пока
-оно не записано — запись выбранного направления), сигнатурным приёмом и первым экраном (direction.signature_move,
+оно не записано — запись выбранного направления), фирменным приёмом и первым экраном (direction.signature_move,
 first_viewport), варианты подачи арт-дирекции — treatment_variants[] (id, name, shows, effects,
 chosen; кто, когда и почему выбрал — запись арт-дирекции, во вход не идёт), прототипы вне холста отдельным полем
 prototypes: variants[] — лабораторная страница `lab_path` и её запись `recording` по id варианта, main_effect —
@@ -4807,7 +4807,7 @@ def selftest():
         look = tb.get("direction") or {}
         check("вход treatment: тема и логотип бренда — как у directions; облик выбранного направления до ДС — палитра "
               "и стратегия цвета визуального языка, шрифты — записи направления (в визуальном языке их нет), "
-              "сигнатурный приём и первый экран",
+              "фирменный приём и первый экран",
               get(tb, "design_system", "knobs", "theme")
               and get(tb, "design_system", "knobs") == get(d0b, "design_system", "knobs")
               and tb.get("brand") == d0b.get("brand") and get(tb, "brand", "logo") == ["design/_assets/logo.svg"]

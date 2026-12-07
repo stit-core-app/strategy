@@ -307,7 +307,7 @@
           "description": "Ряд замеров по датам.",
           "items": { "$ref": "#/$defs/observation" }
         },
-        "refs": { "$ref": "#/$defs/refs", "description": "Текущая метрика бизнеса — источник базы (business:current-metric:<slug>)." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Текущая метрика бизнеса — источник базы (business:current-metric:<slug>); материал заказчика — источник основания базы и формулировок (business:material:<slug>), место и цитата — в why." },
         "claim": { "$ref": "#/$defs/claim" },
         "claims": {
           "type": "object",
@@ -501,7 +501,7 @@
         },
         "conclusion": { "$ref": "#/$defs/text", "description": "Вывод: за счёт чего итог — механизм, исполнение или данные; словами владельца." },
         "check": { "$ref": "#/$defs/check" },
-        "refs": { "$ref": "#/$defs/refs", "description": "Ставка SWOT — источник (swot:bet:…); точка Карты процесса-опыта — источник (xpm:point:…)." },
+        "refs": { "$ref": "#/$defs/refs", "description": "Ставка SWOT — источник (swot:bet:…); точка Карты процесса-опыта — источник (xpm:point:…); материал заказчика — источник формулировок (business:material:<slug>), место и цитата — в why." },
         "claim": { "$ref": "#/$defs/claim" },
         "claims": {
           "type": "object",

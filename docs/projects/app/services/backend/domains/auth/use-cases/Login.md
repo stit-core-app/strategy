@@ -3,7 +3,7 @@ id: auth.Login
 kind: use-case
 context: auth
 name: Login
-status: draft
+status: stable
 relations: [auth.Session]
 emits: []
 consumes: []

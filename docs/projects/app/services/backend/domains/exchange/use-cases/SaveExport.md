@@ -3,7 +3,7 @@ id: exchange.SaveExport
 kind: use-case
 context: exchange
 name: SaveExport
-status: draft
+status: stable
 relations: [exchange.Export]
 emits: []
 consumes: []

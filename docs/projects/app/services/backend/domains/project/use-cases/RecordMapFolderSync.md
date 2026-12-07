@@ -3,7 +3,7 @@ id: project.RecordMapFolderSync
 kind: use-case
 context: project
 name: RecordMapFolderSync
-status: draft
+status: stable
 relations: [project.MapFolder]
 emits: []
 consumes: []

@@ -3,7 +3,7 @@ id: exchange.Version
 kind: aggregate
 context: exchange
 name: Version
-status: draft
+status: stable
 relations: []
 emits: []
 consumes: []
