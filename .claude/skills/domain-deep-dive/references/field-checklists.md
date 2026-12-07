@@ -120,7 +120,9 @@ ID-ссылки на child entity (только через parent).
 **Опциональные**: `Notes`.
 
 **Frontmatter**: `id: <ctx>.<Name>`, `kind: event`, `relations:
-[<ctx>.<SourceAggregate>]`.
+[<ctx>.<SourceAggregate>]`, опционально `refs: []` — связи вверх с событиями
+Карты процесса-опыта (`ref: xpm:event:<карта>/<id>`, `rel: раскрывает`, `why`,
+`claim` по `.claude/rules/method-layers.md` §2).
 
 **Ссылается на**: `<ctx>.<Aggregate>` (source), `<ctx>.<UseCase>`
 (triggering use-case).
@@ -228,7 +230,7 @@ aggregate`.
      `<P>/integration.md` (`target: sibling-project`) + `functions`; ребро —
      в `docs/projects/project-map.md`.
    Раунд: сперва выбор провайдера, затем — какие функции дёргаем (опции —
-   `## Функции` этого провайдера; см. `references/project-context.md`).
+   `## Функции` этого провайдера; см. `project-context.md`).
    Конкретный клиент авторь в `_shared/integrations/<slug>/` (kind
    `integration-client`). Провайдера/функцию в `integration.md` скилл
    доменов не заводит — нет нужной → `**blocker**` + `/project-deep-dive`.
@@ -370,7 +372,7 @@ aggregate`.
 `Ubiquitous Language`.
 
 **Опциональные**: `Capabilities` (связь с возможностями продукта — см.
-`references/project-context.md`; технический контекст — явное `_нет_`),
+`project-context.md`; технический контекст — явное `_нет_`),
 `Glossary notes`, `Architecture notes`.
 
 **Anti-patterns**:
@@ -384,7 +386,7 @@ aggregate`.
 
 1. `Purpose`: «что делаем» (Other) + «чего не делаем — граница» (Other).
 2. `Capabilities` — раунд связи с продуктом (опции — из
-   `<P>/capability/*.md`, см. `references/project-context.md`);
+   `<P>/capability/*.md`, см. `project-context.md`);
    технический контекст — явное `_нет (технический контекст)_`.
 3. `Aggregates` — таблица; автозаполнение из `<ctx>/*.md` aggregate-файлов.
 4. `Use cases` — таблица; автозаполнение из `use-cases/*.md`; тривиальные

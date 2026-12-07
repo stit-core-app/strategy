@@ -650,7 +650,7 @@ FILL = {"<дата>": "2026-09", "<роль>": "владелец продукт�
         "<status>": "new", "<роль цвета>": "color.status.info", "<иконка>": "clipboard", "<surface>": "office",
         "<screen-slug>": "requests-list", "<имя бренда>": "Отвес", "<путь>": "docs/business/material.md",
         "<файл>": "logo.svg", "<значение>": "#1d4ed8", "<семейство>": "Golos Text", "<лицензия>": "SIL OFL 1.1",
-        "<slug>": "otves-office", "<категория>": "general", "<цель>": "wcag22-aa", "<тип>": "admin",
+        "<slug>": "otves-cabinet", "<категория>": "general", "<цель>": "wcag22-aa", "<тип>": "admin",
         "<user-slug>": "manager", "<surface или —>": "—", "<постура>": "sovereign", "<режим>": "compact",
         "<температура>": "cool", "<id>": "tile-a", "<id карточки>": "tile-a", "<число разделов>": 2, "<число>": 3,
         "<…>": 240, "<состояние>": "rest"}

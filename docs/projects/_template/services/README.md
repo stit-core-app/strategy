@@ -145,6 +145,7 @@ status: draft                 # draft → stable (ручная сверка фо
 relations: [user.UserId, auth.Session]
 emits: [user.UserRegistered]
 consumes: [verification.EmailVerified]
+refs: []                      # опц. у kind: event — связи вверх с событиями КПО (xpm:event:<карта>/<id>, rel: раскрывает, why, claim)
 ```
 
 Реестры, паспорт сервиса и `architecture.md` — **без frontmatter** (kind

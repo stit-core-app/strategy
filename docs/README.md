@@ -16,17 +16,15 @@ deep-dive-скиллы (`.claude/skills/`); рекомендуемый вход 
 
 ## Слои
 
-Поток сверху вниз: бизнес (+ реестр проблем и стейкхолдеры) → сегменты и граф работ
-(AJTBD) → SWOT → Карта гипотез (терминал — `task`). Карта процесса-опыта (XPM, КПО) —
-наравне с AJTBD, по методу — следом за Картой гипотез: где в процессе бизнеса
-сработают цель и гипотезы. Исход — задача, закрывающая проблему, либо
-**опционально** продукт: продукт и набросок его облика — примерно параллельно →
-интерфейс → экраны, тексты интерфейса и компоненты дизайн-системы → макет (у
-сайта и лендинга — слой страницы и макет; у бота и мобильного приложения —
-диалоги бота или карта приложения) → FSD-карта после принятого макета → домены,
-сервисы и ИТ-периметр бизнеса (`projects/infrastructure/`) — физика всех
-продуктов. Сначала — материалы заказчика, верхние слои — по желанию: продукт
-начинают и без них, пропуск пишется долгом.
+Сквозной процесс (диаграмма и сводная таблица проверок — [`../README.md § Место в проекте и процесс`](../README.md#место-в-проекте-и-процесс)):
+
+1. **Вход и верхние бизнес-слои** (`/entrypoint` для аналитика, `/entrypoint-for-business` для заказчика): `business/` → `ajtbd/` → `swot/` → `hypothesis-map/` (терминал — `task`) и `xpm/` наравне с AJTBD. Верхние слои опциональны для старта продукта — пропуск фиксируется долгом.
+2. **Ядро продукта и параллельный старт облика**: `projects/<slug>/` (`/project-deep-dive`: `vision.md`, `user.md`, `surface.md`, объекты, возможности) + `/design-deep-dive` (`facts.yaml`, `voice*.yaml`, направления и набросок ДС без этапа wireframes).
+3. **Развилка маршрута по `surface.md` (`type` и `web-kind`)**:
+   - кабинет (`web-kind: app`; а также `admin`, `desktop`, `embed`): КРИ `interface/<surface>/` → `screens/<surface>/` → компоненты ДС, локальный макет с листами «Было | Стало» и `ready.yaml` в `design/<surface>/` → **строго после принятого макета** `fsd/<surface>/`;
+   - сайт и лендинг (`web-kind: site | landing`): слой страницы `site/<surface>/` → облик, ассеты, локальный макет и `ready.yaml` в `design/<surface>/` через `/design-deep-dive` (без КРИ, `screens/` и `fsd/`);
+   - бот и мобильное приложение (`type: bot | mobile`): КРИ `interface/<surface>/` → `telegram-bot-flow/<surface>/` или `mobile/<surface>/` + токены ДС и `voice*.yaml`.
+4. **Сервисы, домены, ИТ-периметр и передача в код**: `services/` и DDD-домены → `projects/infrastructure/` → дотошные `/*-audit` и `/cross-audit` → read-only чтение соседними код-репозиториями.
 
 | каталог | вопрос | вход |
 |---|---|---|
@@ -266,7 +264,7 @@ LinkedSWOT, interface по Карте реализации историй — и
   сырьё для `/design-deep-dive` здесь; после правки сайт обновляет снимок
   синхронизацией.
 
-Соседи держат `<org>/strategy` sibling-checkout'ом в том же корне проекта
+Соседи держат `<org>/strategy` соседней рабочей копией в том же корне проекта
 `~/git/<org>/` (по умолчанию `../strategy`; как переопределить путь — в обвязке
 соседа). Эти артефакты — единственное, что docs производит для экосистемы;
 ничего обратно из них не импортируется.
@@ -317,46 +315,15 @@ LinkedSWOT, interface по Карте реализации историй — и
 
 ## Где это в экосистеме
 
-`<org>/strategy` — форк одного из 8 шаблонов `stit-core/*`:
-`harness-template` → `<org>/harness` (корень проекта),
-`business-strategy-template` → `<org>/strategy` (этот),
-`project-infra-template-compose` → `<org>/infra`, `go-backend-template` →
-`<org>/backend`, `spa-frontend-template` → `<org>/frontend`,
-`seo-frontend-template` → `<org>/site`, `telegram-bot-template` → `<org>/<bot>`,
-`mobile-template` → `<org>/mobile`; рядом — 2 библиотеки, `golibinfra` (Go) и
-`pylibinfra` (Python). Корень проекта `~/git/<org>/` — рабочая копия репо
-`<org>/harness` с картой проекта `CLAUDE.md`, своей папки у него нет; остальные
-форки орги лежат в нём папками.
+`<org>/strategy` — один из 8 шаблонов `stit-core/*` (+ 2 библиотеки `golibinfra` и `pylibinfra`) внутри корня проекта `~/git/<org>/` (`<org>/harness`). Здесь начинается проектирование до кода; реализация ведётся из сессии корня проекта (Claude Code, Codex, Antigravity) через программы и выкатку хаба `<org>/infra` по `stable`-артефактам и манифестам `ready.yaml` этого репозитория, а продуктовые изменения всегда сначала фиксируются здесь, без ручных правок кода в обход стратегии.
 
-Флоу: первым заводится корень проекта — папка `~/git/<org>/` из шаблона корня
-`harness-template`, репозиторий `<org>/harness`, — и из него одной сессией Claude
-Code ведётся вся работа — в каждом репо его обвязкой. Проектирование **стартует
-здесь** — стратегия и проектирование продукта до кода, по порядку
-`CLAUDE.md § Роль репо и флоу`: материалы заказчика, верхние слои по желанию,
-продукт, набросок облика параллельно продукту, интерфейс, экраны, тексты
-интерфейса и компоненты дизайн-системы, макет, FSD-карта после принятого макета,
-домены, сервисы и ИТ-периметр. Реализация — из корня, по stable-артефактам:
-`/init-project` в `<org>/infra` читает strategy и проектирует инфру, сквозная
-задача ведётся программой в `.claude/plans/` **хаба `<org>/infra`**, а её фазы
-сессия корня ведёт сама или фоновыми агентами — каждый в папке своего репо и его
-обвязкой. Изменение дизайна по ходу — сессия корня приходит сюда и работает
-скиллами этого репо; прямой заход сюда — тоже нормальный режим. Канон карты и
-флоу —
-[`docs/reference/ecosystem.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/ecosystem.md)
-шаблона хаба, корня проекта —
-[`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md)
-там же. Короткая карта экосистемы для этого репо —
-[`reference/ecosystem.md`](./reference/ecosystem.md).
+Полная таблица всех 8 шаблонов, соседних репозиториев и операционного флоу — в **[`reference/ecosystem.md`](./reference/ecosystem.md)** (каноны выкатки и корня — в [`docs/reference/ecosystem.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/ecosystem.md) и [`docs/reference/project-root.md`](https://github.com/stit-core/project-infra-template-compose/blob/main/docs/reference/project-root.md) шаблона хаба).
 
 ## Форку
 
 - [`getting-started.md`](./getting-started.md) — путь потребителя форка (META).
-- [`../client-onboarding/`](../client-onboarding/README.md) — комплект
-  онбординга заказчика (`windows.md` / `macos.md`): поставить Claude Desktop,
-  скачать форк и зайти в `/entrypoint-for-business`. Один файл под ОС, отдаём
-  заказчику.
-- Устройство `.claude`-системы (rules / skills / state / settings) — корневой
-  `CLAUDE.md`.
+- [`../client-onboarding/`](../client-onboarding/README.md) — комплект онбординга заказчика (`windows.md` / `macos.md`): поставить Claude Desktop, скачать форк `<org>/strategy` и зайти в `/entrypoint-for-business`.
+- Устройство обвязки агентов (`.claude/` и `.agents/`: rules / skills / state / settings) — корневой `CLAUDE.md` (`AGENTS.md`).
 
 ## Forward-only
 

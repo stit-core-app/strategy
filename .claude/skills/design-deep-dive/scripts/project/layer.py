@@ -9,7 +9,7 @@
 информационная архитектура со сценариями `ia.yaml`; `design/system.yaml` — расширения словаря (`extensions`);
 `design/system.tokens.json` — токены DTCG (шкала `space.*`).
 
-    lay = layer.Layer("otves-office", "office", repo=None)   # корень данных — docpaths: --repo → DDD_REPO → скилл
+    lay = layer.Layer("otves-cabinet", "office", repo=None)  # корень данных — docpaths: --repo → DDD_REPO → скилл
     lay.screens["requests-list"].fm["route"]                 # записи экранов: kind, slug, path, fm, data, status
     lay.texts.rows["requests.list.create.action"].status     # реестр текстов
     lay.interface.stories["РИ-3"]["refusals"]                # записи interface по id: истории, носители, узлы …

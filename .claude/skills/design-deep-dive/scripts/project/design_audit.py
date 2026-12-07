@@ -2960,27 +2960,29 @@ def main(argv=None):
 
 # посеянные дефекты фикстуры package-defects: (проект, правило, путь от корня данных) — шапки манифестов фикстур
 # package-landing-defects и package-cabinet-defects
-SEEDED = (
-    ("otves-remont-nn", "R-SURF-004", "docs/projects/otves-remont-nn/screens/promo"),
-    ("otves-remont-nn", "R-SURF-001", "docs/projects/otves-remont-nn/site/old-promo"),
-    ("otves-remont-nn", "R-STRUCT-006", "docs/projects/otves-remont-nn/design/system.tokens.json"),
-    ("otves-remont-nn", "R-REF-001", "docs/projects/otves-remont-nn/site/promo/site-brief.yaml"),
-    ("otves-remont-nn", "R-REF-003", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
-    ("otves-remont-nn", "R-COV-002", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
-    ("otves-remont-nn", "R-COV-003", "docs/projects/otves-remont-nn/site/promo/plans/spasibo.yaml"),
-    ("otves-office", "R-COV-005", "docs/projects/otves-office/design/system.yaml"),
-    ("otves-office", "R-FRESH-001", "docs/projects/otves-office/design/system.tokens.css"),
-    ("otves-office", "R-FRESH-003", "docs/projects/otves-office/design/office/input/copy.md"),
-    ("otves-remont-nn", "R-FRESH-006", "docs/projects/otves-remont-nn/design/promo/ready.yaml"),
-    ("otves-remont-nn", "R-MAT-008", "docs/projects/otves-remont-nn/design/promo/assets/logo.svg"),
-    ("otves-remont-nn", "R-COV-007", "docs/projects/otves-remont-nn/voice.yaml"),
-    ("otves-remont-nn", "R-DEBT-002", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
-)
-# тот же дефект тем же правилом в соседних файлах: правка значения токена (R-FRESH-001) — по находке на производное
-SEEDED_ALSO = (
-    ("otves-office", "R-FRESH-001", "docs/projects/otves-office/design/DESIGN.md"),
-    ("otves-office", "R-FRESH-001", "docs/projects/otves-office/design/_design-system/project/tokens.json"),
-)
+def _seeded_defects(cab_slug: str):
+    seeded = (
+        ("otves-remont-nn", "R-SURF-004", "docs/projects/otves-remont-nn/screens/promo"),
+        ("otves-remont-nn", "R-SURF-001", "docs/projects/otves-remont-nn/site/old-promo"),
+        ("otves-remont-nn", "R-STRUCT-006", "docs/projects/otves-remont-nn/design/system.tokens.json"),
+        ("otves-remont-nn", "R-REF-001", "docs/projects/otves-remont-nn/site/promo/site-brief.yaml"),
+        ("otves-remont-nn", "R-REF-003", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
+        ("otves-remont-nn", "R-COV-002", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
+        ("otves-remont-nn", "R-COV-003", "docs/projects/otves-remont-nn/site/promo/plans/spasibo.yaml"),
+        (cab_slug, "R-COV-005", f"docs/projects/{cab_slug}/design/system.yaml"),
+        (cab_slug, "R-FRESH-001", f"docs/projects/{cab_slug}/design/system.tokens.css"),
+        (cab_slug, "R-FRESH-003", f"docs/projects/{cab_slug}/design/office/input/copy.md"),
+        ("otves-remont-nn", "R-FRESH-006", "docs/projects/otves-remont-nn/design/promo/ready.yaml"),
+        ("otves-remont-nn", "R-MAT-008", "docs/projects/otves-remont-nn/design/promo/assets/logo.svg"),
+        ("otves-remont-nn", "R-COV-007", "docs/projects/otves-remont-nn/voice.yaml"),
+        ("otves-remont-nn", "R-DEBT-002", "docs/projects/otves-remont-nn/site/promo/copy/spasibo.yaml"),
+    )
+    # тот же дефект тем же правилом в соседних файлах: правка значения токена (R-FRESH-001) — по находке на производное
+    also = (
+        (cab_slug, "R-FRESH-001", f"docs/projects/{cab_slug}/design/DESIGN.md"),
+        (cab_slug, "R-FRESH-001", f"docs/projects/{cab_slug}/design/_design-system/project/tokens.json"),
+    )
+    return seeded, also
 
 
 def _selftest():
@@ -3003,10 +3005,12 @@ def _selftest():
           set(READING) <= ids and set(VISUAL) == {r for r in ids if r.startswith("R-VIS")})
     kbpaths.use("tests")
     import fixture_project
+    cab_slug = fixture_project.load("package-cabinet")["project"]
+    SEEDED, SEEDED_ALSO = _seeded_defects(cab_slug)
     today = dt.date.fromisoformat(fixture_project.today())    # опорная дата фикстур: ключ today данных сверки
     me = str(Path(__file__).resolve())
     base, ds = {}, {}
-    for name, slug in (("package-landing", "otves-remont-nn"), ("package-cabinet", "otves-office")):
+    for name, slug in (("package-landing", "otves-remont-nn"), ("package-cabinet", cab_slug)):
         with fixture_project.built(name) as fx, tempfile.TemporaryDirectory(prefix="ddd-audit-cwd-") as cwd:
             r = subprocess.run([sys.executable, me, "check", slug, "--repo", str(fx.root), "--today",
                                 today.isoformat(), "--json", "--out", str(Path(cwd) / "out")], cwd=cwd,
@@ -3029,11 +3033,11 @@ def _selftest():
                         "project/ds_build.py" in (summ.get("called") or {}))
     check("артефакт ДС без токенов DTCG (package-landing) — заметка сводки «производные ДС не проверены», ds_build не "
           "зовётся, находки R-STRUCT-006 нет; токены DTCG есть (package-cabinet) — ds_build зовётся, заметки нет",
-          ds.get("otves-remont-nn") == (True, False) and ds.get("otves-office") == (False, True)
+          ds.get("otves-remont-nn") == (True, False) and ds.get(cab_slug) == (False, True)
           and not any(f.rule == "R-STRUCT-006" for f in base.get("otves-remont-nn", [])))
     with fixture_project.built("package-defects") as fx:
         found, notes, surfs = {}, {}, {}
-        for slug in ("otves-remont-nn", "otves-office"):
+        for slug in ("otves-remont-nn", cab_slug):
             res = audit(slug, fx.root, today=today, visual_list=True)
             found[slug] = [F.Finding.from_dict(d) for d in res["findings"]]
             notes[slug] = res["notes"]
@@ -3066,7 +3070,7 @@ def _selftest():
               res["visual"] and all(len(v["rules"]) == 5 for v in res["visual"]))
         check("сводка: ready — статус манифеста готовности (promo — not-ready), манифеста нет — null (office)",
               surfs["otves-remont-nn"]["promo"]["ready"] == "not-ready"
-              and surfs["otves-office"]["office"]["ready"] is None)
+              and surfs[cab_slug]["office"]["ready"] is None)
         pl = next((f for f in found["otves-remont-nn"] if f.rule == "R-COV-003" and f.path == SEEDED[6][2]), None)
         sb = [f for f in found["otves-remont-nn"] if f.message.startswith("SB-")]
         c007 = next((f for f in found[SEEDED[12][0]] if f.rule == SEEDED[12][1] and f.path == SEEDED[12][2]), None)

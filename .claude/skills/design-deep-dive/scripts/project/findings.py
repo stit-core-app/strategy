@@ -5,9 +5,9 @@
 
     {"rule": "R-STRUCT-021", "severity": "error", "surface": "office", "kind": "block",
      "ref": "requests-list#/tree/block-header/0",
-     "path": "docs/projects/otves-office/screens/office/blocks/requests-list/index.md",
+     "path": "docs/projects/otves-cabinet/screens/office/blocks/requests-list/index.md",
      "message": "ui:Navbar — имя из aka словаря компонентов; тип словаря — TopBar",
-     "fix": "заменить на ui:TopBar — /screen-deep-dive otves-office office block:requests-list"}
+     "fix": "заменить на ui:TopBar — /screen-deep-dive otves-cabinet office block:requests-list"}
 
   rule      id правила аудита слоя (`R-…` реестра `references/rules.md` скилла аудита) — по нему находку читает аудит
   severity  error · warning · hint

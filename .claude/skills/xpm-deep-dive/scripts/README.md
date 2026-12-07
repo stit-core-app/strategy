@@ -2,8 +2,9 @@
 
 Одна утилита на слой XPM — Карту процесса-опыта: машинная проверка карты и файлов общего контекста рядом с ней, сборка
 её читаемого вида, заготовка новой карты, PDF к сессии картирования, адреса элементов карты, реестр правил и
-самопроверка. Холст карты, правка руками, PNG и PDF самой карты — не эта утилита, а приложение stit-core-app, которое
-пока проектируется. Смысловые правила (С) проверяет агентный аудит; список кодов, тяжесть и «чем грозит» —
+самопроверка. Холст карты, правка руками, PNG и PDF самой карты — не эта утилита, а приложение stit-core-app, в котором
+работает Карта процесса-опыта, а остальные методы подключаются по её образцу. Смысловые правила (С) проверяет агентный
+аудит; список кодов, тяжесть и «чем грозит» —
 `../references/audit-rules.md`.
 
 ## Установка
@@ -14,7 +15,9 @@
 ```
 
 venv ставит `uv`, если он есть, иначе `python3 -m venv` и pip; Python — 3.11 и новее. Повторный запуск ставит только
-недостающее. PDF печатает headless Chromium: переменная `CHROME`, иначе `chromium`, `chromium-browser`,
+недостающее; если на машине стоит хотя бы одно окружение утилит шаблона (`xpm-deep-dive`, `hypothesis-map-deep-dive`,
+`swot-deep-dive`, `interface-deep-dive`, `design-deep-dive` в `~/.cache/`), `xpm.py` подхватывает его сама. PDF печатает
+headless Chromium: переменная `CHROME`, иначе `chromium`, `chromium-browser`,
 `google-chrome`, `google-chrome-stable` из PATH; страницы PDF в PNG для проверки глазами — `pdftoppm` (poppler-utils).
 
 ## Запуск
@@ -33,7 +36,7 @@ $PY -I $XPM prep-pdf zapis-k-vrachu                      # PDF ведущему
 $PY -I $XPM prep-pdf zapis-k-vrachu --for participants   # PDF участникам встречи
 $PY -I $XPM index zapis-k-vrachu --json   # адреса элементов карты для общего контекста приложения
 $PY -I $XPM rules                         # реестр машинных правил
-$PY -I $XPM selftest
+$PY -I $XPM selftest                      # то же — --selftest
 ```
 
 `MAP` — slug папки `docs/xpm/<slug>/`, путь к папке карты или к `map.yaml`; у `prep-pdf` — slug папки

@@ -1,5 +1,5 @@
 path	kind	smoke	xfail
-../swot-deep-dive/scripts/swot.py	utility	help; run: selftest	
+../swot-deep-dive/scripts/swot.py	utility	help; run: selftest; run: --selftest	
 ../swot-deep-dive/scripts/install.sh	maint	compile; run: --dry-run	
 ../swot-deep-dive/scripts/requirements.txt	data	data	
 ../swot-deep-dive/scripts/README.md	data	data	

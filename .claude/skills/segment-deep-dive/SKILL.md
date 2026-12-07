@@ -222,7 +222,7 @@ segment + level + status=draft`, прочее `—`), записать state-з�
 1. Прочитать `segment.md` + `job.md` + ветку
    `../entrypoint/state/ajtbd/` — найти семантические упоминания slug
    (`job.segment`, stub-работы сегмента, заметки). Адреса
-   `ajtbd:segment:<slug>` у субъектов карт `docs/hypothesis-map/*/map.yaml`
+   `ajtbd:segment:<slug>` у субъектов карт `docs/hypothesis-map/<map>/map.yaml`
    скилл не правит, а подсвечивает для `/hypothesis-map-deep-dive`.
 2. Показать каскад. Через `AskUserQuestion` по каждому месту: «заменить
    на другой slug» / «удалить упоминание» / «оставить».

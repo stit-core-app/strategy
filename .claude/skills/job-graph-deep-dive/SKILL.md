@@ -276,7 +276,7 @@ state · факт прослежен до research или транскрипта
    `segment.core-jobs`/`big-job` (в `segment.md` — **не правим сами**,
    подсвечиваем для `/segment-deep-dive`); адреса `ajtbd:job:<slug>` и
    `ajtbd:segment-problem:<slug>` в мотивах субъектов карт
-   `docs/hypothesis-map/*/map.yaml` и `ajtbd:job:<slug>` в возможностях
+   `docs/hypothesis-map/<map>/map.yaml` и `ajtbd:job:<slug>` в возможностях
    продукта — тоже только подсвечиваем: их правят
    `/hypothesis-map-deep-dive` и `/project-deep-dive`.
 2. Показать каскад. Через `AskUserQuestion` по каждому месту: «заменить

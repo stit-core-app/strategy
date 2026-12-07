@@ -3,8 +3,9 @@
 Одна утилита на слой interface: машинная проверка папки поверхности — Карты реализации историй `story-map.yaml` (код
 метода `sim`), информационной архитектуры со сценариями `ia.yaml` и подготовки к сессии `prep.yaml`, — сборка читаемого
 вида `story-map.md`, заведение папки из заготовок, перевод `ia.yaml` на текущий формат, PDF подготовки к сессии, реестр
-машинных правил и самопроверка. Канон слоя — `docs/projects/_template/interface/README.md`, форма связи, адреса и статус
-формулировки — канон слоёв методов; смысловые правила проверяет аудит `/interface-audit`.
+машинных правил и самопроверка. Визуализация карты и работа руками — в приложении stit-core-app (Карта процесса-опыта
+работает, остальные методы подключаются по её образцу). Канон слоя — `docs/projects/_template/interface/README.md`,
+форма связи, адреса и статус формулировки — канон слоёв методов; смысловые правила проверяет аудит `/interface-audit`.
 
 ## Установка
 
@@ -15,8 +16,9 @@
 
 venv ставит `uv`, если он есть, иначе `python3 -m venv` и pip; Python — 3.11 и новее. Повторный запуск ставит только
 недостающее; переменная `INTERFACE_HOME` — другое место окружения. Версии пакетов — те же, что у утилиты
-`xpm-deep-dive`. Без PyYAML и jsonschema в текущем Python утилита перезапускается в Python окружения, если оно есть. PDF
-печатает headless Chromium: `chromium`, `chromium-browser` или `google-chrome`, другой — переменной `CHROME`.
+`xpm-deep-dive`. Без PyYAML и jsonschema в текущем Python утилита перезапускается в Python своего или любого соседнего
+окружения утилит шаблона в `~/.cache/`, если оно есть. PDF печатает headless Chromium (`chromium`, `chromium-browser`,
+`google-chrome`, `google-chrome-stable` или `CHROME`), страницы PDF в PNG — `pdftoppm` (poppler-utils).
 
 ## Запуск
 
@@ -35,7 +37,7 @@ $PY -I $IF prep-pdf clinic/patient-web                     # PDF подгото�
 $PY -I $IF prep-pdf clinic/patient-web --for participants  # участникам — рассылают заранее
 $PY -I $IF index clinic/patient-web    # адреса элементов папки для общего контекста приложения
 $PY -I $IF rules                       # реестр машинных правил
-$PY -I $IF selftest
+$PY -I $IF selftest                    # то же — --selftest
 ```
 
 `ПУТЬ` — папка поверхности или её файл, `<проект>/<поверхность>`, `<проект>` (все его поверхности) или имя примера из

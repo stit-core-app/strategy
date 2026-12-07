@@ -93,20 +93,43 @@ STATE_SWOT = Path(".claude") / "skills" / "entrypoint" / "state" / "swot"
 SKILL_OUT = Path(".claude") / "skills" / "swot-deep-dive" / "out"
 SWOT_HOME = Path(os.environ.get("SWOT_HOME") or (Path.home() / ".cache" / "swot-deep-dive"))
 VENV_PY = SWOT_HOME / "venv" / "bin" / "python"
+VENVS = (
+    VENV_PY,
+    *(Path(os.environ[v]).expanduser() / "venv" / "bin" / "python"
+      for v in ("METHOD_HOME", "SWOT_HOME", "XPM_HOME", "HM_HOME", "INTERFACE_HOME", "DDD_HOME")
+      if os.environ.get(v)),
+    *(Path.home() / ".cache" / name / "venv" / "bin" / "python"
+      for name in ("method-context", "swot-deep-dive", "xpm-deep-dive", "hypothesis-map-deep-dive",
+                   "interface-deep-dive", "design-deep-dive")),
+)
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
 
 
+def _venv_ready(py: Path) -> bool:
+    return py.is_file() and os.access(py, os.X_OK) and subprocess.run(
+        [str(py), "-I", "-c", "import yaml, jsonschema"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+
 def _reexec():
-    """Без PyYAML и jsonschema — перезапуск Python окружения скилла (с -I), если оно есть."""
+    """Без PyYAML и jsonschema — перезапуск в общем Python окружения утилит (с -I), если оно есть."""
     try:
         import jsonschema  # noqa: F401
         import yaml  # noqa: F401
         return
     except ImportError:
         pass
-    if os.environ.get("SWOT_NOVENV") != "1" and VENV_PY.exists():
-        os.environ["SWOT_NOVENV"] = "1"
-        os.execv(str(VENV_PY), [str(VENV_PY), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
+    if os.environ.get("SWOT_NOVENV") != "1":
+        seen = set()
+        for py in VENVS:
+            key = str(py)
+            if key in seen:
+                continue
+            seen.add(key)
+            if _venv_ready(py):
+                os.environ["SWOT_NOVENV"] = "1"
+                os.execv(str(py), [str(py), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
     sys.stderr.write("swot.py: нет PyYAML и jsonschema — поставьте окружение: "
                      ".claude/skills/swot-deep-dive/scripts/install.sh\n")
     sys.exit(EXIT_USAGE)

@@ -29,7 +29,7 @@ schemas/prep.schema.json; у примера и у папки вне docs/project
                                          читается или не проходит схему — у папки адресов нет, код 1
   rules [--json]                         реестр машинных правил: код, тяжесть, что проверяет и какие находки
                                          решением не закрывают
-  selftest                               check, build, new, migrate и HTML подготовки на фикстурах scripts/fixtures/
+  selftest, --selftest                   check, build, new, migrate и HTML подготовки на фикстурах scripts/fixtures/
                                          и на примерах examples/; PDF не печатает
 
 ПУТЬ — папка поверхности или её файл, «<проект>/<поверхность>», «<проект>» (все его поверхности) или имя примера из
@@ -90,20 +90,43 @@ MAP_FILE, IA_FILE, MD_FILE, PREP_FILE = "story-map.yaml", "ia.yaml", "story-map.
 SECONDARY = re.compile(r"^story-map\.(?!(?:comments|changes|marks|findings)\.yaml$)([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml$")
 IF_HOME = Path(os.environ.get("INTERFACE_HOME") or (Path.home() / ".cache" / "interface-deep-dive"))
 VENV_PY = IF_HOME / "venv" / "bin" / "python"
+VENVS = (
+    VENV_PY,
+    *(Path(os.environ[v]).expanduser() / "venv" / "bin" / "python"
+      for v in ("METHOD_HOME", "INTERFACE_HOME", "XPM_HOME", "HM_HOME", "SWOT_HOME", "DDD_HOME")
+      if os.environ.get(v)),
+    *(Path.home() / ".cache" / name / "venv" / "bin" / "python"
+      for name in ("method-context", "interface-deep-dive", "xpm-deep-dive", "hypothesis-map-deep-dive",
+                   "swot-deep-dive", "design-deep-dive")),
+)
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
 
 
+def _venv_ready(py: Path) -> bool:
+    return py.is_file() and os.access(py, os.X_OK) and subprocess.run(
+        [str(py), "-I", "-c", "import yaml, jsonschema"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+
 def _reexec():
-    """Без PyYAML и jsonschema — перезапуск Python окружения скилла (с -I), если оно есть."""
+    """Без PyYAML и jsonschema — перезапуск в общем Python окружения утилит (с -I), если оно есть."""
     try:
         import jsonschema  # noqa: F401
         import yaml  # noqa: F401
         return
     except ImportError:
         pass
-    if os.environ.get("INTERFACE_NOVENV") != "1" and VENV_PY.exists():
-        os.environ["INTERFACE_NOVENV"] = "1"
-        os.execv(str(VENV_PY), [str(VENV_PY), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
+    if os.environ.get("INTERFACE_NOVENV") != "1":
+        seen = set()
+        for py in VENVS:
+            key = str(py)
+            if key in seen:
+                continue
+            seen.add(key)
+            if _venv_ready(py):
+                os.environ["INTERFACE_NOVENV"] = "1"
+                os.execv(str(py), [str(py), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
     sys.stderr.write("sim.py: нет PyYAML и jsonschema — поставьте окружение: "
                      ".claude/skills/interface-deep-dive/scripts/install.sh\n")
     sys.exit(EXIT_USAGE)
@@ -4889,6 +4912,8 @@ def selftest() -> int:
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="sim.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--selftest", action="store_true",
+                    help="самопроверка на фикстурах и примерах; PDF не печатает (то же — selftest)")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo", metavar="PATH", help="корень репозитория стратегии (по умолчанию — тот, где лежит скилл)")
     sub = ap.add_subparsers(dest="cmd", metavar="команда")
@@ -4929,6 +4954,8 @@ def parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     ap = parser()
     a = ap.parse_args(argv)
+    if a.selftest or a.cmd == "selftest":
+        return selftest()
     if not a.cmd:
         ap.print_help()
         return EXIT_USAGE
